@@ -155,18 +155,29 @@
     return word;
   }
 
+  function buildWordMatchPattern(word) {
+    const raw = String(word || '').trim();
+    if (!raw) return null;
+    if (/[\u3400-\u9fff]/.test(raw)) {
+      return new RegExp('(' + escapeRegExp(esc(raw)) + ')', 'g');
+    }
+    if (/\s/.test(raw)) {
+      return new RegExp('\\b(' + escapeRegExp(esc(raw)) + ')\\b', 'gi');
+    }
+    const stem = escapeRegExp(esc(wordStem(raw)));
+    return new RegExp('\\b(' + stem + '[a-z]*)', 'gi');
+  }
+
   function highlight(text, word) {
     const safe = esc(text);
-    const stem = escapeRegExp(wordStem(word));
-    const pattern = new RegExp('\\b(' + stem + '[a-z]*)', 'gi');
-    return safe.replace(pattern, '<mark>$1</mark>');
+    const pattern = buildWordMatchPattern(word);
+    return pattern ? safe.replace(pattern, '<mark>$1</mark>') : safe;
   }
 
   function blankExample(text, word) {
     const safe = esc(text);
-    const stem = escapeRegExp(wordStem(word));
-    const pattern = new RegExp('\\b(' + stem + '[a-z]*)', 'gi');
-    return safe.replace(pattern, '<span class="blank">＿＿＿＿</span>');
+    const pattern = buildWordMatchPattern(word);
+    return pattern ? safe.replace(pattern, '<span class="blank">＿＿＿＿</span>') : safe;
   }
 
   function formatDate(date) {
@@ -435,7 +446,7 @@
       '<p class="page-head__desc">从高中核心到雅思、四六级，选一本现在需要的。切换词书不会清空已有的学习记录。</p></div>' +
       '<div class="page-head__aside"><span class="pill pill--green">' + books.length + ' 本词书 · ' + totalWords + ' 个词条</span></div>' +
       '</header>' +
-      '<div class="books-note">' + icon('info') + '<p>英语和文言是两本独立词书：选择“英语精讲 120”会继续显示英语，学习文言请选择“高中文言重点字词 1200”。两本书的进度会分别保留。</p></div>' +
+      '<div class="books-note">' + icon('info') + '<p>文言精讲 120 与高中文言重点字词 1200 共享文言学习进度；高中 3500、雅思和四六级为独立英语词书，切换词书不会清空已有记录。</p></div>' +
       '<section class="book-grid" aria-label="词书列表">' + cards + '</section>' +
       '<footer class="books-source">词汇与例句整理自公开学习词库，已做去重与简化。词义以常见高中、考试语境为主，仅供学习参考。</footer>';
   }
@@ -541,12 +552,13 @@
       const dueIsToday = record && record.seen && record.due && record.due <= window.Store.todayKey();
       const favorite = Boolean(record && record.favorite);
       const weakReason = weaknessLabel(record);
+      const extraCount = extendedMeanings(word).length;
       return '<div class="word-row" data-open-word="' + esc(word.id) + '" role="group" aria-label="' + esc(word.word) + '">' +
         '<div class="word-row__main"><button class="word-open" type="button" data-action="open-word" data-word-id="' + esc(word.id) + '">' +
         '<span class="word-open__word">' + esc(word.word) + levelBadge(word.level) + '</span>' +
         '<span class="word-open__ipa">' + esc(word.ipa || '—') + (word.pos ? ' · ' + esc(word.pos) : '') + '</span>' +
         '</button></div>' +
-        '<div class="word-row__meaning">' + esc(coreMeanings(word).join('；')) + extendedMeanings(word).length + ' 个拓展义项</div>'.replace('0 个拓展义项', '') +
+        '<div class="word-row__meaning">' + esc(coreMeanings(word).join('；')) + (extraCount > 0 ? ' · ' + extraCount + ' 个拓展义项' : '') + '</div>' +
         '<div class="word-row__unit" style="' + unitStyle(unit) + '"><i class="dot"></i>' + esc(unitDisplay(unit)) + '</div>' +
         '<div class="word-row__state">' + statusPill(shownStatus) +
         '<span class="word-row__due' + (dueIsToday ? ' is-due' : '') + '">' + esc((weakReason ? weakReason + ' · ' : '') + (dueIsToday ? '今天复习' : dueLabel)) + '</span></div>' +
@@ -1246,7 +1258,7 @@
 
     return '<div class="study-shell">' +
       studyTop(modeTitle, modeSub, shown, total, percent, false) +
-      '<main class="study-main">' +
+      '<div class="study-main">' +
       '<div class="study-card-column">' +
       '<article class="word-card' + (session.revealed ? ' is-revealed' : '') + '" tabindex="-1" style="' + unitStyle(unit) + '">' +
       '<header class="word-card__head"><span class="card-unit-tag"><i class="dot"></i>' + esc(unitDisplay(unit)) + ' · ' + esc(unit.en) + '</span>' +
@@ -1261,7 +1273,7 @@
       '<p class="recall-hint">' + icon('sparkles') + ' 先在心里说出它的中文意思，再翻开。</p>' +
       '</div>' +
       '<div class="word-card__reveal"><div class="reveal-divider"></div>' +
-      '<div class="meaning-line">' + (word.pos ? '<span class="meaning-line__pos">' + esc(word.pos) + '</span>' : '') + '<p class="meaning-line__text">' + esc(coreMeanings(word).join('；')) + '</p></div>' +
+      '<div class="meaning-line">' + (word.pos && word.lang !== 'zh' ? '<span class="meaning-line__pos">' + esc(word.pos) + '</span>' : '') + '<p class="meaning-line__text">' + esc(coreMeanings(word).join('；')) + '</p></div>' +
       extendedMeaningsHTML(word) +
       (word.example ? '<div class="example-block"><p class="example-block__en">' + highlight(word.example, word.word) + '</p>' + (word.translation ? '<p class="example-block__zh">' + esc(word.translation) + '</p>' : '') + '</div>' :
         '<div class="example-block"><p class="example-block__en">试着用 ' + esc(word.word) + ' 造一个句子，再对照释义检查。</p><p class="example-block__zh">主动使用一次，会比多读几遍更容易记住。</p></div>') +
@@ -1276,7 +1288,7 @@
       (session.revealed ? rating : '') +
       '</div>' +
       aside +
-      '</main></div>';
+      '</div></div>';
   }
 
   function spellingQuestion(session) {
@@ -1337,7 +1349,7 @@
         '<button class="btn btn--primary quiz-next-btn" type="button" data-action="quiz-next">' + (quiz.index + 1 >= total ? '看学习结果' : '下一题') + ' →</button></div>' +
         (word.example ? '<div class="quiz-example"><p>' + highlight(word.example, word.word) + '</p><span>' + esc(word.translation || '') + '</span></div>' : '') +
         '<div class="quiz-foot-hint">按 <kbd>ENTER</kbd> 继续</div>'
-      : '<div class="quiz-foot-hint">按 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> 选择答案</div>';
+      : '<div class="quiz-foot-hint">按 <kbd>1</kbd>–<kbd>4</kbd> 或 <kbd>A</kbd>–<kbd>D</kbd> 选择答案</div>';
 
     const aside = '<aside class="study-aside">' +
       '<div class="study-aside__panel"><h3>RETRIEVAL · 本组提取</h3>' +
@@ -1355,7 +1367,7 @@
 
     return '<div class="study-shell">' +
       studyTop('本组提取', ({ meaning: '词义选择', context: '语境选词', reverse: '反向提取' }[question.type] || '混合提取') + ' · 客观题独立计分', shown, total, percent, false) +
-      '<main class="study-main meaning-quiz-main">' +
+      '<div class="study-main meaning-quiz-main">' +
       '<div class="study-card-column">' +
       '<section class="meaning-quiz-card" tabindex="-1">' +
       '<header class="quiz-card-head"><span class="quiz-kicker">' + icon('target') + ' ' + typeLabel + ' · 第 ' + shown + ' 题</span>' +
@@ -1371,7 +1383,7 @@
       feedback +
       '</section></div>' +
       aside +
-      '</main></div>';
+      '</div></div>';
   }
 
   function renderSpelling(session) {
@@ -1402,7 +1414,7 @@
     }
     return '<div class="study-shell">' +
       studyTop('已学词拼写', '只抽查见过的词 · 题量按已学词缩短', shown, total, percent, false) +
-      '<main class="spell-main">' +
+      '<div class="spell-main">' +
       '<section class="spell-card" tabindex="-1">' +
       '<header class="spell-head"><span class="spell-head__title">' + icon('keyboard') + ' SPELLING · 第 ' + shown + ' 题</span><div class="spell-dots">' + dots + '</div></header>' +
       '<h1 class="spell-prompt">' + esc(coreMeanings(word).join('；')) + '</h1>' +
@@ -1417,7 +1429,7 @@
       '<button class="audio-btn audio-btn--ink" type="button" data-action="speak" data-word="' + esc(word.word) + '" aria-label="朗读发音" style="width:30px;height:30px;">' + icon('volume') + '</button></div></div>' +
       feedback +
       '<footer class="spell-foot"><span>按 <kbd>ENTER</kbd> ' + (checked ? '继续' : '检查拼写') + '</span><span>答错也没关系，下一轮再见。</span></footer>' +
-      '</section></main></div>';
+      '</section></div></div>';
   }
 
   function renderStudySummary(session) {

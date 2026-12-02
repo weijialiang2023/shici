@@ -7,6 +7,25 @@
   const MAX_DAILY_GOAL = 300;
   const TARGET_RETENTION = 0.85;
 
+  const UNSAFE_KEYS = {
+    __proto__: true,
+    constructor: true,
+    prototype: true
+  };
+
+  function isSafeKey(key) {
+    return typeof key === 'string' && !Object.prototype.hasOwnProperty.call(UNSAFE_KEYS, key);
+  }
+
+  function safeCopyObject(source, target) {
+    const out = target || {};
+    if (!source || typeof source !== 'object' || Array.isArray(source)) return out;
+    Object.keys(source).forEach(function (key) {
+      if (isSafeKey(key)) out[key] = source[key];
+    });
+    return out;
+  }
+
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, Number(value)));
   }
@@ -114,7 +133,7 @@
   }
 
   function normalizeRecord(record, fallbackBook) {
-    const next = Object.assign(blankRecord(), record || {});
+    const next = safeCopyObject(record, blankRecord());
     next.difficulty = clamp(Number(next.difficulty) || 0.35, 0.05, 0.95);
     next.stabilityDays = Math.max(0, Number(next.stabilityDays) || 0);
     next.objectiveSeen = normalizeCount(next.objectiveSeen || next.quizSeen);
@@ -126,10 +145,10 @@
     next.successDates = normalizeStringList(next.successDates);
     next.successTypes = normalizeStringList(next.successTypes);
     next.confusions = Array.isArray(next.confusions) ? next.confusions.slice(-12) : [];
-    next.errorTypes = next.errorTypes && typeof next.errorTypes === 'object' ? next.errorTypes : {};
+    next.errorTypes = safeCopyObject(next.errorTypes, {});
     next.retention24 = normalizeRetention(next.retention24);
     next.retention7 = normalizeRetention(next.retention7);
-    next.selfRatings = Object.assign({ again: 0, fuzzy: 0, known: 0 }, next.selfRatings || {});
+    next.selfRatings = Object.assign({ again: 0, fuzzy: 0, known: 0 }, safeCopyObject(next.selfRatings, {}));
     ['again', 'fuzzy', 'known'].forEach(function (rating) {
       next.selfRatings[rating] = normalizeCount(next.selfRatings[rating]);
     });
@@ -144,20 +163,20 @@
   }
 
   function normalizeActivityDay(day) {
-    const next = day && typeof day === 'object' ? day : {};
+    const next = safeCopyObject(day, {});
     next.attempts = normalizeCount(next.attempts);
     next.correct = normalizeCount(next.correct);
     next.seconds = normalizeCount(next.seconds);
-    next.learned = Array.isArray(next.learned) ? next.learned : [];
-    next.reviewed = Array.isArray(next.reviewed) ? next.reviewed : [];
+    next.learned = Array.isArray(next.learned) ? next.learned.slice() : [];
+    next.reviewed = Array.isArray(next.reviewed) ? next.reviewed.slice() : [];
     next.objectiveAttempts = normalizeCount(next.objectiveAttempts);
     next.objectiveCorrect = normalizeCount(next.objectiveCorrect);
     next.retention24Seen = normalizeCount(next.retention24Seen);
     next.retention24Correct = normalizeCount(next.retention24Correct);
     next.retention7Seen = normalizeCount(next.retention7Seen);
     next.retention7Correct = normalizeCount(next.retention7Correct);
-    next.selfRatings = Object.assign({ again: 0, fuzzy: 0, known: 0 }, next.selfRatings || {});
-    next.questionTypes = next.questionTypes && typeof next.questionTypes === 'object' ? next.questionTypes : {};
+    next.selfRatings = Object.assign({ again: 0, fuzzy: 0, known: 0 }, safeCopyObject(next.selfRatings, {}));
+    next.questionTypes = safeCopyObject(next.questionTypes, {});
     return next;
   }
 
@@ -174,7 +193,7 @@
     const saved = raw && typeof raw === 'object' ? raw : {};
     const warnings = [];
     const savedVersion = Number(saved.version || (saved.meta && saved.meta.schema) || 1);
-    const profile = Object.assign({}, base.profile, saved.profile || {});
+    const profile = safeCopyObject(saved.profile, Object.assign({}, base.profile));
     const savedGoal = Math.round(Number(profile.dailyGoal));
     if (!Number.isFinite(savedGoal) || savedGoal < MIN_DAILY_GOAL || savedGoal > MAX_DAILY_GOAL) {
       profile.dailyGoal = base.profile.dailyGoal;
@@ -196,26 +215,27 @@
     const words = {};
     const savedWords = saved.words && typeof saved.words === 'object' ? saved.words : {};
     Object.keys(savedWords).forEach(function (id) {
+      if (!isSafeKey(id)) return;
       words[id] = normalizeRecord(savedWords[id], profile.activeBook);
     });
     const activity = {};
     const savedActivity = saved.activity && typeof saved.activity === 'object' ? saved.activity : {};
     Object.keys(savedActivity).forEach(function (key) {
+      if (!isSafeKey(key)) return;
       activity[key] = normalizeActivityDay(savedActivity[key]);
     });
-    const meta = Object.assign({}, base.meta, saved.meta || {});
+    const meta = safeCopyObject(saved.meta, Object.assign({}, base.meta));
     meta.schema = SCHEMA_VERSION;
     meta.revision = Math.max(0, Number(meta.revision) || 0);
     meta.writerId = meta.writerId || null;
     meta.integrity = meta.integrity || null;
-    const state = Object.assign({}, saved, {
-      version: SCHEMA_VERSION,
-      profile: profile,
-      words: words,
-      activity: activity,
-      bookSeeds: saved.bookSeeds && typeof saved.bookSeeds === 'object' ? saved.bookSeeds : {},
-      meta: meta
-    });
+    const state = safeCopyObject(saved, {});
+    state.version = SCHEMA_VERSION;
+    state.profile = profile;
+    state.words = words;
+    state.activity = activity;
+    state.bookSeeds = safeCopyObject(saved.bookSeeds, {});
+    state.meta = meta;
     return {
       state: state,
       migratedFrom: savedVersion,

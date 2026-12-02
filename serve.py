@@ -33,12 +33,19 @@ APP_VERSION = '3.1.0'
 _write_lock = threading.Lock()
 
 
+def _is_hidden_path(raw_path):
+    path = urlsplit(raw_path).path
+    return any(part.startswith('.') for part in path.split('/') if part)
+
+
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
         '.webmanifest': 'application/manifest+json; charset=utf-8',
         '.js': 'text/javascript; charset=utf-8',
         '.json': 'application/json; charset=utf-8',
+        '.css': 'text/css; charset=utf-8',
+        '.svg': 'image/svg+xml; charset=utf-8',
     }
 
     def __init__(self, *args, **kwargs):
@@ -48,6 +55,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
         self.send_header('Pragma', 'no-cache')
         self.send_header('Expires', '0')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'same-origin')
+        self.send_header('X-Frame-Options', 'SAMEORIGIN')
         super().end_headers()
 
     def log_message(self, fmt, *args):
@@ -117,16 +127,22 @@ class Handler(SimpleHTTPRequestHandler):
             if expected_revision is not None and expected_revision != current_revision:
                 current_raw = STATE_FILE.read_bytes() if STATE_FILE.exists() else b'{}'
                 return 'conflict', (current_revision, current_raw)
-            if STATE_FILE.exists():
-                try:
-                    os.replace(STATE_FILE, PREV_FILE)
-                except OSError:
-                    pass
             tmp = STATE_FILE.with_suffix('.tmp')
             with tmp.open('wb') as handle:
                 handle.write(raw)
                 handle.flush()
                 os.fsync(handle.fileno())
+            if STATE_FILE.exists():
+                try:
+                    prev_bytes = STATE_FILE.read_bytes()
+                    prev_tmp = PREV_FILE.with_suffix('.tmp')
+                    with prev_tmp.open('wb') as handle:
+                        handle.write(prev_bytes)
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                    os.replace(prev_tmp, PREV_FILE)
+                except OSError:
+                    pass
             os.replace(tmp, STATE_FILE)
 
             daily_created = self._write_snapshot(DAILY_DIR / f'{today}.json', raw)
@@ -143,7 +159,16 @@ class Handler(SimpleHTTPRequestHandler):
                     pass
         return 'ok', (daily_created, checkpoint_created)
 
+    def do_HEAD(self):
+        if _is_hidden_path(self.path):
+            self.send_error(404)
+            return
+        super().do_HEAD()
+
     def do_GET(self):
+        if _is_hidden_path(self.path):
+            self.send_error(404)
+            return
         path = self.path.split('?', 1)[0]
         if path == '/api/health':
             self._json(200, self._state_metadata())
@@ -225,7 +250,10 @@ class Handler(SimpleHTTPRequestHandler):
         write_result, details = self._write_state(raw, expected_revision)
         if write_result == 'conflict':
             current_revision, current_raw = details
-            current_state = json.loads(current_raw.decode('utf-8'))
+            try:
+                current_state = json.loads(current_raw.decode('utf-8'))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                current_state = {}
             self._json(409, {
                 'ok': False,
                 'error': 'revision conflict',

@@ -45,3 +45,25 @@ test('unsigned legacy states remain importable', () => {
   const integrity = sandbox.ShiciModules.StateIntegrity;
   assert.equal(integrity.verify({ version: 3, words: {} }).status, 'unsigned');
 });
+
+test('stableStringify matches JSON.stringify semantics for undefined values', () => {
+  const sandbox = createSandbox();
+  loadScript('js/storage/state-integrity.js', sandbox);
+  const integrity = sandbox.ShiciModules.StateIntegrity;
+  const obj = { b: undefined, a: 1, arr: [1, undefined, 'x'] };
+  assert.equal(integrity.stableStringify(obj), '{"a":1,"arr":[1,null,"x"]}');
+});
+
+test('zero-clone attach and verify match checksum(payload(state))', () => {
+  const sandbox = createSandbox();
+  loadScript('js/storage/state-integrity.js', sandbox);
+  const integrity = sandbox.ShiciModules.StateIntegrity;
+  const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/fixtures/state-v3.min.json'), 'utf8'));
+  fixture.meta.optional = undefined;
+  fixture.extra = [1, undefined, { z: 2, a: undefined }];
+  const expectedChecksum = integrity.checksum(integrity.payload(fixture));
+  const attached = integrity.attach(fixture);
+  assert.equal(attached, expectedChecksum);
+  assert.equal(integrity.verify(fixture).status, 'valid');
+  assert.equal(integrity.verify(fixture).actual, expectedChecksum);
+});

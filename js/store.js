@@ -419,7 +419,9 @@
         const remoteIsNewer = remoteUpdated > localUpdated && remoteSeen >= localSeen;
         if (remoteTrusted && (localSeen === 0 || remoteIsNewer)) {
           try {
+            result.data.meta = result.data.meta && typeof result.data.meta === 'object' ? result.data.meta : {};
             result.data.meta.remoteRevision = remoteRevision;
+            if (StateIntegrity) StateIntegrity.attach(result.data);
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(result.data));
             window.location.reload();
             return { mode: remoteMode, restored: true };
@@ -465,6 +467,7 @@
       const savingVersion = state.meta.updatedAt;
       const expectedRevision = Math.max(0, Number(state.meta.remoteRevision) || 0);
       state.meta.lastServerSavedAt = savingVersion;
+      if (StateIntegrity) StateIntegrity.attach(state);
       const response = await fetch('/api/state', {
         method: 'POST',
         headers: {
@@ -555,7 +558,9 @@
     if (!remoteEnabled || !remoteDirty || !isLocalServer()) return;
     const baseRevision = Math.max(0, Number(state.meta.remoteRevision) || 0);
     const endpoint = '/api/state?baseRevision=' + encodeURIComponent(String(baseRevision));
-    const body = new Blob([JSON.stringify(state)], { type: 'application/json' });
+    if (StateIntegrity) StateIntegrity.attach(state);
+    const serialized = JSON.stringify(state);
+    const body = new Blob([serialized], { type: 'application/json' });
     try {
       if (navigator.sendBeacon && navigator.sendBeacon(endpoint, body)) return;
     } catch (error) {
@@ -565,7 +570,7 @@
       fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state),
+        body: serialized,
         keepalive: true
       });
     } catch (error) {
@@ -586,7 +591,9 @@
       if (!countSeenWords(result.data)) return { ok: false, reason: 'empty' };
       const integrity = StateIntegrity ? StateIntegrity.verify(result.data) : { status: 'unsigned' };
       if (integrity.status === 'mismatch') return { ok: false, reason: 'integrity-mismatch' };
+      result.data.meta = result.data.meta && typeof result.data.meta === 'object' ? result.data.meta : {};
       result.data.meta.remoteRevision = Math.max(0, Number(result.data.meta && result.data.meta.revision) || 0);
+      if (StateIntegrity) StateIntegrity.attach(result.data);
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(result.data));
       window.location.reload();
       return { ok: true };
@@ -655,8 +662,12 @@
         : { status: 'unsigned' };
       if (integrity.status === 'mismatch') return;
       try {
+        conflictIncomingState.meta = conflictIncomingState.meta && typeof conflictIncomingState.meta === 'object'
+          ? conflictIncomingState.meta
+          : {};
         conflictIncomingState.meta.remoteRevision =
           Math.max(0, Number(conflictIncomingState.meta && conflictIncomingState.meta.revision) || 0);
+        if (StateIntegrity) StateIntegrity.attach(conflictIncomingState);
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(conflictIncomingState));
         externalConflict = false;
         window.location.reload();
@@ -673,9 +684,29 @@
     return JSON.stringify(state, null, 2);
   }
 
+  function prunePreImportBackups(keepCount) {
+    try {
+      const prefix = STORAGE_KEY + '.pre-import.';
+      const keys = [];
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const key = window.localStorage.key(i);
+        if (key && key.indexOf(prefix) === 0) keys.push(key);
+      }
+      if (keys.length <= keepCount) return;
+      keys.sort();
+      keys.slice(0, keys.length - keepCount).forEach(function (key) {
+        window.localStorage.removeItem(key);
+      });
+    } catch (error) {
+      // Pruning best-effort backups must not block importing new data.
+    }
+  }
+
   function importState(raw) {
+    if (typeof raw !== 'string') throw new Error('备份文件格式不正确');
+    if (raw.length > 20 * 1024 * 1024) throw new Error('备份文件过大');
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || !parsed.words || typeof parsed.words !== 'object') {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !parsed.words || typeof parsed.words !== 'object') {
       throw new Error('备份文件格式不正确');
     }
     if (!parsed.profile || typeof parsed.profile !== 'object') throw new Error('备份缺少用户设置');
@@ -692,9 +723,14 @@
       };
     }
     if (StateIntegrity) StateIntegrity.attach(migrated);
-    const previous = window.localStorage.getItem(STORAGE_KEY);
-    if (previous) {
-      window.localStorage.setItem(STORAGE_KEY + '.pre-import.' + Date.now(), previous);
+    try {
+      const previous = window.localStorage.getItem(STORAGE_KEY);
+      if (previous) {
+        prunePreImportBackups(1);
+        window.localStorage.setItem(STORAGE_KEY + '.pre-import.' + Date.now(), previous);
+      }
+    } catch (backupError) {
+      // Even if quota prevents storing a pre-import backup, proceed with restoring the imported state.
     }
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
     writeIndexedDb(migrated);
@@ -1205,11 +1241,12 @@
       }
     }
 
+    const activeSet = new Set(active);
     const today = todayKey();
     const yesterday = addDays(today, -1);
-    let cursor = active.indexOf(today) !== -1 ? today : (active.indexOf(yesterday) !== -1 ? yesterday : null);
+    let cursor = activeSet.has(today) ? today : (activeSet.has(yesterday) ? yesterday : null);
     let current = 0;
-    while (cursor && active.indexOf(cursor) !== -1) {
+    while (cursor && activeSet.has(cursor)) {
       current += 1;
       cursor = addDays(cursor, -1);
     }
@@ -1224,10 +1261,19 @@
     let attempts = 0;
     let correct = 0;
     let seconds = 0;
+    let dueCount = 0;
+    let favoriteCount = 0;
     let selfRatings = { again: 0, fuzzy: 0, known: 0 };
     let retention24 = { seen: 0, correct: 0 };
     let retention7 = { seen: 0, correct: 0 };
     const errorTypes = {};
+    const today = todayKey();
+    activeWords.forEach(function (word) {
+      const record = state.words[word.id];
+      if (!record) return;
+      if (record.favorite) favoriteCount += 1;
+      if (record.seen > 0 && record.due && record.due <= today) dueCount += 1;
+    });
     activeWordIds.forEach(function (id) {
       const record = state.words[id];
       if (record && record.seen) {
@@ -1261,8 +1307,8 @@
       weak: weak,
       newRemaining: Math.max(0, activeWordTotal - totalSeen),
       totalWords: activeWordTotal,
-      due: dueWords().length,
-      favorites: favorites().length,
+      due: dueCount,
+      favorites: favoriteCount,
       attempts: attempts,
       correct: correct,
       accuracy: attempts ? Math.round((correct / attempts) * 100) : 0,
@@ -1341,7 +1387,11 @@
       queue.push(item);
     });
     if (queue.length < count) {
-      shuffleCopy(studiedWords()).slice(0, count - queue.length).forEach(function (word) {
+      const usedIds = new Set(queue.map(function (item) { return item.id; }));
+      const backfill = studiedWords().filter(function (word) {
+        return !usedIds.has(word.id);
+      });
+      shuffleCopy(backfill).slice(0, count - queue.length).forEach(function (word) {
         queue.push({ id: word.id, kind: 'review' });
       });
     }
@@ -1513,11 +1563,13 @@
         : (type === 'context' ? 'usage_context' : 'meaning_confusion');
       record.errorTypes[errorType] = (Number(record.errorTypes[errorType]) || 0) + 1;
       if (opts.selectedText) {
+        const targetWord = wordMap.get(wordId);
+        const targetMeanings = targetWord && Array.isArray(targetWord.meanings) ? targetWord.meanings : [];
         record.confusions.push({
           at: now,
           type: type,
           selected: String(opts.selectedText).slice(0, 100),
-          correct: wordMap.get(wordId).meanings.slice(0, 2).join('；')
+          correct: targetMeanings.slice(0, 2).join('；')
         });
         record.confusions = record.confusions.slice(-12);
       }
@@ -1636,6 +1688,12 @@
         state.profile.voiceRate = clamp(requestedRate, 0.7, 1.15);
       }
     }
+    if (patch.targetRetention !== undefined) {
+      const requestedRetention = Number(patch.targetRetention);
+      if (Number.isFinite(requestedRetention)) {
+        state.profile.targetRetention = clamp(requestedRetention, 0.75, 0.95);
+      }
+    }
     save();
   }
 
@@ -1713,20 +1771,31 @@
 
   function getReviewForecast(days) {
     const count = days || 7;
-    const forecast = [];
+    const today = todayKey();
+    const keys = [];
+    const dueCounts = Object.create(null);
     for (let i = 1; i <= count; i += 1) {
-      const key = addDays(todayKey(), i);
-      const due = activeWords.filter(function (word) {
-        const record = state.words[word.id];
-        return record && record.seen > 0 && record.due === key;
-      }).length;
-      forecast.push({
-        key: key,
-        label: i === 1 ? '明天' : (keyToDate(key).getMonth() + 1) + '/' + keyToDate(key).getDate(),
-        due: due
+      const key = addDays(today, i);
+      keys.push({
+        index: i,
+        key: key
       });
+      dueCounts[key] = 0;
     }
-    return forecast;
+    for (let i = 0; i < activeWords.length; i += 1) {
+      const record = state.words[activeWords[i].id];
+      if (record && record.seen > 0 && record.due && Object.prototype.hasOwnProperty.call(dueCounts, record.due)) {
+        dueCounts[record.due] += 1;
+      }
+    }
+    return keys.map(function (entry) {
+      const parsed = keyToDate(entry.key);
+      return {
+        key: entry.key,
+        label: entry.index === 1 ? '明天' : (parsed.getMonth() + 1) + '/' + parsed.getDate(),
+        due: dueCounts[entry.key]
+      };
+    });
   }
 
   function getOverview() {
@@ -1736,8 +1805,8 @@
     const goal = state.profile.dailyGoal;
     const plan = buildDailyPlan();
     const remaining = Math.max(0, goal - studied.size);
-    const streak = calculateStreak(state.activity);
-    const reviewDueToday = dueWords().filter(function (word) {
+    const dueList = dueWords();
+    const reviewDueToday = dueList.filter(function (word) {
       return !studied.has(word.id);
     }).length;
     const newRemaining = Math.max(0, activeWordTotal - stats.totalSeen);
@@ -1771,15 +1840,17 @@
       newRemaining: newRemaining,
       estimatedMinutes: estimatedMinutes,
       dueTomorrow: forecast[0] ? forecast[0].due : 0,
-      streak: streak.current,
-      longestStreak: streak.longest,
+      streak: stats.currentStreak,
+      longestStreak: stats.longestStreak,
       targetRetention: state.profile.targetRetention || TARGET_RETENTION
     });
   }
 
   function progressPercent() {
-    const overview = getOverview();
-    return overview.goal ? Math.round((overview.todayUnique / overview.goal) * 100) : 0;
+    const today = ensureActivity();
+    const todayUnique = new Set(today.learned.concat(today.reviewed)).size;
+    const goal = state.profile.dailyGoal;
+    return goal ? Math.round((todayUnique / goal) * 100) : 0;
   }
 
   function getDailyGoalOptions() {

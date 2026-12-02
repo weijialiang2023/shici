@@ -22,11 +22,14 @@
   const ASSET_VERSION = (function () {
     const source = document.currentScript && document.currentScript.src;
     const match = source && source.match(/[?&]v=([^&]+)/);
-    return match ? decodeURIComponent(match[1]) : '43';
+    return match ? decodeURIComponent(match[1]) : '44';
   })();
   const bookCache = new Map();
   const bookScriptPromises = new Map();
   const bookFullPromises = new Map();
+  const searchHaystackCache = new WeakMap();
+  const suggestTextCache = new WeakMap();
+  let bookSwitchToken = 0;
   let bookIndexCache = null;
   let reportTracked = false;
   let printTracked = false;
@@ -64,6 +67,7 @@
     wordDrawerId: null,
     settingsOpen: false,
     pendingVoiceGender: null,
+    pendingVoiceRate: null,
     modal: null,
     lastFocus: null,
     modalFocus: null,
@@ -462,18 +466,7 @@
       if (status === 'due' && !(record && record.seen && record.due && record.due <= today)) return false;
 
       if (q) {
-        const haystack = [
-          word.word,
-          word.ipa,
-          word.pos,
-          word.meanings.join(' '),
-          word.translation,
-          word.example,
-          word.collocations.join(' '),
-          word.family,
-          word.tip || ''
-        ].join(' ').toLowerCase();
-        if (haystack.indexOf(q) === -1) return false;
+        if (wordSearchHaystack(word).indexOf(q) === -1) return false;
       }
       return true;
     });
@@ -481,6 +474,41 @@
     const page = Math.max(1, Number(app.library.page) || 1);
     const list = all.slice(0, page * LIBRARY_PAGE_SIZE);
     return { list: list, total: all.length, hasMore: list.length < all.length, counts: counts };
+  }
+
+  function wordSearchHaystack(word) {
+    let cached = searchHaystackCache.get(word);
+    if (cached === undefined) {
+      cached = [
+        word.word,
+        word.ipa,
+        word.pos,
+        Array.isArray(word.meanings) ? word.meanings.join(' ') : '',
+        word.translation,
+        word.example,
+        Array.isArray(word.collocations) ? word.collocations.join(' ') : '',
+        word.family,
+        word.tip || ''
+      ].join(' ').toLowerCase();
+      searchHaystackCache.set(word, cached);
+    }
+    return cached;
+  }
+
+  function wordSuggestEntry(word) {
+    let cached = suggestTextCache.get(word);
+    if (cached === undefined) {
+      cached = {
+        wordLower: String(word.word || '').toLowerCase(),
+        meaningLower: (
+          (Array.isArray(word.meanings) ? word.meanings.join(' ') : '') +
+          ' ' +
+          (word.translation || '')
+        ).toLowerCase()
+      };
+      suggestTextCache.set(word, cached);
+    }
+    return cached;
   }
 
   function buildLearnedWordReport() {
@@ -588,9 +616,11 @@
     const goalBox = document.getElementById('sidebarGoal');
     if (goalBox) {
       const percent = stats.goal ? Math.min(100, Math.round((stats.todayUnique / stats.goal) * 100)) : 0;
+      const remainingCount = Math.max(0, stats.goal - stats.todayUnique);
+      const estMin = stats.estimatedMinutes || Math.max(1, Math.ceil((remainingCount * 18) / 60));
       const note = stats.todayUnique >= stats.goal
         ? '今日目标完成，去休息一下吧。'
-        : '还差 ' + Math.max(0, stats.goal - stats.todayUnique) + ' 个词 · 约 ' + Math.max(1, Math.round((stats.goal - stats.todayUnique) * 0.35)) + ' 分钟';
+        : '还差 ' + remainingCount + ' 个词 · 约 ' + estMin + ' 分钟';
       goalBox.innerHTML = '<div class="sidebar-goal__head"><span>今日目标</span><strong>' + stats.todayUnique + ' / ' + stats.goal + '</strong></div>' +
         '<div class="sidebar-goal__numbers"><strong>' + stats.todayUnique + '</strong><span>/ ' + stats.goal + ' 词</span></div>' +
         '<div class="sidebar-goal__track"><span style="width:' + percent + '%"></span></div>' +
@@ -737,8 +767,13 @@
     document.body.classList.toggle('is-session', Boolean(app.session));
     document.body.classList.toggle('is-locked', lockScroll);
     const shouldInert = Boolean(app.session || app.wordDrawerId || app.settingsOpen || app.modal);
-    if (shouldInert) appShell.setAttribute('inert', '');
-    else appShell.removeAttribute('inert');
+    if (shouldInert) {
+      appShell.setAttribute('inert', '');
+      appShell.setAttribute('aria-hidden', 'true');
+    } else {
+      appShell.removeAttribute('inert');
+      appShell.removeAttribute('aria-hidden');
+    }
   }
 
   function rememberFocus() {
@@ -824,6 +859,8 @@
     app.session = null;
     app.wordDrawerId = null;
     app.settingsOpen = false;
+    app.pendingVoiceGender = null;
+    app.pendingVoiceRate = null;
     app.modal = null;
     modalRoot.innerHTML = '';
     syncBodyState();
@@ -852,6 +889,8 @@
     if (!app.wordDrawerId && !app.settingsOpen) return;
     app.wordDrawerId = null;
     app.settingsOpen = false;
+    app.pendingVoiceGender = null;
+    app.pendingVoiceRate = null;
     overlayRoot.innerHTML = '';
     syncBodyState();
     renderPage();
@@ -907,6 +946,7 @@
   // ---------------------------------------------------------------------
 
   function hideSearchSuggest() {
+    window.clearTimeout(app.searchTimer);
     const suggest = document.getElementById('searchSuggest');
     if (suggest) {
       suggest.hidden = true;
@@ -922,9 +962,25 @@
       hideSearchSuggest();
       return;
     }
-    const matches = Store.words.filter(function (word) {
-      return (word.word + ' ' + word.meanings.join(' ') + ' ' + word.translation).toLowerCase().indexOf(q) !== -1;
-    }).slice(0, 6);
+    const ranked = [];
+    const words = Store.words;
+    for (let i = 0; i < words.length; i += 1) {
+      const word = words[i];
+      const entry = wordSuggestEntry(word);
+      let score = -1;
+      if (entry.wordLower === q) score = 0;
+      else if (entry.wordLower.indexOf(q) === 0) score = 1;
+      else if (entry.wordLower.indexOf(q) !== -1) score = 2;
+      else if (entry.meaningLower.indexOf(q) !== -1) score = 3;
+      if (score !== -1) ranked.push({ word: word, score: score });
+    }
+    ranked.sort(function (a, b) {
+      if (a.score !== b.score) return a.score - b.score;
+      const lenDiff = a.word.word.length - b.word.word.length;
+      if (lenDiff !== 0) return lenDiff;
+      return a.word.word.localeCompare(b.word.word);
+    });
+    const matches = ranked.slice(0, 6).map(function (item) { return item.word; });
     suggest.innerHTML = UI.searchSuggestions(q, matches);
     suggest.hidden = false;
   }
@@ -1176,7 +1232,6 @@
 
     const now = Date.now();
     const seconds = clampSeconds((now - app.session.lastAnswerAt) / 1000);
-    const beforeOverview = Store.getOverview();
     const result = Store.answerWord(item.id, rating, seconds);
     if (!result) return;
 
@@ -1215,11 +1270,6 @@
       autoSpeakCurrentCard(app.session);
       window.setTimeout(focusSessionContent, 0);
     }
-
-    // 让底层页面在退出后拿到最新数据，但会话进行中不重绘它。
-    if (beforeOverview.todayUnique !== Store.getOverview().todayUnique) {
-      // no-op: chrome is refreshed above; page renders on exit
-    }
   }
 
   function clampSeconds(value) {
@@ -1233,6 +1283,44 @@
     return meanings.join('；');
   }
 
+  function sampleQuizDistractors(word, type, correctText, unique, bookPool) {
+    const labels = new Set([correctText]);
+    const optionTexts = [correctText];
+    const tryAdd = function (candidate, requireSamePos) {
+      if (!candidate || candidate.id === word.id) return false;
+      if (requireSamePos && word.pos && candidate.pos !== word.pos) return false;
+      const label = type === 'meaning' ? meaningText(candidate) : candidate.word;
+      if (!label || labels.has(label)) return false;
+      labels.add(label);
+      optionTexts.push(label);
+      return true;
+    };
+    const localPool = shuffle(unique);
+    for (let i = 0; i < localPool.length && optionTexts.length < 4; i += 1) {
+      tryAdd(localPool[i], true);
+    }
+    const poolSize = bookPool.length;
+    if (poolSize > 0) {
+      const samePosAttempts = Math.min(48, poolSize * 2);
+      for (let i = 0; i < samePosAttempts && optionTexts.length < 4; i += 1) {
+        tryAdd(bookPool[Math.floor(Math.random() * poolSize)], true);
+      }
+      for (let i = 0; i < localPool.length && optionTexts.length < 4; i += 1) {
+        tryAdd(localPool[i], false);
+      }
+      const anyPosAttempts = Math.min(64, poolSize * 2);
+      for (let i = 0; i < anyPosAttempts && optionTexts.length < 4; i += 1) {
+        tryAdd(bookPool[Math.floor(Math.random() * poolSize)], false);
+      }
+      if (optionTexts.length < 4) {
+        for (let i = 0; i < poolSize && optionTexts.length < 4; i += 1) {
+          tryAdd(bookPool[i], false);
+        }
+      }
+    }
+    return optionTexts;
+  }
+
   function buildMeaningQuizQuestions(words) {
     const unique = [];
     const seen = new Set();
@@ -1241,26 +1329,17 @@
       seen.add(word.id);
       unique.push(word);
     });
-    const bookPool = Store.words.slice();
+    const bookPool = Store.words;
     const questions = unique.map(function (word, index) {
-      const hasContext = Boolean(word.example && word.example.toLowerCase().indexOf(String(word.word).toLowerCase()) !== -1);
+      const blanked = word.example ? UI.helpers.blankExample(word.example, word.word) : '';
+      const hasContext = Boolean(blanked && blanked.indexOf('class="blank"') !== -1);
       let type = 'meaning';
       if (word.lang !== 'zh') {
         if (hasContext && index % 4 === 1) type = 'context';
         else if (index % 4 === 3) type = 'reverse';
       }
       const correctText = type === 'meaning' ? meaningText(word) : word.word;
-      const labels = new Set([correctText]);
-      const candidates = shuffle(unique.concat(shuffle(bookPool)));
-      const optionTexts = [correctText];
-      for (let i = 0; i < candidates.length && optionTexts.length < 4; i += 1) {
-        const candidate = candidates[i];
-        if (candidate.id === word.id) continue;
-        const label = type === 'meaning' ? meaningText(candidate) : candidate.word;
-        if (!label || labels.has(label)) continue;
-        labels.add(label);
-        optionTexts.push(label);
-      }
+      const optionTexts = sampleQuizDistractors(word, type, correctText, unique, bookPool);
       const options = shuffle(optionTexts).map(function (text) {
         return { text: text, correct: text === correctText };
       });
@@ -1271,7 +1350,7 @@
           ? '选出正确的中文意思'
           : (type === 'context' ? '根据语境，选出应该填入的词' : '根据中文意思，选出对应词条'),
         wordText: type === 'reverse' ? meaningText(word) : word.word,
-        context: type === 'context' ? UI.helpers.blankExample(word.example, word.word) : '',
+        context: type === 'context' ? blanked : '',
         options: options,
         correctIndex: options.findIndex(function (option) { return option.correct; }),
         correctText: correctText,
@@ -1504,7 +1583,6 @@
     overlayRoot.innerHTML = '';
     syncBodyState();
     renderPage();
-    renderChrome();
     restoreFocus();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
@@ -1685,7 +1763,6 @@
       syncBodyState();
     }
     renderPage();
-    renderChrome();
   }
 
   function saveSettings() {
@@ -1710,6 +1787,7 @@
     }
     Store.updateProfile(patch);
     app.pendingVoiceGender = null;
+    app.pendingVoiceRate = null;
     app.settingsOpen = false;
     overlayRoot.innerHTML = '';
     syncBodyState();
@@ -1816,8 +1894,26 @@
     'microsoft david', 'microsoft mark', 'microsoft ryan'
   ];
 
+  let cachedSpeechVoices = [];
+
+  function refreshSpeechVoices() {
+    if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') return [];
+    cachedSpeechVoices = window.speechSynthesis.getVoices() || [];
+    return cachedSpeechVoices;
+  }
+
+  if ('speechSynthesis' in window) {
+    refreshSpeechVoices();
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices);
+    } else {
+      window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
+    }
+  }
+
   function englishVoices() {
-    return window.speechSynthesis.getVoices().filter(function (voice) {
+    const voices = refreshSpeechVoices();
+    return voices.filter(function (voice) {
       return /^en-US$/i.test(String(voice.lang || '').replace('_', '-'));
     });
   }
@@ -1837,11 +1933,15 @@
 
   function speechProfile() {
     const profile = Store.getProfile();
+    const pendingRate = Number(app.pendingVoiceRate);
+    const rate = Number.isFinite(pendingRate) && app.pendingVoiceRate !== null
+      ? pendingRate
+      : (Number(profile.voiceRate) || 0.9);
     return {
       gender: app.pendingVoiceGender === 'male' || app.pendingVoiceGender === 'female'
         ? app.pendingVoiceGender
         : (profile.voiceGender === 'male' ? 'male' : 'female'),
-      rate: Math.max(0.7, Math.min(1.15, Number(profile.voiceRate) || 0.9))
+      rate: Math.max(0.7, Math.min(1.15, rate))
     };
   }
 
@@ -1853,13 +1953,14 @@
     }
     try {
       window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
       const isChinese = /[\u3400-\u9fff]/.test(word);
       const profile = speechProfile();
       const utterance = new SpeechSynthesisUtterance(word);
       utterance.lang = isChinese ? 'zh-CN' : 'en-US';
       utterance.rate = isChinese ? 0.72 : profile.rate;
       utterance.pitch = isChinese ? 1 : (profile.gender === 'male' ? 0.86 : 1.06);
-      const voices = window.speechSynthesis.getVoices();
+      const voices = refreshSpeechVoices();
       const preferred = isChinese
         ? (voices.find(function (voice) { return /^zh-CN/i.test(voice.lang); }) ||
           voices.find(function (voice) { return /^zh/i.test(voice.lang); }))
@@ -1867,12 +1968,21 @@
       if (preferred) utterance.voice = preferred;
       if (button) {
         button.classList.add('is-speaking');
-        const stop = function () { button.classList.remove('is-speaking'); };
+        let safetyTimer = null;
+        const stop = function () {
+          button.classList.remove('is-speaking');
+          if (safetyTimer) {
+            window.clearTimeout(safetyTimer);
+            safetyTimer = null;
+          }
+        };
+        safetyTimer = window.setTimeout(stop, 10000);
         utterance.onend = stop;
         utterance.onerror = stop;
       }
       window.speechSynthesis.speak(utterance);
     } catch (error) {
+      if (button) button.classList.remove('is-speaking');
       toast('发音暂时没有播放出来，请再试一次。', 'volume');
     }
   }
@@ -2272,7 +2382,15 @@
   document.addEventListener('input', function (event) {
     const target = event.target;
     if (target.id === 'globalSearchInput') {
-      showSearchSuggest(target.value);
+      const value = target.value;
+      window.clearTimeout(app.searchTimer);
+      if (!value.trim()) {
+        hideSearchSuggest();
+        return;
+      }
+      app.searchTimer = window.setTimeout(function () {
+        showSearchSuggest(value);
+      }, 120);
       return;
     }
     if (target.id === 'librarySearch') {
@@ -2375,9 +2493,22 @@
     if (app.session.phase === 'quiz') {
       const quiz = app.session.quiz;
       if (!quiz) return;
+      const lower = event.key.toLowerCase();
+      const noMod = !event.metaKey && !event.ctrlKey && !event.altKey;
+      const letterIndex = ['a', 'b', 'c', 'd'].indexOf(lower);
       if (!quiz.answered && ['1', '2', '3', '4'].indexOf(event.key) !== -1) {
         event.preventDefault();
         answerQuizOption(Number(event.key) - 1);
+      } else if (!quiz.answered && noMod && letterIndex !== -1) {
+        event.preventDefault();
+        answerQuizOption(letterIndex);
+      } else if (noMod && lower === 's') {
+        const currentQuestion = quiz.questions && quiz.questions[quiz.index];
+        if (currentQuestion && currentQuestion.type === 'meaning') {
+          event.preventDefault();
+          const currentWord = Store.getWord(currentQuestion.id);
+          if (currentWord) speakWord(currentWord.word, null);
+        }
       } else if (quiz.answered && event.key === 'Enter') {
         event.preventDefault();
         nextQuizQuestion();
@@ -2436,8 +2567,10 @@
 
   document.addEventListener('input', function (event) {
     if (event.target && event.target.id === 'settingsVoiceRate') {
+      const rate = Number(event.target.value);
+      app.pendingVoiceRate = rate;
       const output = document.getElementById('settingsVoiceRateValue');
-      if (output) output.textContent = Number(event.target.value).toFixed(2) + '×';
+      if (output) output.textContent = rate.toFixed(2) + '×';
     }
   });
 
@@ -2596,10 +2729,20 @@
   async function loadFullSplitBook(bookId, manifest) {
     if (bookFullPromises.has(bookId)) return bookFullPromises.get(bookId);
     const promise = (async function () {
-      const chunks = [];
-      for (const chunkMeta of manifest.chunks) {
-        chunks.push(await fetchBookChunk(bookId, chunkMeta, 'low'));
+      const chunkMetas = manifest.chunks;
+      const chunks = new Array(chunkMetas.length);
+      let cursor = 0;
+      const concurrency = Math.min(3, chunkMetas.length);
+      async function worker() {
+        while (cursor < chunkMetas.length) {
+          const index = cursor;
+          cursor += 1;
+          chunks[index] = await fetchBookChunk(bookId, chunkMetas[index], 'low');
+        }
       }
+      const workers = [];
+      for (let i = 0; i < concurrency; i += 1) workers.push(worker());
+      await Promise.all(workers);
       const payload = compactBookPayload(bookId, manifest, chunks, false);
       if (payload.words.length !== manifest.wordCount ||
           payload.wordIds.length !== manifest.wordCount) {
@@ -2673,6 +2816,8 @@
       navigate('study');
       return;
     }
+    bookSwitchToken += 1;
+    const token = bookSwitchToken;
     app.bookLoadingId = bookId;
     setBootState('正在打开「' + meta.title + '」', '把 ' + meta.count + ' 个词放进书架，马上就好。', false);
     try {
@@ -2680,17 +2825,22 @@
         fetchBookPayload(bookId),
         fetchBookIndex().catch(function () { return null; })
       ]);
+      if (token !== bookSwitchToken) return;
       if (results[1]) Store.setBookIndex(results[1]);
       let payload = results[0];
       const cachedPayload = bookCache.get(bookId);
       if (cachedPayload && !cachedPayload.partial) payload = cachedPayload;
       Store.activateBook(bookId, payload);
       app.library = { query: '', status: 'all', unit: 'all', page: 1 };
+      const searchInput = document.getElementById('globalSearchInput');
+      if (searchInput) searchInput.value = '';
+      hideSearchSuggest();
       app.bookLoadingId = null;
       hideBootScreen();
       navigate('home');
       toast('已切换到「' + meta.title + '」。今天从这本开始。', 'book');
     } catch (error) {
+      if (token !== bookSwitchToken) return;
       app.bookLoadingId = null;
       setBootState('词书没有打开', '请确认 data/books 文件夹与页面在一起，或刷新后重试。', true);
     }

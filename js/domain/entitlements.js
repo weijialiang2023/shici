@@ -56,15 +56,25 @@
   async function verifyLicense(raw) {
     const token = String(raw || '').trim();
     const parts = token.split('.');
-    if (parts.length !== 2) throw new Error('授权码格式不正确');
-    const payloadBytes = decodeBase64Url(parts[0]);
-    const signature = decodeBase64Url(parts[1]);
-    const payload = decodePayload(payloadBytes);
-    if (payload.v !== 1 || payload.product !== PRODUCT) {
+    if (parts.length !== 2 || !parts[0] || !parts[1]) throw new Error('授权码格式不正确');
+    let payloadBytes;
+    let signature;
+    let payload;
+    try {
+      payloadBytes = decodeBase64Url(parts[0]);
+      signature = decodeBase64Url(parts[1]);
+      payload = decodePayload(payloadBytes);
+    } catch (error) {
+      throw new Error('授权码格式不正确');
+    }
+    if (!payload || typeof payload !== 'object' || payload.v !== 1 || payload.product !== PRODUCT) {
       throw new Error('授权码不属于记忆墙打印包');
     }
-    if (payload.expiresAt && Date.parse(payload.expiresAt) <= Date.now()) {
-      throw new Error('授权码已过期');
+    if (payload.expiresAt !== undefined && payload.expiresAt !== null && payload.expiresAt !== '') {
+      const expiresMs = Date.parse(payload.expiresAt);
+      if (!Number.isFinite(expiresMs) || expiresMs <= Date.now()) {
+        throw new Error('授权码已过期');
+      }
     }
     if (!global.crypto || !global.crypto.subtle) throw new Error('当前浏览器不支持授权校验');
     const key = await global.crypto.subtle.importKey(
@@ -162,4 +172,4 @@
     clearLicense: clearLicense,
     isLocalTestHost: isLocalTestHost
   };
-})(window);
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'shici-v43';
+const CACHE_VERSION = 'shici-v44';
 const CACHE_NUMBER = Number((CACHE_VERSION.match(/^shici-v(\d+)$/) || [])[1] || 0);
 const RETAINED_CACHE_NUMBER = Math.max(0, CACHE_NUMBER - 1);
 const APP_SHELL = [
@@ -6,17 +6,17 @@ const APP_SHELL = [
   './index.html',
   './offline.html',
   './manifest.webmanifest',
-  './css/styles.css?v=43',
-  './js/product-analytics.js?v=43',
-  './js/premium-config.js?v=43',
-  './js/domain/state-schema.js?v=43',
-  './js/domain/srs-engine.js?v=43',
-  './js/storage/state-integrity.js?v=43',
-  './js/domain/entitlements.js?v=43',
-  './js/data.js?v=43',
-  './js/store.js?v=43',
-  './js/ui.js?v=43',
-  './js/app.js?v=43',
+  './css/styles.css?v=44',
+  './js/product-analytics.js?v=44',
+  './js/premium-config.js?v=44',
+  './js/domain/state-schema.js?v=44',
+  './js/domain/srs-engine.js?v=44',
+  './js/storage/state-integrity.js?v=44',
+  './js/domain/entitlements.js?v=44',
+  './js/data.js?v=44',
+  './js/store.js?v=44',
+  './js/ui.js?v=44',
+  './js/app.js?v=44',
   './data/books/index.js?v=27',
   './assets/favicon.svg',
   './assets/apple-touch-icon.png',
@@ -82,14 +82,19 @@ self.addEventListener('fetch', function (event) {
   }
 
   event.respondWith(
-    caches.match(request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(request).then(function (response) {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then(function (cache) { cache.put(request, copy); });
-        }
-        return response;
+    caches.open(CACHE_VERSION).then(function (cache) {
+      return cache.match(request).then(function (cached) {
+        if (cached) return cached;
+        return fetch(request).then(function (response) {
+          if (response && response.ok) {
+            cache.put(request, response.clone());
+          }
+          return response;
+        }).catch(function () {
+          return caches.match(request).then(function (fallback) {
+            return fallback || new Response('', { status: 503, statusText: 'Offline' });
+          });
+        });
       });
     })
   );

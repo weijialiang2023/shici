@@ -2,16 +2,45 @@
 (function (global) {
   'use strict';
 
-  function stableStringify(value) {
-    if (value === null || typeof value !== 'object') return JSON.stringify(value);
-    if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
-    return '{' + Object.keys(value).sort().map(function (key) {
-      return JSON.stringify(key) + ':' + stableStringify(value[key]);
-    }).join(',') + '}';
+  function isOmittedInObject(value) {
+    return value === undefined || typeof value === 'function' || typeof value === 'symbol';
   }
 
-  function checksum(value) {
-    const text = typeof value === 'string' ? value : stableStringify(value);
+  function serializeNode(value, omitIntegrityKey) {
+    if (value === null || typeof value !== 'object') {
+      const json = JSON.stringify(value);
+      return json === undefined ? 'null' : json;
+    }
+    if (typeof value.toJSON === 'function') {
+      return serializeNode(value.toJSON(), omitIntegrityKey);
+    }
+    if (Array.isArray(value)) {
+      const items = new Array(value.length);
+      for (let i = 0; i < value.length; i += 1) {
+        const item = value[i];
+        items[i] = isOmittedInObject(item) ? 'null' : serializeNode(item, false);
+      }
+      return '[' + items.join(',') + ']';
+    }
+    const keys = Object.keys(value).sort();
+    const parts = [];
+    for (let i = 0; i < keys.length; i += 1) {
+      const key = keys[i];
+      if (omitIntegrityKey && key === 'integrity') continue;
+      const prop = value[key];
+      if (isOmittedInObject(prop)) continue;
+      const childOmit = omitIntegrityKey === 'root' && key === 'meta';
+      parts.push(JSON.stringify(key) + ':' + serializeNode(prop, childOmit));
+    }
+    return '{' + parts.join(',') + '}';
+  }
+
+  function stableStringify(value, omitMetaIntegrity) {
+    return serializeNode(value, omitMetaIntegrity ? 'root' : false);
+  }
+
+  function checksum(value, omitMetaIntegrity) {
+    const text = typeof value === 'string' ? value : stableStringify(value, omitMetaIntegrity);
     let hash = 2166136261;
     for (let index = 0; index < text.length; index += 1) {
       hash ^= text.charCodeAt(index);
@@ -29,7 +58,7 @@
   function attach(state) {
     if (!state || typeof state !== 'object') return '';
     state.meta = state.meta && typeof state.meta === 'object' ? state.meta : {};
-    state.meta.integrity = checksum(payload(state));
+    state.meta.integrity = checksum(state, true);
     return state.meta.integrity;
   }
 
@@ -37,7 +66,7 @@
     if (!state || typeof state !== 'object' || !state.meta || !state.meta.integrity) {
       return { status: 'unsigned', expected: null, actual: null };
     }
-    const actual = checksum(payload(state));
+    const actual = checksum(state, true);
     return {
       status: actual === state.meta.integrity ? 'valid' : 'mismatch',
       expected: state.meta.integrity,
