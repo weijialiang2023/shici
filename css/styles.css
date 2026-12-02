@@ -13588,7 +13588,7 @@ html[data-theme="dark"] {
 .study-mode__copy span {
   color: var(--st-muted);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0;
 }
 
@@ -13755,7 +13755,7 @@ html[data-theme="dark"] {
   color: var(--st-ink-soft);
   background: var(--st-raised);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* aside panels */
@@ -14092,4 +14092,38 @@ html[data-theme="dark"] {
   display: block;
   font-size: clamp(18px, 2vw, 22px);
   overflow-wrap: anywhere;
+}
+
+/* ---- v44 final contrast & drawer polish ---- */
+[data-theme="dark"] .theme-option.is-active {
+  border-color: var(--st-accent);
+  color: var(--st-ink);
+  background: #2a3a45;
+}
+
+[data-theme="dark"] .theme-option.is-active strong {
+  color: var(--st-ink);
+}
+
+[data-theme="dark"] .theme-option.is-active small {
+  color: var(--st-ink-soft);
+}
+
+.drawer__body {
+  padding-bottom: 32px;
+}
+
+.word-detail__title-row h2 {
+  overflow-wrap: break-word;
+}
+
+[data-theme="dark"] .pos-badge {
+  border-color: var(--st-line);
+  color: var(--st-ink-soft);
+  background: var(--st-raised);
+  font-style: normal;
+}
+
+.drawer .extended-meanings {
+  margin-bottom: 14px;
 }
