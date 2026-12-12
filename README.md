@@ -1,5 +1,10 @@
 # 拾词 · 高中英语与文言实词 (v2.0)
 
+> **上线与开启云登录极速清单**：
+> 1. **Supabase 建表**：在 Supabase Dashboard → **SQL Editor** 中粘贴并运行 [supabase/schema.sql](supabase/schema.sql)（已支持幂等重复执行），确认 **Authentication → Providers → Email** 已启用。
+> 2. **配置 GitHub Secrets**：在仓库 **Settings → Secrets and variables → Actions → Secrets** 中新增 `VITE_SUPABASE_URL` 与 `VITE_SUPABASE_ANON_KEY`（留空则自动降级为纯本地模式）。
+> 3. **一键上线**：在本地执行 `git push origin main`，GitHub Actions 将自动完成测试、构建 `/shici/` 产物并部署到 GitHub Pages。
+
 聚焦**高中英语**与**高中文言实词**的双科背词应用，采用 **Local-First（本地优先）+ Supabase 云同步**架构，支持 **Web / PWA / Tauri v2 桌面端**跨端运行。
 
 ## 核心特性
