@@ -1,0 +1,149 @@
+import { db, getSettings, saveSettings, type ShiciDatabase } from '../db/database';
+import type { StudyLog, UserSettings, VocabBookEntry, WordProgress } from '../types/vocab';
+
+export interface ShiciBackupV2 {
+  schemaVersion: 2;
+  exportedAt: string;
+  settings: UserSettings;
+  wordProgress: WordProgress[];
+  vocabBook: VocabBookEntry[];
+  studyLogs: StudyLog[];
+}
+
+export async function exportBackupJson(database: ShiciDatabase = db): Promise<string> {
+  const [settings, wordProgress, vocabBook, studyLogs] = await Promise.all([
+    getSettings(database),
+    database.wordProgress.toArray(),
+    database.vocabBook.toArray(),
+    database.studyLogs.toArray()
+  ]);
+
+  const payload: ShiciBackupV2 = {
+    schemaVersion: 2,
+    exportedAt: new Date().toISOString(),
+    settings,
+    wordProgress,
+    vocabBook,
+    studyLogs
+  };
+
+  return JSON.stringify(payload, null, 2);
+}
+
+export async function importBackupJson(
+  raw: string,
+  database: ShiciDatabase = db
+): Promise<{ importedProgress: number; importedVocab: number; importedLogs: number }> {
+  if (typeof raw !== 'string' || raw.length > 25 * 1024 * 1024) {
+    throw new Error('备份文件过大或格式无效');
+  }
+  const parsed = JSON.parse(raw) as Partial<ShiciBackupV2> & {
+    words?: Record<string, {
+      seen?: number;
+      stage?: number;
+      due?: string;
+      lastReviewed?: string;
+      favorite?: boolean;
+      weak?: boolean;
+      lapseCount?: number;
+      stabilityDays?: number;
+      books?: string[];
+    }>;
+  };
+
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error('备份文件格式不正确');
+  }
+
+  // Support v2 backup format
+  if (parsed.schemaVersion === 2 && Array.isArray(parsed.wordProgress)) {
+    const progress = parsed.wordProgress
+      .filter((r) => r && typeof r.wordId === 'string')
+      .map((r) => ({ ...r, dirty: 1 as const }));
+    const vocab = Array.isArray(parsed.vocabBook)
+      ? parsed.vocabBook
+          .filter((r) => r && typeof r.wordId === 'string')
+          .map((r) => ({ ...r, dirty: 1 as const }))
+      : [];
+    const logs = Array.isArray(parsed.studyLogs)
+      ? parsed.studyLogs
+          .filter((r) => r && typeof r.dateKey === 'string')
+          .map((r) => ({ ...r, dirty: 1 as const }))
+      : [];
+
+    await database.transaction(
+      'rw',
+      [database.wordProgress, database.vocabBook, database.studyLogs, database.appMeta],
+      async () => {
+        if (progress.length) await database.wordProgress.bulkPut(progress);
+        if (vocab.length) await database.vocabBook.bulkPut(vocab);
+        if (logs.length) await database.studyLogs.bulkPut(logs);
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          await saveSettings(parsed.settings, database);
+        }
+      }
+    );
+
+    return {
+      importedProgress: progress.length,
+      importedVocab: vocab.length,
+      importedLogs: logs.length
+    };
+  }
+
+  // Support legacy v1 JSON export (`shici.state.v1` format)
+  if (parsed.words && typeof parsed.words === 'object') {
+    const nowIso = new Date().toISOString();
+    const progress: WordProgress[] = [];
+    const vocab: VocabBookEntry[] = [];
+
+    for (const [wordId, rec] of Object.entries(parsed.words)) {
+      if (!rec || typeof rec !== 'object') continue;
+      const bookId = Array.isArray(rec.books) && rec.books[0]
+        ? rec.books[0]
+        : (wordId.startsWith('wy_') ? 'wenyan' : 'gaokao');
+
+      if ((rec.seen ?? 0) > 0) {
+        const stage = Number(rec.stage) || 0;
+        progress.push({
+          wordId,
+          bookId,
+          state: stage >= 5 ? 'mastered' : (stage >= 1 ? 'review' : 'learning'),
+          reps: Math.max(1, stage),
+          lapses: Number(rec.lapseCount) || 0,
+          easeFactor: 2.5,
+          intervalDays: Math.max(1, Number(rec.stabilityDays) || 1),
+          dueAt: rec.due && /^\d{4}-\d{2}-\d{2}$/.test(rec.due) ? `${rec.due}T04:00:00.000Z` : nowIso,
+          lastReviewedAt: rec.lastReviewed ? `${rec.lastReviewed}T04:00:00.000Z` : nowIso,
+          updatedAt: nowIso,
+          dirty: 1
+        });
+      }
+      if (rec.favorite || rec.weak) {
+        vocab.push({
+          wordId,
+          bookId,
+          isFavorite: Boolean(rec.favorite),
+          isMistake: Boolean(rec.weak),
+          mistakeCount: Number(rec.lapseCount) || (rec.weak ? 1 : 0),
+          note: '',
+          updatedAt: nowIso,
+          dirty: 1
+        });
+      }
+    }
+
+    await database.transaction('rw', [database.wordProgress, database.vocabBook], async () => {
+      if (progress.length) await database.wordProgress.bulkPut(progress);
+      if (vocab.length) await database.vocabBook.bulkPut(vocab);
+    });
+
+    return {
+      importedProgress: progress.length,
+      importedVocab: vocab.length,
+      importedLogs: 0
+    };
+  }
+
+  throw new Error('无法识别的备份格式，请确认文件来自拾词导出');
+}

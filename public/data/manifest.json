@@ -1,0 +1,588 @@
+{
+  "version": "2.0.0",
+  "generatedAt": "2026-12-12T15:58:38.178Z",
+  "totalWords": 10799,
+  "books": [
+    {
+      "id": "gaokao",
+      "title": "高中英语 3500",
+      "shortTitle": "高中 3500",
+      "subject": "english",
+      "tier": "core",
+      "category": "高中英语",
+      "coverMark": "英",
+      "description": "覆盖高考英语课标核心词汇，含音标、高频释义、真题风格例句与常考搭配。",
+      "wordCount": 3663,
+      "searchIndex": "data/search/gaokao.json",
+      "units": [
+        {
+          "id": 1,
+          "title": "A – B",
+          "subtitle": "abandon · ability · able",
+          "count": 539,
+          "shard": "data/shards/gaokao/unit-1.json"
+        },
+        {
+          "id": 2,
+          "title": "C – D",
+          "subtitle": "cab · cabbage · cafeteria",
+          "count": 545,
+          "shard": "data/shards/gaokao/unit-2.json"
+        },
+        {
+          "id": 3,
+          "title": "E – G",
+          "subtitle": "each · eager · eagle",
+          "count": 428,
+          "shard": "data/shards/gaokao/unit-3.json"
+        },
+        {
+          "id": 4,
+          "title": "H – L",
+          "subtitle": "ha · habit · hair",
+          "count": 390,
+          "shard": "data/shards/gaokao/unit-4.json"
+        },
+        {
+          "id": 5,
+          "title": "M – O",
+          "subtitle": "machine · mad · madam",
+          "count": 333,
+          "shard": "data/shards/gaokao/unit-5.json"
+        },
+        {
+          "id": 6,
+          "title": "P – R",
+          "subtitle": "pace · pacific · pack",
+          "count": 472,
+          "shard": "data/shards/gaokao/unit-6.json"
+        },
+        {
+          "id": 7,
+          "title": "S – T",
+          "subtitle": "sacred · sacrifice · sad",
+          "count": 672,
+          "shard": "data/shards/gaokao/unit-7.json"
+        },
+        {
+          "id": 8,
+          "title": "U – Z",
+          "subtitle": "ugly · uk · umbrella",
+          "count": 284,
+          "shard": "data/shards/gaokao/unit-8.json"
+        }
+      ]
+    },
+    {
+      "id": "curated",
+      "title": "文言实词精讲 120",
+      "shortTitle": "文言精讲 120",
+      "subject": "wenyan",
+      "tier": "core",
+      "category": "高中文言",
+      "coverMark": "精",
+      "description": "高中语文核心 120 个文言实词，按六个主题精讲，与 1200 字词总书共享学习进度。",
+      "wordCount": 120,
+      "searchIndex": "data/search/curated.json",
+      "units": [
+        {
+          "id": 1,
+          "title": "核心 01",
+          "subtitle": "人物与品行",
+          "count": 20,
+          "shard": "data/shards/curated/unit-1.json"
+        },
+        {
+          "id": 2,
+          "title": "核心 02",
+          "subtitle": "言语与心智",
+          "count": 20,
+          "shard": "data/shards/curated/unit-2.json"
+        },
+        {
+          "id": 3,
+          "title": "核心 03",
+          "subtitle": "行动与变化",
+          "count": 20,
+          "shard": "data/shards/curated/unit-3.json"
+        },
+        {
+          "id": 4,
+          "title": "核心 04",
+          "subtitle": "政事与法度",
+          "count": 20,
+          "shard": "data/shards/curated/unit-4.json"
+        },
+        {
+          "id": 5,
+          "title": "核心 05",
+          "subtitle": "时间与空间",
+          "count": 20,
+          "shard": "data/shards/curated/unit-5.json"
+        },
+        {
+          "id": 6,
+          "title": "核心 06",
+          "subtitle": "判断与程度",
+          "count": 20,
+          "shard": "data/shards/curated/unit-6.json"
+        }
+      ]
+    },
+    {
+      "id": "wenyan",
+      "title": "高中文言重点字词 1200",
+      "shortTitle": "文言 1200",
+      "subject": "wenyan",
+      "tier": "core",
+      "category": "高中文言",
+      "coverMark": "文",
+      "description": "200 条课内教材精讲 + 1000 条经典高频字义，含一词多义、书证出处与辨析提示。",
+      "wordCount": 1200,
+      "searchIndex": "data/search/wenyan.json",
+      "units": [
+        {
+          "id": 1,
+          "title": "核心 01",
+          "subtitle": "人物与品行",
+          "count": 20,
+          "shard": "data/shards/wenyan/unit-1.json"
+        },
+        {
+          "id": 2,
+          "title": "核心 02",
+          "subtitle": "言语与心智",
+          "count": 20,
+          "shard": "data/shards/wenyan/unit-2.json"
+        },
+        {
+          "id": 3,
+          "title": "核心 03",
+          "subtitle": "行动与变化",
+          "count": 20,
+          "shard": "data/shards/wenyan/unit-3.json"
+        },
+        {
+          "id": 4,
+          "title": "核心 04",
+          "subtitle": "政事与法度",
+          "count": 20,
+          "shard": "data/shards/wenyan/unit-4.json"
+        },
+        {
+          "id": 5,
+          "title": "核心 05",
+          "subtitle": "时间与空间",
+          "count": 20,
+          "shard": "data/shards/wenyan/unit-5.json"
+        },
+        {
+          "id": 6,
+          "title": "核心 06",
+          "subtitle": "判断与程度",
+          "count": 20,
+          "shard": "data/shards/wenyan/unit-6.json"
+        },
+        {
+          "id": 7,
+          "title": "拓展 01",
+          "subtitle": "教材高频",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-7.json"
+        },
+        {
+          "id": 8,
+          "title": "拓展 02",
+          "subtitle": "古今异义",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-8.json"
+        },
+        {
+          "id": 9,
+          "title": "高频 01",
+          "subtitle": "经典高频 0001–0040",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-9.json"
+        },
+        {
+          "id": 10,
+          "title": "高频 02",
+          "subtitle": "经典高频 0041–0080",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-10.json"
+        },
+        {
+          "id": 11,
+          "title": "高频 03",
+          "subtitle": "经典高频 0081–0120",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-11.json"
+        },
+        {
+          "id": 12,
+          "title": "高频 04",
+          "subtitle": "经典高频 0121–0160",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-12.json"
+        },
+        {
+          "id": 13,
+          "title": "高频 05",
+          "subtitle": "经典高频 0161–0200",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-13.json"
+        },
+        {
+          "id": 14,
+          "title": "高频 06",
+          "subtitle": "经典高频 0201–0240",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-14.json"
+        },
+        {
+          "id": 15,
+          "title": "高频 07",
+          "subtitle": "经典高频 0241–0280",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-15.json"
+        },
+        {
+          "id": 16,
+          "title": "高频 08",
+          "subtitle": "经典高频 0281–0320",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-16.json"
+        },
+        {
+          "id": 17,
+          "title": "高频 09",
+          "subtitle": "经典高频 0321–0360",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-17.json"
+        },
+        {
+          "id": 18,
+          "title": "高频 10",
+          "subtitle": "经典高频 0361–0400",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-18.json"
+        },
+        {
+          "id": 19,
+          "title": "高频 11",
+          "subtitle": "经典高频 0401–0440",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-19.json"
+        },
+        {
+          "id": 20,
+          "title": "高频 12",
+          "subtitle": "经典高频 0441–0480",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-20.json"
+        },
+        {
+          "id": 21,
+          "title": "高频 13",
+          "subtitle": "经典高频 0481–0520",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-21.json"
+        },
+        {
+          "id": 22,
+          "title": "高频 14",
+          "subtitle": "经典高频 0521–0560",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-22.json"
+        },
+        {
+          "id": 23,
+          "title": "高频 15",
+          "subtitle": "经典高频 0561–0600",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-23.json"
+        },
+        {
+          "id": 24,
+          "title": "高频 16",
+          "subtitle": "经典高频 0601–0640",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-24.json"
+        },
+        {
+          "id": 25,
+          "title": "高频 17",
+          "subtitle": "经典高频 0641–0680",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-25.json"
+        },
+        {
+          "id": 26,
+          "title": "高频 18",
+          "subtitle": "经典高频 0681–0720",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-26.json"
+        },
+        {
+          "id": 27,
+          "title": "高频 19",
+          "subtitle": "经典高频 0721–0760",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-27.json"
+        },
+        {
+          "id": 28,
+          "title": "高频 20",
+          "subtitle": "经典高频 0761–0800",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-28.json"
+        },
+        {
+          "id": 29,
+          "title": "高频 21",
+          "subtitle": "经典高频 0801–0840",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-29.json"
+        },
+        {
+          "id": 30,
+          "title": "高频 22",
+          "subtitle": "经典高频 0841–0880",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-30.json"
+        },
+        {
+          "id": 31,
+          "title": "高频 23",
+          "subtitle": "经典高频 0881–0920",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-31.json"
+        },
+        {
+          "id": 32,
+          "title": "高频 24",
+          "subtitle": "经典高频 0921–0960",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-32.json"
+        },
+        {
+          "id": 33,
+          "title": "高频 25",
+          "subtitle": "经典高频 0961–1000",
+          "count": 40,
+          "shard": "data/shards/wenyan/unit-33.json"
+        }
+      ]
+    },
+    {
+      "id": "ielts",
+      "title": "雅思必背词汇",
+      "shortTitle": "雅思必背",
+      "subject": "english",
+      "tier": "extension",
+      "category": "拓展英语",
+      "coverMark": "雅",
+      "description": "阅读与写作高频学术词汇，适合高中拔高与进阶拓展阅读。",
+      "wordCount": 3426,
+      "searchIndex": "data/search/ielts.json",
+      "units": [
+        {
+          "id": 1,
+          "title": "A – B",
+          "subtitle": "abandon · abbreviation · abnormal",
+          "count": 248,
+          "shard": "data/shards/ielts/unit-1.json"
+        },
+        {
+          "id": 2,
+          "title": "C – D",
+          "subtitle": "candidate · cane · cannon",
+          "count": 643,
+          "shard": "data/shards/ielts/unit-2.json"
+        },
+        {
+          "id": 3,
+          "title": "E – G",
+          "subtitle": "earnest · ease · easter",
+          "count": 466,
+          "shard": "data/shards/ielts/unit-3.json"
+        },
+        {
+          "id": 4,
+          "title": "H – L",
+          "subtitle": "hail · halt · hamper",
+          "count": 392,
+          "shard": "data/shards/ielts/unit-4.json"
+        },
+        {
+          "id": 5,
+          "title": "M – O",
+          "subtitle": "mackintosh · madden · magistrate",
+          "count": 389,
+          "shard": "data/shards/ielts/unit-5.json"
+        },
+        {
+          "id": 6,
+          "title": "P – R",
+          "subtitle": "pace · pacify · pad",
+          "count": 524,
+          "shard": "data/shards/ielts/unit-6.json"
+        },
+        {
+          "id": 7,
+          "title": "S – T",
+          "subtitle": "sabotage · sack · sacred",
+          "count": 586,
+          "shard": "data/shards/ielts/unit-7.json"
+        },
+        {
+          "id": 8,
+          "title": "U – Z",
+          "subtitle": "ugly · ultimately · ultimatum",
+          "count": 178,
+          "shard": "data/shards/ielts/unit-8.json"
+        }
+      ]
+    },
+    {
+      "id": "cet4",
+      "title": "四级核心词汇",
+      "shortTitle": "四级核心",
+      "subject": "english",
+      "tier": "extension",
+      "category": "拓展英语",
+      "coverMark": "四",
+      "description": "高阶拓展英语核心词，保留原有词库完整词条。",
+      "wordCount": 1162,
+      "searchIndex": "data/search/cet4.json",
+      "units": [
+        {
+          "id": 1,
+          "title": "A – B",
+          "subtitle": "abruptly · absent · absorb",
+          "count": 137,
+          "shard": "data/shards/cet4/unit-1.json"
+        },
+        {
+          "id": 2,
+          "title": "C – D",
+          "subtitle": "calculate · campaign · cancel",
+          "count": 238,
+          "shard": "data/shards/cet4/unit-2.json"
+        },
+        {
+          "id": 3,
+          "title": "E – G",
+          "subtitle": "ease · easygoing · effect",
+          "count": 157,
+          "shard": "data/shards/cet4/unit-3.json"
+        },
+        {
+          "id": 4,
+          "title": "H – L",
+          "subtitle": "handle · hardworking · harm",
+          "count": 145,
+          "shard": "data/shards/cet4/unit-4.json"
+        },
+        {
+          "id": 5,
+          "title": "M – O",
+          "subtitle": "mainstream · maintain · major",
+          "count": 83,
+          "shard": "data/shards/cet4/unit-5.json"
+        },
+        {
+          "id": 6,
+          "title": "P – R",
+          "subtitle": "painful · panic · paradox",
+          "count": 200,
+          "shard": "data/shards/cet4/unit-6.json"
+        },
+        {
+          "id": 7,
+          "title": "S – T",
+          "subtitle": "saint · save · scale",
+          "count": 154,
+          "shard": "data/shards/cet4/unit-7.json"
+        },
+        {
+          "id": 8,
+          "title": "U – Z",
+          "subtitle": "ultimately · unaffordable · unbearable",
+          "count": 48,
+          "shard": "data/shards/cet4/unit-8.json"
+        }
+      ]
+    },
+    {
+      "id": "cet6",
+      "title": "六级进阶词汇",
+      "shortTitle": "六级进阶",
+      "subject": "english",
+      "tier": "extension",
+      "category": "拓展英语",
+      "coverMark": "六",
+      "description": "高阶拓展英语进阶词，保留原有词库完整词条。",
+      "wordCount": 1228,
+      "searchIndex": "data/search/cet6.json",
+      "units": [
+        {
+          "id": 1,
+          "title": "A – B",
+          "subtitle": "abandonment · abnormally · abolition",
+          "count": 147,
+          "shard": "data/shards/cet6/unit-1.json"
+        },
+        {
+          "id": 2,
+          "title": "C – D",
+          "subtitle": "cafeteria · calculation · calorie",
+          "count": 235,
+          "shard": "data/shards/cet6/unit-2.json"
+        },
+        {
+          "id": 3,
+          "title": "E – G",
+          "subtitle": "eccentric · echo · ecological",
+          "count": 149,
+          "shard": "data/shards/cet6/unit-3.json"
+        },
+        {
+          "id": 4,
+          "title": "H – L",
+          "subtitle": "habitual · hack · handgun",
+          "count": 161,
+          "shard": "data/shards/cet6/unit-4.json"
+        },
+        {
+          "id": 5,
+          "title": "M – O",
+          "subtitle": "magnify · maintenance · majority",
+          "count": 112,
+          "shard": "data/shards/cet6/unit-5.json"
+        },
+        {
+          "id": 6,
+          "title": "P – R",
+          "subtitle": "panic · paradise · paradox",
+          "count": 194,
+          "shard": "data/shards/cet6/unit-6.json"
+        },
+        {
+          "id": 7,
+          "title": "S – T",
+          "subtitle": "sample · sanitation · scaffolding",
+          "count": 157,
+          "shard": "data/shards/cet6/unit-7.json"
+        },
+        {
+          "id": 8,
+          "title": "U – Z",
+          "subtitle": "ultimate · unbiased · uncertain",
+          "count": 73,
+          "shard": "data/shards/cet6/unit-8.json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+import Dexie, { type Table } from 'dexie';
+import type {
+  ReviewRating,
+  StudyLog,
+  UnitShard,
+  UserSettings,
+  VocabBookEntry,
+  WordProgress
+} from '../types/vocab';
+import { scheduleReview, toDateKey } from '../lib/srs';
+
+export interface CachedShardRecord {
+  key: string; // `${bookId}:${unitId}`
+  bookId: string;
+  unitId: number;
+  cachedAt: string;
+  data: UnitShard;
+}
+
+export interface AppMetaRecord {
+  key: string;
+  value: unknown;
+}
+
+export const DEFAULT_SETTINGS: UserSettings = {
+  activeBookId: 'gaokao',
+  dailyGoal: 20,
+  theme: 'system',
+  voiceGender: 'female',
+  voiceRate: 0.92,
+  autoSpeak: true
+};
+
+export class ShiciDatabase extends Dexie {
+  wordProgress!: Table<WordProgress, string>;
+  vocabBook!: Table<VocabBookEntry, string>;
+  studyLogs!: Table<StudyLog, string>;
+  bookShards!: Table<CachedShardRecord, string>;
+  appMeta!: Table<AppMetaRecord, string>;
+
+  constructor(name = 'shici_v2') {
+    super(name);
+    this.version(1).stores({
+      wordProgress: 'wordId, bookId, state, dueAt, updatedAt, dirty',
+      vocabBook: 'wordId, bookId, isFavorite, isMistake, updatedAt, dirty',
+      studyLogs: 'dateKey, updatedAt, dirty',
+      bookShards: 'key, bookId, unitId',
+      appMeta: 'key'
+    });
+  }
+}
+
+export const db = new ShiciDatabase();
+
+export async function getSettings(database: ShiciDatabase = db): Promise<UserSettings> {
+  const row = await database.appMeta.get('settings');
+  if (!row || typeof row.value !== 'object' || row.value === null) {
+    return { ...DEFAULT_SETTINGS };
+  }
+  return { ...DEFAULT_SETTINGS, ...(row.value as Partial<UserSettings>) };
+}
+
+export async function saveSettings(
+  patch: Partial<UserSettings>,
+  database: ShiciDatabase = db
+): Promise<UserSettings> {
+  const current = await getSettings(database);
+  const next: UserSettings = {
+    ...current,
+    ...patch,
+    dailyGoal: Math.max(5, Math.min(200, Math.round(Number(patch.dailyGoal ?? current.dailyGoal) || 20))),
+    voiceRate: Math.max(0.7, Math.min(1.2, Number(patch.voiceRate ?? current.voiceRate) || 0.92))
+  };
+  await database.appMeta.put({ key: 'settings', value: next });
+  return next;
+}
+
+export async function recordReview(
+  wordId: string,
+  bookId: string,
+  rating: ReviewRating,
+  seconds = 5,
+  database: ShiciDatabase = db,
+  now: Date = new Date()
+): Promise<WordProgress> {
+  const dateKey = toDateKey(now);
+  const isoNow = now.toISOString();
+
+  return database.transaction('rw', [database.wordProgress, database.vocabBook, database.studyLogs], async () => {
+    const existing = await database.wordProgress.get(wordId);
+    const isNew = !existing;
+    const next = scheduleReview(existing, rating, wordId, bookId, now);
+    await database.wordProgress.put(next);
+
+    // Track mistakes automatically when user rates "不认识" (1)
+    if (rating === 1) {
+      const entry = await database.vocabBook.get(wordId);
+      await database.vocabBook.put({
+        wordId,
+        bookId,
+        isFavorite: entry?.isFavorite ?? false,
+        isMistake: true,
+        mistakeCount: (entry?.mistakeCount ?? 0) + 1,
+        note: entry?.note ?? '',
+        updatedAt: isoNow,
+        dirty: 1
+      });
+    } else if (rating >= 3) {
+      const entry = await database.vocabBook.get(wordId);
+      if (entry && entry.isMistake && next.reps >= 2) {
+        await database.vocabBook.put({
+          ...entry,
+          isMistake: false,
+          updatedAt: isoNow,
+          dirty: 1
+        });
+      }
+    }
+
+    const log = await database.studyLogs.get(dateKey);
+    const clampedSec = Math.max(0, Math.min(180, Math.round(seconds)));
+    const nextLog: StudyLog = {
+      dateKey,
+      learnedCount: (log?.learnedCount ?? 0) + (isNew ? 1 : 0),
+      reviewedCount: (log?.reviewedCount ?? 0) + (isNew ? 0 : 1),
+      againCount: (log?.againCount ?? 0) + (rating === 1 ? 1 : 0),
+      hardCount: (log?.hardCount ?? 0) + (rating === 2 ? 1 : 0),
+      goodCount: (log?.goodCount ?? 0) + (rating === 3 ? 1 : 0),
+      easyCount: (log?.easyCount ?? 0) + (rating === 4 ? 1 : 0),
+      seconds: (log?.seconds ?? 0) + clampedSec,
+      updatedAt: isoNow,
+      dirty: 1
+    };
+    await database.studyLogs.put(nextLog);
+
+    return next;
+  });
+}
+
+export async function toggleFavorite(
+  wordId: string,
+  bookId: string,
+  database: ShiciDatabase = db
+): Promise<boolean> {
+  const isoNow = new Date().toISOString();
+  const existing = await database.vocabBook.get(wordId);
+  const nextFav = !(existing?.isFavorite ?? false);
+  await database.vocabBook.put({
+    wordId,
+    bookId,
+    isFavorite: nextFav,
+    isMistake: existing?.isMistake ?? false,
+    mistakeCount: existing?.mistakeCount ?? 0,
+    note: existing?.note ?? '',
+    updatedAt: isoNow,
+    dirty: 1
+  });
+  return nextFav;
+}
+
+export async function setMistakeStatus(
+  wordId: string,
+  bookId: string,
+  isMistake: boolean,
+  database: ShiciDatabase = db
+): Promise<void> {
+  const isoNow = new Date().toISOString();
+  const existing = await database.vocabBook.get(wordId);
+  await database.vocabBook.put({
+    wordId,
+    bookId,
+    isFavorite: existing?.isFavorite ?? false,
+    isMistake,
+    mistakeCount: existing?.mistakeCount ?? (isMistake ? 1 : 0),
+    note: existing?.note ?? '',
+    updatedAt: isoNow,
+    dirty: 1
+  });
+}
+
+/**
+ * One-time lossless migration from legacy v1 localStorage (`shici.state.v1`).
+ */
+export async function migrateLegacyV1IfNeeded(database: ShiciDatabase = db): Promise<number> {
+  const flag = await database.appMeta.get('migratedV1');
+  if (flag?.value) return 0;
+
+  let raw: string | null = null;
+  try {
+    raw = window.localStorage.getItem('shici.state.v1');
+  } catch {
+    return 0;
+  }
+  if (!raw) {
+    await database.appMeta.put({ key: 'migratedV1', value: true });
+    return 0;
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as {
+      profile?: { activeBook?: string; dailyGoal?: number; voiceGender?: string; voiceRate?: number };
+      words?: Record<string, {
+        seen?: number;
+        stage?: number;
+        due?: string;
+        lastReviewed?: string;
+        favorite?: boolean;
+        weak?: boolean;
+        lapseCount?: number;
+        stabilityDays?: number;
+        books?: string[];
+      }>;
+    };
+
+    const wordsObj = parsed.words ?? {};
+    const nowIso = new Date().toISOString();
+    const progressRows: WordProgress[] = [];
+    const vocabRows: VocabBookEntry[] = [];
+
+    for (const [wordId, rec] of Object.entries(wordsObj)) {
+      if (!rec || typeof rec !== 'object') continue;
+      const bookId = Array.isArray(rec.books) && rec.books[0]
+        ? rec.books[0]
+        : (wordId.startsWith('wy_') ? 'wenyan' : 'gaokao');
+
+      if ((rec.seen ?? 0) > 0) {
+        const interval = Math.max(1, Number(rec.stabilityDays) || 1);
+        const stage = Number(rec.stage) || 0;
+        const dueIso = rec.due && /^\d{4}-\d{2}-\d{2}$/.test(rec.due)
+          ? `${rec.due}T04:00:00.000Z`
+          : nowIso;
+        progressRows.push({
+          wordId,
+          bookId,
+          state: stage >= 5 ? 'mastered' : (stage >= 1 ? 'review' : 'learning'),
+          reps: Math.max(1, stage),
+          lapses: Number(rec.lapseCount) || 0,
+          easeFactor: 2.5,
+          intervalDays: interval,
+          dueAt: dueIso,
+          lastReviewedAt: rec.lastReviewed ? `${rec.lastReviewed}T04:00:00.000Z` : nowIso,
+          updatedAt: nowIso,
+          dirty: 1
+        });
+      }
+
+      if (rec.favorite || rec.weak) {
+        vocabRows.push({
+          wordId,
+          bookId,
+          isFavorite: Boolean(rec.favorite),
+          isMistake: Boolean(rec.weak),
+          mistakeCount: Number(rec.lapseCount) || (rec.weak ? 1 : 0),
+          note: '',
+          updatedAt: nowIso,
+          dirty: 1
+        });
+      }
+    }
+
+    await database.transaction('rw', [database.wordProgress, database.vocabBook, database.appMeta], async () => {
+      if (progressRows.length) await database.wordProgress.bulkPut(progressRows);
+      if (vocabRows.length) await database.vocabBook.bulkPut(vocabRows);
+      if (parsed.profile) {
+        await saveSettings({
+          activeBookId: parsed.profile.activeBook || 'gaokao',
+          dailyGoal: parsed.profile.dailyGoal || 20,
+          voiceGender: parsed.profile.voiceGender === 'male' ? 'male' : 'female',
+          voiceRate: parsed.profile.voiceRate || 0.92
+        }, database);
+      }
+      await database.appMeta.put({ key: 'migratedV1', value: true });
+    });
+
+    return progressRows.length;
+  } catch {
+    await database.appMeta.put({ key: 'migratedV1', value: true });
+    return 0;
+  }
+}

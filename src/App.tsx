@@ -1,0 +1,469 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BarChart3, BookOpen, Layers } from 'lucide-react';
+import {
+  DEFAULT_SETTINGS,
+  db,
+  getSettings,
+  migrateLegacyV1IfNeeded,
+  recordReview,
+  saveSettings,
+  toggleFavorite
+} from './db/database';
+import { findWordById, loadManifest, loadUnitShard } from './lib/vocab';
+import { isDue, toDateKey } from './lib/srs';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
+import { markGuestDataForMerge, syncWithSupabase, type SyncResult } from './lib/sync';
+import { speakWord } from './lib/tts';
+import type {
+  BookMeta,
+  ReviewRating,
+  StudyLog,
+  ThemePreference,
+  UserSettings,
+  VocabBookEntry,
+  VocabManifest,
+  VocabWord,
+  WordProgress
+} from './types/vocab';
+import { TodayPage, type QueueItem } from './pages/TodayPage';
+import { LibraryPage } from './pages/LibraryPage';
+import { StatsSettingsPage } from './pages/StatsSettingsPage';
+import { AuthModal } from './components/AuthModal';
+import { WordDetailModal } from './components/WordDetailModal';
+
+type NavTab = 'today' | 'library' | 'stats';
+
+function applyTheme(preference: ThemePreference) {
+  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  const resolved = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+  document.documentElement.dataset.theme = resolved;
+  document.documentElement.classList.toggle('dark', resolved === 'dark');
+  document.documentElement.style.colorScheme = resolved;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#14171a' : '#f5f4f2');
+  try {
+    localStorage.setItem('shici.theme.v2', preference);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function App() {
+  const [tab, setTab] = useState<NavTab>('today');
+  const [manifest, setManifest] = useState<VocabManifest | null>(null);
+  const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
+  const [progressList, setProgressList] = useState<WordProgress[]>([]);
+  const [vocabBookList, setVocabBookList] = useState<VocabBookEntry[]>([]);
+  const [logs, setLogs] = useState<StudyLog[]>([]);
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [loadingQueue, setLoadingQueue] = useState(true);
+  const [detailWord, setDetailWord] = useState<VocabWord | null>(null);
+
+  // Supabase Auth & Sync state
+  const [authOpen, setAuthOpen] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
+  const syncTimerRef = useRef<number | null>(null);
+
+  const progressMap = useMemo(() => {
+    const m = new Map<string, WordProgress>();
+    for (const p of progressList) m.set(p.wordId, p);
+    return m;
+  }, [progressList]);
+
+  const vocabBookMap = useMemo(() => {
+    const m = new Map<string, VocabBookEntry>();
+    for (const v of vocabBookList) m.set(v.wordId, v);
+    return m;
+  }, [vocabBookList]);
+
+  const favoriteIds = useMemo(() => {
+    const s = new Set<string>();
+    for (const v of vocabBookList) if (v.isFavorite) s.add(v.wordId);
+    return s;
+  }, [vocabBookList]);
+
+  const activeBook: BookMeta | null = useMemo(() => {
+    if (!manifest) return null;
+    return manifest.books.find((b) => b.id === settings.activeBookId) ?? manifest.books[0] ?? null;
+  }, [manifest, settings.activeBookId]);
+
+  const refreshLocalState = useCallback(async () => {
+    const [p, v, l, s] = await Promise.all([
+      db.wordProgress.toArray(),
+      db.vocabBook.toArray(),
+      db.studyLogs.toArray(),
+      getSettings()
+    ]);
+    setProgressList(p);
+    setVocabBookList(v);
+    setLogs(l);
+    setSettings(s);
+    applyTheme(s.theme);
+    return { p, v, l, s };
+  }, []);
+
+  const triggerSync = useCallback(
+    async (uid: string | null = userId) => {
+      if (!isSupabaseConfigured || !supabase || !uid) return;
+      setSyncing(true);
+      const res = await syncWithSupabase(supabase, uid);
+      setSyncResult(res);
+      setSyncing(false);
+      if (res.status === 'synced' && res.pulled > 0) {
+        await refreshLocalState();
+      }
+    },
+    [refreshLocalState, userId]
+  );
+
+  const scheduleBackgroundSync = useCallback(() => {
+    if (!isSupabaseConfigured || !userId) return;
+    if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = window.setTimeout(() => {
+      void triggerSync(userId);
+    }, 1500);
+  }, [triggerSync, userId]);
+
+  // Initial boot: migrate legacy v1 localStorage if present, load manifest & local Dexie state
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      await migrateLegacyV1IfNeeded();
+      const [m] = await Promise.all([loadManifest(), refreshLocalState()]);
+      if (!cancelled) setManifest(m);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshLocalState]);
+
+  // Listen to system theme changes when preference is 'system'
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    if (!mq) return;
+    const handler = () => {
+      if (settings.theme === 'system') applyTheme('system');
+    };
+    mq.addEventListener?.('change', handler);
+    return () => mq.removeEventListener?.('change', handler);
+  }, [settings.theme]);
+
+  // Supabase auth session listener
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const user = data.session?.user;
+      if (user) {
+        setUserId(user.id);
+        setUserEmail(user.email ?? null);
+        void triggerSync(user.id);
+      }
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const user = session?.user ?? null;
+      setUserId(user?.id ?? null);
+      setUserEmail(user?.email ?? null);
+    });
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [triggerSync]);
+
+  // Build today's study queue lazily (loads only needed unit shards into Dexie!)
+  const buildTodayQueue = useCallback(
+    async (book: BookMeta, currentProgress: WordProgress[], goal: number, extraOnly = false) => {
+      setLoadingQueue(true);
+      try {
+        const now = new Date();
+        const progById = new Map<string, WordProgress>();
+        for (const p of currentProgress) progById.set(p.wordId, p);
+
+        const items: QueueItem[] = [];
+        const usedIds = new Set<string>();
+
+        // 1. Collect due review words for this book (up to goal)
+        if (!extraOnly) {
+          const dueProgress = currentProgress
+            .filter((p) => {
+              const matchesBook =
+                p.bookId === book.id ||
+                (book.id === 'curated' && p.bookId === 'wenyan') ||
+                (book.id === 'wenyan' && p.bookId === 'curated');
+              return matchesBook && isDue(p, now);
+            })
+            .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))
+            .slice(0, goal);
+
+          for (const p of dueProgress) {
+            const word = await findWordById(book, p.wordId);
+            if (word && !usedIds.has(word.id)) {
+              usedIds.add(word.id);
+              items.push({ word, progress: p, kind: 'review' });
+            }
+          }
+        }
+
+        // 2. Fill remaining slots with unseen words from unit shards on demand
+        const targetCount = extraOnly ? 10 : Math.min(goal, 15);
+        for (const u of book.units) {
+          if (items.length >= targetCount) break;
+          const shard = await loadUnitShard(book, u.id);
+          for (const w of shard.words) {
+            if (items.length >= targetCount) break;
+            if (usedIds.has(w.id)) continue;
+            if (!progById.has(w.id)) {
+              usedIds.add(w.id);
+              items.push({ word: w, progress: null, kind: 'new' });
+            }
+          }
+        }
+
+        setQueue(items);
+      } finally {
+        setLoadingQueue(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!activeBook) return;
+    void buildTodayQueue(activeBook, progressList, settings.dailyGoal);
+    // Rebuild queue when switching book or changing daily goal
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBook?.id, settings.dailyGoal]);
+
+  const todayDone = useMemo(() => {
+    const todayLog = logs.find((l) => l.dateKey === toDateKey());
+    return todayLog ? todayLog.learnedCount + todayLog.reviewedCount : 0;
+  }, [logs]);
+
+  const dueCount = useMemo(() => {
+    if (!activeBook) return 0;
+    const now = new Date();
+    return progressList.filter((p) => {
+      const matchesBook =
+        p.bookId === activeBook.id ||
+        (activeBook.id === 'curated' && p.bookId === 'wenyan') ||
+        (activeBook.id === 'wenyan' && p.bookId === 'curated');
+      return matchesBook && isDue(p, now);
+    }).length;
+  }, [activeBook, progressList]);
+
+  async function handleUpdateSettings(patch: Partial<UserSettings>) {
+    const next = await saveSettings(patch);
+    setSettings(next);
+    applyTheme(next.theme);
+  }
+
+  async function handleSwitchBook(bookId: string) {
+    await handleUpdateSettings({ activeBookId: bookId });
+  }
+
+  async function handleRate(wordId: string, rating: ReviewRating, seconds: number) {
+    if (!activeBook) return;
+    await recordReview(wordId, activeBook.id, rating, seconds);
+    await refreshLocalState();
+    scheduleBackgroundSync();
+  }
+
+  async function handleToggleFavorite(wordId: string) {
+    if (!activeBook) return;
+    await toggleFavorite(wordId, activeBook.id);
+    await refreshLocalState();
+    scheduleBackgroundSync();
+  }
+
+  async function handleAuthSuccess() {
+    if (!supabase) return;
+    const { data } = await supabase.auth.getUser();
+    const uid = data.user?.id ?? null;
+    setUserId(uid);
+    setUserEmail(data.user?.email ?? null);
+    // Merge guest local progress into cloud account losslessly
+    await markGuestDataForMerge();
+    await triggerSync(uid);
+  }
+
+  async function handleSignOut() {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setUserId(null);
+    setUserEmail(null);
+    setSyncResult(null);
+  }
+
+  function handleStudySingle(word: VocabWord) {
+    setQueue((prev) => {
+      const filtered = prev.filter((item) => item.word.id !== word.id);
+      return [{ word, progress: progressMap.get(word.id) ?? null, kind: progressMap.has(word.id) ? 'review' : 'new' }, ...filtered];
+    });
+    setTab('today');
+  }
+
+  const navItems: { id: NavTab; label: string; icon: typeof Layers }[] = [
+    { id: 'today', label: '今日背词', icon: Layers },
+    { id: 'library', label: '词书与生词本', icon: BookOpen },
+    { id: 'stats', label: '统计与设置', icon: BarChart3 }
+  ];
+
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] md:flex">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:flex md:w-56 md:flex-col md:border-r md:border-[var(--line)] md:bg-[var(--surface)] md:px-4 md:py-6">
+        <div className="flex items-center gap-2.5 px-2">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ink)] font-serif-display text-base font-semibold text-[var(--bg)]">
+            拾
+          </span>
+          <div>
+            <div className="text-sm font-semibold tracking-tight text-[var(--ink)]">拾词</div>
+            <div className="text-[11px] text-[var(--muted)]">高中英语 · 文言实词</div>
+          </div>
+        </div>
+
+        <nav className="mt-8 flex-1 space-y-1" aria-label="主导航">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
+          <div className="flex items-center justify-between px-2">
+            <span>今日进度</span>
+            <span className="font-medium text-[var(--ink)] tabular-nums">
+              {todayDone} / {settings.dailyGoal}
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile Top Bar */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--line)] bg-[var(--bg)]/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur md:hidden">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ink)] font-serif-display text-sm font-semibold text-[var(--bg)]">
+            拾
+          </span>
+          <span className="text-sm font-semibold text-[var(--ink)]">拾词</span>
+        </div>
+        <span className="text-xs text-[var(--muted)] tabular-nums">
+          今日 {todayDone} / {settings.dailyGoal} 词
+        </span>
+      </header>
+
+      {/* Main Content */}
+      <main className="min-w-0 flex-1 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 md:ml-56 md:pb-12 md:pt-10">
+        {activeBook && tab === 'today' && (
+          <TodayPage
+            activeBook={activeBook}
+            books={manifest?.books ?? []}
+            settings={settings}
+            queue={queue}
+            dueCount={dueCount}
+            todayDone={todayDone}
+            favoriteIds={favoriteIds}
+            loading={loadingQueue}
+            onSwitchBook={(id) => void handleSwitchBook(id)}
+            onRate={handleRate}
+            onToggleFavorite={handleToggleFavorite}
+            onLoadMoreNew={async () => {
+              const latest = await refreshLocalState();
+              await buildTodayQueue(activeBook, latest.p, settings.dailyGoal, true);
+            }}
+          />
+        )}
+
+        {activeBook && tab === 'library' && (
+          <LibraryPage
+            books={manifest?.books ?? []}
+            activeBook={activeBook}
+            progressMap={progressMap}
+            vocabBookMap={vocabBookMap}
+            onSwitchBook={(id) => void handleSwitchBook(id)}
+            onToggleFavorite={handleToggleFavorite}
+            onOpenWord={setDetailWord}
+          />
+        )}
+
+        {tab === 'stats' && (
+          <StatsSettingsPage
+            settings={settings}
+            logs={logs}
+            progressList={progressList}
+            userEmail={userEmail}
+            syncResult={syncResult}
+            syncing={syncing}
+            onUpdateSettings={handleUpdateSettings}
+            onOpenAuth={() => setAuthOpen(true)}
+            onSignOut={handleSignOut}
+            onManualSync={() => triggerSync(userId)}
+            onDataImported={async () => {
+              const latest = await refreshLocalState();
+              if (activeBook) await buildTodayQueue(activeBook, latest.p, latest.s.dailyGoal);
+            }}
+          />
+        )}
+      </main>
+
+      {/* Mobile Bottom 3-Tab Navigation */}
+      <nav
+        aria-label="移动端导航"
+        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 backdrop-blur md:hidden"
+      >
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-xs font-medium transition-colors ${
+                active
+                  ? 'bg-[var(--raised)] text-[var(--ink)]'
+                  : 'text-[var(--muted)]'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={() => void handleAuthSuccess()}
+      />
+
+      <WordDetailModal
+        word={detailWord}
+        isFavorite={detailWord ? favoriteIds.has(detailWord.id) : false}
+        onClose={() => setDetailWord(null)}
+        onSpeak={(text) => speakWord(text, { gender: settings.voiceGender, rate: settings.voiceRate })}
+        onToggleFavorite={(id) => void handleToggleFavorite(id)}
+        onStudySingle={handleStudySingle}
+      />
+    </div>
+  );
+}
+export default App;

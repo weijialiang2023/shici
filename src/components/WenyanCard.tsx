@@ -1,0 +1,173 @@
+import { useState } from 'react';
+import { BookMarked, Eye, EyeOff, Star, Volume2 } from 'lucide-react';
+import type { VocabWord } from '../types/vocab';
+import { highlightWordInText } from '../lib/highlight';
+
+interface WenyanCardProps {
+  word: VocabWord;
+  revealed: boolean;
+  isFavorite: boolean;
+  isReview: boolean;
+  onReveal: () => void;
+  onSpeak: () => void;
+  onToggleFavorite: () => void;
+}
+
+const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧'];
+
+export function WenyanCard({
+  word,
+  revealed,
+  isFavorite,
+  isReview,
+  onReveal,
+  onSpeak,
+  onToggleFavorite
+}: WenyanCardProps) {
+  const [showTranslation, setShowTranslation] = useState(true);
+  const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];
+
+  return (
+    <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
+      <div className="flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--amber)]" />
+          高中文言实词 · {isReview ? '复习' : '新词'}
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onSpeak}
+            aria-label="朗读字词"
+            title="朗读 (R)"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+          >
+            <Volume2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onToggleFavorite}
+            aria-label={isFavorite ? '取消收藏' : '收藏'}
+            aria-pressed={isFavorite}
+            title="收藏 (S)"
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
+              isFavorite
+                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
+            }`}
+          >
+            <Star className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Classical Character Hero */}
+      <div className={`transition-all ${revealed ? 'py-5' : 'py-12 sm:py-14'}`}>
+        <div className="flex items-baseline gap-4">
+          <h2 className="font-serif-display text-5xl font-semibold text-[var(--ink)] sm:text-6xl">
+            {word.word}
+          </h2>
+          {word.ipa && (
+            <span className="font-mono text-base text-[var(--ink-soft)]">{word.ipa}</span>
+          )}
+        </div>
+
+        {grammarTags.length > 0 && (
+          <div className="mt-3.5 flex flex-wrap gap-1.5">
+            {grammarTags.map((tag) => {
+              const isHighlight = tag === '通假字' || tag === '词类活用' || tag === '古今异义' || tag === '偏义复词';
+              return (
+                <span
+                  key={tag}
+                  className={`rounded-md border px-2 py-0.5 text-xs font-medium ${
+                    isHighlight
+                      ? 'border-[var(--amber)]/40 bg-[var(--amber)]/10 text-[var(--amber)]'
+                      : 'border-[var(--line)] bg-[var(--raised)] text-[var(--ink-soft)]'
+                  }`}
+                >
+                  {tag}
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        {!revealed && (
+          <p className="mt-6 text-sm text-[var(--muted)]">
+            回想一词多义与课内出处，按 <kbd className="rounded border border-[var(--line-strong)] bg-[var(--raised)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink-soft)]">Space</kbd> 展开释义
+          </p>
+        )}
+      </div>
+
+      {!revealed ? (
+        <div className="border-t border-[var(--line)] pt-5">
+          <button
+            type="button"
+            onClick={onReveal}
+            className="w-full rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 sm:w-auto"
+          >
+            显示一词多义与课内书证
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-5 border-t border-[var(--line)] pt-5">
+          {/* Numbered multi-sense list */}
+          <div>
+            <div className="text-xs font-medium text-[var(--muted)]">一词多义</div>
+            <ol className="mt-2 space-y-1.5">
+              {word.meanings.map((meaning, idx) => (
+                <li key={idx} className="flex items-baseline gap-2 text-[15px] leading-relaxed text-[var(--ink)]">
+                  <span className="shrink-0 text-xs font-medium text-[var(--accent)]">
+                    {CIRCLED_NUMS[idx] ?? `${idx + 1}.`}
+                  </span>
+                  <span>{meaning}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Classical citation & source */}
+          {word.example && (
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--raised)] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
+                  <BookMarked className="h-3.5 w-3.5" />
+                  课内书证
+                  {word.collocations.length > 0 && (
+                    <span className="text-[var(--ink-soft)]">· {word.collocations.join(' / ')}</span>
+                  )}
+                </span>
+                {word.translation && (
+                  <button
+                    type="button"
+                    onClick={() => setShowTranslation((v) => !v)}
+                    className="inline-flex items-center gap-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                  >
+                    {showTranslation ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {showTranslation ? '隐藏译文' : '显示译文'}
+                  </button>
+                )}
+              </div>
+              <p className="font-serif-display mt-2.5 text-base leading-relaxed text-[var(--ink)]">
+                {highlightWordInText(word.example, word.word)}
+              </p>
+              {word.translation && showTranslation && (
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-soft)]">
+                  {word.translation}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Exam distinction / grammar tip */}
+          {word.tip && (
+            <div className="rounded-xl border border-[var(--line)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-soft)]">
+              <span className="mr-1.5 font-medium text-[var(--ink)]">辨析：</span>
+              {word.tip}
+            </div>
+          )}
+        </div>
+      )}
+    </article>
+  );
+}

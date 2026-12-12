@@ -10,4 +10,8 @@ test-results/
 tools/source/
 progress/
 dist/
+.env
+.env.local
+tsconfig.tsbuildinfo
+src-tauri/target/
 *.tmp

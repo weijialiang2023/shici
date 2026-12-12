@@ -1,0 +1,419 @@
+import { useMemo, useRef, useState } from 'react';
+import { Cloud, CloudOff, Download, Keyboard, LogOut, RefreshCw, Upload, Volume2 } from 'lucide-react';
+import type { StudyLog, ThemePreference, UserSettings, WordProgress } from '../types/vocab';
+import type { SyncResult } from '../lib/sync';
+import { isSupabaseConfigured } from '../lib/supabase';
+import { exportBackupJson, importBackupJson } from '../lib/backup';
+import { toDateKey } from '../lib/srs';
+import { speakWord } from '../lib/tts';
+
+interface StatsSettingsPageProps {
+  settings: UserSettings;
+  logs: StudyLog[];
+  progressList: WordProgress[];
+  userEmail: string | null;
+  syncResult: SyncResult | null;
+  syncing: boolean;
+  onUpdateSettings: (patch: Partial<UserSettings>) => Promise<void>;
+  onOpenAuth: () => void;
+  onSignOut: () => Promise<void>;
+  onManualSync: () => Promise<void>;
+  onDataImported: () => Promise<void>;
+}
+
+export function StatsSettingsPage({
+  settings,
+  logs,
+  progressList,
+  userEmail,
+  syncResult,
+  syncing,
+  onUpdateSettings,
+  onOpenAuth,
+  onSignOut,
+  onManualSync,
+  onDataImported
+}: StatsSettingsPageProps) {
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+
+  const logMap = useMemo(() => {
+    const m = new Map<string, StudyLog>();
+    for (const l of logs) m.set(l.dateKey, l);
+    return m;
+  }, [logs]);
+
+  // 12-week heatmap (84 days)
+  const heatmapWeeks = useMemo(() => {
+    const today = new Date();
+    const mondayOffset = (today.getDay() + 6) % 7;
+    const thisMonday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - mondayOffset);
+    const start = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate() - 11 * 7);
+    const todayKey = toDateKey(today);
+
+    const weeks: { dateKey: string; count: number; level: number; future: boolean }[][] = [];
+    for (let w = 0; w < 12; w += 1) {
+      const col: { dateKey: string; count: number; level: number; future: boolean }[] = [];
+      for (let d = 0; d < 7; d += 1) {
+        const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d);
+        const key = toDateKey(dt);
+        const row = logMap.get(key);
+        const count = row ? row.learnedCount + row.reviewedCount : 0;
+        const level = count === 0 ? 0 : count < 5 ? 1 : count < 15 ? 2 : count < 30 ? 3 : 4;
+        col.push({ dateKey: key, count, level, future: key > todayKey });
+      }
+      weeks.push(col);
+    }
+    return weeks;
+  }, [logMap]);
+
+  // Memory curve / interval distribution
+  const distribution = useMemo(() => {
+    const buckets = [
+      { label: '学习中', count: 0 },
+      { label: '1–3 天', count: 0 },
+      { label: '4–14 天', count: 0 },
+      { label: '15–30 天', count: 0 },
+      { label: '已掌握', count: 0 }
+    ];
+    for (const p of progressList) {
+      if (p.state === 'mastered' || p.intervalDays > 30) buckets[4].count += 1;
+      else if (p.intervalDays >= 15) buckets[3].count += 1;
+      else if (p.intervalDays >= 4) buckets[2].count += 1;
+      else if (p.intervalDays >= 1) buckets[1].count += 1;
+      else buckets[0].count += 1;
+    }
+    const max = Math.max(1, ...buckets.map((b) => b.count));
+    return buckets.map((b) => ({ ...b, pct: Math.round((b.count / max) * 100) }));
+  }, [progressList]);
+
+  const totalLearned = progressList.length;
+  const totalMastered = progressList.filter((p) => p.state === 'mastered').length;
+  const activeDays = logs.filter((l) => l.learnedCount + l.reviewedCount > 0).length;
+
+  async function handleExport() {
+    try {
+      const json = await exportBackupJson();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `shici-backup-${toDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupMsg('已导出本地学习记录备份文件。');
+    } catch {
+      setBackupMsg('导出失败，请重试。');
+    }
+  }
+
+  async function handleImportFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = await importBackupJson(text);
+      await onDataImported();
+      setBackupMsg(`导入成功：${res.importedProgress} 条进度、${res.importedVocab} 条生词记录。`);
+    } catch (err) {
+      setBackupMsg(err instanceof Error ? `导入失败：${err.message}` : '导入失败');
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">统计与设置</h1>
+        <p className="mt-1 text-sm text-[var(--ink-soft)]">学习热力图、记忆分布、云同步与偏好设置</p>
+      </div>
+
+      {/* KPI Strip */}
+      <section className="grid grid-cols-3 divide-x divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-4 text-center">
+        <div className="px-3">
+          <div className="text-xs text-[var(--muted)]">累计学过</div>
+          <div className="mt-1 text-2xl font-semibold text-[var(--ink)] tabular-nums">{totalLearned}</div>
+        </div>
+        <div className="px-3">
+          <div className="text-xs text-[var(--muted)]">已掌握</div>
+          <div className="mt-1 text-2xl font-semibold text-[var(--ok)] tabular-nums">{totalMastered}</div>
+        </div>
+        <div className="px-3">
+          <div className="text-xs text-[var(--muted)]">累计打卡</div>
+          <div className="mt-1 text-2xl font-semibold text-[var(--ink)] tabular-nums">{activeDays} 天</div>
+        </div>
+      </section>
+
+      {/* Heatmap & Memory Distribution */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">近 12 周学习热力图</h2>
+            <span className="text-xs text-[var(--muted)]">每日背词量</span>
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <div className="inline-flex gap-1">
+              {heatmapWeeks.map((week, wi) => (
+                <div key={wi} className="flex flex-col gap-1">
+                  {week.map((cell) => {
+                    const bg = cell.future
+                      ? 'bg-transparent border border-[var(--line)]'
+                      : cell.level === 0
+                        ? 'bg-[var(--raised)]'
+                        : cell.level === 1
+                          ? 'bg-[var(--accent)]/25'
+                          : cell.level === 2
+                            ? 'bg-[var(--accent)]/50'
+                            : cell.level === 3
+                              ? 'bg-[var(--accent)]/75'
+                              : 'bg-[var(--accent)]';
+                    return (
+                      <span
+                        key={cell.dateKey}
+                        title={`${cell.dateKey} · ${cell.count} 词`}
+                        className={`h-3.5 w-3.5 rounded-[3px] ${bg}`}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[var(--ink)]">记忆间隔分布</h2>
+            <span className="text-xs text-[var(--muted)]">按复习周期</span>
+          </div>
+          <div className="mt-4 space-y-2.5">
+            {distribution.map((item) => (
+              <div key={item.label} className="flex items-center gap-3 text-xs">
+                <span className="w-16 shrink-0 text-[var(--ink-soft)]">{item.label}</span>
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--raised)]">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent)]"
+                    style={{ width: `${item.count > 0 ? Math.max(4, item.pct) : 0}%` }}
+                  />
+                </div>
+                <span className="w-10 text-right font-medium text-[var(--ink)] tabular-nums">
+                  {item.count}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* Account & Cloud Sync */}
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--raised)] text-[var(--accent)]">
+              {isSupabaseConfigured ? <Cloud className="h-4 w-4" /> : <CloudOff className="h-4 w-4 text-[var(--muted)]" />}
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--ink)]">账号与云端同步</h2>
+              {!isSupabaseConfigured ? (
+                <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)]">
+                  当前运行在纯本地模式（未配置 <code className="rounded bg-[var(--raised)] px-1">VITE_SUPABASE_URL</code>）。所有进度实时保存在本地 IndexedDB，可使用下方 JSON 备份跨设备迁移。
+                </p>
+              ) : userEmail ? (
+                <p className="mt-1 text-xs text-[var(--ink-soft)]">
+                  已登录：<strong className="text-[var(--ink)]">{userEmail}</strong>
+                  {syncResult?.syncedAt && (
+                    <span className="ml-2 text-[var(--muted)]">
+                      上次同步：{new Date(syncResult.syncedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  )}
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-[var(--ink-soft)]">
+                  当前为本地游客模式。登录账号后，本地进度会自动无损合并至云端并多端增量同步。
+                </p>
+              )}
+              {syncResult?.status === 'error' && syncResult.error && (
+                <p className="mt-1 text-xs text-[var(--warn)]">同步异常：{syncResult.error}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {isSupabaseConfigured && !userEmail && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-ink)] hover:opacity-90"
+              >
+                登录 / 注册
+              </button>
+            )}
+            {isSupabaseConfigured && userEmail && (
+              <>
+                <button
+                  type="button"
+                  disabled={syncing}
+                  onClick={() => void onManualSync()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
+                  {syncing ? '同步中…' : '立即同步'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void onSignOut()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] px-3.5 py-2 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  退出登录
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Local JSON Backup */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
+          <div className="text-xs text-[var(--ink-soft)]">
+            本地数据兜底：支持导出 v2 JSON 备份，并兼容导入旧版拾词记录
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void handleExport()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              导出 JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              导入备份
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(e) => {
+                void handleImportFile(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        </div>
+        {backupMsg && <p className="mt-2 text-xs text-[var(--accent)]">{backupMsg}</p>}
+      </section>
+
+      {/* Preferences: Theme, Goal, Speech, Shortcuts */}
+      <section className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <div>
+            <div className="text-xs font-medium text-[var(--muted)]">外观主题</div>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {([
+                ['system', '跟随系统'],
+                ['light', '浅色'],
+                ['dark', '深色']
+              ] as [ThemePreference, string][]).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => void onUpdateSettings({ theme: val })}
+                  className={`rounded-xl border py-2 text-xs font-medium transition-colors ${
+                    settings.theme === val
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--muted)]">每日目标词数</span>
+              <span className="font-semibold text-[var(--ink)] tabular-nums">{settings.dailyGoal} 词 / 天</span>
+            </div>
+            <div className="mt-2 flex gap-2">
+              {[10, 20, 30, 50].map((goal) => (
+                <button
+                  key={goal}
+                  type="button"
+                  onClick={() => void onUpdateSettings({ dailyGoal: goal })}
+                  className={`flex-1 rounded-xl border py-1.5 text-xs font-medium tabular-nums ${
+                    settings.dailyGoal === goal
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
+                  }`}
+                >
+                  {goal}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <div>
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--muted)]">英语美音朗读</span>
+              <button
+                type="button"
+                onClick={() => speakWord('achievement', { gender: settings.voiceGender, rate: settings.voiceRate })}
+                className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                试听
+              </button>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {(['female', 'male'] as const).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => void onUpdateSettings({ voiceGender: g })}
+                  className={`rounded-xl border py-1.5 text-xs font-medium ${
+                    settings.voiceGender === g
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
+                  }`}
+                >
+                  {g === 'female' ? '美音女声' : '美音男声'}
+                </button>
+              ))}
+            </div>
+            <label className="mt-3 flex items-center justify-between text-xs text-[var(--ink-soft)]">
+              <span>切词自动朗读</span>
+              <input
+                type="checkbox"
+                checked={settings.autoSpeak}
+                onChange={(e) => void onUpdateSettings({ autoSpeak: e.target.checked })}
+                className="h-4 w-4 accent-[var(--accent)]"
+              />
+            </label>
+          </div>
+
+          <div className="border-t border-[var(--line)] pt-3">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
+              <Keyboard className="h-3.5 w-3.5" />
+              桌面端快捷键
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs text-[var(--ink-soft)]">
+              <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">Space</kbd> 翻面</div>
+              <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">1–4</kbd> 评分</div>
+              <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">R</kbd> 朗读</div>
+              <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">S</kbd> 收藏</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,114 @@
+export type Subject = 'english' | 'wenyan';
+export type BookTier = 'core' | 'extension';
+
+export interface VocabWord {
+  id: string;
+  word: string;
+  subject: Subject;
+  ipa: string;
+  pos: string;
+  meanings: string[];
+  coreMeanings: string[];
+  extendedMeanings: string[];
+  unit: number;
+  example: string;
+  translation: string;
+  collocations: string[];
+  family: string;
+  tip: string;
+  level: number;
+  category: string;
+  grammarTags?: string[];
+}
+
+export interface UnitMeta {
+  id: number;
+  title: string;
+  subtitle: string;
+  count: number;
+  shard: string;
+}
+
+export interface BookMeta {
+  id: string;
+  title: string;
+  shortTitle: string;
+  subject: Subject;
+  tier: BookTier;
+  category: string;
+  coverMark: string;
+  description: string;
+  wordCount: number;
+  searchIndex: string;
+  units: UnitMeta[];
+}
+
+export interface VocabManifest {
+  version: string;
+  generatedAt: string;
+  totalWords: number;
+  books: BookMeta[];
+}
+
+export interface UnitShard {
+  bookId: string;
+  unitId: number;
+  title: string;
+  subtitle: string;
+  words: VocabWord[];
+}
+
+/** Compact tuple: [id, word, ipa, primaryMeaning, unit] */
+export type SearchTuple = [string, string, string, string, number];
+
+export type ReviewRating = 1 | 2 | 3 | 4;
+export type CardState = 'new' | 'learning' | 'review' | 'mastered';
+
+export interface WordProgress {
+  wordId: string;
+  bookId: string;
+  state: CardState;
+  reps: number;
+  lapses: number;
+  easeFactor: number;
+  intervalDays: number;
+  dueAt: string;
+  lastReviewedAt: string | null;
+  updatedAt: string;
+  dirty: 0 | 1;
+}
+
+export interface VocabBookEntry {
+  wordId: string;
+  bookId: string;
+  isFavorite: boolean;
+  isMistake: boolean;
+  mistakeCount: number;
+  note: string;
+  updatedAt: string;
+  dirty: 0 | 1;
+}
+
+export interface StudyLog {
+  dateKey: string;
+  learnedCount: number;
+  reviewedCount: number;
+  againCount: number;
+  hardCount: number;
+  goodCount: number;
+  easyCount: number;
+  seconds: number;
+  updatedAt: string;
+  dirty: 0 | 1;
+}
+
+export type ThemePreference = 'system' | 'light' | 'dark';
+
+export interface UserSettings {
+  activeBookId: string;
+  dailyGoal: number;
+  theme: ThemePreference;
+  voiceGender: 'female' | 'male';
+  voiceRate: number;
+  autoSpeak: boolean;
+}
