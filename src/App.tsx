@@ -9,8 +9,9 @@ import {
   saveSettings,
   toggleFavorite
 } from './db/database';
-import { findWordById, loadManifest, loadUnitShard } from './lib/vocab';
-import { isDue, toDateKey } from './lib/srs';
+import { findWordById, loadManifest, loadSearchIndex, loadUnitShard } from './lib/vocab';
+import { isDue, selectDailyReviews, toDateKey } from './lib/srs';
+import { QuizSession } from './components/QuizSession';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { markGuestDataForMerge, syncWithSupabase, type SyncResult } from './lib/sync';
 import { speakWord } from './lib/tts';
@@ -56,8 +57,14 @@ export function App() {
   const [vocabBookList, setVocabBookList] = useState<VocabBookEntry[]>([]);
   const [logs, setLogs] = useState<StudyLog[]>([]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [deferredDueCount, setDeferredDueCount] = useState(0);
   const [loadingQueue, setLoadingQueue] = useState(true);
   const [detailWord, setDetailWord] = useState<VocabWord | null>(null);
+  const [quizSession, setQuizSession] = useState<{
+    items: QueueItem[];
+    title: string;
+    distractorPool: string[];
+  } | null>(null);
 
   // Supabase Auth & Sync state
   const [authOpen, setAuthOpen] = useState(false);
@@ -174,7 +181,13 @@ export function App() {
 
   // Build today's study queue lazily (loads only needed unit shards into Dexie!)
   const buildTodayQueue = useCallback(
-    async (book: BookMeta, currentProgress: WordProgress[], goal: number, extraOnly = false) => {
+    async (
+      book: BookMeta,
+      currentProgress: WordProgress[],
+      goal: number,
+      reviewCap: number,
+      extraOnly = false
+    ) => {
       setLoadingQueue(true);
       try {
         const now = new Date();
@@ -184,18 +197,16 @@ export function App() {
         const items: QueueItem[] = [];
         const usedIds = new Set<string>();
 
-        // 1. Collect due review words for this book (up to goal)
+        // 1. Collect prioritized due review words up to dailyReviewCap
         if (!extraOnly) {
-          const dueProgress = currentProgress
-            .filter((p) => {
-              const matchesBook =
-                p.bookId === book.id ||
-                (book.id === 'curated' && p.bookId === 'wenyan') ||
-                (book.id === 'wenyan' && p.bookId === 'curated');
-              return matchesBook && isDue(p, now);
-            })
-            .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt))
-            .slice(0, goal);
+          const bookProgress = currentProgress.filter(
+            (p) =>
+              p.bookId === book.id ||
+              (book.id === 'curated' && p.bookId === 'wenyan') ||
+              (book.id === 'wenyan' && p.bookId === 'curated')
+          );
+          const { selected: dueProgress, deferredCount } = selectDailyReviews(bookProgress, reviewCap, now);
+          setDeferredDueCount(deferredCount);
 
           for (const p of dueProgress) {
             const word = await findWordById(book, p.wordId);
@@ -231,10 +242,10 @@ export function App() {
 
   useEffect(() => {
     if (!activeBook) return;
-    void buildTodayQueue(activeBook, progressList, settings.dailyGoal);
-    // Rebuild queue when switching book or changing daily goal
+    void buildTodayQueue(activeBook, progressList, settings.dailyGoal, settings.dailyReviewCap);
+    // Rebuild queue when switching book, goal, or daily review cap
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeBook?.id, settings.dailyGoal]);
+  }, [activeBook?.id, settings.dailyGoal, settings.dailyReviewCap]);
 
   const todayDone = useMemo(() => {
     const todayLog = logs.find((l) => l.dateKey === toDateKey());
@@ -244,14 +255,15 @@ export function App() {
   const dueCount = useMemo(() => {
     if (!activeBook) return 0;
     const now = new Date();
-    return progressList.filter((p) => {
+    const rawDue = progressList.filter((p) => {
       const matchesBook =
         p.bookId === activeBook.id ||
         (activeBook.id === 'curated' && p.bookId === 'wenyan') ||
         (activeBook.id === 'wenyan' && p.bookId === 'curated');
       return matchesBook && isDue(p, now);
     }).length;
-  }, [activeBook, progressList]);
+    return Math.min(rawDue, settings.dailyReviewCap);
+  }, [activeBook, progressList, settings.dailyReviewCap]);
 
   async function handleUpdateSettings(patch: Partial<UserSettings>) {
     const next = await saveSettings(patch);
@@ -297,11 +309,35 @@ export function App() {
   }
 
   function handleStudySingle(word: VocabWord) {
+    setQuizSession(null);
     setQueue((prev) => {
       const filtered = prev.filter((item) => item.word.id !== word.id);
       return [{ word, progress: progressMap.get(word.id) ?? null, kind: progressMap.has(word.id) ? 'review' : 'new' }, ...filtered];
     });
     setTab('today');
+  }
+
+  async function handleStartQuizFromQueue(items: QueueItem[], title: string) {
+    if (!activeBook) return;
+    let distractorPool: string[] = [];
+    if (activeBook.subject === 'wenyan') {
+      try {
+        const idx = await loadSearchIndex(activeBook);
+        distractorPool = idx.map((tuple) => tuple[3]).filter(Boolean);
+      } catch {
+        distractorPool = items.flatMap((it) => it.word.meanings);
+      }
+    }
+    setQuizSession({ items, title, distractorPool });
+  }
+
+  async function handleStartQuizFromWords(words: VocabWord[], title: string) {
+    const items: QueueItem[] = words.map((word) => ({
+      word,
+      progress: progressMap.get(word.id) ?? null,
+      kind: progressMap.has(word.id) ? 'review' : 'new'
+    }));
+    await handleStartQuizFromQueue(items, title);
   }
 
   const navItems: { id: NavTab; label: string; icon: typeof Layers }[] = [
@@ -332,7 +368,10 @@ export function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setTab(item.id)}
+                onClick={() => {
+                  setQuizSession(null);
+                  setTab(item.id);
+                }}
                 className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                   active
                     ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
@@ -371,55 +410,80 @@ export function App() {
 
       {/* Main Content */}
       <main className="min-w-0 flex-1 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 md:ml-56 md:pb-12 md:pt-10">
-        {activeBook && tab === 'today' && (
-          <TodayPage
-            activeBook={activeBook}
-            books={manifest?.books ?? []}
+        {quizSession ? (
+          <QuizSession
+            items={quizSession.items}
+            distractorPool={quizSession.distractorPool}
+            title={quizSession.title}
             settings={settings}
-            queue={queue}
-            dueCount={dueCount}
-            todayDone={todayDone}
             favoriteIds={favoriteIds}
-            loading={loadingQueue}
-            onSwitchBook={(id) => void handleSwitchBook(id)}
             onRate={handleRate}
             onToggleFavorite={handleToggleFavorite}
-            onLoadMoreNew={async () => {
-              const latest = await refreshLocalState();
-              await buildTodayQueue(activeBook, latest.p, settings.dailyGoal, true);
-            }}
+            onExit={() => setQuizSession(null)}
           />
-        )}
+        ) : (
+          <>
+            {activeBook && tab === 'today' && (
+              <TodayPage
+                activeBook={activeBook}
+                books={manifest?.books ?? []}
+                settings={settings}
+                queue={queue}
+                dueCount={dueCount}
+                deferredDueCount={deferredDueCount}
+                todayDone={todayDone}
+                favoriteIds={favoriteIds}
+                loading={loadingQueue}
+                onSwitchBook={(id) => void handleSwitchBook(id)}
+                onRate={handleRate}
+                onToggleFavorite={handleToggleFavorite}
+                onLoadMoreNew={async () => {
+                  const latest = await refreshLocalState();
+                  await buildTodayQueue(activeBook, latest.p, settings.dailyGoal, settings.dailyReviewCap, true);
+                }}
+                onStartQuiz={(items, title) => void handleStartQuizFromQueue(items, title)}
+              />
+            )}
 
-        {activeBook && tab === 'library' && (
-          <LibraryPage
-            books={manifest?.books ?? []}
-            activeBook={activeBook}
-            progressMap={progressMap}
-            vocabBookMap={vocabBookMap}
-            onSwitchBook={(id) => void handleSwitchBook(id)}
-            onToggleFavorite={handleToggleFavorite}
-            onOpenWord={setDetailWord}
-          />
-        )}
+            {activeBook && tab === 'library' && (
+              <LibraryPage
+                books={manifest?.books ?? []}
+                activeBook={activeBook}
+                progressMap={progressMap}
+                vocabBookMap={vocabBookMap}
+                onSwitchBook={(id) => void handleSwitchBook(id)}
+                onToggleFavorite={handleToggleFavorite}
+                onOpenWord={setDetailWord}
+                onStartQuiz={(words, title) => void handleStartQuizFromWords(words, title)}
+              />
+            )}
 
-        {tab === 'stats' && (
-          <StatsSettingsPage
-            settings={settings}
-            logs={logs}
-            progressList={progressList}
-            userEmail={userEmail}
-            syncResult={syncResult}
-            syncing={syncing}
-            onUpdateSettings={handleUpdateSettings}
-            onOpenAuth={() => setAuthOpen(true)}
-            onSignOut={handleSignOut}
-            onManualSync={() => triggerSync(userId)}
-            onDataImported={async () => {
-              const latest = await refreshLocalState();
-              if (activeBook) await buildTodayQueue(activeBook, latest.p, latest.s.dailyGoal);
-            }}
-          />
+            {tab === 'stats' && (
+              <StatsSettingsPage
+                settings={settings}
+                logs={logs}
+                progressList={progressList}
+                userEmail={userEmail}
+                syncResult={syncResult}
+                syncing={syncing}
+                onUpdateSettings={handleUpdateSettings}
+                onOpenAuth={() => setAuthOpen(true)}
+                onSignOut={handleSignOut}
+                onManualSync={() => triggerSync(userId)}
+                onDataImported={async () => {
+                  const latest = await refreshLocalState();
+                  if (activeBook) {
+                    await buildTodayQueue(
+                      activeBook,
+                      latest.p,
+                      latest.s.dailyGoal,
+                      latest.s.dailyReviewCap
+                    );
+                  }
+                }}
+              />
+            )}
+          </>
         )}
       </main>
 
@@ -435,7 +499,10 @@ export function App() {
             <button
               key={item.id}
               type="button"
-              onClick={() => setTab(item.id)}
+              onClick={() => {
+                setQuizSession(null);
+                setTab(item.id);
+              }}
               className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-xs font-medium transition-colors ${
                 active
                   ? 'bg-[var(--raised)] text-[var(--ink)]'

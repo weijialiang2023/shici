@@ -1,0 +1,1082 @@
+{
+  "absent": {
+    "word": "absent",
+    "commonMeaning": "adj. 缺席的",
+    "secondaryMeaning": "adj. 心不在焉的；茫然的",
+    "examExample": "He had an absent look on his face during the lecture. 讲座期间他脸上带着心不在焉的神情。"
+  },
+  "abuse": {
+    "word": "abuse",
+    "commonMeaning": "n./v. 滥用；辱骂",
+    "secondaryMeaning": "v. 虐待；摧残（身体）",
+    "examExample": "Working 14 hours a day abuses your health. 每天工作十四小时会摧残你的健康。"
+  },
+  "account": {
+    "word": "account",
+    "commonMeaning": "n. 账户；账目",
+    "secondaryMeaning": "n. 描述，报道；理由 / v. 占（比例）；解释",
+    "examExample": "Heavy rain accounted for the delay of the match. 大雨解释了比赛推迟的原因。"
+  },
+  "acknowledge": {
+    "word": "acknowledge",
+    "commonMeaning": "v. 承认",
+    "secondaryMeaning": "v. 致谢；向……打招呼示意",
+    "examExample": "She acknowledged his greeting with a warm smile. 她报以温暖的微笑来回应他的问候。"
+  },
+  "act": {
+    "word": "act",
+    "commonMeaning": "v. 行动；表演",
+    "secondaryMeaning": "v. 起作用；充当 / n. 法案，条例",
+    "examExample": "These trees act as a windbreak for the village. 这些树为村庄起到了防风林的作用。"
+  },
+  "address": {
+    "word": "address",
+    "commonMeaning": "n. 地址；演讲",
+    "secondaryMeaning": "v. 设法解决；对……讲话，致辞",
+    "examExample": "The new policy aims to address the shortage of rural teachers. 这项新政策旨在解决乡村教师短缺问题。"
+  },
+  "admit": {
+    "word": "admit",
+    "commonMeaning": "v. 承认",
+    "secondaryMeaning": "v. 准许进入；录取；容纳",
+    "examExample": "This ticket admits two adults to the exhibition. 这张门票可允许两名成人入场参观。"
+  },
+  "adopt": {
+    "word": "adopt",
+    "commonMeaning": "v. 收养，领养",
+    "secondaryMeaning": "v. 采纳，采用；正式通过（议案）",
+    "examExample": "The school adopted a new approach to English reading. 学校采用了一种新的英语阅读教学方法。"
+  },
+  "advance": {
+    "word": "advance",
+    "commonMeaning": "v./n. 前进；进步",
+    "secondaryMeaning": "v. 提前；预付；提出（建议）",
+    "examExample": "The meeting was advanced from Friday to Wednesday. 会议从周五提前到了周三。"
+  },
+  "afford": {
+    "word": "afford",
+    "commonMeaning": "v. 买得起，负担得起",
+    "secondaryMeaning": "v. 提供，给予（机会、乐趣）",
+    "examExample": "The hilltop tower affords a fine view of the whole valley. 山顶高塔让人得以俯瞰整个山谷的美景。"
+  },
+  "age": {
+    "word": "age",
+    "commonMeaning": "n. 年龄；时代",
+    "secondaryMeaning": "v. 变老，老化；使显老",
+    "examExample": "Care and worry aged him far beyond his years. 操劳与忧虑使他看上去比实际年龄老得多。"
+  },
+  "air": {
+    "word": "air",
+    "commonMeaning": "n. 空气；天空",
+    "secondaryMeaning": "v. 晾晒；公开表达；广播 / n. 神态，氛围",
+    "examExample": "Students were encouraged to air their views freely. 学校鼓励学生自由发表见解。"
+  },
+  "alarm": {
+    "word": "alarm",
+    "commonMeaning": "n. 闹钟；警报",
+    "secondaryMeaning": "v. 使惊恐，使担心",
+    "examExample": "The sudden drop in temperature alarmed the farmers. 气温骤降让农民们感到担忧。"
+  },
+  "allow": {
+    "word": "allow",
+    "commonMeaning": "v. 允许，准许",
+    "secondaryMeaning": "v. 留出，拨出（时间、钱）；把……考虑在内",
+    "examExample": "You should allow at least twenty minutes for traffic. 你应该为路况留出至少二十分钟。"
+  },
+  "amount": {
+    "word": "amount",
+    "commonMeaning": "n. 数量，总额",
+    "secondaryMeaning": "v. 合计，总计；相当于（amount to）",
+    "examExample": "Ignoring the warning amounts to putting everyone at risk. 忽视警告就相当于把大家置于危险之中。"
+  },
+  "appeal": {
+    "word": "appeal",
+    "commonMeaning": "v. 呼吁；上诉",
+    "secondaryMeaning": "v. 吸引，投合……兴趣（appeal to）",
+    "examExample": "This documentary really appeals to young readers. 这部纪录片很吸引年轻读者。"
+  },
+  "appreciate": {
+    "word": "appreciate",
+    "commonMeaning": "v. 感激；欣赏",
+    "secondaryMeaning": "v. 理解，意识到；增值",
+    "examExample": "Few visitors appreciate how difficult it was to build this bridge. 很少有游客意识到建造这座桥有多难。"
+  },
+  "approach": {
+    "word": "approach",
+    "commonMeaning": "v. 靠近，接近",
+    "secondaryMeaning": "v. 着手处理 / n. 方法，途径",
+    "examExample": "We need a practical approach to solving campus waste. 我们需要一种切实可行的方法来解决校园垃圾问题。"
+  },
+  "arm": {
+    "word": "arm",
+    "commonMeaning": "n. 手臂，胳膊",
+    "secondaryMeaning": "v. 武装，装备（equip） / n. 武器（arms）",
+    "examExample": "Volunteers arrived armed with flashlights and first-aid kits. 志愿者们带着手电和急救包赶到。"
+  },
+  "arrest": {
+    "word": "arrest",
+    "commonMeaning": "v./n. 逮捕，拘留",
+    "secondaryMeaning": "v. 吸引（注意）；阻止，遏制",
+    "examExample": "A colorful mural arrested the passers-by's attention. 一幅色彩丰富的壁画吸引了路人的目光。"
+  },
+  "article": {
+    "word": "article",
+    "commonMeaning": "n. 文章；冠词",
+    "secondaryMeaning": "n. 物品，物件；条款，条约",
+    "examExample": "Please check all personal articles before leaving the train. 下车前请检查好所有随身物品。"
+  },
+  "assume": {
+    "word": "assume",
+    "commonMeaning": "v. 假定，认为",
+    "secondaryMeaning": "v. 承担（责任）；就职；呈现",
+    "examExample": "She assumed responsibility for organizing the charity run. 她承担了组织慈善长跑的责任。"
+  },
+  "attend": {
+    "word": "attend",
+    "commonMeaning": "v. 参加，出席",
+    "secondaryMeaning": "v. 照料，看护；专心处理（attend to）",
+    "examExample": "Nurses attended to the injured runners immediately. 护士们立即照料受伤的参赛者。"
+  },
+  "available": {
+    "word": "available",
+    "commonMeaning": "adj. 可获得的，可用的",
+    "secondaryMeaning": "adj. 有空的，可会见的",
+    "examExample": "The professor will be available for questions after class. 教授下课后有空解答问题。"
+  },
+  "average": {
+    "word": "average",
+    "commonMeaning": "n./adj. 平均；平均的",
+    "secondaryMeaning": "adj. 普通的，一般的",
+    "examExample": "Even an average student can master this skill with practice. 只要多加练习，普通学生也能掌握这项技能。"
+  },
+  "back": {
+    "word": "back",
+    "commonMeaning": "n. 背部；后面",
+    "secondaryMeaning": "v. 支持，赞助；倒车",
+    "examExample": "Most parents strongly backed the school's reading plan. 大多数家长都大力支持学校的阅读计划。"
+  },
+  "balance": {
+    "word": "balance",
+    "commonMeaning": "n./v. 平衡",
+    "secondaryMeaning": "n. 余额；结余 / v. 权衡，抵消",
+    "examExample": "You can check your card balance at any campus machine. 你可以在任何一台校园机器上查询卡内余额。"
+  },
+  "band": {
+    "word": "band",
+    "commonMeaning": "n. 乐队；带子",
+    "secondaryMeaning": "v. 联合，团结起来（band together）",
+    "examExample": "Local residents banded together to plant trees on the hill. 当地居民联合起来在山上植树。"
+  },
+  "bank": {
+    "word": "bank",
+    "commonMeaning": "n. 银行",
+    "secondaryMeaning": "n. 河岸，堤坝 / v. 依赖，指望（bank on）",
+    "examExample": "Children are flying kites along the grassy river bank. 孩子们正沿着青草覆盖的河岸放风筝。"
+  },
+  "bar": {
+    "word": "bar",
+    "commonMeaning": "n. 酒吧；条，棒",
+    "secondaryMeaning": "v. 阻挡，禁止（进入） / n. 障碍",
+    "examExample": "Heavy snow barred hikers from entering the mountain trail. 大雪阻挡了徒步者进入山路。"
+  },
+  "bare": {
+    "word": "bare",
+    "commonMeaning": "adj. 赤裸的；光秃的",
+    "secondaryMeaning": "adj. 仅够的，最低限度的 / v. 揭露，袒露",
+    "examExample": "They packed only the bare necessities for the trek. 他们只为徒步打包了最基本的生活必需品。"
+  },
+  "bear": {
+    "word": "bear",
+    "commonMeaning": "n. 熊 / v. 忍受",
+    "secondaryMeaning": "v. 结（果实）；生育；携带；带有（印记）",
+    "examExample": "Apple trees planted three years ago now bear sweet fruit. 三年前种下的苹果树如今结出了甜美的果实。"
+  },
+  "beat": {
+    "word": "beat",
+    "commonMeaning": "v. 敲打；打败",
+    "secondaryMeaning": "v. 避开，抢先避开（高峰）；难倒（口语）",
+    "examExample": "We set off at six to beat the morning rush hour. 我们六点出发以避开早高峰拥堵。"
+  },
+  "blank": {
+    "word": "blank",
+    "commonMeaning": "adj. 空白的 / n. 空格",
+    "secondaryMeaning": "adj. 茫然的，面无表情的",
+    "examExample": "He gave me a blank look when I asked for directions. 当我问路时，他一脸茫然地看着我。"
+  },
+  "blind": {
+    "word": "blind",
+    "commonMeaning": "adj. 失明的，盲的",
+    "secondaryMeaning": "adj. 盲目的 / n. 百叶窗 / v. 使看不清",
+    "examExample": "Afternoon sunlight slipped through the window blinds. 午后的阳光透过百叶窗洒进屋内。"
+  },
+  "block": {
+    "word": "block",
+    "commonMeaning": "n. 街区；大块",
+    "secondaryMeaning": "v. 阻塞，阻挡，屏蔽",
+    "examExample": "Fallen branches blocked the road after the storm. 暴风雨过后，折断的树枝堵住了道路。"
+  },
+  "blow": {
+    "word": "blow",
+    "commonMeaning": "v. 吹，刮",
+    "secondaryMeaning": "n. 打击，重击 / v. 炸毁；浪费（机会）",
+    "examExample": "Losing the final was a heavy blow to the young team. 输掉决赛对这支年轻的队伍是个沉重打击。"
+  },
+  "board": {
+    "word": "board",
+    "commonMeaning": "n. 木板；布告栏",
+    "secondaryMeaning": "n. 董事会，委员会 / v. 登机（船、车）；寄宿",
+    "examExample": "Passengers began to board the high-speed train on time. 乘客们开始按时登上高铁列车。"
+  },
+  "book": {
+    "word": "book",
+    "commonMeaning": "n. 书，书籍",
+    "secondaryMeaning": "v. 预订（车票、房间、座位）",
+    "examExample": "It is wise to book museum tickets online ahead of time. 提前在网上预订博物馆门票是明智的。"
+  },
+  "bound": {
+    "word": "bound",
+    "commonMeaning": "adj. 必定会（bound to）",
+    "secondaryMeaning": "adj. 前往……的（bound for） / v. 跳跃",
+    "examExample": "We boarded a flight bound for Chengdu early Monday. 周一清晨我们登上了飞往成都的航班。"
+  },
+  "branch": {
+    "word": "branch",
+    "commonMeaning": "n. 树枝",
+    "secondaryMeaning": "n. 分支机构，分店；学科分支",
+    "examExample": "The library opened a new branch in the northern district. 图书馆在北区新开了一家分馆。"
+  },
+  "break": {
+    "word": "break",
+    "commonMeaning": "v. 打破，弄坏",
+    "secondaryMeaning": "v. 违反（规定）；透露（消息）；中止",
+    "examExample": "Nobody was brave enough to break the sad news to him. 没有人有勇气向他透露这个难过的消息。"
+  },
+  "bridge": {
+    "word": "bridge",
+    "commonMeaning": "n. 桥，桥梁",
+    "secondaryMeaning": "v. 弥合，消除（分歧、代沟）",
+    "examExample": "Shared hobbies help bridge the gap between generations. 共同的爱好有助于弥合代沟。"
+  },
+  "brief": {
+    "word": "brief",
+    "commonMeaning": "adj. 简短的，短暂的",
+    "secondaryMeaning": "v. 向……作简报，扼要说明 / n. 摘要",
+    "examExample": "The coach briefed the players before the second half. 教练在下半场开始前向队员们作了简要布置。"
+  },
+  "build": {
+    "word": "build",
+    "commonMeaning": "v. 建造，修建",
+    "secondaryMeaning": "v. 逐渐增强；培养 / n. 体型，体格",
+    "examExample": "Daily jogging helped build up her endurance. 每天慢跑帮助她逐渐增强了耐力。"
+  },
+  "burn": {
+    "word": "burn",
+    "commonMeaning": "v. 燃烧；烧伤",
+    "secondaryMeaning": "v. 消耗（热量）；发烫；激起热情",
+    "examExample": "Cycling to school burns plenty of calories every day. 每天骑车上学能消耗大量热量。"
+  },
+  "burst": {
+    "word": "burst",
+    "commonMeaning": "v. 爆炸，胀裂",
+    "secondaryMeaning": "v. 突然爆发（笑声、掌声）；满怀（热情）",
+    "examExample": "The hall burst into applause as the pianist stood up. 钢琴家起身时，大厅里爆发出掌声。"
+  },
+  "capital": {
+    "word": "capital",
+    "commonMeaning": "n. 首都，省会",
+    "secondaryMeaning": "n. 资金，资本；大写字母 / adj. 极好的",
+    "examExample": "Start-ups often need sufficient capital to develop products. 初创企业往往需要充足资金来研发产品。"
+  },
+  "carry": {
+    "word": "carry",
+    "commonMeaning": "v. 拿，搬运，携带",
+    "secondaryMeaning": "v. 刊登，播放；带有（疾病）；支撑",
+    "examExample": "Today's newspaper carries a report on green energy. 今天的报纸刊登了一篇关于绿色能源的报道。"
+  },
+  "case": {
+    "word": "case",
+    "commonMeaning": "n. 情况，事例；案件",
+    "secondaryMeaning": "n. 箱，盒，容器；病例",
+    "examExample": "Don't forget to put your violin back in its case. 别忘了把小提琴放回琴盒里。"
+  },
+  "cast": {
+    "word": "cast",
+    "commonMeaning": "v. 投，抛",
+    "secondaryMeaning": "v. 投射（目光、影子）；选派角色 / n. 全体演员",
+    "examExample": "The tall pine tree cast a cool shadow across the yard. 高大的松树在院子里投下一片凉爽的树荫。"
+  },
+  "catch": {
+    "word": "catch",
+    "commonMeaning": "v. 抓住，赶上",
+    "secondaryMeaning": "v. 听清，领会；染上（感冒）；吸引（注意）",
+    "examExample": "Sorry, I didn't quite catch your last sentence. 抱歉，我没太听清你最后一句话。"
+  },
+  "cause": {
+    "word": "cause",
+    "commonMeaning": "n. 原因 / v. 引起",
+    "secondaryMeaning": "n. 事业，公益目标",
+    "examExample": "Thousands of volunteers joined the cause of wildlife protection. 数千名志愿者投身于野生动物保护事业。"
+  },
+  "cell": {
+    "word": "cell",
+    "commonMeaning": "n. 细胞",
+    "secondaryMeaning": "n. 电池；单人牢房；小隔间",
+    "examExample": "Solar cells convert sunlight directly into electricity. 太阳能电池能将阳光直接转化为电能。"
+  },
+  "chair": {
+    "word": "chair",
+    "commonMeaning": "n. 椅子",
+    "secondaryMeaning": "v. 主持（会议） / n. 主席（职务）",
+    "examExample": "Dr. Lin was invited to chair the international forum. 林博士受邀主持这次国际论坛。"
+  },
+  "challenge": {
+    "word": "challenge",
+    "commonMeaning": "n./v. 挑战",
+    "secondaryMeaning": "v. 质疑，对……表示怀疑",
+    "examExample": "Several scientists challenged the conclusion of the study. 几位科学家对这项研究的结论提出了质疑。"
+  },
+  "change": {
+    "word": "change",
+    "commonMeaning": "v./n. 改变，变化",
+    "secondaryMeaning": "n. 零钱，找零",
+    "examExample": "Keep the change—and thank you for the quick delivery. 不用找零了——谢谢你这么快送到。"
+  },
+  "channel": {
+    "word": "channel",
+    "commonMeaning": "n. 频道；海峡",
+    "secondaryMeaning": "n. 途径，渠道 / v. 把（精力/资金）引导向",
+    "examExample": "Students should channel their energy into meaningful projects. 学生应当把精力投入到有意义的项目中。"
+  },
+  "character": {
+    "word": "character",
+    "commonMeaning": "n. 性格，品质；人物",
+    "secondaryMeaning": "n. 汉字，符号；特色，风貌",
+    "examExample": "This ancient town has preserved its unique traditional character. 这座古镇保留了独特的传统风貌。"
+  },
+  "charge": {
+    "word": "charge",
+    "commonMeaning": "v./n. 收费；指控",
+    "secondaryMeaning": "v. 给……充电；猛冲；负责（in charge）",
+    "examExample": "Remember to charge your tablet before tomorrow's exam. 记得在明天考试前给平板电脑充好电。"
+  },
+  "check": {
+    "word": "check",
+    "commonMeaning": "v./n. 检查，核对",
+    "secondaryMeaning": "v. 遏制，控制 / n. 支票；账单；方格图案",
+    "examExample": "Waiter, could we have the check, please? 服务员，请帮我们买单好吗？"
+  },
+  "chief": {
+    "word": "chief",
+    "commonMeaning": "adj. 主要的，首要的",
+    "secondaryMeaning": "n. 首领，负责人，主管",
+    "examExample": "The chief of the rescue team praised everyone's courage. 救援队负责人赞扬了大家的勇气。"
+  },
+  "clear": {
+    "word": "clear",
+    "commonMeaning": "adj. 清楚的；晴朗的",
+    "secondaryMeaning": "v. 清理；消除（误会）；放晴；跳过",
+    "examExample": "A brief talk cleared up the misunderstanding between them. 一次简短的谈话消除了他们之间的误会。"
+  },
+  "close": {
+    "word": "close",
+    "commonMeaning": "v. 关闭 / adj. 近的",
+    "secondaryMeaning": "adj. 势均力敌的；严密的；闷热的",
+    "examExample": "It was a close game, decided only in the final second. 这是一场势均力敌的比赛，最后一秒才分胜负。"
+  },
+  "coach": {
+    "word": "coach",
+    "commonMeaning": "n. 教练",
+    "secondaryMeaning": "n. 长途客车 / v. 指导，辅导",
+    "examExample": "We traveled across the countryside by overnight coach. 我们乘坐夜间长途客车穿过了乡村地带。"
+  },
+  "coin": {
+    "word": "coin",
+    "commonMeaning": "n. 硬币",
+    "secondaryMeaning": "v. 创造（新词、新短语）",
+    "examExample": "The writer coined several vivid expressions in that essay. 作者在那篇文章中创造了好几个生动的表达。"
+  },
+  "collect": {
+    "word": "collect",
+    "commonMeaning": "v. 收集，采集",
+    "secondaryMeaning": "v. 接走（人），取走（物）；使（思绪）镇定",
+    "examExample": "Her father comes to collect her from school at five. 她父亲五点钟来学校接她回家。"
+  },
+  "command": {
+    "word": "command",
+    "commonMeaning": "v./n. 命令，指挥",
+    "secondaryMeaning": "n. 掌握，运用能力 / v. 博得（尊敬）；俯瞰",
+    "examExample": "Good communication requires a solid command of vocabulary. 良好的沟通需要扎实的词汇掌握能力。"
+  },
+  "commit": {
+    "word": "commit",
+    "commonMeaning": "v. 犯（罪/错）",
+    "secondaryMeaning": "v. 全心投入，致力于（commit to）；承诺",
+    "examExample": "He committed himself to protecting local wetlands. 他致力于保护当地的湿地生态。"
+  },
+  "company": {
+    "word": "company",
+    "commonMeaning": "n. 公司",
+    "secondaryMeaning": "n. 陪伴；同伴，客人",
+    "examExample": "I truly enjoyed your company on the mountain hike. 在那次爬山途中，有你作伴我非常开心。"
+  },
+  "complex": {
+    "word": "complex",
+    "commonMeaning": "adj. 复杂的",
+    "secondaryMeaning": "n. 建筑群，综合体；情结",
+    "examExample": "The city built a huge sports complex near the river. 这座城市在河边建了一座大型体育综合体。"
+  },
+  "concern": {
+    "word": "concern",
+    "commonMeaning": "n./v. 担心，忧虑",
+    "secondaryMeaning": "v. 与……有关，涉及（as far as ... concerned）",
+    "examExample": "This notice concerns all students taking part in the lab. 这则通知涉及所有参加实验课的同学。"
+  },
+  "conduct": {
+    "word": "conduct",
+    "commonMeaning": "v. 开展，实施；指挥",
+    "secondaryMeaning": "n. 举止，行为 / v. 传导（热、电）",
+    "examExample": "Copper conducts electricity much better than plastic. 铜的导电性比塑料强得多。"
+  },
+  "consume": {
+    "word": "consume",
+    "commonMeaning": "v. 消耗，消费",
+    "secondaryMeaning": "v. 吃，喝；使沉迷，充满（情绪）",
+    "examExample": "She was consumed with curiosity about the old diary. 她对那本旧日记充满了好奇。"
+  },
+  "contain": {
+    "word": "contain",
+    "commonMeaning": "v. 包含，容纳",
+    "secondaryMeaning": "v. 克制，抑制（感情）；控制（疫情/火势）",
+    "examExample": "He could hardly contain his excitement upon hearing the result. 听到结果时他几乎无法克制内心的激动。"
+  },
+  "content": {
+    "word": "content",
+    "commonMeaning": "n. 内容，目录",
+    "secondaryMeaning": "adj. 满足的，满意的 / v. 使满足",
+    "examExample": "We should never feel content with minor progress. 我们绝不能满足于微小的进步。"
+  },
+  "contribute": {
+    "word": "contribute",
+    "commonMeaning": "v. 捐献；做贡献",
+    "secondaryMeaning": "v. 投稿；促成，导致（contribute to）",
+    "examExample": "Lack of sleep contributed to his poor performance today. 睡眠不足导致了他今天表现不佳。"
+  },
+  "copy": {
+    "word": "copy",
+    "commonMeaning": "v. 复制；抄写",
+    "secondaryMeaning": "n. （书、报等的）一本，一份",
+    "examExample": "Every student received a free copy of the handbook. 每位学生都收到了一本免费的手册。"
+  },
+  "corner": {
+    "word": "corner",
+    "commonMeaning": "n. 角落；拐角",
+    "secondaryMeaning": "v. 使走投无路；垄断（市场）",
+    "examExample": "The dog was cornered near the fence before help arrived. 救援赶到前，小狗被困在了围栏边。"
+  },
+  "count": {
+    "word": "count",
+    "commonMeaning": "v. 数数，计算",
+    "secondaryMeaning": "v. 重要，有价值（matter）；算作；指望（count on）",
+    "examExample": "Every small effort counts when it comes to saving energy. 在节约能源方面，每一份微小努力都很重要。"
+  },
+  "course": {
+    "word": "course",
+    "commonMeaning": "n. 课程；过程",
+    "secondaryMeaning": "n. 航线，路线；一道菜；高尔夫球场",
+    "examExample": "The captain changed course to avoid the approaching storm. 船长改变了航线以避开即将来临的暴风雨。"
+  },
+  "court": {
+    "word": "court",
+    "commonMeaning": "n. 法庭，法院",
+    "secondaryMeaning": "n. 球场（网球/篮球场）；宫廷，庭院",
+    "examExample": "The students cheered loudly around the basketball court. 同学们在篮球场周围大声加油欢呼。"
+  },
+  "cover": {
+    "word": "cover",
+    "commonMeaning": "v. 覆盖 / n. 封面",
+    "secondaryMeaning": "v. 报道（新闻）；走完（路程）；支付；涵盖",
+    "examExample": "Our school reporters covered the whole science fair. 我校记者全程报道了这次科技节。"
+  },
+  "credit": {
+    "word": "credit",
+    "commonMeaning": "n. 信用；信用卡",
+    "secondaryMeaning": "n. 学分；赞扬，功劳 / v. 归功于",
+    "examExample": "Much of the credit for the success belongs to our coach. 这次成功的功劳很大程度上属于我们的教练。"
+  },
+  "cross": {
+    "word": "cross",
+    "commonMeaning": "v. 穿过，横渡",
+    "secondaryMeaning": "adj. 恼怒的，生气的 / n. 十字形",
+    "examExample": "Don't be cross with him—he meant well. 别生他的气，他本意是好的。"
+  },
+  "crowd": {
+    "word": "crowd",
+    "commonMeaning": "n. 人群",
+    "secondaryMeaning": "v. 挤满；涌上心头（crowd in）",
+    "examExample": "Warm childhood memories crowded in as she opened the box. 打开盒子时，温暖的童年回忆涌上她的心头。"
+  },
+  "cure": {
+    "word": "cure",
+    "commonMeaning": "v./n. 治愈，疗法",
+    "secondaryMeaning": "v. 矫正（坏习惯）；腌制（食物）",
+    "examExample": "Reading aloud every morning helped cure his shyness. 每天晨读帮助他改掉了害羞的毛病。"
+  },
+  "date": {
+    "word": "date",
+    "commonMeaning": "n. 日期 / v. 约会",
+    "secondaryMeaning": "v. 追溯到……时期（date back to）；过时",
+    "examExample": "The stone bridge dates back to the Ming Dynasty. 这座石桥可以追溯到明代。"
+  },
+  "dead": {
+    "word": "dead",
+    "commonMeaning": "adj. 死的，失去生命的",
+    "secondaryMeaning": "adj. 没电的；死寂的 / adv. 完全地，笔直地",
+    "examExample": "My phone went completely dead halfway through the trip. 旅途进行到一半时，我的手机彻底没电了。"
+  },
+  "deal": {
+    "word": "deal",
+    "commonMeaning": "v. 处理（deal with）",
+    "secondaryMeaning": "n. 交易，协议；大量（a great deal of） / v. 分配",
+    "examExample": "Both sides reached a fair deal after friendly talks. 友好协商后双方达成了一项公平协议。"
+  },
+  "decline": {
+    "word": "decline",
+    "commonMeaning": "v. 下降，衰退",
+    "secondaryMeaning": "v. 婉言谢绝，拒绝",
+    "examExample": "She politely declined the invitation because of a deadline. 因为临近截止日期，她礼貌地谢绝了邀请。"
+  },
+  "deliver": {
+    "word": "deliver",
+    "commonMeaning": "v. 投递，快递",
+    "secondaryMeaning": "v. 发表（演讲）；接生；履行（诺言）",
+    "examExample": "The headmaster delivered an inspiring speech at graduation. 校长在毕业典礼上发表了一场鼓舞人心的演讲。"
+  },
+  "demand": {
+    "word": "demand",
+    "commonMeaning": "v./n. 要求，需求",
+    "secondaryMeaning": "v. 需要（精力、耐心等）",
+    "examExample": "Long-distance running demands strong willpower. 长跑运动需要坚强的意志力。"
+  },
+  "deposit": {
+    "word": "deposit",
+    "commonMeaning": "v. 存钱",
+    "secondaryMeaning": "n. 押金，定金；矿藏，沉积物",
+    "examExample": "You will get your deposit back when you return the bike. 归还自行车时你会拿回押金。"
+  },
+  "desert": {
+    "word": "desert",
+    "commonMeaning": "n. 沙漠，荒漠",
+    "secondaryMeaning": "v. 抛弃，舍弃；逃离",
+    "examExample": "He refused to desert his teammates in the hardest moment. 他拒绝在最艰难的时刻抛弃队友。"
+  },
+  "develop": {
+    "word": "develop",
+    "commonMeaning": "v. 发展，开发",
+    "secondaryMeaning": "v. 冲洗（胶卷）；患（病）；养成（习惯）",
+    "examExample": "It takes three weeks to develop a healthy sleep routine. 养成健康的作息习惯需要三周时间。"
+  },
+  "digest": {
+    "word": "digest",
+    "commonMeaning": "v. 消化（食物）",
+    "secondaryMeaning": "v. 领会，理解 / n. 摘要，文摘",
+    "examExample": "Give students a moment to digest the new concept. 给学生一点时间消化理解这个新概念。"
+  },
+  "direct": {
+    "word": "direct",
+    "commonMeaning": "adj. 直接的 / v. 指导",
+    "secondaryMeaning": "v. 给……指路；导演 / adv. 径直地",
+    "examExample": "A kind local directed us straight to the subway station. 一位好心的当地人直接把我们指引到了地铁站。"
+  },
+  "discount": {
+    "word": "discount",
+    "commonMeaning": "n. 折扣 / v. 打折",
+    "secondaryMeaning": "v. 对（消息、观点）不予全信，低估",
+    "examExample": "Don't discount his advice just because he is young. 不要因为他年轻就低估他的建议。"
+  },
+  "dismiss": {
+    "word": "dismiss",
+    "commonMeaning": "v. 解雇，开除",
+    "secondaryMeaning": "v. 解散，下课；打消（念头），不予理会",
+    "examExample": "The teacher dismissed the class five minutes early. 老师提前五分钟宣布下课。"
+  },
+  "distant": {
+    "word": "distant",
+    "commonMeaning": "adj. 遥远的",
+    "secondaryMeaning": "adj. 冷淡的，疏远的；隐约的",
+    "examExample": "He sounded somewhat distant over the phone today. 今天电话里他的语气听起来有些疏远。"
+  },
+  "distinguish": {
+    "word": "distinguish",
+    "commonMeaning": "v. 区分，辨别",
+    "secondaryMeaning": "v. 使出众，使显著（distinguish oneself）",
+    "examExample": "She distinguished herself in the national debate contest. 她在全国辩论赛上表现卓越、脱颖而出。"
+  },
+  "draft": {
+    "word": "draft",
+    "commonMeaning": "n. 草稿，草案",
+    "secondaryMeaning": "n. 穿堂风；汇票 / v. 起草；征召入伍",
+    "examExample": "Could you close the door? There is a cold draft coming in. 能把门关上吗？有一股冷穿堂风吹进来了。"
+  },
+  "draw": {
+    "word": "draw",
+    "commonMeaning": "v. 画画",
+    "secondaryMeaning": "v. 吸引；拉，抽；得出（结论） / n. 平局",
+    "examExample": "The lantern festival drew thousands of visitors every night. 灯会每晚都吸引数千名游客前来。"
+  },
+  "dress": {
+    "word": "dress",
+    "commonMeaning": "n. 连衣裙 / v. 穿衣",
+    "secondaryMeaning": "v. 包扎（伤口）；给（沙拉）加调味汁",
+    "examExample": "Remember to wash and dress the cut gently. 记得清洗并轻轻包扎一下伤口。"
+  },
+  "drive": {
+    "word": "drive",
+    "commonMeaning": "v. 驾驶，开车",
+    "secondaryMeaning": "v. 驱使，推动；迫使 / n. 干劲，驱动力；车道",
+    "examExample": "Her strong drive for excellence inspired the whole group. 她追求卓越的干劲激励了整个团队。"
+  },
+  "drop": {
+    "word": "drop",
+    "commonMeaning": "v. 掉落；下降 / n. 水滴",
+    "secondaryMeaning": "v. 顺便送（人）；放弃（课程）；顺便拜访",
+    "examExample": "I can drop you off at the library on my way home. 我回家路上可以顺便把你送到图书馆。"
+  },
+  "due": {
+    "word": "due",
+    "commonMeaning": "adj. 到期的；应得的",
+    "secondaryMeaning": "adj. 预计到达的；由于（due to）",
+    "examExample": "The express train is due to arrive at Platform 3. 特快列车预计将在 3 号站台进站。"
+  },
+  "dull": {
+    "word": "dull",
+    "commonMeaning": "adj. 枯燥的，无聊的",
+    "secondaryMeaning": "adj. （刀）钝的；（光/色）暗淡的；（天）阴沉的",
+    "examExample": "The dull winter sky suddenly cleared up at noon. 阴沉的冬日天空在正午突然放晴了。"
+  },
+  "earn": {
+    "word": "earn",
+    "commonMeaning": "v. 挣钱，赚钱",
+    "secondaryMeaning": "v. 赢得，博得（名声、尊重）",
+    "examExample": "His honesty earned him the trust of all his classmates. 他的诚实为他赢得了全班同学的信任。"
+  },
+  "edge": {
+    "word": "edge",
+    "commonMeaning": "n. 边缘，刀刃",
+    "secondaryMeaning": "n. 优势（have an edge over） / v. 缓缓移动",
+    "examExample": "Consistent practice gives her a clear edge in speaking. 坚持练习让她在口语上拥有明显优势。"
+  },
+  "effect": {
+    "word": "effect",
+    "commonMeaning": "n. 效果，影响",
+    "secondaryMeaning": "v. 引起，实现，使生效 / n. 个人财物（effects）",
+    "examExample": "The new library rules will come into effect next Monday. 图书馆新规将于下周一生效。"
+  },
+  "employ": {
+    "word": "employ",
+    "commonMeaning": "v. 雇佣，聘用",
+    "secondaryMeaning": "v. 使用，运用（方法、工具）",
+    "examExample": "The author employed vivid metaphors to explain the theory. 作者运用了生动的比喻来阐释这个理论。"
+  },
+  "escape": {
+    "word": "escape",
+    "commonMeaning": "v./n. 逃跑，逃脱",
+    "secondaryMeaning": "v. 被……遗忘（name escaped me）；避开；漏出",
+    "examExample": "Sorry, his exact name escapes me at the moment. 抱歉，我一时想不起他的确切名字了。"
+  },
+  "even": {
+    "word": "even",
+    "commonMeaning": "adv. 甚至，即使",
+    "secondaryMeaning": "adj. 平坦的；均匀的；偶数的；扯平的",
+    "examExample": "Keep an even pace during the first two kilometers. 前两公里跑步时请保持均匀的配速。"
+  },
+  "exact": {
+    "word": "exact",
+    "commonMeaning": "adj. 精确的，准确的",
+    "secondaryMeaning": "v. 强行索取，要求付出（代价）",
+    "examExample": "The long drought exacted a heavy toll on the region's crops. 长期干旱给当地农作物带来了沉重损失。"
+  },
+  "exchange": {
+    "word": "exchange",
+    "commonMeaning": "v./n. 交换，交流",
+    "secondaryMeaning": "n. 兑换（货币）；交易所；争吵",
+    "examExample": "You can check today's exchange rate at the bank counter. 你可以在银行柜台查询今天的汇率。"
+  },
+  "excuse": {
+    "word": "excuse",
+    "commonMeaning": "n. 借口 / v. 原谅",
+    "secondaryMeaning": "v. 免除（职责、出席）",
+    "examExample": "She was excused from PE class because of a sprained ankle. 因为脚踝扭伤，她获准免修体育课。"
+  },
+  "exercise": {
+    "word": "exercise",
+    "commonMeaning": "n./v. 锻炼；练习",
+    "secondaryMeaning": "v. 行使，运用（权利、控制力）",
+    "examExample": "Citizens have the right to exercise their vote freely. 公民有自由行使投票权的权利。"
+  },
+  "expand": {
+    "word": "expand",
+    "commonMeaning": "v. 扩大，扩张",
+    "secondaryMeaning": "v. 详细阐述（expand on）",
+    "examExample": "Could you expand on that point in your conclusion? 你能详细阐述一下结论中的那个观点吗？"
+  },
+  "expose": {
+    "word": "expose",
+    "commonMeaning": "v. 暴露，揭露",
+    "secondaryMeaning": "v. 使接触，使体验（expose ... to）",
+    "examExample": "Travel exposes teenagers to diverse cultures and ideas. 旅行让青少年接触到多元的文化和思想。"
+  },
+  "express": {
+    "word": "express",
+    "commonMeaning": "v. 表达，表示",
+    "secondaryMeaning": "adj. 特快的，直达的 / n. 快递服务",
+    "examExample": "We took the express train straight to the city center. 我们乘坐直达快车直接前往市中心。"
+  },
+  "eye": {
+    "word": "eye",
+    "commonMeaning": "n. 眼睛",
+    "secondaryMeaning": "v. 注视，打量，审视 / n. 针眼；台风眼",
+    "examExample": "The cat eyed the sparrow on the windowsill silently. 猫咪静静地盯着窗台上的麻雀看。"
+  },
+  "face": {
+    "word": "face",
+    "commonMeaning": "n. 脸 / v. 面对",
+    "secondaryMeaning": "n. 表面；表盘；朝向 / v. 面向，朝向",
+    "examExample": "The south-facing classroom gets plenty of sunlight in winter. 这间朝南的教室冬天能照到充足的阳光。"
+  },
+  "fail": {
+    "word": "fail",
+    "commonMeaning": "v. 失败；不及格",
+    "secondaryMeaning": "v. 未能做某事；衰退；（健康/视力）变弱；辜负",
+    "examExample": "Words failed her when she saw the surprise party. 看到惊喜派对时，她激动得一时说不出话来。"
+  },
+  "fair": {
+    "word": "fair",
+    "commonMeaning": "adj. 公平的，公正的",
+    "secondaryMeaning": "adj. 尚可的，不错的；金发的；晴朗的 / n. 集市，博览会",
+    "examExample": "Over 300 schools attended the annual science fair. 超过三百所学校参加了年度科技博览会。"
+  },
+  "fan": {
+    "word": "fan",
+    "commonMeaning": "n. 风扇；迷，粉丝",
+    "secondaryMeaning": "v. 扇风；煽动，助长（情绪）",
+    "examExample": "False rumors fanned unnecessary panic online. 虚假谣言在网上助长了不必要的恐慌。"
+  },
+  "fast": {
+    "word": "fast",
+    "commonMeaning": "adj./adv. 快的，快地",
+    "secondaryMeaning": "adj. 牢固的；跑得快的 / v. 禁食，斋戒",
+    "examExample": "Hold fast to the handrail while walking down the wet steps. 走下潮湿的台阶时请抓牢扶手。"
+  },
+  "feed": {
+    "word": "feed",
+    "commonMeaning": "v. 喂养，饲养",
+    "secondaryMeaning": "v. 以……为食；为（机器）供料；助长",
+    "examExample": "Online praise fed her confidence to keep writing. 网上的好评增强了她继续写作的信心。"
+  },
+  "field": {
+    "word": "field",
+    "commonMeaning": "n. 田地；领域",
+    "secondaryMeaning": "v. 回答（提问）；派（队员）上场",
+    "examExample": "The speaker stayed an extra hour to field students' questions. 主讲人多留了一小时现场解答同学们的提问。"
+  },
+  "figure": {
+    "word": "figure",
+    "commonMeaning": "n. 数字；人物；身材",
+    "secondaryMeaning": "v. 认为，估计；弄明白（figure out）",
+    "examExample": "It took us twenty minutes to figure out the subway map. 我们花了二十分钟才看明白地铁线路图。"
+  },
+  "file": {
+    "word": "file",
+    "commonMeaning": "n. 档案，文件",
+    "secondaryMeaning": "v. 归档；提交（申请）；排成纵队行进",
+    "examExample": "Students filed quietly into the exam room one by one. 考生们排成一列安静地依次步入考场。"
+  },
+  "film": {
+    "word": "film",
+    "commonMeaning": "n. 电影；胶卷",
+    "secondaryMeaning": "n. 薄层，薄膜 / v. 拍摄",
+    "examExample": "A thin film of frost covered the car windows at dawn. 清晨车窗上覆盖着一层薄薄的霜。"
+  },
+  "fine": {
+    "word": "fine",
+    "commonMeaning": "adj. 好的；晴朗的",
+    "secondaryMeaning": "n./v. 罚款 / adj. 细微的，精致的",
+    "examExample": "Drivers face a heavy fine for blocking emergency lanes. 占用应急车道的司机将面临高额罚款。"
+  },
+  "fire": {
+    "word": "fire",
+    "commonMeaning": "n. 火，火灾",
+    "secondaryMeaning": "v. 解雇；开枪，发射；激发（想象力）",
+    "examExample": "That astronomy lecture fired the boy's dream of spaceflight. 那场天文讲座点燃了男孩的航天梦想。"
+  },
+  "firm": {
+    "word": "firm",
+    "commonMeaning": "adj. 坚定的，稳固的",
+    "secondaryMeaning": "n. 公司，商行 / adv. 稳固地",
+    "examExample": "She joined a local architecture firm after graduation. 毕业后她加入了当地一家建筑设计事务所。"
+  },
+  "fit": {
+    "word": "fit",
+    "commonMeaning": "v. 适合 / adj. 健康的",
+    "secondaryMeaning": "n. 突发，一阵（咳嗽、发怒） / v. 安装",
+    "examExample": "The whole room broke into a fit of laughter. 全屋人突然哄堂大笑起来。"
+  },
+  "fix": {
+    "word": "fix",
+    "commonMeaning": "v. 修理，安装",
+    "secondaryMeaning": "v. 固定；确定（日期）；使集中（目光）",
+    "examExample": "Let's fix a date for our autumn study trip next week. 咱们把下周秋季研学的日期定下来吧。"
+  },
+  "flat": {
+    "word": "flat",
+    "commonMeaning": "adj. 平的，平坦的",
+    "secondaryMeaning": "n. 公寓 / adj. 没气的，没电的；断然的；单调的",
+    "examExample": "A flat tire delayed our arrival at the campsite by an hour. 轮胎漏气使我们晚了一个小时才到营地。"
+  },
+  "float": {
+    "word": "float",
+    "commonMeaning": "v. 漂浮，飘动",
+    "secondaryMeaning": "v. 提出（想法试探反应） / n. 彩车",
+    "examExample": "The committee floated a proposal to extend library hours. 委员会试探性地提出了延长图书馆开放时间的建议。"
+  },
+  "flow": {
+    "word": "flow",
+    "commonMeaning": "v./n. 流动，流淌",
+    "secondaryMeaning": "n. 流畅，连贯（思维/文章） / v. 源源不断而来",
+    "examExample": "Too many pop-ups interrupt the flow of your reading. 太多弹窗会打断你的阅读连贯性。"
+  },
+  "follow": {
+    "word": "follow",
+    "commonMeaning": "v. 跟随，遵循",
+    "secondaryMeaning": "v. 听懂，理解；从事（职业）；紧接着发生",
+    "examExample": "Do you follow the steps I just explained on the board? 我刚才在黑板上讲的步骤你听明白了吗？"
+  },
+  "force": {
+    "word": "force",
+    "commonMeaning": "n. 力量 / v. 强迫",
+    "secondaryMeaning": "n. 部队，军队（forces）；效力",
+    "examExample": "Rescue forces reached the flooded town before dawn. 救援部队在黎明前抵达了受灾城镇。"
+  },
+  "foreign": {
+    "word": "foreign",
+    "commonMeaning": "adj. 外国的",
+    "secondaryMeaning": "adj. 陌生的，不熟悉的；外来的，异质的",
+    "examExample": "Giving up halfway is completely foreign to her nature. 半途而废与她的性格格格不入。"
+  },
+  "form": {
+    "word": "form",
+    "commonMeaning": "n. 形式；表格 / v. 形成",
+    "secondaryMeaning": "n. 竞技状态（in good form）；年级",
+    "examExample": "The swimmer was in top form and set a personal best. 这位游泳选手状态极佳，刷新了个人最好成绩。"
+  },
+  "fortune": {
+    "word": "fortune",
+    "commonMeaning": "n. 运气，命运",
+    "secondaryMeaning": "n. 巨款，大笔财富",
+    "examExample": "Restoring that historic theater cost a small fortune. 修复那座历史悠久的剧院花费了一笔不小的资金。"
+  },
+  "free": {
+    "word": "free",
+    "commonMeaning": "adj. 自由的；免费的",
+    "secondaryMeaning": "adj. 空闲的；无……的（sugar-free） / v. 释放",
+    "examExample": "We are trying to build a plastic-free campus café. 我们正努力打造一家无塑料环保校园咖啡角。"
+  },
+  "freeze": {
+    "word": "freeze",
+    "commonMeaning": "v. 结冰，冷冻",
+    "secondaryMeaning": "v. 惊呆，愣住不动；冻结（资金、价格）",
+    "examExample": "Hearing the strange footsteps, the deer froze on the path. 听到奇怪的脚步声，小鹿在小路上愣住了。"
+  },
+  "fresh": {
+    "word": "fresh",
+    "commonMeaning": "adj. 新鲜的",
+    "secondaryMeaning": "adj. 崭新的；精力充沛的；淡水的",
+    "examExample": "After a brief nap, I felt fresh enough to continue writing. 小睡片刻后，我精力充沛地继续写作。"
+  },
+  "function": {
+    "word": "function",
+    "commonMeaning": "n. 功能，作用",
+    "secondaryMeaning": "v. 正常运转，发挥作用 / n. 正式集会",
+    "examExample": "Without regular maintenance, the projector won't function properly. 若不定期维护，投影仪就无法正常运转。"
+  },
+  "game": {
+    "word": "game",
+    "commonMeaning": "n. 游戏；比赛",
+    "secondaryMeaning": "adj. 愿意参与的，勇敢尝试的；野味",
+    "examExample": "Are you game for a sunrise hike this Saturday? 这周六去徒步看日出你愿意一起吗？"
+  },
+  "gather": {
+    "word": "gather",
+    "commonMeaning": "v. 聚集，收集",
+    "secondaryMeaning": "v. 猜想，推断；加快（速度）",
+    "examExample": "From his calm tone, I gather everything went smoothly. 从他平静的语气来看，我推断一切进展顺利。"
+  },
+  "gift": {
+    "word": "gift",
+    "commonMeaning": "n. 礼物，赠品",
+    "secondaryMeaning": "n. 天赋，才能（have a gift for）",
+    "examExample": "He showed an unusual gift for calligraphy at age seven. 他七岁时就展现出非凡的书法天赋。"
+  },
+  "grade": {
+    "word": "grade",
+    "commonMeaning": "n. 年级；成绩等级",
+    "secondaryMeaning": "v. 批改（试卷）；分级",
+    "examExample": "Mr. Zhang stayed late grading essay papers. 张老师留校批改作文到很晚。"
+  },
+  "grasp": {
+    "word": "grasp",
+    "commonMeaning": "v. 抓紧，握住",
+    "secondaryMeaning": "v. 彻底理解，领会；把握（机会）",
+    "examExample": "Once you grasp the basic grammar rule, it becomes easy. 一旦你理解了基本语法规则，做题就会变容易。"
+  },
+  "green": {
+    "word": "green",
+    "commonMeaning": "adj./n. 绿色的",
+    "secondaryMeaning": "adj. 缺乏经验的，新手的；环保的",
+    "examExample": "Even green volunteers quickly learned how to sort books. 即便是不熟练的新志愿者也很快学会了图书分类。"
+  },
+  "ground": {
+    "word": "ground",
+    "commonMeaning": "n. 地面，土地",
+    "secondaryMeaning": "n. 理由，依据（grounds）；立场 / v. 使搁浅；禁飞",
+    "examExample": "There are strong grounds to believe the plan will succeed. 有充分理由相信这项计划会取得成功。"
+  },
+  "grow": {
+    "word": "grow",
+    "commonMeaning": "v. 生长，种植",
+    "secondaryMeaning": "v. 逐渐变得（grow dark / grow accustomed to）",
+    "examExample": "As autumn deepens, evenings grow cooler and shorter. 随着秋意渐浓，傍晚逐渐变得更凉、更短。"
+  },
+  "handle": {
+    "word": "handle",
+    "commonMeaning": "n. 把手，手柄",
+    "secondaryMeaning": "v. 处理，应对；抚摸，拿取",
+    "examExample": "She handled the sudden technical failure with great calm. 她非常冷静地处理了突发的设备故障。"
+  },
+  "hang": {
+    "word": "hang",
+    "commonMeaning": "v. 悬挂，吊起",
+    "secondaryMeaning": "v. 徘徊，笼罩；死机，卡住",
+    "examExample": "Morning mist hung low over the quiet lake. 晨雾低低地笼罩在宁静的湖面上。"
+  },
+  "head": {
+    "word": "head",
+    "commonMeaning": "n. 头部；领导",
+    "secondaryMeaning": "v. 朝……前进（head for）；领衔，带头",
+    "examExample": "After checking our gear, we headed toward the north gate. 检查好装备后，我们朝北门出发了。"
+  },
+  "heavy": {
+    "word": "heavy",
+    "commonMeaning": "adj. 重的，沉重的",
+    "secondaryMeaning": "adj. 猛烈的（雨）；繁忙的（交通）；浓重的",
+    "examExample": "Avoid driving on the highway during heavy holiday traffic. 节假日车流繁忙时尽量避开高速出行。"
+  },
+  "hit": {
+    "word": "hit",
+    "commonMeaning": "v. 打击，击中",
+    "secondaryMeaning": "v. 突然想到（hit on）；到达 / n. 极受欢迎的事物",
+    "examExample": "It suddenly hit me that I had left my key inside. 我突然意识到自己把钥匙忘在屋里了。"
+  },
+  "hold": {
+    "word": "hold",
+    "commonMeaning": "v. 握住；举办",
+    "secondaryMeaning": "v. 容纳；坚持认为；有效（hold true）",
+    "examExample": "The historic theater can hold nearly a thousand guests. 这座老剧院能容纳近千名观众。"
+  },
+  "home": {
+    "word": "home",
+    "commonMeaning": "n. 家，家乡",
+    "secondaryMeaning": "n. 发源地，栖息地 / adj. 主场的；本土的",
+    "examExample": "This nature reserve is home to over sixty rare bird species. 这处自然保护区是六十多种珍稀鸟类的栖息地。"
+  },
+  "host": {
+    "word": "host",
+    "commonMeaning": "n. 主人；主持人",
+    "secondaryMeaning": "v. 主办，承办 / n. 许多，大量（a host of）",
+    "examExample": "Our school will host a cross-cultural reading week next month. 我校下个月将主办一场跨文化阅读周。"
+  },
+  "house": {
+    "word": "house",
+    "commonMeaning": "n. 房子，住宅",
+    "secondaryMeaning": "v. 为……提供住房，收藏，存放",
+    "examExample": "The new museum houses thousands of bronze artifacts. 这座新博物馆收藏了数千件青铜文物。"
+  },
+  "import": {
+    "word": "import",
+    "commonMeaning": "v./n. 进口，输入",
+    "secondaryMeaning": "n. 重要意义，要旨",
+    "examExample": "The brief remark carried far more import than it seemed. 这句简短的话蕴含着远比表面更深的意义。"
+  },
+  "impress": {
+    "word": "impress",
+    "commonMeaning": "v. 给……留下深刻印象",
+    "secondaryMeaning": "v. 使铭记，使意识到重要性（impress ... on）",
+    "examExample": "My coach always impressed on us the value of teamwork. 教练总让我们铭记团队合作的重要性。"
+  },
+  "inform": {
+    "word": "inform",
+    "commonMeaning": "v. 通知，告知",
+    "secondaryMeaning": "v. 对……产生深远影响，贯穿（写作/决策）",
+    "examExample": "Local traditions strongly inform her oil painting style. 当地传统深刻影响了她的油画风格。"
+  },
+  "instant": {
+    "word": "instant",
+    "commonMeaning": "adj. 立即的；速溶的",
+    "secondaryMeaning": "n. 瞬间，片刻（the instant 一……就）",
+    "examExample": "The instant the bell rang, students hurried to the playground. 下课铃一响，同学们就奔向了操场。"
+  },
+  "instruct": {
+    "word": "instruct",
+    "commonMeaning": "v. 教导，传授",
+    "secondaryMeaning": "v. 命令，正式指示",
+    "examExample": "Passengers were instructed to remain seated until stop. 乘客接到指示在列车停稳前保持就座。"
+  },
+  "minute": {
+    "word": "minute",
+    "commonMeaning": "n. 分钟",
+    "secondaryMeaning": "adj. 微小的，细致的（读作 /maɪˈnjuːt/）；n. 会议纪要",
+    "examExample": "The detective examined every minute detail at the scene. 侦探检查了现场每一个微小的细节。"
+  },
+  "novel": {
+    "word": "novel",
+    "commonMeaning": "n. 长篇小说",
+    "secondaryMeaning": "adj. 新颖的，新奇的，独创的",
+    "examExample": "The team came up with a novel way to purify rainwater. 团队想出了一种新颖的雨水净化方法。"
+  },
+  "observe": {
+    "word": "observe",
+    "commonMeaning": "v. 观察，观测",
+    "secondaryMeaning": "v. 遵守（规则、法律）；庆祝（节日）",
+    "examExample": "Every driver must strictly observe speed limits near schools. 每位司机经过学校附近时必须严格遵守限速规定。"
+  },
+  "promise": {
+    "word": "promise",
+    "commonMeaning": "v./n. 承诺，答应",
+    "secondaryMeaning": "v. 预示，大有……的希望 / n. 潜质，前途",
+    "examExample": "Dark clouds on the horizon promise a heavy afternoon shower. 天边乌云密布，预示着午后将有阵雨。"
+  },
+  "spare": {
+    "word": "spare",
+    "commonMeaning": "adj. 备用的，多余的",
+    "secondaryMeaning": "v. 抽出（时间）；饶恕，免于；节省，不吝惜",
+    "examExample": "Could you spare five minutes to review my English outline? 你能抽出五分钟帮我看一下英语提纲吗？"
+  },
+  "spring": {
+    "word": "spring",
+    "commonMeaning": "n. 春天",
+    "secondaryMeaning": "n. 泉水；弹簧 / v. 跳起，涌现，突然发生",
+    "examExample": "Hot mineral springs attract hikers every winter. 天然温泉每年冬天都吸引许多徒步爱好者前来。"
+  },
+  "stand": {
+    "word": "stand",
+    "commonMeaning": "v. 站立",
+    "secondaryMeaning": "v. 忍受，经受；保持（某种状态） / n. 看台，摊位；立场",
+    "examExample": "Many historic houses still stand along the quiet canal. 许多历史老宅依然矗立在宁静的运河岸边。"
+  },
+  "subject": {
+    "word": "subject",
+    "commonMeaning": "n. 学科；主题",
+    "secondaryMeaning": "n. 实验对象；国民 / adj. 易受……影响的（subject to） / v. 使遭受",
+    "examExample": "Outdoor schedules are subject to change in case of heavy rain. 如遇大雨，户外日程安排可能会有所变动。"
+  }
+}

@@ -25,6 +25,42 @@ export function isDue(progress: Pick<WordProgress, 'dueAt'> | null | undefined, 
   return Date.parse(progress.dueAt) <= now.getTime();
 }
 
+const STATE_PRIORITY: Record<CardState, number> = {
+  learning: 0,
+  review: 1,
+  new: 2,
+  mastered: 3
+};
+
+/**
+ * Smoothly distribute review backlogs after study gaps:
+ * selects up to `dailyReviewCap` highest-priority due words (lowest memory stability /
+ * highest lapses / earliest due date) and smoothly defers the rest to future days.
+ */
+export function selectDailyReviews(
+  progressList: WordProgress[],
+  dailyReviewCap: number,
+  now: Date = new Date()
+): { selected: WordProgress[]; deferredCount: number } {
+  const cap = Math.max(1, Math.round(dailyReviewCap || 60));
+  const dueSorted = progressList
+    .filter((p) => isDue(p, now))
+    .sort((a, b) => {
+      const stateDiff = (STATE_PRIORITY[a.state] ?? 2) - (STATE_PRIORITY[b.state] ?? 2);
+      if (stateDiff !== 0) return stateDiff;
+      if (b.lapses !== a.lapses) return b.lapses - a.lapses;
+      if (a.easeFactor !== b.easeFactor) return a.easeFactor - b.easeFactor;
+      if (a.intervalDays !== b.intervalDays) return a.intervalDays - b.intervalDays;
+      return Date.parse(a.dueAt) - Date.parse(b.dueAt);
+    });
+
+  const selected = dueSorted.slice(0, cap);
+  return {
+    selected,
+    deferredCount: Math.max(0, dueSorted.length - selected.length)
+  };
+}
+
 export function formatIntervalLabel(intervalDays: number): string {
   if (intervalDays <= 0) return '10 分钟后';
   if (intervalDays === 1) return '1 天后';

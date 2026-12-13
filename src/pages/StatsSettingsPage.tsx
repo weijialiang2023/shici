@@ -362,6 +362,32 @@ export function StatsSettingsPage({
               ))}
             </div>
           </div>
+
+          <div>
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--muted)]">每日复习上限</span>
+              <span className="font-semibold text-[var(--ink)] tabular-nums">{settings.dailyReviewCap} 词 / 天</span>
+            </div>
+            <div className="mt-2 flex gap-1.5">
+              {[30, 60, 90, 120, 150].map((cap) => (
+                <button
+                  key={cap}
+                  type="button"
+                  onClick={() => void onUpdateSettings({ dailyReviewCap: cap })}
+                  className={`flex-1 rounded-xl border py-1.5 text-xs font-medium tabular-nums ${
+                    settings.dailyReviewCap === cap
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
+                  }`}
+                >
+                  {cap}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-[var(--muted)]">
+              断档积压时优先安排易忘词，超出部分自动顺延至后续几天
+            </p>
+          </div>
         </div>
 
         <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">

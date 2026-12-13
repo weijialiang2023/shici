@@ -26,6 +26,7 @@ export interface AppMetaRecord {
 export const DEFAULT_SETTINGS: UserSettings = {
   activeBookId: 'gaokao',
   dailyGoal: 20,
+  dailyReviewCap: 60,
   theme: 'system',
   voiceGender: 'female',
   voiceRate: 0.92,
@@ -79,6 +80,10 @@ export async function saveSettings(
     ...current,
     ...patch,
     dailyGoal: Math.max(5, Math.min(200, Math.round(Number(patch.dailyGoal ?? current.dailyGoal) || 20))),
+    dailyReviewCap: Math.max(
+      30,
+      Math.min(150, Math.round(Number(patch.dailyReviewCap ?? current.dailyReviewCap) || 60))
+    ),
     voiceRate: Math.max(0.7, Math.min(1.2, Number(patch.voiceRate ?? current.voiceRate) || 0.92))
   };
   await database.appMeta.put({ key: 'settings', value: next });

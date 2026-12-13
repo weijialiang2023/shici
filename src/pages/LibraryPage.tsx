@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, ChevronDown, ChevronRight, Search, Star, AlertCircle } from 'lucide-react';
-import type { BookMeta, SearchTuple, UnitShard, VocabBookEntry, VocabWord, WordProgress } from '../types/vocab';
+import { AlertCircle, BookOpen, ChevronDown, ChevronRight, ClipboardCheck, Search, Sparkles, Star } from 'lucide-react';
+import type {
+  BookMeta,
+  SearchTuple,
+  SecondaryMeaningEntry,
+  UnitShard,
+  VocabBookEntry,
+  VocabWord,
+  WordProgress
+} from '../types/vocab';
 import { findWordById, loadSearchIndex, loadUnitShard } from '../lib/vocab';
+import { loadSecondaryMeaningsMap } from '../lib/secondaryMeanings';
 
 interface LibraryPageProps {
   books: BookMeta[];
@@ -11,6 +20,7 @@ interface LibraryPageProps {
   onSwitchBook: (bookId: string) => void;
   onToggleFavorite: (wordId: string) => Promise<void>;
   onOpenWord: (word: VocabWord) => void;
+  onStartQuiz: (words: VocabWord[], title: string) => void;
 }
 
 export function LibraryPage({
@@ -20,15 +30,18 @@ export function LibraryPage({
   vocabBookMap,
   onSwitchBook,
   onToggleFavorite,
-  onOpenWord
+  onOpenWord,
+  onStartQuiz
 }: LibraryPageProps) {
-  const [tab, setTab] = useState<'units' | 'favorites' | 'mistakes'>('units');
+  const [tab, setTab] = useState<'units' | 'favorites' | 'mistakes' | 'secondary'>('units');
   const [selectedUnitId, setSelectedUnitId] = useState<number>(activeBook.units[0]?.id ?? 1);
   const [shard, setShard] = useState<UnitShard | null>(null);
   const [searchIndex, setSearchIndex] = useState<SearchTuple[]>([]);
+  const [secondaryMap, setSecondaryMap] = useState<Record<string, SecondaryMeaningEntry>>({});
   const [query, setQuery] = useState('');
   const [showExtensions, setShowExtensions] = useState(activeBook.tier === 'extension');
   const [loadingShard, setLoadingShard] = useState(false);
+  const [launchingQuiz, setLaunchingQuiz] = useState(false);
 
   const coreBooks = useMemo(() => books.filter((b) => b.tier === 'core'), [books]);
   const extensionBooks = useMemo(() => books.filter((b) => b.tier === 'extension'), [books]);
@@ -36,6 +49,9 @@ export function LibraryPage({
   useEffect(() => {
     setSelectedUnitId(activeBook.units[0]?.id ?? 1);
     setQuery('');
+    if (activeBook.subject !== 'english') {
+      setTab((prev) => (prev === 'secondary' ? 'units' : prev));
+    }
     if (activeBook.tier === 'extension') setShowExtensions(true);
     let cancelled = false;
     loadSearchIndex(activeBook)
@@ -45,6 +61,13 @@ export function LibraryPage({
       .catch(() => {
         if (!cancelled) setSearchIndex([]);
       });
+    if (activeBook.subject === 'english') {
+      void loadSecondaryMeaningsMap().then((map) => {
+        if (!cancelled) setSecondaryMap(map);
+      });
+    } else {
+      setSecondaryMap({});
+    }
     return () => {
       cancelled = true;
     };
@@ -82,14 +105,20 @@ export function LibraryPage({
     return matched;
   }, [query, searchIndex]);
 
+  const secondaryTuples = useMemo(() => {
+    if (activeBook.subject !== 'english') return [];
+    return searchIndex.filter(([, wordText]) => Boolean(secondaryMap[wordText.trim().toLowerCase()]));
+  }, [activeBook.subject, searchIndex, secondaryMap]);
+
   const notebookTuples = useMemo(() => {
     if (tab === 'units') return [];
+    if (tab === 'secondary') return secondaryTuples;
     return searchIndex.filter(([wordId]) => {
       const entry = vocabBookMap.get(wordId);
       if (!entry) return false;
       return tab === 'favorites' ? entry.isFavorite : entry.isMistake;
     });
-  }, [searchIndex, tab, vocabBookMap]);
+  }, [searchIndex, secondaryTuples, tab, vocabBookMap]);
 
   const favoriteCount = useMemo(
     () => searchIndex.filter(([id]) => vocabBookMap.get(id)?.isFavorite).length,
@@ -99,6 +128,27 @@ export function LibraryPage({
     () => searchIndex.filter(([id]) => vocabBookMap.get(id)?.isMistake).length,
     [searchIndex, vocabBookMap]
   );
+
+  async function handleStartListQuiz() {
+    if (notebookTuples.length === 0 || launchingQuiz) return;
+    setLaunchingQuiz(true);
+    try {
+      const picked = notebookTuples.slice(0, 20);
+      const words = await Promise.all(picked.map(([id, , , , unit]) => findWordById(activeBook, id, unit)));
+      const validWords = words.filter((w): w is VocabWord => Boolean(w));
+      const label =
+        tab === 'mistakes'
+          ? `${activeBook.shortTitle} · 错词测验`
+          : tab === 'favorites'
+            ? `${activeBook.shortTitle} · 收藏测验`
+            : `${activeBook.shortTitle} · 熟词生义测验`;
+      if (validWords.length > 0) {
+        onStartQuiz(validWords, label);
+      }
+    } finally {
+      setLaunchingQuiz(false);
+    }
+  }
 
   async function handleOpenById(wordId: string, unitHint?: number) {
     const word = await findWordById(activeBook, wordId, unitHint);
@@ -233,6 +283,31 @@ export function LibraryPage({
               <AlertCircle className="h-3.5 w-3.5" />
               错词本 ({mistakeCount})
             </button>
+            {activeBook.subject === 'english' && secondaryTuples.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setTab('secondary')}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors tabular-nums ${
+                  tab === 'secondary'
+                    ? 'border-[var(--amber)] bg-[var(--amber)]/10 text-[var(--amber)]'
+                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                熟词生义专题 ({secondaryTuples.length})
+              </button>
+            )}
+            {tab !== 'units' && notebookTuples.length > 0 && (
+              <button
+                type="button"
+                disabled={launchingQuiz}
+                onClick={() => void handleStartListQuiz()}
+                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 disabled:opacity-60"
+              >
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                {launchingQuiz ? '准备中…' : '测验本组词'}
+              </button>
+            )}
           </div>
         )}
 
@@ -311,13 +386,18 @@ export function LibraryPage({
         ) : tab !== 'units' ? (
           notebookTuples.length === 0 ? (
             <div className="p-10 text-center text-sm text-[var(--muted)]">
-              {tab === 'favorites' ? '当前词书还没有收藏的词条' : '当前词书暂无错词，继续保持'}
+              {tab === 'favorites'
+                ? '当前词书还没有收藏的词条'
+                : tab === 'mistakes'
+                  ? '当前词书暂无错词，继续保持'
+                  : '当前词书暂无熟词生义专题条目'}
             </div>
           ) : (
             <div className="divide-y divide-[var(--line)]">
               {notebookTuples.map(([id, wordText, ipa, meaning, unit]) => {
                 const entry = vocabBookMap.get(id);
                 const fav = Boolean(entry?.isFavorite);
+                const sec = tab === 'secondary' ? secondaryMap[wordText.trim().toLowerCase()] : undefined;
                 return (
                   <div
                     key={id}
@@ -328,7 +408,7 @@ export function LibraryPage({
                       onClick={() => void handleOpenById(id, unit)}
                       className="min-w-0 flex-1 text-left"
                     >
-                      <div className="flex items-baseline gap-2.5">
+                      <div className="flex flex-wrap items-baseline gap-2.5">
                         <span className="font-serif-display text-base font-semibold text-[var(--ink)]">
                           {wordText}
                         </span>
@@ -338,8 +418,15 @@ export function LibraryPage({
                             错 {entry.mistakeCount} 次
                           </span>
                         )}
+                        {sec && (
+                          <span className="rounded border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[var(--amber)]">
+                            生义
+                          </span>
+                        )}
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-[var(--ink-soft)]">{meaning}</p>
+                      <p className="mt-0.5 truncate text-xs text-[var(--ink-soft)]">
+                        {sec ? `考场生义：${sec.secondaryMeaning}（熟义：${sec.commonMeaning}）` : meaning}
+                      </p>
                     </button>
                     <button
                       type="button"

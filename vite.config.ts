@@ -46,7 +46,7 @@ export default defineConfig(({ command, mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
           runtimeCaching: [
             {
-              urlPattern: /data\/(manifest\.json|wenyan-etymology\.json|shards\/.*\.json|search\/.*\.json)$/,
+              urlPattern: /data\/(manifest\.json|wenyan-etymology\.json|gaokao-secondary-meanings\.json|shards\/.*\.json|search\/.*\.json)$/,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'shici-vocab-shards',

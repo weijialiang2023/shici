@@ -107,10 +107,18 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export interface UserSettings {
   activeBookId: string;
   dailyGoal: number;
+  dailyReviewCap: number;
   theme: ThemePreference;
   voiceGender: 'female' | 'male';
   voiceRate: number;
   autoSpeak: boolean;
+}
+
+export interface SecondaryMeaningEntry {
+  word: string;
+  commonMeaning: string;
+  secondaryMeaning: string;
+  examExample: string;
 }
 
 export interface WenyanEtymologyBranch {

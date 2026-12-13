@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ClipboardCheck, RotateCcw, Zap } from 'lucide-react';
 import type { BookMeta, ReviewRating, UserSettings, VocabWord, WordProgress } from '../types/vocab';
 import { previewIntervals } from '../lib/srs';
 import { speakWord } from '../lib/tts';
@@ -18,6 +18,7 @@ interface TodayPageProps {
   settings: UserSettings;
   queue: QueueItem[];
   dueCount: number;
+  deferredDueCount: number;
   todayDone: number;
   favoriteIds: Set<string>;
   loading: boolean;
@@ -25,6 +26,7 @@ interface TodayPageProps {
   onRate: (wordId: string, rating: ReviewRating, seconds: number) => Promise<void>;
   onToggleFavorite: (wordId: string) => Promise<void>;
   onLoadMoreNew: () => Promise<void>;
+  onStartQuiz: (items: QueueItem[], title: string) => void;
 }
 
 const RATING_META: { grade: ReviewRating; label: string; key: string; tone: string }[] = [
@@ -40,15 +42,18 @@ export function TodayPage({
   settings,
   queue,
   dueCount,
+  deferredDueCount,
   todayDone,
   favoriteIds,
   loading,
   onSwitchBook,
   onRate,
   onToggleFavorite,
-  onLoadMoreNew
+  onLoadMoreNew,
+  onStartQuiz
 }: TodayPageProps) {
   const [studying, setStudying] = useState(false);
+  const [sprintMode, setSprintMode] = useState(false);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [sessionQueue, setSessionQueue] = useState<QueueItem[]>([]);
@@ -61,6 +66,7 @@ export function TodayPage({
   // Reset session state if book changes while not studying
   useEffect(() => {
     setStudying(false);
+    setSprintMode(false);
     setSessionDone(false);
     setIndex(0);
     setRevealed(false);
@@ -82,16 +88,21 @@ export function TodayPage({
     speakWord(currentItem.word.word, { gender: settings.voiceGender, rate: settings.voiceRate });
   }, [currentItem, index, settings.autoSpeak, settings.voiceGender, settings.voiceRate]);
 
-  const startSession = useCallback(() => {
-    if (queue.length === 0) return;
-    setSessionQueue(queue.slice());
-    setIndex(0);
-    setRevealed(false);
-    setSessionDone(false);
-    setStudying(true);
-    cardShownAtRef.current = Date.now();
-    spokenKeyRef.current = '';
-  }, [queue]);
+  const startSession = useCallback(
+    (sprint = false) => {
+      if (queue.length === 0) return;
+      const sliced = sprint ? queue.slice(0, 10) : queue.slice();
+      setSprintMode(sprint);
+      setSessionQueue(sliced);
+      setIndex(0);
+      setRevealed(false);
+      setSessionDone(false);
+      setStudying(true);
+      cardShownAtRef.current = Date.now();
+      spokenKeyRef.current = '';
+    },
+    [queue]
+  );
 
   const handleGrade = useCallback(
     async (grade: ReviewRating) => {
@@ -170,7 +181,7 @@ export function TodayPage({
             ← 返回今日概览
           </button>
           <div className="flex items-center gap-3 text-xs text-[var(--muted)] tabular-nums">
-            <span>{activeBook.shortTitle}</span>
+            <span>{sprintMode ? `${activeBook.shortTitle} · 3 分钟速刷` : activeBook.shortTitle}</span>
             <span>
               <strong className="text-[var(--ink)]">{index + 1}</strong> / {sessionQueue.length}
             </span>
@@ -246,9 +257,13 @@ export function TodayPage({
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--ok)]" />
-        <h2 className="mt-4 text-2xl font-semibold text-[var(--ink)]">本轮背词完成</h2>
+        <h2 className="mt-4 text-2xl font-semibold text-[var(--ink)]">
+          {sprintMode ? '3 分钟速刷完成' : '本轮背词完成'}
+        </h2>
         <p className="mt-2 text-sm text-[var(--ink-soft)]">
-          所有复习计划已按间隔重复算法写入本地数据库，下次到期自动安排。
+          {sprintMode
+            ? `已高效完成 ${sessionQueue.length} 词速刷，记忆进度已实时保存。`
+            : '所有复习计划已按间隔重复算法写入本地数据库，下次到期自动安排。'}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
@@ -263,12 +278,13 @@ export function TodayPage({
             onClick={async () => {
               await onLoadMoreNew();
               setStudying(false);
+              setSprintMode(false);
               setSessionDone(false);
             }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] hover:opacity-90"
           >
             <RotateCcw className="h-4 w-4" />
-            再学一组
+            {sprintMode ? '再来 10 词' : '再学一组'}
           </button>
         </div>
       </div>
@@ -336,17 +352,40 @@ export function TodayPage({
                 ? `待复习 ${reviewInQueue} 词 · 待学新词 ${newInQueue} 词`
                 : '可切换词书，或前往词书与生词本复习错词。'}
             </p>
+            {deferredDueCount > 0 && (
+              <p className="mt-2 inline-block rounded-lg border border-[var(--line)] bg-[var(--raised)] px-3 py-1.5 text-xs text-[var(--ink-soft)]">
+                今日已安排 {settings.dailyReviewCap} 词复习，其余积压已自动顺延
+              </p>
+            )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               {queue.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={startSession}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90"
-                >
-                  开始背词
-                  <ArrowRight className="h-4 w-4" />
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => startSession(false)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90"
+                  >
+                    开始背词
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startSession(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--raised)]"
+                  >
+                    <Zap className="h-4 w-4 text-[var(--amber)]" />
+                    3 分钟速刷（10 词）
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onStartQuiz(queue.slice(0, 15), `${activeBook.shortTitle} · 主动测验`)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+                  >
+                    <ClipboardCheck className="h-4 w-4 text-[var(--accent)]" />
+                    测验模式
+                  </button>
+                </>
               ) : (
                 <button
                   type="button"

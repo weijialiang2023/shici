@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Eye, EyeOff, Star, Volume2 } from 'lucide-react';
-import type { VocabWord } from '../types/vocab';
+import type { SecondaryMeaningEntry, VocabWord } from '../types/vocab';
 import { highlightWordInText } from '../lib/highlight';
+import { getSecondaryMeaning } from '../lib/secondaryMeanings';
 import { EnglishWordMedia } from './EnglishWordMedia';
 
 interface EnglishCardProps {
@@ -25,10 +26,23 @@ export function EnglishCard({
 }: EnglishCardProps) {
   const [showTranslation, setShowTranslation] = useState(true);
   const [showExtended, setShowExtended] = useState(false);
+  const [secondaryEntry, setSecondaryEntry] = useState<SecondaryMeaningEntry | null>(null);
 
   useEffect(() => {
     setShowExtended(false);
+    setSecondaryEntry(null);
   }, [word.id]);
+
+  useEffect(() => {
+    if (!revealed) return;
+    let cancelled = false;
+    void getSecondaryMeaning(word.word).then((entry) => {
+      if (!cancelled) setSecondaryEntry(entry);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [revealed, word.word]);
 
   const primaryMeanings = word.coreMeanings.length > 0 ? word.coreMeanings : word.meanings.slice(0, 2);
   const extraMeanings = word.extendedMeanings.length > 0
@@ -103,6 +117,31 @@ export function EnglishCard({
         </div>
       ) : (
         <div className="space-y-5 border-t border-[var(--line)] pt-5">
+          {/* High-frequency Gaokao secondary-meaning spotlight */}
+          {secondaryEntry && (
+            <div className="rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/[0.08] p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md border border-[var(--amber)]/40 bg-[var(--amber)]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[var(--amber)]">
+                  生义
+                </span>
+                <span className="text-xs font-medium text-[var(--amber)]">高考高频熟词生义</span>
+              </div>
+              <div className="mt-2.5 grid gap-2 text-sm sm:grid-cols-2">
+                <div className="text-[var(--ink-soft)]">
+                  <span className="text-xs text-[var(--muted)]">常见熟义：</span>
+                  {secondaryEntry.commonMeaning}
+                </div>
+                <div className="font-medium text-[var(--ink)]">
+                  <span className="text-xs font-normal text-[var(--amber)]">考场生义：</span>
+                  {secondaryEntry.secondaryMeaning}
+                </div>
+              </div>
+              <p className="mt-2 border-t border-[var(--amber)]/20 pt-2 text-xs leading-relaxed text-[var(--ink-soft)]">
+                {highlightWordInText(secondaryEntry.examExample, word.word)}
+              </p>
+            </div>
+          )}
+
           {/* High-frequency meanings */}
           <div>
             <div className="text-xs font-medium text-[var(--muted)]">高频释义</div>

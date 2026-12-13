@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatIntervalLabel, isDue, previewIntervals, scheduleReview } from '../srs';
+import { formatIntervalLabel, isDue, previewIntervals, scheduleReview, selectDailyReviews } from '../srs';
+import type { WordProgress } from '../../types/vocab';
 
 describe('SM-2 / FSRS 4-grade SRS scheduler', () => {
   const base = new Date('2026-12-12T08:00:00.000Z');
@@ -68,5 +69,34 @@ describe('SM-2 / FSRS 4-grade SRS scheduler', () => {
     const previews = previewIntervals(null, base);
     expect(previews[1]).toBe('10 分钟后');
     expect(previews[4]).toBe('4 天后');
+  });
+
+  it('caps daily backlog reviews cleanly and prioritizes fragile/lapsed cards', () => {
+    const dueNow = new Date('2026-12-20T08:00:00.000Z');
+    const items: WordProgress[] = [];
+
+    for (let i = 0; i < 210; i += 1) {
+      items.push({
+        wordId: `w_${i}`,
+        bookId: 'gaokao',
+        state: i === 205 ? 'learning' : 'review',
+        reps: i === 205 ? 0 : 2,
+        lapses: i === 205 ? 3 : i === 200 ? 2 : 0,
+        easeFactor: i === 205 ? 1.5 : 2.5,
+        intervalDays: i === 205 ? 0 : 5,
+        dueAt: '2026-12-15T08:00:00.000Z',
+        lastReviewedAt: '2026-12-10T08:00:00.000Z',
+        updatedAt: '2026-12-10T08:00:00.000Z',
+        dirty: 0
+      });
+    }
+
+    const { selected, deferredCount } = selectDailyReviews(items, 60, dueNow);
+    expect(selected).toHaveLength(60);
+    expect(deferredCount).toBe(150);
+    // Fragile learning card with 3 lapses must be selected first
+    expect(selected[0].wordId).toBe('w_205');
+    // Review card with 2 lapses must come next
+    expect(selected[1].wordId).toBe('w_200');
   });
 });
