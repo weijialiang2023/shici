@@ -121,6 +121,32 @@ export interface SecondaryMeaningEntry {
   examExample: string;
 }
 
+export interface CalibrationSample {
+  wordId: string;
+  subject: Subject;
+  band: number;
+  known: boolean;
+  testedAt: number;
+}
+
+/** Compact tuple: [wordId, word, ipa, primaryMeaning] */
+export type CalibrationPoolTuple = [string, string, string, string];
+
+export interface VocabBandsData {
+  version: string;
+  english: {
+    foundationSize: number;
+    bandSizes: Record<'1' | '2' | '3' | '4', number>;
+    wordBand: Record<string, 1 | 2 | 3 | 4>;
+    calibrationPools: Record<'1' | '2' | '3' | '4', CalibrationPoolTuple[]>;
+  };
+  wenyan: {
+    bandSizes: Record<'1' | '2' | '3', number>;
+    wordBand: Record<string, 1 | 2 | 3>;
+    calibrationPools: Record<'1' | '2' | '3', CalibrationPoolTuple[]>;
+  };
+}
+
 export interface WenyanEtymologyBranch {
   link: string;
   meaning: string;

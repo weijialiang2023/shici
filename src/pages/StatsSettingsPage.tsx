@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { exportBackupJson, importBackupJson } from '../lib/backup';
 import { toDateKey } from '../lib/srs';
 import { speakWord } from '../lib/tts';
+import { VocabEstimatorCard } from '../components/VocabEstimatorCard';
 
 interface StatsSettingsPageProps {
   settings: UserSettings;
@@ -147,6 +148,9 @@ export function StatsSettingsPage({
           <div className="mt-1 text-2xl font-semibold text-[var(--ink)] tabular-nums">{activeDays} 天</div>
         </div>
       </section>
+
+      {/* Vocabulary Size Estimator (Bayesian + IRT with Sample-Driven Precision) */}
+      <VocabEstimatorCard progressList={progressList} settings={settings} />
 
       {/* Heatmap & Memory Distribution */}
       <div className="grid gap-4 lg:grid-cols-2">

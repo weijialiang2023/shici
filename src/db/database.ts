@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type {
+  CalibrationSample,
   ReviewRating,
   StudyLog,
   UnitShard,
@@ -233,6 +234,38 @@ export async function clearCustomWordImage(
   };
   await database.word_media.put(next);
   return next;
+}
+
+const CALIBRATION_META_KEY = 'vocabCalibrationV1';
+
+export async function getCalibrationSamples(database: ShiciDatabase = db): Promise<CalibrationSample[]> {
+  const row = await database.appMeta.get(CALIBRATION_META_KEY);
+  if (!row || !Array.isArray(row.value)) return [];
+  return (row.value as CalibrationSample[]).filter(
+    (s) => s && typeof s.wordId === 'string' && typeof s.known === 'boolean'
+  );
+}
+
+export async function saveCalibrationSamples(
+  samples: CalibrationSample[],
+  database: ShiciDatabase = db
+): Promise<CalibrationSample[]> {
+  const existing = await getCalibrationSamples(database);
+  const byId = new Map<string, CalibrationSample>();
+  for (const s of existing) byId.set(s.wordId, s);
+  for (const s of samples) {
+    const prev = byId.get(s.wordId);
+    if (!prev || s.testedAt >= prev.testedAt) {
+      byId.set(s.wordId, s);
+    }
+  }
+  const merged = Array.from(byId.values());
+  await database.appMeta.put({ key: CALIBRATION_META_KEY, value: merged });
+  return merged;
+}
+
+export async function clearCalibrationSamples(database: ShiciDatabase = db): Promise<void> {
+  await database.appMeta.delete(CALIBRATION_META_KEY);
 }
 
 /**
