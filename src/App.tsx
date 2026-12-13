@@ -13,6 +13,7 @@ import { findWordById, loadManifest, loadSearchIndex, loadUnitShard } from './li
 import { isDue, selectDailyReviews, toDateKey } from './lib/srs';
 import { QuizSession } from './components/QuizSession';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
+import { formatAuthError } from './lib/auth';
 import { markGuestDataForMerge, syncWithSupabase, type SyncResult } from './lib/sync';
 import { speakWord } from './lib/tts';
 import type {
@@ -73,6 +74,7 @@ export function App() {
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
   const syncTimerRef = useRef<number | null>(null);
+  const syncingRef = useRef(false);
 
   const progressMap = useMemo(() => {
     const m = new Map<string, WordProgress>();
@@ -114,13 +116,18 @@ export function App() {
 
   const triggerSync = useCallback(
     async (uid: string | null = userId) => {
-      if (!isSupabaseConfigured || !supabase || !uid) return;
+      if (!isSupabaseConfigured || !supabase || !uid || syncingRef.current) return;
+      syncingRef.current = true;
       setSyncing(true);
-      const res = await syncWithSupabase(supabase, uid);
-      setSyncResult(res);
-      setSyncing(false);
-      if (res.status === 'synced' && res.pulled > 0) {
-        await refreshLocalState();
+      try {
+        const res = await syncWithSupabase(supabase, uid);
+        setSyncResult(res);
+        if (res.status === 'synced' && res.pulled > 0) {
+          await refreshLocalState();
+        }
+      } finally {
+        syncingRef.current = false;
+        setSyncing(false);
       }
     },
     [refreshLocalState, userId]
@@ -158,6 +165,27 @@ export function App() {
     return () => mq.removeEventListener?.('change', handler);
   }, [settings.theme]);
 
+  // Clean expired/failed Supabase email redirect fragments & surface helpful message
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || (!hash.includes('error_code=') && !hash.includes('error='))) return;
+    const params = new URLSearchParams(hash.replace(/^#/, ''));
+    const code = params.get('error_code') || '';
+    const desc = params.get('error_description') || '';
+    if (code || desc) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      setSyncResult({
+        status: 'error',
+        pushed: 0,
+        pulled: 0,
+        syncedAt: null,
+        error: formatAuthError(`${code} ${desc}`)
+      });
+      setTab('stats');
+      setAuthOpen(true);
+    }
+  }, []);
+
   // Supabase auth session listener
   useEffect(() => {
     if (!supabase) return;
@@ -166,13 +194,16 @@ export function App() {
       if (user) {
         setUserId(user.id);
         setUserEmail(user.email ?? null);
-        void triggerSync(user.id);
+        void markGuestDataForMerge().then(() => triggerSync(user.id));
       }
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       const user = session?.user ?? null;
       setUserId(user?.id ?? null);
       setUserEmail(user?.email ?? null);
+      if (event === 'SIGNED_IN' && user) {
+        void markGuestDataForMerge().then(() => triggerSync(user.id));
+      }
     });
     return () => {
       sub.subscription.unsubscribe();

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { resendConfirmationEmail, submitEmailAuth } from '../lib/auth';
 
 interface AuthModalProps {
   open: boolean;
@@ -12,7 +13,10 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [autoRegister, setAutoRegister] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [canResend, setCanResend] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -26,34 +30,45 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
     }
     setError(null);
     setNotice(null);
+    setCanResend(false);
     setLoading(true);
     try {
-      const trimmedEmail = email.trim();
-      if (mode === 'signin') {
-        const { data, error: signInErr } = await supabase.auth.signInWithPassword({
-          email: trimmedEmail,
-          password
-        });
-        if (signInErr) throw signInErr;
-        onSuccess(data.user?.email || trimmedEmail);
+      const outcome = await submitEmailAuth(supabase, {
+        email,
+        password,
+        mode,
+        autoRegister
+      });
+      if (outcome.status === 'signed_in' || outcome.status === 'signed_up_and_in') {
+        onSuccess(outcome.email);
         onClose();
-      } else {
-        const { data, error: signUpErr } = await supabase.auth.signUp({
-          email: trimmedEmail,
-          password
-        });
-        if (signUpErr) throw signUpErr;
-        if (data.session) {
-          onSuccess(data.user?.email || trimmedEmail);
-          onClose();
-        } else {
-          setNotice('注册成功，请前往邮箱完成验证后再登录。本地游客进度会在登录时自动合并。');
-        }
+      } else if (outcome.status === 'needs_email_confirm') {
+        setNotice(outcome.message);
+        setCanResend(true);
+      } else if (outcome.status === 'error') {
+        setError(outcome.message);
+        setCanResend(Boolean(outcome.showResend));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : '操作失败，请检查邮箱与密码');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleResend() {
+    if (!supabase || resending) return;
+    setResending(true);
+    setError(null);
+    try {
+      const res = await resendConfirmationEmail(supabase, email);
+      if (res.ok) {
+        setNotice(res.message);
+      } else {
+        setError(res.message);
+      }
+    } finally {
+      setResending(false);
     }
   }
 
@@ -117,15 +132,49 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
             />
           </div>
 
+          {mode === 'signin' && (
+            <label
+              htmlFor="auth-auto-register"
+              className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--raised)]/60 px-3 py-2.5"
+            >
+              <input
+                id="auth-auto-register"
+                type="checkbox"
+                checked={autoRegister}
+                onChange={(e) => setAutoRegister(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+              />
+              <span className="text-xs leading-relaxed text-[var(--ink)]">
+                <span className="font-medium">若没有注册则自动创建</span>
+                <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+                  首次输入邮箱与密码即可一步完成注册并登录，无需切换界面
+                </span>
+              </span>
+            </label>
+          )}
+
           {error && (
-            <p className="rounded-lg border border-[var(--warn)]/30 bg-[var(--warn)]/10 px-3 py-2 text-xs text-[var(--warn)]">
+            <p className="rounded-lg border border-[var(--warn)]/30 bg-[var(--warn)]/10 px-3 py-2 text-xs leading-relaxed text-[var(--warn)]">
               {error}
             </p>
           )}
           {notice && (
-            <p className="rounded-lg border border-[var(--ok)]/30 bg-[var(--ok)]/10 px-3 py-2 text-xs text-[var(--ok)]">
+            <p className="rounded-lg border border-[var(--ok)]/30 bg-[var(--ok)]/10 px-3 py-2 text-xs leading-relaxed text-[var(--ok)]">
               {notice}
             </p>
+          )}
+
+          {canResend && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                disabled={resending}
+                onClick={() => void handleResend()}
+                className="text-xs font-medium text-[var(--accent)] hover:underline disabled:opacity-50"
+              >
+                {resending ? '正在重发…' : '重新发送验证邮件'}
+              </button>
+            </div>
           )}
 
           <button
@@ -133,7 +182,13 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
             disabled={loading}
             className="w-full rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            {loading ? '处理中…' : (mode === 'signin' ? '登录并合并进度' : '创建账号')}
+            {loading
+              ? '处理中…'
+              : mode === 'signin'
+                ? autoRegister
+                  ? '登录 / 自动创建并同步'
+                  : '登录并合并进度'
+                : '创建账号'}
           </button>
         </form>
 
@@ -145,10 +200,11 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               setMode((m) => (m === 'signin' ? 'signup' : 'signin'));
               setError(null);
               setNotice(null);
+              setCanResend(false);
             }}
             className="font-medium text-[var(--accent)] hover:underline"
           >
-            {mode === 'signin' ? '立即注册' : '返回登录'}
+            {mode === 'signin' ? '单独注册' : '返回登录'}
           </button>
         </div>
       </div>
