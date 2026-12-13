@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, BookOpen, ChevronDown, ChevronRight, ClipboardCheck, Search, Sparkles, Star } from 'lucide-react';
+import { AlertCircle, BookOpen, ClipboardCheck, Search, Sparkles, Star } from 'lucide-react';
 import type {
   BookMeta,
+  BookStage,
   SearchTuple,
   SecondaryMeaningEntry,
   UnitShard,
@@ -11,6 +12,13 @@ import type {
 } from '../types/vocab';
 import { findWordById, loadSearchIndex, loadUnitShard } from '../lib/vocab';
 import { loadSecondaryMeaningsMap } from '../lib/secondaryMeanings';
+
+const STAGE_TABS: { id: BookStage; label: string }[] = [
+  { id: 'junior', label: '初中 / 中考' },
+  { id: 'senior', label: '高中 / 高考' },
+  { id: 'cambridge', label: '剑桥 / 留学' },
+  { id: 'university', label: '大学四六级' }
+];
 
 interface LibraryPageProps {
   books: BookMeta[];
@@ -34,25 +42,27 @@ export function LibraryPage({
   onStartQuiz
 }: LibraryPageProps) {
   const [tab, setTab] = useState<'units' | 'favorites' | 'mistakes' | 'secondary'>('units');
+  const [selectedStage, setSelectedStage] = useState<BookStage>(activeBook.stage ?? 'senior');
   const [selectedUnitId, setSelectedUnitId] = useState<number>(activeBook.units[0]?.id ?? 1);
   const [shard, setShard] = useState<UnitShard | null>(null);
   const [searchIndex, setSearchIndex] = useState<SearchTuple[]>([]);
   const [secondaryMap, setSecondaryMap] = useState<Record<string, SecondaryMeaningEntry>>({});
   const [query, setQuery] = useState('');
-  const [showExtensions, setShowExtensions] = useState(activeBook.tier === 'extension');
   const [loadingShard, setLoadingShard] = useState(false);
   const [launchingQuiz, setLaunchingQuiz] = useState(false);
 
-  const coreBooks = useMemo(() => books.filter((b) => b.tier === 'core'), [books]);
-  const extensionBooks = useMemo(() => books.filter((b) => b.tier === 'extension'), [books]);
+  const stageBooks = useMemo(
+    () => books.filter((b) => (b.stage ?? 'senior') === selectedStage),
+    [books, selectedStage]
+  );
 
   useEffect(() => {
     setSelectedUnitId(activeBook.units[0]?.id ?? 1);
     setQuery('');
+    if (activeBook.stage) setSelectedStage(activeBook.stage);
     if (activeBook.subject !== 'english') {
       setTab((prev) => (prev === 'secondary' ? 'units' : prev));
     }
-    if (activeBook.tier === 'extension') setShowExtensions(true);
     let cancelled = false;
     loadSearchIndex(activeBook)
       .then((idx) => {
@@ -160,14 +170,38 @@ export function LibraryPage({
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">词书与生词本</h1>
         <p className="mt-1 text-sm text-[var(--ink-soft)]">
-          切换英语与文言实词词书，按单元浏览或管理收藏与错词
+          按学段切换英语与文言词书，支持跨书进度共享、单元浏览与生词测验
         </p>
       </div>
 
-      {/* Book Selector */}
+      {/* Stage Filter Tabs + Balanced Book Grid */}
       <section className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-3">
-          {coreBooks.map((book) => {
+        <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="词书学段分类">
+          {STAGE_TABS.map((st) => {
+            const active = selectedStage === st.id;
+            const count = books.filter((b) => (b.stage ?? 'senior') === st.id).length;
+            return (
+              <button
+                key={st.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedStage(st.id)}
+                className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+                  active
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {st.label}
+                <span className="ml-1.5 text-[11px] opacity-70 tabular-nums">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className={`grid gap-3 ${stageBooks.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : stageBooks.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+          {stageBooks.map((book) => {
             const active = book.id === activeBook.id;
             return (
               <button
@@ -180,11 +214,18 @@ export function LibraryPage({
                     : 'border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)]'
                 }`}
               >
-                <div className="flex w-full items-center justify-between">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--raised)] font-serif-display text-sm font-semibold text-[var(--ink)]">
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--raised)] font-serif-display text-sm font-semibold text-[var(--ink)]">
                     {book.coverMark}
                   </span>
-                  <span className="text-xs text-[var(--muted)] tabular-nums">{book.wordCount} 词</span>
+                  <div className="flex items-center gap-1.5">
+                    {active && (
+                      <span className="rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-ink)]">
+                        当前在学
+                      </span>
+                    )}
+                    <span className="text-xs text-[var(--muted)] tabular-nums">{book.wordCount} 词</span>
+                  </div>
                 </div>
                 <div className="mt-3 text-sm font-semibold text-[var(--ink)]">{book.title}</div>
                 <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-soft)]">
@@ -194,46 +235,16 @@ export function LibraryPage({
             );
           })}
         </div>
-
-        {/* Collapsible extension books so zero legacy words are lost */}
-        {extensionBooks.length > 0 && (
-          <div>
-            <button
-              type="button"
-              onClick={() => setShowExtensions((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)]"
-            >
-              {showExtensions ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-              拓展英语词书（雅思 / 四级 / 六级，完整保留原词库）
-            </button>
-            {showExtensions && (
-              <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
-                {extensionBooks.map((book) => {
-                  const active = book.id === activeBook.id;
-                  return (
-                    <button
-                      key={book.id}
-                      type="button"
-                      onClick={() => onSwitchBook(book.id)}
-                      className={`flex items-center justify-between rounded-xl border px-3.5 py-3 text-left transition-colors ${
-                        active
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                          : 'border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)]'
-                      }`}
-                    >
-                      <span className="text-sm font-medium text-[var(--ink)]">{book.title}</span>
-                      <span className="text-xs text-[var(--muted)] tabular-nums">{book.wordCount} 词</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
       </section>
 
       {/* Search & Sub-tabs */}
       <section className="space-y-3">
+        <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+          <span>
+            当前词库：<strong className="font-medium text-[var(--ink)]">{activeBook.title}</strong>
+          </span>
+          <span className="tabular-nums">{activeBook.category} · {activeBook.wordCount} 词</span>
+        </div>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
           <input

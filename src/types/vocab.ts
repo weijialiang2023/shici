@@ -1,5 +1,6 @@
 export type Subject = 'english' | 'wenyan';
 export type BookTier = 'core' | 'extension';
+export type BookStage = 'junior' | 'senior' | 'cambridge' | 'university';
 
 export interface VocabWord {
   id: string;
@@ -35,6 +36,7 @@ export interface BookMeta {
   shortTitle: string;
   subject: Subject;
   tier: BookTier;
+  stage: BookStage;
   category: string;
   coverMark: string;
   description: string;

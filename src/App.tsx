@@ -58,6 +58,7 @@ export function App() {
   const [vocabBookList, setVocabBookList] = useState<VocabBookEntry[]>([]);
   const [logs, setLogs] = useState<StudyLog[]>([]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [activeBookWordIds, setActiveBookWordIds] = useState<Set<string>>(new Set());
   const [deferredDueCount, setDeferredDueCount] = useState(0);
   const [loadingQueue, setLoadingQueue] = useState(true);
   const [detailWord, setDetailWord] = useState<VocabWord | null>(null);
@@ -227,15 +228,25 @@ export function App() {
 
         const items: QueueItem[] = [];
         const usedIds = new Set<string>();
+        let bookIds = new Set<string>();
+        try {
+          const searchIdx = await loadSearchIndex(book);
+          bookIds = new Set(searchIdx.map((tuple) => tuple[0]));
+          setActiveBookWordIds(bookIds);
+        } catch {
+          bookIds = new Set();
+        }
 
         // 1. Collect prioritized due review words up to dailyReviewCap
         if (!extraOnly) {
-          const bookProgress = currentProgress.filter(
-            (p) =>
+          const bookProgress = currentProgress.filter((p) => {
+            if (bookIds.size > 0) return bookIds.has(p.wordId);
+            return (
               p.bookId === book.id ||
               (book.id === 'curated' && p.bookId === 'wenyan') ||
               (book.id === 'wenyan' && p.bookId === 'curated')
-          );
+            );
+          });
           const { selected: dueProgress, deferredCount } = selectDailyReviews(bookProgress, reviewCap, now);
           setDeferredDueCount(deferredCount);
 
@@ -288,13 +299,15 @@ export function App() {
     const now = new Date();
     const rawDue = progressList.filter((p) => {
       const matchesBook =
-        p.bookId === activeBook.id ||
-        (activeBook.id === 'curated' && p.bookId === 'wenyan') ||
-        (activeBook.id === 'wenyan' && p.bookId === 'curated');
+        activeBookWordIds.size > 0
+          ? activeBookWordIds.has(p.wordId)
+          : p.bookId === activeBook.id ||
+            (activeBook.id === 'curated' && p.bookId === 'wenyan') ||
+            (activeBook.id === 'wenyan' && p.bookId === 'curated');
       return matchesBook && isDue(p, now);
     }).length;
     return Math.min(rawDue, settings.dailyReviewCap);
-  }, [activeBook, progressList, settings.dailyReviewCap]);
+  }, [activeBook, activeBookWordIds, progressList, settings.dailyReviewCap]);
 
   async function handleUpdateSettings(patch: Partial<UserSettings>) {
     const next = await saveSettings(patch);
@@ -387,7 +400,7 @@ export function App() {
           </span>
           <div>
             <div className="text-sm font-semibold tracking-tight text-[var(--ink)]">拾词</div>
-            <div className="text-[11px] text-[var(--muted)]">高中英语 · 文言实词</div>
+            <div className="text-[11px] text-[var(--muted)]">全学段英语 · 文言实词</div>
           </div>
         </div>
 
@@ -466,6 +479,7 @@ export function App() {
                 favoriteIds={favoriteIds}
                 loading={loadingQueue}
                 onSwitchBook={(id) => void handleSwitchBook(id)}
+                onOpenLibrary={() => setTab('library')}
                 onRate={handleRate}
                 onToggleFavorite={handleToggleFavorite}
                 onLoadMoreNew={async () => {

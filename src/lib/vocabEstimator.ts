@@ -175,13 +175,13 @@ function classifyWenyanLevel(total: number): string {
 
 function inferBookBandFallback(bookId: string, subject: Subject): number | null {
   if (subject === 'english') {
-    if (bookId === 'gaokao') return 1;
+    if (bookId === 'gaokao' || bookId === 'zhongkao' || bookId === 'cambridge_pet') return 1;
     if (bookId === 'cet4') return 2;
-    if (bookId === 'cet6') return 3;
-    if (bookId === 'ielts') return 4;
+    if (bookId === 'cet6' || bookId === 'cambridge_ielts') return 3;
+    if (bookId === 'ielts' || bookId === 'toefl') return 4;
     return null;
   }
-  if (bookId === 'curated') return 1;
+  if (bookId === 'curated' || bookId === 'zhongkao_wenyan') return 1;
   if (bookId === 'wenyan') return 2;
   return null;
 }

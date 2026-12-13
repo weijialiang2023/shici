@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, ClipboardCheck, RotateCcw, Zap } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, ClipboardCheck, RotateCcw, Zap } from 'lucide-react';
 import type { BookMeta, ReviewRating, UserSettings, VocabWord, WordProgress } from '../types/vocab';
 import { previewIntervals } from '../lib/srs';
 import { speakWord } from '../lib/tts';
@@ -23,6 +23,7 @@ interface TodayPageProps {
   favoriteIds: Set<string>;
   loading: boolean;
   onSwitchBook: (bookId: string) => void;
+  onOpenLibrary: () => void;
   onRate: (wordId: string, rating: ReviewRating, seconds: number) => Promise<void>;
   onToggleFavorite: (wordId: string) => Promise<void>;
   onLoadMoreNew: () => Promise<void>;
@@ -47,6 +48,7 @@ export function TodayPage({
   favoriteIds,
   loading,
   onSwitchBook,
+  onOpenLibrary,
   onRate,
   onToggleFavorite,
   onLoadMoreNew,
@@ -61,7 +63,11 @@ export function TodayPage({
   const cardShownAtRef = useRef<number>(Date.now());
   const spokenKeyRef = useRef<string>('');
 
-  const coreBooks = useMemo(() => books.filter((b) => b.tier === 'core'), [books]);
+  const quickBooks = useMemo(() => {
+    const defaults = books.filter((b) => ['gaokao', 'curated', 'wenyan'].includes(b.id));
+    if (defaults.some((b) => b.id === activeBook.id)) return defaults;
+    return [activeBook, ...defaults.slice(0, 2)];
+  }, [activeBook, books]);
 
   // Reset session state if book changes while not studying
   useEffect(() => {
@@ -301,12 +307,12 @@ export function TodayPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">今日背词</h1>
-          <p className="mt-1 text-sm text-[var(--ink-soft)]">高中英语与文言实词 · 间隔重复调度</p>
+          <p className="mt-1 text-sm text-[var(--ink-soft)]">{activeBook.category} · 间隔重复记忆调度</p>
         </div>
 
-        {/* Quick core subject switcher */}
-        <div className="flex flex-wrap gap-1.5">
-          {coreBooks.map((book) => {
+        {/* Quick subject switcher + link to full 11-book shelf */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {quickBooks.map((book) => {
             const active = book.id === activeBook.id;
             return (
               <button
@@ -323,6 +329,14 @@ export function TodayPage({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={onOpenLibrary}
+            className="inline-flex items-center gap-1 rounded-lg border border-dashed border-[var(--line-strong)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            换词书
+          </button>
         </div>
       </div>
 
@@ -349,7 +363,7 @@ export function TodayPage({
             </h2>
             <p className="mt-2 text-sm text-[var(--ink-soft)] tabular-nums">
               {queue.length > 0
-                ? `待复习 ${reviewInQueue} 词 · 待学新词 ${newInQueue} 词`
+                ? `翻卡记忆 · 待复习 ${reviewInQueue} 词 · 待学新词 ${newInQueue} 词`
                 : '可切换词书，或前往词书与生词本复习错词。'}
             </p>
             {deferredDueCount > 0 && (
@@ -358,45 +372,67 @@ export function TodayPage({
               </p>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            {/* Primary CTA */}
+            <div className="mt-6">
               {queue.length > 0 ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => startSession(false)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90"
-                  >
-                    开始背词
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => startSession(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink)] transition-colors hover:bg-[var(--raised)]"
-                  >
-                    <Zap className="h-4 w-4 text-[var(--amber)]" />
-                    3 分钟速刷（10 词）
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onStartQuiz(queue.slice(0, 15), `${activeBook.shortTitle} · 主动测验`)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm font-medium text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
-                  >
-                    <ClipboardCheck className="h-4 w-4 text-[var(--accent)]" />
-                    测验模式
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => startSession(false)}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 sm:w-auto"
+                >
+                  开始今日背词（{queue.length} 词）
+                  <ArrowRight className="h-4 w-4" />
+                </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => void onLoadMoreNew()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 sm:w-auto"
                 >
                   追加一组新词
                   <ArrowRight className="h-4 w-4" />
                 </button>
               )}
             </div>
+
+            {/* Secondary optional practice modes with clear differentiation */}
+            {queue.length > 0 && (
+              <div className="mt-5 border-t border-[var(--line)] pt-4">
+                <div className="text-[11px] font-medium text-[var(--muted)]">其他练习方式</div>
+                <div className={`mt-2.5 grid gap-2.5 ${queue.length > 10 ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+                  {queue.length > 10 && (
+                    <button
+                      type="button"
+                      onClick={() => startSession(true)}
+                      className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--raised)]"
+                    >
+                      <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[var(--amber)]" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[var(--ink)]">碎片速刷（10 词）</div>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
+                          时间紧张时先刷 10 个最易忘词，约 3 分钟
+                        </p>
+                      </div>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onStartQuiz(queue.slice(0, 15), `${activeBook.shortTitle} · 主动测验`)}
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--raised)]"
+                  >
+                    <ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[var(--ink)]">防眼熟主动测验</div>
+                      <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
+                        {activeBook.subject === 'wenyan'
+                          ? '语境 4 选 1 选义，检验真理解'
+                          : '例句挖空拼写，专治眼熟不会写'}
+                      </p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         )}
 

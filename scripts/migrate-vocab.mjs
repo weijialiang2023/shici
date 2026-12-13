@@ -19,14 +19,37 @@ const SEARCH_DIR = path.join(OUT_DIR, 'search');
 
 const BOOK_DEFS = [
   {
+    id: 'zhongkao',
+    title: '初中英语 1600',
+    shortTitle: '初中 1600',
+    subject: 'english',
+    tier: 'core',
+    stage: 'junior',
+    category: '初中英语',
+    coverMark: '初',
+    description: '覆盖中考英语课标核心基础词汇，夯实日常阅读与听力根基。'
+  },
+  {
+    id: 'zhongkao_wenyan',
+    title: '中考文言实词 80',
+    shortTitle: '中考文言 80',
+    subject: 'wenyan',
+    tier: 'core',
+    stage: 'junior',
+    category: '初中文言',
+    coverMark: '古',
+    description: '初中课标高频文言实词精编 80 字，配备字源脉络与教材例句。'
+  },
+  {
     id: 'gaokao',
     title: '高中英语 3500',
     shortTitle: '高中 3500',
     subject: 'english',
     tier: 'core',
+    stage: 'senior',
     category: '高中英语',
     coverMark: '英',
-    description: '覆盖高考英语课标核心词汇，含音标、高频释义、真题风格例句与常考搭配。'
+    description: '覆盖高考英语课标核心词汇，含音标、高频释义、真题例句与熟词生义标注。'
   },
   {
     id: 'curated',
@@ -34,9 +57,10 @@ const BOOK_DEFS = [
     shortTitle: '文言精讲 120',
     subject: 'wenyan',
     tier: 'core',
+    stage: 'senior',
     category: '高中文言',
     coverMark: '精',
-    description: '高中语文核心 120 个文言实词，按六个主题精讲，与 1200 字词总书共享学习进度。'
+    description: '高中语文核心 120 个文言实词，按六个主题精讲，含字源引申脉络图。'
   },
   {
     id: 'wenyan',
@@ -44,19 +68,54 @@ const BOOK_DEFS = [
     shortTitle: '文言 1200',
     subject: 'wenyan',
     tier: 'core',
+    stage: 'senior',
     category: '高中文言',
     coverMark: '文',
     description: '200 条课内教材精讲 + 1000 条经典高频字义，含一词多义、书证出处与辨析提示。'
   },
   {
-    id: 'ielts',
-    title: '雅思必背词汇',
-    shortTitle: '雅思必背',
+    id: 'cambridge_pet',
+    title: '剑桥 KET / PET 核心词',
+    shortTitle: '剑桥 KET/PET',
     subject: 'english',
     tier: 'extension',
-    category: '拓展英语',
+    stage: 'cambridge',
+    category: '剑桥考级',
+    coverMark: '剑',
+    description: 'CEFR A2–B1 剑桥英语考级实用高频词，兼顾口语交际与阅读理解。'
+  },
+  {
+    id: 'cambridge_ielts',
+    title: '剑桥雅思真题高频词',
+    shortTitle: '剑桥雅思高频',
+    subject: 'english',
+    tier: 'extension',
+    stage: 'cambridge',
+    category: '剑桥雅思',
+    coverMark: '真',
+    description: '精选剑桥雅思真题听力与阅读高频复现词汇，直击 6.5–7.5 分核心障。'
+  },
+  {
+    id: 'ielts',
+    title: '雅思必背全库',
+    shortTitle: '雅思全库',
+    subject: 'english',
+    tier: 'extension',
+    stage: 'cambridge',
+    category: '剑桥雅思',
     coverMark: '雅',
-    description: '阅读与写作高频学术词汇，适合高中拔高与进阶拓展阅读。'
+    description: '雅思阅读与写作完整学术词库，适合冲刺高分与全面拓展积累。'
+  },
+  {
+    id: 'toefl',
+    title: '托福学术核心词',
+    shortTitle: '托福学术',
+    subject: 'english',
+    tier: 'extension',
+    stage: 'cambridge',
+    category: '留学学术',
+    coverMark: '托',
+    description: '聚焦北美留学与大学讲座高频学术词汇，提升长难句学术阅读力。'
   },
   {
     id: 'cet4',
@@ -64,9 +123,10 @@ const BOOK_DEFS = [
     shortTitle: '四级核心',
     subject: 'english',
     tier: 'extension',
-    category: '拓展英语',
+    stage: 'university',
+    category: '大学四六级',
     coverMark: '四',
-    description: '高阶拓展英语核心词，保留原有词库完整词条。'
+    description: '大学英语四级核心备考词汇，无缝衔接高中拔高与大学阶段学习。'
   },
   {
     id: 'cet6',
@@ -74,9 +134,10 @@ const BOOK_DEFS = [
     shortTitle: '六级进阶',
     subject: 'english',
     tier: 'extension',
-    category: '拓展英语',
+    stage: 'university',
+    category: '大学四六级',
     coverMark: '六',
-    description: '高阶拓展英语进阶词，保留原有词库完整词条。'
+    description: '大学英语六级高阶词汇，侧重深度学术阅读与精准表达。'
   }
 ];
 
@@ -219,6 +280,7 @@ function main() {
       shortTitle: def.shortTitle,
       subject: def.subject,
       tier: def.tier,
+      stage: def.stage,
       category: def.category,
       coverMark: def.coverMark,
       description: def.description,
