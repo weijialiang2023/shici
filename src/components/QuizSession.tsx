@@ -208,7 +208,7 @@ export function QuizSession({
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--ok)]" />
-        <h2 className="mt-4 text-2xl font-semibold text-[var(--ink)]">主动测验完成</h2>
+        <h2 className="mt-4 text-2xl font-semibold text-[var(--ink)]">测验完成</h2>
         <p className="mt-2 text-sm text-[var(--ink-soft)] tabular-nums">
           共作答 {total} 题 · 答对 {correctCount} 题 · 正确率 {acc}%
         </p>

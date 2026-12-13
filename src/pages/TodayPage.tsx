@@ -298,8 +298,6 @@ export function TodayPage({
   }
 
   // Default Today Home: crisp launch card, zero redundant hops
-  const newInQueue = queue.filter((q) => q.kind === 'new').length;
-  const reviewInQueue = queue.filter((q) => q.kind === 'review').length;
   const goalMet = todayDone >= settings.dailyGoal && dueCount === 0;
 
   return (
@@ -354,21 +352,21 @@ export function TodayPage({
           </div>
         ) : (
           <>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[var(--ink)] tabular-nums sm:text-4xl">
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
               {goalMet
                 ? '今日计划已完成'
                 : queue.length > 0
-                  ? `今日待背 ${queue.length} 词`
+                  ? '今日词卡已就绪'
                   : '当前词书已全部学完'}
             </h2>
-            <p className="mt-2 text-sm text-[var(--ink-soft)] tabular-nums">
+            <p className="mt-2 text-sm text-[var(--ink-soft)]">
               {queue.length > 0
-                ? `翻卡记忆 · 待复习 ${reviewInQueue} 词 · 待学新词 ${newInQueue} 词`
+                ? '按记忆曲线智能编排，先复习巩固再学新词。'
                 : '可切换词书，或前往词书与生词本复习错词。'}
             </p>
             {deferredDueCount > 0 && (
               <p className="mt-2 inline-block rounded-lg border border-[var(--line)] bg-[var(--raised)] px-3 py-1.5 text-xs text-[var(--ink-soft)]">
-                今日已安排 {settings.dailyReviewCap} 词复习，其余积压已自动顺延
+                已按每日上限智能分摊复习量，其余积压自动顺延
               </p>
             )}
 
@@ -380,7 +378,7 @@ export function TodayPage({
                   onClick={() => startSession(false)}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 sm:w-auto"
                 >
-                  开始今日背词（{queue.length} 词）
+                  开始今日背词
                   <ArrowRight className="h-4 w-4" />
                 </button>
               ) : (
@@ -417,16 +415,16 @@ export function TodayPage({
                   )}
                   <button
                     type="button"
-                    onClick={() => onStartQuiz(queue.slice(0, 15), `${activeBook.shortTitle} · 主动测验`)}
+                    onClick={() => onStartQuiz(queue.slice(0, 15), `${activeBook.shortTitle} · 拼写与语境测验`)}
                     className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--raised)]"
                   >
                     <ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[var(--ink)]">防眼熟主动测验</div>
+                      <div className="text-xs font-semibold text-[var(--ink)]">拼写与语境测验</div>
                       <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
                         {activeBook.subject === 'wenyan'
                           ? '语境 4 选 1 选义，检验真理解'
-                          : '例句挖空拼写，专治眼熟不会写'}
+                          : '例句挖空拼写，检验拼写与词义'}
                       </p>
                     </div>
                   </button>
@@ -456,8 +454,8 @@ export function TodayPage({
       {/* Compact status strip */}
       <section className="grid grid-cols-3 divide-x divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-4 text-center">
         <div className="px-3">
-          <div className="text-xs text-[var(--muted)]">待复习</div>
-          <div className="mt-1 text-xl font-semibold text-[var(--ink)] tabular-nums">{dueCount}</div>
+          <div className="text-xs text-[var(--muted)]">今日目标</div>
+          <div className="mt-1 text-xl font-semibold text-[var(--ink)] tabular-nums">{settings.dailyGoal}</div>
         </div>
         <div className="px-3">
           <div className="text-xs text-[var(--muted)]">今日已背</div>
