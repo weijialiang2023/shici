@@ -168,7 +168,7 @@ export function LibraryPage({
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">词书与生词本</h1>
+        <h1 className="text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">词书与生词本</h1>
         <p className="mt-1 text-sm text-[var(--ink-soft)]">
           按学段切换英语与文言词书，支持跨书进度共享、单元浏览与生词测验
         </p>
@@ -187,7 +187,7 @@ export function LibraryPage({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedStage(st.id)}
-                className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+                className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-medium transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.985] ${
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
@@ -208,7 +208,7 @@ export function LibraryPage({
                 key={book.id}
                 type="button"
                 onClick={() => onSwitchBook(book.id)}
-                className={`flex flex-col items-start rounded-2xl border p-4 text-left transition-colors ${
+                className={`flex flex-col items-start rounded-2xl border p-4 text-left shadow-[var(--shadow-card)] transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.985] ${
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                     : 'border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--raised)]'
@@ -252,7 +252,7 @@ export function LibraryPage({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`在「${activeBook.shortTitle}」中搜索单词、汉字或释义…`}
-            className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--ink)] placeholder:text-[var(--muted)]"
+            className="w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-base text-[var(--ink)] placeholder:text-[var(--muted)] sm:text-sm"
           />
         </div>
 
@@ -347,7 +347,7 @@ export function LibraryPage({
       </section>
 
       {/* Word List */}
-      <section className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
+      <section className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
         {query.trim() ? (
           searchResults.length === 0 ? (
             <div className="p-10 text-center text-sm text-[var(--muted)]">未找到匹配的词条</div>

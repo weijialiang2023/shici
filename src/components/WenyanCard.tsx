@@ -10,6 +10,7 @@ interface WenyanCardProps {
   revealed: boolean;
   isFavorite: boolean;
   isReview: boolean;
+  bookLabel?: string;
   onReveal: () => void;
   onSpeak: () => void;
   onToggleFavorite: () => void;
@@ -22,6 +23,7 @@ export function WenyanCard({
   revealed,
   isFavorite,
   isReview,
+  bookLabel,
   onReveal,
   onSpeak,
   onToggleFavorite
@@ -65,11 +67,11 @@ export function WenyanCard({
   }, [etymology, revealed]);
 
   return (
-    <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
+    <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex items-center justify-between gap-3">
         <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--amber)]" />
-          高中文言实词 · {isReview ? '复习' : '新词'}
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--amber)]" aria-hidden="true" />
+          {bookLabel || '文言实词'} · {isReview ? '复习' : '新词'}
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -77,9 +79,9 @@ export function WenyanCard({
             onClick={onSpeak}
             aria-label="朗读字词"
             title="朗读 (R)"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink-soft)] transition-[transform,background-color,color] duration-150 ease-out hover:bg-[var(--raised)] hover:text-[var(--ink)] active:scale-95"
           >
-            <Volume2 className="h-4 w-4" />
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -87,19 +89,19 @@ export function WenyanCard({
             aria-label={isFavorite ? '取消收藏' : '收藏'}
             aria-pressed={isFavorite}
             title="收藏 (S)"
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-95 ${
               isFavorite
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
             }`}
           >
-            <Star className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+            <Star className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Classical Character Hero */}
-      <div className={`transition-all ${revealed ? 'py-5' : 'py-12 sm:py-14'}`}>
+      <div className={`transition-[padding] duration-150 ease-out ${revealed ? 'py-5' : 'py-12 sm:py-14'}`}>
         <div className="flex items-baseline gap-4">
           <h2 className="font-serif-display text-5xl font-semibold text-[var(--ink)] sm:text-6xl">
             {word.word}
@@ -141,13 +143,13 @@ export function WenyanCard({
           <button
             type="button"
             onClick={onReveal}
-            className="w-full rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 sm:w-auto"
+            className="w-full rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
           >
             显示一词多义与课内书证
           </button>
         </div>
       ) : (
-        <div className="space-y-5 border-t border-[var(--line)] pt-5">
+        <div className="animate-card-reveal space-y-5 border-t border-[var(--line)] pt-5">
           {/* Numbered multi-sense list */}
           <div>
             <div className="text-xs font-medium text-[var(--muted)]">一词多义</div>

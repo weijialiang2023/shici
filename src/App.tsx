@@ -412,17 +412,18 @@ export function App() {
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   setQuizSession(null);
                   setTab(item.id);
                 }}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.985] ${
                   active
                     ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{item.label}</span>
               </button>
             );
@@ -535,7 +536,7 @@ export function App() {
       {/* Mobile Bottom 3-Tab Navigation */}
       <nav
         aria-label="移动端导航"
-        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 backdrop-blur md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 shadow-[var(--shadow-card)] backdrop-blur md:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -544,17 +545,18 @@ export function App() {
             <button
               key={item.id}
               type="button"
+              aria-current={active ? 'page' : undefined}
               onClick={() => {
                 setQuizSession(null);
                 setTab(item.id);
               }}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-xs font-medium transition-colors ${
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-xs font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-95 ${
                 active
                   ? 'bg-[var(--raised)] text-[var(--ink)]'
                   : 'text-[var(--muted)]'
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{item.label}</span>
             </button>
           );

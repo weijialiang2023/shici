@@ -12,7 +12,11 @@ interface VocabEstimatorCardProps {
 
 export function VocabEstimatorCard({ progressList, settings }: VocabEstimatorCardProps) {
   const [subject, setSubject] = useState<Subject>(
-    settings.activeBookId === 'wenyan' || settings.activeBookId === 'curated' ? 'wenyan' : 'english'
+    settings.activeBookId === 'wenyan' ||
+      settings.activeBookId === 'curated' ||
+      settings.activeBookId === 'zhongkao_wenyan'
+      ? 'wenyan'
+      : 'english'
   );
   const [bandsData, setBandsData] = useState<VocabBandsData | null>(null);
   const [calibrationSamples, setCalibrationSamples] = useState<CalibrationSample[]>([]);
@@ -51,7 +55,7 @@ export function VocabEstimatorCard({ progressList, settings }: VocabEstimatorCar
   }
 
   return (
-    <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+    <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[var(--accent)]" />

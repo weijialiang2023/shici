@@ -208,6 +208,7 @@ export function TodayPage({
             revealed={revealed}
             isFavorite={favoriteIds.has(currentItem.word.id)}
             isReview={currentItem.kind === 'review'}
+            bookLabel={activeBook.shortTitle}
             onReveal={() => setRevealed(true)}
             onSpeak={() => speakWord(currentItem.word.word, { gender: settings.voiceGender, rate: settings.voiceRate })}
             onToggleFavorite={() => void onToggleFavorite(currentItem.word.id)}
@@ -219,6 +220,7 @@ export function TodayPage({
             revealed={revealed}
             isFavorite={favoriteIds.has(currentItem.word.id)}
             isReview={currentItem.kind === 'review'}
+            bookLabel={activeBook.shortTitle}
             onReveal={() => setRevealed(true)}
             onSpeak={() => speakWord(currentItem.word.word, { gender: settings.voiceGender, rate: settings.voiceRate })}
             onToggleFavorite={() => void onToggleFavorite(currentItem.word.id)}
@@ -232,7 +234,7 @@ export function TodayPage({
                 key={item.grade}
                 type="button"
                 onClick={() => void handleGrade(item.grade)}
-                className={`flex flex-col items-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left transition-colors hover:bg-[var(--raised)] ${item.tone}`}
+                className={`flex flex-col items-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-left transition-[transform,background-color,border-color] duration-150 ease-out hover:bg-[var(--raised)] active:scale-[0.985] ${item.tone}`}
               >
                 <div className="flex w-full items-center justify-between">
                   <span className="text-sm font-medium text-[var(--ink)]">{item.label}</span>
@@ -261,7 +263,7 @@ export function TodayPage({
   // Session completion summary
   if (studying && sessionDone) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center">
+      <div className="mx-auto max-w-xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center shadow-[var(--shadow-card)]">
         <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--ok)]" />
         <h2 className="mt-4 text-2xl font-semibold text-[var(--ink)]">
           {sprintMode ? '3 分钟速刷完成' : '本轮背词完成'}
@@ -339,7 +341,7 @@ export function TodayPage({
       </div>
 
       {/* Main launch card */}
-      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
         <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
           <span>当前词书：{activeBook.title}</span>
           <span className="tabular-nums">共 {activeBook.wordCount} 词</span>
@@ -352,7 +354,7 @@ export function TodayPage({
           </div>
         ) : (
           <>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+            <h2 className="text-balance mt-4 text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
               {goalMet
                 ? '今日计划已完成'
                 : queue.length > 0
@@ -376,19 +378,19 @@ export function TodayPage({
                 <button
                   type="button"
                   onClick={() => startSession(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-medium text-[var(--accent-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
                 >
                   开始今日背词
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => void onLoadMoreNew()}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 sm:w-auto"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3.5 text-sm font-medium text-[var(--accent-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
                 >
                   追加一组新词
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -402,9 +404,9 @@ export function TodayPage({
                     <button
                       type="button"
                       onClick={() => startSession(true)}
-                      className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--raised)]"
+                      className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3 text-left transition-[transform,background-color,border-color] duration-150 ease-out hover:border-[var(--line-strong)] hover:bg-[var(--raised)] active:scale-[0.985]"
                     >
-                      <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[var(--amber)]" />
+                      <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[var(--amber)]" aria-hidden="true" />
                       <div className="min-w-0">
                         <div className="text-xs font-semibold text-[var(--ink)]">碎片速刷（10 词）</div>
                         <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
@@ -416,9 +418,9 @@ export function TodayPage({
                   <button
                     type="button"
                     onClick={() => onStartQuiz(queue.slice(0, 15), `${activeBook.shortTitle} · 拼写与语境测验`)}
-                    className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3 text-left transition-colors hover:border-[var(--line-strong)] hover:bg-[var(--raised)]"
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3 text-left transition-[transform,background-color,border-color] duration-150 ease-out hover:border-[var(--line-strong)] hover:bg-[var(--raised)] active:scale-[0.985]"
                   >
-                    <ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+                    <ClipboardCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-[var(--ink)]">拼写与语境测验</div>
                       <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--ink-soft)]">
@@ -452,7 +454,7 @@ export function TodayPage({
       </section>
 
       {/* Compact status strip */}
-      <section className="grid grid-cols-3 divide-x divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-4 text-center">
+      <section className="grid grid-cols-3 divide-x divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-4 text-center shadow-[var(--shadow-card)]">
         <div className="px-3">
           <div className="text-xs text-[var(--muted)]">今日目标</div>
           <div className="mt-1 text-xl font-semibold text-[var(--ink)] tabular-nums">{settings.dailyGoal}</div>

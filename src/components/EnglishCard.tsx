@@ -10,6 +10,7 @@ interface EnglishCardProps {
   revealed: boolean;
   isFavorite: boolean;
   isReview: boolean;
+  bookLabel?: string;
   onReveal: () => void;
   onSpeak: () => void;
   onToggleFavorite: () => void;
@@ -20,6 +21,7 @@ export function EnglishCard({
   revealed,
   isFavorite,
   isReview,
+  bookLabel,
   onReveal,
   onSpeak,
   onToggleFavorite
@@ -50,11 +52,11 @@ export function EnglishCard({
     : word.meanings.slice(primaryMeanings.length);
 
   return (
-    <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
+    <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex items-center justify-between gap-3">
         <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-          高中英语 · {isReview ? '复习' : '新词'}
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+          {bookLabel || '英语'} · {isReview ? '复习' : '新词'}
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -62,9 +64,9 @@ export function EnglishCard({
             onClick={onSpeak}
             aria-label="朗读单词"
             title="朗读 (R)"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink-soft)] transition-[transform,background-color,color] duration-150 ease-out hover:bg-[var(--raised)] hover:text-[var(--ink)] active:scale-95"
           >
-            <Volume2 className="h-4 w-4" />
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -72,20 +74,20 @@ export function EnglishCard({
             aria-label={isFavorite ? '取消收藏' : '收藏'}
             aria-pressed={isFavorite}
             title="收藏 (S)"
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-95 ${
               isFavorite
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
             }`}
           >
-            <Star className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+            <Star className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Word Hero */}
-      <div className={`transition-all ${revealed ? 'py-5' : 'py-14 sm:py-16'}`}>
-        <h2 className="font-serif-display text-4xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
+      <div className={`transition-[padding] duration-150 ease-out ${revealed ? 'py-5' : 'py-14 sm:py-16'}`}>
+        <h2 className="font-serif-display text-balance break-words text-4xl font-semibold leading-[1.15] tracking-tight text-[var(--ink)] sm:text-5xl">
           {word.word}
         </h2>
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
@@ -110,21 +112,21 @@ export function EnglishCard({
           <button
             type="button"
             onClick={onReveal}
-            className="w-full rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 sm:w-auto"
+            className="w-full rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
           >
             显示释义与真题例句
           </button>
         </div>
       ) : (
-        <div className="space-y-5 border-t border-[var(--line)] pt-5">
-          {/* High-frequency Gaokao secondary-meaning spotlight */}
+        <div className="animate-card-reveal space-y-5 border-t border-[var(--line)] pt-5">
+          {/* High-frequency secondary-meaning spotlight */}
           {secondaryEntry && (
             <div className="rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/[0.08] p-3.5 sm:p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-md border border-[var(--amber)]/40 bg-[var(--amber)]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[var(--amber)]">
                   生义
                 </span>
-                <span className="text-xs font-medium text-[var(--amber)]">高考高频熟词生义</span>
+                <span className="text-xs font-medium text-[var(--amber)]">高频熟词生义</span>
               </div>
               <div className="mt-2.5 grid gap-2 text-sm sm:grid-cols-2">
                 <div className="text-[var(--ink-soft)]">

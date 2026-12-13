@@ -129,12 +129,12 @@ export function StatsSettingsPage({
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">统计与设置</h1>
+        <h1 className="text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">统计与设置</h1>
         <p className="mt-1 text-sm text-[var(--ink-soft)]">学习热力图、记忆分布、云同步与偏好设置</p>
       </div>
 
       {/* KPI Strip */}
-      <section className="grid grid-cols-3 divide-x divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-4 text-center">
+      <section className="grid grid-cols-3 divide-x divide-[var(--line)] rounded-2xl border border-[var(--line)] bg-[var(--surface)] py-4 text-center shadow-[var(--shadow-card)]">
         <div className="px-3">
           <div className="text-xs text-[var(--muted)]">累计学过</div>
           <div className="mt-1 text-2xl font-semibold text-[var(--ink)] tabular-nums">{totalLearned}</div>
@@ -154,7 +154,7 @@ export function StatsSettingsPage({
 
       {/* Heatmap & Memory Distribution */}
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[var(--ink)]">近 12 周学习热力图</h2>
             <span className="text-xs text-[var(--muted)]">每日背词量</span>
@@ -189,7 +189,7 @@ export function StatsSettingsPage({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[var(--ink)]">记忆间隔分布</h2>
             <span className="text-xs text-[var(--muted)]">按复习周期</span>
@@ -214,7 +214,7 @@ export function StatsSettingsPage({
       </div>
 
       {/* Account & Cloud Sync */}
-      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--raised)] text-[var(--accent)]">
@@ -319,7 +319,7 @@ export function StatsSettingsPage({
 
       {/* Preferences: Theme, Goal, Speech, Shortcuts */}
       <section className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+        <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
           <div>
             <div className="text-xs font-medium text-[var(--muted)]">外观主题</div>
             <div className="mt-2 grid grid-cols-3 gap-2">
@@ -394,7 +394,7 @@ export function StatsSettingsPage({
           </div>
         </div>
 
-        <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+        <div className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
           <div>
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-[var(--muted)]">英语美音朗读</span>
