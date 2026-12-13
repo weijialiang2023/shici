@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ShiciDatabase, recordReview, toggleFavorite } from '../../db/database';
+import { ShiciDatabase, getWordMedia, recordReview, toggleFavorite, upsertWordMedia } from '../../db/database';
 import { exportBackupJson, importBackupJson } from '../backup';
 import { mergeStudyLogs, resolveLatestWins, syncWithSupabase } from '../sync';
 
@@ -60,18 +60,23 @@ describe('Sync conflict resolution and JSON backup', () => {
     expect(res.status).toBe('unconfigured');
   });
 
-  it('round-trips v2 JSON backups cleanly and imports legacy v1 backups', async () => {
+  it('round-trips v2 JSON backups cleanly (including wordMedia) and imports legacy v1 backups', async () => {
     await recordReview('gk_able', 'gaokao', 3, 10, dbA, new Date('2026-12-12T08:00:00.000Z'));
     await toggleFavorite('gk_able', 'gaokao', dbA);
+    await upsertWordMedia('gk_able', { customImage: 'data:image/webp;base64,AA==', wikiBlocked: true }, dbA);
 
     const exported = await exportBackupJson(dbA);
     const result = await importBackupJson(exported, dbB);
     expect(result.importedProgress).toBe(1);
     expect(result.importedVocab).toBe(1);
     expect(result.importedLogs).toBe(1);
+    expect(result.importedMedia).toBe(1);
 
     const restored = await dbB.wordProgress.get('gk_able');
     expect(restored?.reps).toBe(1);
+    const restoredMedia = await getWordMedia('gk_able', dbB);
+    expect(restoredMedia?.customImage).toBe('data:image/webp;base64,AA==');
+    expect(restoredMedia?.wikiBlocked).toBe(true);
 
     // Legacy v1 import compatibility
     const legacy = JSON.stringify({

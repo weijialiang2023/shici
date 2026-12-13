@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookMarked, Eye, EyeOff, Star, Volume2 } from 'lucide-react';
-import type { VocabWord } from '../types/vocab';
+import type { VocabWord, WenyanEtymologyEntry } from '../types/vocab';
 import { highlightWordInText } from '../lib/highlight';
+import { getWenyanEtymology } from '../lib/etymology';
+import { WenyanEtymologyGraph } from './WenyanEtymologyGraph';
 
 interface WenyanCardProps {
   word: VocabWord;
@@ -25,7 +27,42 @@ export function WenyanCard({
   onToggleFavorite
 }: WenyanCardProps) {
   const [showTranslation, setShowTranslation] = useState(true);
+  const [etymology, setEtymology] = useState<WenyanEtymologyEntry | null>(null);
+  const [showEtymology, setShowEtymology] = useState(true);
   const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];
+
+  useEffect(() => {
+    setShowEtymology(true);
+    setEtymology(null);
+  }, [word.id]);
+
+  useEffect(() => {
+    if (!revealed) return;
+    let cancelled = false;
+    void getWenyanEtymology(word.word).then((entry) => {
+      if (!cancelled) setEtymology(entry);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [revealed, word.word]);
+
+  useEffect(() => {
+    if (!revealed || !etymology) return;
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        setShowEtymology((v) => !v);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [etymology, revealed]);
 
   return (
     <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8">
@@ -157,6 +194,15 @@ export function WenyanCard({
                 </p>
               )}
             </div>
+          )}
+
+          {/* Etymology & semantic extension tree (strictly only when curated entry exists) */}
+          {etymology && (
+            <WenyanEtymologyGraph
+              entry={etymology}
+              expanded={showEtymology}
+              onToggle={() => setShowEtymology((v) => !v)}
+            />
           )}
 
           {/* Exam distinction / grammar tip */}

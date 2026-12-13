@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, EyeOff, Star, Volume2 } from 'lucide-react';
 import type { VocabWord } from '../types/vocab';
 import { highlightWordInText } from '../lib/highlight';
+import { EnglishWordMedia } from './EnglishWordMedia';
 
 interface EnglishCardProps {
   word: VocabWord;
@@ -24,6 +25,10 @@ export function EnglishCard({
 }: EnglishCardProps) {
   const [showTranslation, setShowTranslation] = useState(true);
   const [showExtended, setShowExtended] = useState(false);
+
+  useEffect(() => {
+    setShowExtended(false);
+  }, [word.id]);
 
   const primaryMeanings = word.coreMeanings.length > 0 ? word.coreMeanings : word.meanings.slice(0, 2);
   const extraMeanings = word.extendedMeanings.length > 0
@@ -121,6 +126,9 @@ export function EnglishCard({
               </div>
             )}
           </div>
+
+          {/* On-demand Wikimedia + Custom mnemonic image (ONLY when revealed) */}
+          <EnglishWordMedia wordId={word.id} wordText={word.word} revealed={revealed} />
 
           {/* Exam-style example with click-to-toggle translation */}
           {word.example && (

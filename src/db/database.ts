@@ -5,6 +5,7 @@ import type {
   UnitShard,
   UserSettings,
   VocabBookEntry,
+  WordMediaRecord,
   WordProgress
 } from '../types/vocab';
 import { scheduleReview, toDateKey } from '../lib/srs';
@@ -37,6 +38,7 @@ export class ShiciDatabase extends Dexie {
   studyLogs!: Table<StudyLog, string>;
   bookShards!: Table<CachedShardRecord, string>;
   appMeta!: Table<AppMetaRecord, string>;
+  word_media!: Table<WordMediaRecord, string>;
 
   constructor(name = 'shici_v2') {
     super(name);
@@ -46,6 +48,14 @@ export class ShiciDatabase extends Dexie {
       studyLogs: 'dateKey, updatedAt, dirty',
       bookShards: 'key, bookId, unitId',
       appMeta: 'key'
+    });
+    this.version(2).stores({
+      wordProgress: 'wordId, bookId, state, dueAt, updatedAt, dirty',
+      vocabBook: 'wordId, bookId, isFavorite, isMistake, updatedAt, dirty',
+      studyLogs: 'dateKey, updatedAt, dirty',
+      bookShards: 'key, bookId, unitId',
+      appMeta: 'key',
+      word_media: 'wordId, updatedAt'
     });
   }
 }
@@ -176,6 +186,48 @@ export async function setMistakeStatus(
     updatedAt: isoNow,
     dirty: 1
   });
+}
+
+export async function getWordMedia(
+  wordId: string,
+  database: ShiciDatabase = db
+): Promise<WordMediaRecord | undefined> {
+  return database.word_media.get(wordId);
+}
+
+export async function upsertWordMedia(
+  wordId: string,
+  patch: Partial<Omit<WordMediaRecord, 'wordId' | 'updatedAt'>>,
+  database: ShiciDatabase = db
+): Promise<WordMediaRecord> {
+  const existing = await database.word_media.get(wordId);
+  const next: WordMediaRecord = {
+    wordId,
+    ...existing,
+    ...patch,
+    updatedAt: Date.now()
+  };
+  await database.word_media.put(next);
+  return next;
+}
+
+export async function clearCustomWordImage(
+  wordId: string,
+  database: ShiciDatabase = db
+): Promise<WordMediaRecord | undefined> {
+  const existing = await database.word_media.get(wordId);
+  if (!existing) return undefined;
+  const { customImage: _removed, ...rest } = existing;
+  if (!rest.wikiImageUrl && !rest.wikiBlocked) {
+    await database.word_media.delete(wordId);
+    return undefined;
+  }
+  const next: WordMediaRecord = {
+    ...rest,
+    updatedAt: Date.now()
+  };
+  await database.word_media.put(next);
+  return next;
 }
 
 /**

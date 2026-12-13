@@ -1,11 +1,15 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
+import Dexie from 'dexie';
 import {
   ShiciDatabase,
+  clearCustomWordImage,
   getSettings,
+  getWordMedia,
   recordReview,
   saveSettings,
-  toggleFavorite
+  toggleFavorite,
+  upsertWordMedia
 } from '../database';
 
 describe('Dexie Local-First database layer', () => {
@@ -55,5 +59,47 @@ describe('Dexie Local-First database layer', () => {
     expect(fav2).toBe(false);
     const row = await testDb.vocabBook.get('gk_abandon');
     expect(row?.dirty).toBe(1);
+  });
+
+  it('upgrades Dexie v1 -> v2 losslessly and persists word_media state', async () => {
+    const dbName = `shici_upgrade_${Math.random().toString(36).slice(2)}`;
+    const legacyDb = new Dexie(dbName);
+    legacyDb.version(1).stores({
+      wordProgress: 'wordId, bookId, state, dueAt, updatedAt, dirty',
+      vocabBook: 'wordId, bookId, isFavorite, isMistake, updatedAt, dirty',
+      studyLogs: 'dateKey, updatedAt, dirty',
+      bookShards: 'key, bookId, unitId',
+      appMeta: 'key'
+    });
+    await legacyDb.open();
+    await legacyDb.table('wordProgress').put({
+      wordId: 'gk_abandon',
+      bookId: 'gaokao',
+      state: 'review',
+      reps: 3,
+      lapses: 0,
+      easeFactor: 2.5,
+      intervalDays: 6,
+      dueAt: '2026-12-20T00:00:00.000Z',
+      lastReviewedAt: '2026-12-14T00:00:00.000Z',
+      updatedAt: '2026-12-14T00:00:00.000Z',
+      dirty: 0
+    });
+    legacyDb.close();
+
+    const upgradedDb = new ShiciDatabase(dbName);
+    await upgradedDb.open();
+    const preserved = await upgradedDb.wordProgress.get('gk_abandon');
+    expect(preserved?.reps).toBe(3);
+
+    await upsertWordMedia('gk_abandon', { wikiBlocked: true, customImage: 'data:image/webp;base64,test' }, upgradedDb);
+    const media = await getWordMedia('gk_abandon', upgradedDb);
+    expect(media?.wikiBlocked).toBe(true);
+    expect(media?.customImage).toBe('data:image/webp;base64,test');
+
+    const afterClear = await clearCustomWordImage('gk_abandon', upgradedDb);
+    expect(afterClear?.customImage).toBeUndefined();
+    expect(afterClear?.wikiBlocked).toBe(true);
+    upgradedDb.close();
   });
 });

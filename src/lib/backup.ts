@@ -1,5 +1,5 @@
 import { db, getSettings, saveSettings, type ShiciDatabase } from '../db/database';
-import type { StudyLog, UserSettings, VocabBookEntry, WordProgress } from '../types/vocab';
+import type { StudyLog, UserSettings, VocabBookEntry, WordMediaRecord, WordProgress } from '../types/vocab';
 
 export interface ShiciBackupV2 {
   schemaVersion: 2;
@@ -8,15 +8,19 @@ export interface ShiciBackupV2 {
   wordProgress: WordProgress[];
   vocabBook: VocabBookEntry[];
   studyLogs: StudyLog[];
+  wordMedia?: WordMediaRecord[];
 }
 
 export async function exportBackupJson(database: ShiciDatabase = db): Promise<string> {
-  const [settings, wordProgress, vocabBook, studyLogs] = await Promise.all([
+  const [settings, wordProgress, vocabBook, studyLogs, allMedia] = await Promise.all([
     getSettings(database),
     database.wordProgress.toArray(),
     database.vocabBook.toArray(),
-    database.studyLogs.toArray()
+    database.studyLogs.toArray(),
+    database.word_media.toArray()
   ]);
+
+  const wordMedia = allMedia.filter((m) => Boolean(m.customImage || m.wikiBlocked));
 
   const payload: ShiciBackupV2 = {
     schemaVersion: 2,
@@ -24,7 +28,8 @@ export async function exportBackupJson(database: ShiciDatabase = db): Promise<st
     settings,
     wordProgress,
     vocabBook,
-    studyLogs
+    studyLogs,
+    wordMedia
   };
 
   return JSON.stringify(payload, null, 2);
@@ -33,7 +38,7 @@ export async function exportBackupJson(database: ShiciDatabase = db): Promise<st
 export async function importBackupJson(
   raw: string,
   database: ShiciDatabase = db
-): Promise<{ importedProgress: number; importedVocab: number; importedLogs: number }> {
+): Promise<{ importedProgress: number; importedVocab: number; importedLogs: number; importedMedia: number }> {
   if (typeof raw !== 'string' || raw.length > 25 * 1024 * 1024) {
     throw new Error('备份文件过大或格式无效');
   }
@@ -70,14 +75,27 @@ export async function importBackupJson(
           .filter((r) => r && typeof r.dateKey === 'string')
           .map((r) => ({ ...r, dirty: 1 as const }))
       : [];
+    const media: WordMediaRecord[] = Array.isArray(parsed.wordMedia)
+      ? parsed.wordMedia
+          .filter((r) => r && typeof r.wordId === 'string')
+          .map((r) => ({
+            wordId: r.wordId,
+            ...(typeof r.customImage === 'string' ? { customImage: r.customImage } : {}),
+            ...(typeof r.wikiImageUrl === 'string' ? { wikiImageUrl: r.wikiImageUrl } : {}),
+            ...(typeof r.wikiExtract === 'string' ? { wikiExtract: r.wikiExtract } : {}),
+            ...(typeof r.wikiBlocked === 'boolean' ? { wikiBlocked: r.wikiBlocked } : {}),
+            updatedAt: typeof r.updatedAt === 'number' && Number.isFinite(r.updatedAt) ? r.updatedAt : Date.now()
+          }))
+      : [];
 
     await database.transaction(
       'rw',
-      [database.wordProgress, database.vocabBook, database.studyLogs, database.appMeta],
+      [database.wordProgress, database.vocabBook, database.studyLogs, database.appMeta, database.word_media],
       async () => {
         if (progress.length) await database.wordProgress.bulkPut(progress);
         if (vocab.length) await database.vocabBook.bulkPut(vocab);
         if (logs.length) await database.studyLogs.bulkPut(logs);
+        if (media.length) await database.word_media.bulkPut(media);
         if (parsed.settings && typeof parsed.settings === 'object') {
           await saveSettings(parsed.settings, database);
         }
@@ -87,7 +105,8 @@ export async function importBackupJson(
     return {
       importedProgress: progress.length,
       importedVocab: vocab.length,
-      importedLogs: logs.length
+      importedLogs: logs.length,
+      importedMedia: media.length
     };
   }
 
@@ -141,7 +160,8 @@ export async function importBackupJson(
     return {
       importedProgress: progress.length,
       importedVocab: vocab.length,
-      importedLogs: 0
+      importedLogs: 0,
+      importedMedia: 0
     };
   }
 

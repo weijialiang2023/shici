@@ -115,7 +115,11 @@ export function StatsSettingsPage({
       const text = await file.text();
       const res = await importBackupJson(text);
       await onDataImported();
-      setBackupMsg(`导入成功：${res.importedProgress} 条进度、${res.importedVocab} 条生词记录。`);
+      setBackupMsg(
+        `导入成功：${res.importedProgress} 条进度、${res.importedVocab} 条生词记录${
+          res.importedMedia > 0 ? `、${res.importedMedia} 条图片记忆` : ''
+        }。`
+      );
     } catch (err) {
       setBackupMsg(err instanceof Error ? `导入失败：${err.message}` : '导入失败');
     }
@@ -410,6 +414,8 @@ export function StatsSettingsPage({
               <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">1–4</kbd> 评分</div>
               <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">R</kbd> 朗读</div>
               <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">S</kbd> 收藏</div>
+              <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">M</kbd> 文言脉络</div>
+              <div><kbd className="rounded border border-[var(--line-strong)] px-1 font-mono">I</kbd> 看图助记</div>
             </div>
           </div>
         </div>

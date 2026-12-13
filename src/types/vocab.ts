@@ -112,3 +112,25 @@ export interface UserSettings {
   voiceRate: number;
   autoSpeak: boolean;
 }
+
+export interface WenyanEtymologyBranch {
+  link: string;
+  meaning: string;
+  example: string;
+}
+
+export interface WenyanEtymologyEntry {
+  char: string;
+  originHint: string;
+  rootMeaning: string;
+  branches: WenyanEtymologyBranch[];
+}
+
+export interface WordMediaRecord {
+  wordId: string;
+  customImage?: string;
+  wikiImageUrl?: string;
+  wikiExtract?: string;
+  wikiBlocked?: boolean;
+  updatedAt: number;
+}

@@ -46,6 +46,7 @@ export function WordDetailModal({
 
         {word.subject === 'wenyan' ? (
           <WenyanCard
+            key={word.id}
             word={word}
             revealed={true}
             isFavorite={isFavorite}
@@ -56,6 +57,7 @@ export function WordDetailModal({
           />
         ) : (
           <EnglishCard
+            key={word.id}
             word={word}
             revealed={true}
             isFavorite={isFavorite}

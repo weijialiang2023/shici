@@ -186,6 +186,7 @@ export function TodayPage({
 
         {currentItem.word.subject === 'wenyan' ? (
           <WenyanCard
+            key={currentItem.word.id}
             word={currentItem.word}
             revealed={revealed}
             isFavorite={favoriteIds.has(currentItem.word.id)}
@@ -196,6 +197,7 @@ export function TodayPage({
           />
         ) : (
           <EnglishCard
+            key={currentItem.word.id}
             word={currentItem.word}
             revealed={revealed}
             isFavorite={favoriteIds.has(currentItem.word.id)}
@@ -228,7 +230,11 @@ export function TodayPage({
         )}
 
         <div className="hidden items-center justify-between text-xs text-[var(--muted)] sm:flex">
-          <span>快捷键：Space 翻面 · 1–4 评分 · R 朗读 · S 收藏</span>
+          <span>
+            {currentItem.word.subject === 'wenyan'
+              ? '快捷键：Space 翻面 · 1–4 评分 · R 朗读 · S 收藏 · M 脉络图'
+              : '快捷键：Space 翻面 · 1–4 评分 · R 朗读 · S 收藏 · I 看图助记 · ⌘V 贴图'}
+          </span>
           <span>今日已完成 {todayDone} / {settings.dailyGoal} 词</span>
         </div>
       </div>
