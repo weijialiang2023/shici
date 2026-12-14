@@ -20,6 +20,7 @@ import {
 } from './lib/examModes';
 import { loadSecondaryMeaningsMap } from './lib/secondaryMeanings';
 import { isDue, selectDailyReviews, toDateKey } from './lib/srs';
+import { clearAllSavedSessions, clearSavedSession } from './lib/studySession';
 import { QuizSession } from './components/QuizSession';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { formatAuthError } from './lib/auth';
@@ -492,6 +493,9 @@ export function App() {
   }
 
   function handleStudySingle(word: VocabWord) {
+    if (activeBook) {
+      clearSavedSession(activeBook.id, settings.activeExamMode ?? 'all');
+    }
     setQuizSession(null);
     setQueue((prev) => {
       const filtered = prev.filter((item) => item.word.id !== word.id);
@@ -648,6 +652,16 @@ export function App() {
                     true
                   );
                 }}
+                onSessionComplete={async () => {
+                  const latest = await refreshLocalState();
+                  await buildTodayQueue(
+                    activeBook,
+                    latest.p,
+                    settings.dailyGoal,
+                    settings.dailyReviewCap,
+                    settings.activeExamMode ?? 'all'
+                  );
+                }}
                 onStartQuiz={(items, title) => void handleStartQuizFromQueue(items, title)}
               />
             )}
@@ -678,6 +692,7 @@ export function App() {
                 onSignOut={handleSignOut}
                 onManualSync={() => triggerSync(userId)}
                 onDataImported={async () => {
+                  clearAllSavedSessions();
                   const latest = await refreshLocalState();
                   if (activeBook) {
                     await buildTodayQueue(

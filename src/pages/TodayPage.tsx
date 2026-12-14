@@ -11,6 +11,13 @@ import type {
 } from '../types/vocab';
 import { previewIntervals } from '../lib/srs';
 import { buildQaOptions, evaluateQaOutcome } from '../lib/qaStudy';
+import {
+  clearSavedSession,
+  computeResumeIndex,
+  loadSavedSession,
+  saveStudySession,
+  type SavedStudySession
+} from '../lib/studySession';
 import { speakWord } from '../lib/tts';
 import { EnglishCard } from '../components/EnglishCard';
 import { WenyanCard } from '../components/WenyanCard';
@@ -42,6 +49,7 @@ interface TodayPageProps {
   onRate: (wordId: string, rating: ReviewRating, seconds: number) => Promise<void>;
   onToggleFavorite: (wordId: string) => Promise<void>;
   onLoadMoreNew: () => Promise<void>;
+  onSessionComplete?: () => Promise<void>;
   onStartQuiz: (items: QueueItem[], title: string) => void;
 }
 
@@ -72,6 +80,7 @@ export function TodayPage({
   onRate,
   onToggleFavorite,
   onLoadMoreNew,
+  onSessionComplete,
   onStartQuiz
 }: TodayPageProps) {
   const [studying, setStudying] = useState(false);
@@ -80,6 +89,9 @@ export function TodayPage({
   const [revealed, setRevealed] = useState(false);
   const [sessionQueue, setSessionQueue] = useState<QueueItem[]>([]);
   const [sessionDone, setSessionDone] = useState(false);
+  const [savedSession, setSavedSession] = useState<SavedStudySession | null>(() =>
+    loadSavedSession(activeBook.id, activeExamMode.id)
+  );
   const [qaSelectedIndices, setQaSelectedIndices] = useState<number[]>([]);
   const [qaAnswered, setQaAnswered] = useState(false);
   const [qaGaveUp, setQaGaveUp] = useState(false);
@@ -105,7 +117,36 @@ export function TodayPage({
     setQaNextInterval(null);
   }, []);
 
-  // Reset session state if book or exam mode changes while not studying
+  const syncSavedProgress = useCallback(
+    (
+      nextIndex: number,
+      nextItems: QueueItem[],
+      nextSprint: boolean,
+      currentAlreadyAnswered: boolean
+    ) => {
+      const resumeIdx = computeResumeIndex(nextIndex, nextItems.length, currentAlreadyAnswered);
+      if (resumeIdx === null) {
+        if (nextIndex + (currentAlreadyAnswered ? 1 : 0) >= nextItems.length) {
+          clearSavedSession(activeBook.id, activeExamMode.id);
+          setSavedSession(null);
+        }
+        return;
+      }
+      const payload: SavedStudySession = {
+        bookId: activeBook.id,
+        examModeId: activeExamMode.id,
+        sprintMode: nextSprint,
+        index: resumeIdx,
+        items: nextItems,
+        updatedAt: Date.now()
+      };
+      saveStudySession(payload);
+      setSavedSession(payload);
+    },
+    [activeBook.id, activeExamMode.id]
+  );
+
+  // Reset session state and check saved progress if book or exam mode changes
   useEffect(() => {
     setStudying(false);
     setSprintMode(false);
@@ -113,6 +154,7 @@ export function TodayPage({
     setIndex(0);
     setRevealed(false);
     resetQaState();
+    setSavedSession(loadSavedSession(activeBook.id, activeExamMode.id));
   }, [activeBook.id, activeExamMode.id, resetQaState]);
 
   const currentItem = studying && !sessionDone ? sessionQueue[index] ?? null : null;
@@ -140,7 +182,23 @@ export function TodayPage({
 
   const startSession = useCallback(
     (sprint = false) => {
+      if (savedSession && (!sprint || savedSession.sprintMode)) {
+        setSprintMode(savedSession.sprintMode);
+        setSessionQueue(savedSession.items);
+        setIndex(savedSession.index);
+        setRevealed(false);
+        resetQaState();
+        setSessionDone(false);
+        setStudying(true);
+        cardShownAtRef.current = Date.now();
+        spokenKeyRef.current = '';
+        return;
+      }
+
       if (queue.length === 0) return;
+      clearSavedSession(activeBook.id, activeExamMode.id);
+      setSavedSession(null);
+
       const sliced = sprint ? queue.slice(0, 10) : queue.slice();
       setSprintMode(sprint);
       setSessionQueue(sliced);
@@ -152,7 +210,7 @@ export function TodayPage({
       cardShownAtRef.current = Date.now();
       spokenKeyRef.current = '';
     },
-    [queue, resetQaState]
+    [activeBook.id, activeExamMode.id, queue, resetQaState, savedSession]
   );
 
   const handleGrade = useCallback(
@@ -169,14 +227,30 @@ export function TodayPage({
       }
 
       if (index + 1 >= nextQueue.length) {
+        clearSavedSession(activeBook.id, activeExamMode.id);
+        setSavedSession(null);
         setSessionDone(true);
+        void onSessionComplete?.();
       } else {
-        setIndex((i) => i + 1);
+        const nextIndex = index + 1;
+        syncSavedProgress(nextIndex, nextQueue, sprintMode, false);
+        setIndex(nextIndex);
         setRevealed(false);
         cardShownAtRef.current = Date.now();
       }
     },
-    [currentItem, index, onRate, revealed, sessionQueue]
+    [
+      activeBook.id,
+      activeExamMode.id,
+      currentItem,
+      index,
+      onRate,
+      onSessionComplete,
+      revealed,
+      sessionQueue,
+      sprintMode,
+      syncSavedProgress
+    ]
   );
 
   const submitQaAnswer = useCallback(
@@ -192,6 +266,12 @@ export function TodayPage({
         multiSelect: qaQuestion.multiSelect
       });
 
+      const nextQueue = sessionQueue.slice();
+      if (rating === 1 && !nextQueue.slice(index + 1).some((q) => q.word.id === currentItem.word.id)) {
+        nextQueue.push({ ...currentItem, kind: 'review' });
+        setSessionQueue(nextQueue);
+      }
+
       setQaSelectedIndices(picked);
       setQaAnswered(true);
       setQaGaveUp(gaveUp);
@@ -199,13 +279,19 @@ export function TodayPage({
       setQaVerdict(verdictLabel);
       setQaNextInterval(previewIntervals(currentItem.progress)[rating]);
 
+      syncSavedProgress(index, nextQueue, sprintMode, true);
       await onRate(currentItem.word.id, rating, Math.max(1, Math.round(elapsedSec)));
-
-      if (rating === 1 && !sessionQueue.slice(index + 1).some((q) => q.word.id === currentItem.word.id)) {
-        setSessionQueue((prev) => [...prev, { ...currentItem, kind: 'review' }]);
-      }
     },
-    [currentItem, index, onRate, qaAnswered, qaQuestion, sessionQueue]
+    [
+      currentItem,
+      index,
+      onRate,
+      qaAnswered,
+      qaQuestion,
+      sessionQueue,
+      sprintMode,
+      syncSavedProgress
+    ]
   );
 
   const handleQaToggleOption = useCallback(
@@ -224,13 +310,27 @@ export function TodayPage({
 
   const handleQaNext = useCallback(() => {
     if (index + 1 >= sessionQueue.length) {
+      clearSavedSession(activeBook.id, activeExamMode.id);
+      setSavedSession(null);
       setSessionDone(true);
+      void onSessionComplete?.();
     } else {
-      setIndex((i) => i + 1);
+      const nextIndex = index + 1;
+      syncSavedProgress(nextIndex, sessionQueue, sprintMode, false);
+      setIndex(nextIndex);
       resetQaState();
       cardShownAtRef.current = Date.now();
     }
-  }, [index, resetQaState, sessionQueue.length]);
+  }, [
+    activeBook.id,
+    activeExamMode.id,
+    index,
+    onSessionComplete,
+    resetQaState,
+    sessionQueue,
+    sprintMode,
+    syncSavedProgress
+  ]);
 
   // Desktop keyboard shortcuts: Flashcard (Space flip, 1-4 rate) & Q&A (1-5 option, Enter submit multi / next, Space give up / next)
   useEffect(() => {
@@ -452,6 +552,8 @@ export function TodayPage({
           <button
             type="button"
             onClick={async () => {
+              clearSavedSession(activeBook.id, activeExamMode.id);
+              setSavedSession(null);
               await onLoadMoreNew();
               setStudying(false);
               setSprintMode(false);
@@ -569,18 +671,24 @@ export function TodayPage({
 
             {/* Unified Action Row: Primary CTA + Compact 翻卡/问答 switcher right beside it + inline secondaries */}
             <div className="mt-7 flex flex-wrap items-center gap-2.5">
-              {queue.length > 0 ? (
+              {queue.length > 0 || savedSession ? (
                 <>
                   <button
                     type="button"
                     onClick={() => startSession(false)}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
                   >
-                    {isExpressionMode ? '开始背词组句型' : '开始背词'}
+                    {savedSession
+                      ? isExpressionMode
+                        ? '继续背词组句型'
+                        : '继续背词'
+                      : isExpressionMode
+                        ? '开始背词组句型'
+                        : '开始背词'}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
 
-                  {/* Compact study-mode toggle positioned cleanly to the right of 开始背词 */}
+                  {/* Compact study-mode toggle positioned cleanly to the right of 开始背词 / 继续背词 */}
                   <div
                     role="group"
                     aria-label="背词方式"
@@ -615,7 +723,11 @@ export function TodayPage({
               ) : (
                 <button
                   type="button"
-                  onClick={() => void onLoadMoreNew()}
+                  onClick={() => {
+                    clearSavedSession(activeBook.id, activeExamMode.id);
+                    setSavedSession(null);
+                    void onLoadMoreNew();
+                  }}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
                 >
                   追加一组
