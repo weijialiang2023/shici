@@ -10,19 +10,23 @@ interface QaStudyCardProps {
   bookLabel?: string;
   modeLabel?: string;
   options: string[];
-  correctIndex: number;
-  selectedIndex: number | null;
+  correctIndices: number[];
+  selectedIndices: number[];
+  multiSelect: boolean;
+  answered: boolean;
   gaveUp: boolean;
+  outcomeKind: 'perfect' | 'partial' | 'wrong' | null;
   verdictLabel: string | null;
   nextIntervalLabel: string | null;
-  onSelectOption: (idx: number) => void;
+  onToggleOption: (idx: number) => void;
+  onSubmitMulti: () => void;
   onGiveUp: () => void;
   onNext: () => void;
   onSpeak: () => void;
   onToggleFavorite: () => void;
 }
 
-const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'];
 
 export function QaStudyCard({
   word,
@@ -31,24 +35,34 @@ export function QaStudyCard({
   bookLabel,
   modeLabel,
   options,
-  correctIndex,
-  selectedIndex,
+  correctIndices,
+  selectedIndices,
+  multiSelect,
+  answered,
   gaveUp,
+  outcomeKind,
   verdictLabel,
   nextIntervalLabel,
-  onSelectOption,
+  onToggleOption,
+  onSubmitMulti,
   onGiveUp,
   onNext,
   onSpeak,
   onToggleFavorite
 }: QaStudyCardProps) {
   const [showTranslation, setShowTranslation] = useState(true);
-  const answered = selectedIndex !== null || gaveUp;
   const isWenyan = word.subject === 'wenyan';
   const isExpression = word.category === 'expression';
   const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];
 
-  const isCorrect = selectedIndex === correctIndex && !gaveUp;
+  const correctSet = new Set(correctIndices);
+  const pickedSet = new Set(selectedIndices);
+  const verdictTone =
+    outcomeKind === 'perfect'
+      ? 'text-[var(--ok)]'
+      : outcomeKind === 'partial'
+        ? 'text-[var(--amber)]'
+        : 'text-[var(--warn)]';
 
   return (
     <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
@@ -120,74 +134,123 @@ export function QaStudyCard({
         </div>
       </div>
 
-      {/* 4 Single-Meaning Options */}
+      {/* Single or Multi-Select Meaning Options */}
       <div className="border-t border-[var(--line)] pt-5">
+        {multiSelect && (
+          <div className="mb-3 flex items-center justify-between">
+            <span className="inline-flex items-center rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--accent)]">
+              多选
+            </span>
+          </div>
+        )}
+
         <div className="grid gap-2.5 sm:grid-cols-2" role="group" aria-label="词义选项">
           {options.map((opt, idx) => {
-            const isTarget = idx === correctIndex;
-            const isPicked = idx === selectedIndex;
+            const isTarget = correctSet.has(idx);
+            const isPicked = pickedSet.has(idx);
+            const isHit = answered && isTarget && isPicked;
+            const isMissed = answered && isTarget && !isPicked;
+            const isWrongPick = answered && !isTarget && isPicked;
+            const isMissedPartial = isMissed && multiSelect && !gaveUp;
 
             let stateClass =
               'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[var(--raised)]';
-            if (answered) {
-              if (isTarget) {
+            if (!answered && multiSelect && isPicked) {
+              stateClass = 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--ink)]';
+            } else if (answered) {
+              if (isHit || (isMissed && !isMissedPartial)) {
                 stateClass = 'border-[var(--ok)] bg-[var(--ok)]/10 text-[var(--ink)]';
-              } else if (isPicked) {
+              } else if (isMissedPartial) {
+                stateClass = 'border-[var(--amber)] bg-[var(--amber)]/10 text-[var(--ink)]';
+              } else if (isWrongPick) {
                 stateClass = 'border-[var(--warn)] bg-[var(--warn)]/10 text-[var(--ink)]';
               } else {
-                stateClass = 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] opacity-50';
+                stateClass = 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] opacity-45';
               }
             }
+
+            let badgeClass = 'border-[var(--line-strong)] bg-[var(--raised)] text-[var(--ink-soft)]';
+            if (!answered && multiSelect && isPicked) {
+              badgeClass = 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]';
+            } else if (answered) {
+              if (isHit || (isMissed && !isMissedPartial)) {
+                badgeClass = 'border-[var(--ok)] bg-[var(--ok)]/15 text-[var(--ok)]';
+              } else if (isMissedPartial) {
+                badgeClass = 'border-[var(--amber)] bg-[var(--amber)]/15 text-[var(--amber)]';
+              } else if (isWrongPick) {
+                badgeClass = 'border-[var(--warn)] bg-[var(--warn)]/15 text-[var(--warn)]';
+              }
+            }
+
+            const spanFull = options.length === 5 && idx === 4 ? 'sm:col-span-2' : '';
 
             return (
               <button
                 key={`${idx}-${opt}`}
                 type="button"
                 disabled={answered}
-                onClick={() => onSelectOption(idx)}
-                className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-[transform,background-color,border-color,opacity] duration-150 ease-out active:scale-[0.985] disabled:cursor-default disabled:active:scale-100 ${stateClass}`}
+                aria-pressed={!answered && multiSelect ? isPicked : undefined}
+                onClick={() => onToggleOption(idx)}
+                className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left transition-[transform,background-color,border-color,opacity] duration-150 ease-out active:scale-[0.985] disabled:cursor-default disabled:active:scale-100 ${spanFull} ${stateClass}`}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
-                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-medium ${
-                      answered && isTarget
-                        ? 'border-[var(--ok)] bg-[var(--ok)]/15 text-[var(--ok)]'
-                        : answered && isPicked
-                          ? 'border-[var(--warn)] bg-[var(--warn)]/15 text-[var(--warn)]'
-                          : 'border-[var(--line-strong)] bg-[var(--raised)] text-[var(--ink-soft)]'
-                    }`}
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-medium ${badgeClass}`}
                   >
                     {OPTION_KEYS[idx] ?? idx + 1}
                   </span>
                   <span className="break-words text-sm font-medium leading-snug sm:text-[15px]">{opt}</span>
                 </div>
 
-                {answered && isTarget && <Check className="h-4 w-4 shrink-0 text-[var(--ok)]" aria-hidden="true" />}
-                {answered && isPicked && !isTarget && (
-                  <X className="h-4 w-4 shrink-0 text-[var(--warn)]" aria-hidden="true" />
+                {answered && (isHit || (isMissed && !isMissedPartial)) && (
+                  <Check className="h-4 w-4 shrink-0 text-[var(--ok)]" aria-hidden="true" />
                 )}
+                {isMissedPartial && (
+                  <span className="shrink-0 text-xs font-medium text-[var(--amber)]">漏选</span>
+                )}
+                {isWrongPick && <X className="h-4 w-4 shrink-0 text-[var(--warn)]" aria-hidden="true" />}
               </button>
             );
           })}
         </div>
 
-        {/* Honest unknown escape before answering */}
+        {/* Action row before answering vs Feedback after answering */}
         {!answered ? (
-          <div className="mt-4 flex justify-end">
-            <button
-              type="button"
-              onClick={onGiveUp}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
-            >
-              不认识，看答案
-            </button>
-          </div>
+          multiSelect ? (
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={onGiveUp}
+                className="rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+              >
+                不认识，看答案
+              </button>
+              <button
+                type="button"
+                disabled={selectedIndices.length === 0}
+                onClick={onSubmitMulti}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                确认答案
+              </button>
+            </div>
+          ) : (
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={onGiveUp}
+                className="rounded-lg px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+              >
+                不认识，看答案
+              </button>
+            </div>
+          )
         ) : (
           <div className="animate-card-reveal mt-5 space-y-4 border-t border-[var(--line)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className={`font-medium ${isCorrect ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}>
-                  {verdictLabel ?? (isCorrect ? '答对' : '已记录')}
+                <span className={`font-medium ${verdictTone}`}>
+                  {verdictLabel ?? '已记录'}
                 </span>
                 {nextIntervalLabel && (
                   <span className="text-xs text-[var(--muted)]">· {nextIntervalLabel}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Bookmark, BookOpen, ClipboardCheck, Search, Star } from 'lucide-react';
+import { AlertCircle, Bookmark, BookOpen, ClipboardCheck, Loader2, Search, Star } from 'lucide-react';
 import type {
   BookMeta,
   BookStage,
@@ -49,6 +49,7 @@ export function LibraryPage({
   const [secondaryMap, setSecondaryMap] = useState<Record<string, SecondaryMeaningEntry>>({});
   const [query, setQuery] = useState('');
   const [loadingShard, setLoadingShard] = useState(false);
+  const [loadingIndex, setLoadingIndex] = useState(false);
   const [launchingQuiz, setLaunchingQuiz] = useState(false);
 
   const stageBooks = useMemo(
@@ -64,12 +65,16 @@ export function LibraryPage({
       setTab((prev) => (prev === 'secondary' ? 'units' : prev));
     }
     let cancelled = false;
+    setLoadingIndex(true);
     loadSearchIndex(activeBook)
       .then((idx) => {
         if (!cancelled) setSearchIndex(idx);
       })
       .catch(() => {
         if (!cancelled) setSearchIndex([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingIndex(false);
       });
     if (activeBook.subject === 'english') {
       void loadSecondaryMeaningsMap().then((map) => {
@@ -337,7 +342,12 @@ export function LibraryPage({
       {/* Word List */}
       <section className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
         {query.trim() ? (
-          searchResults.length === 0 ? (
+          loadingIndex ? (
+            <div role="status" aria-live="polite" className="flex items-center justify-center gap-2.5 p-10 text-sm text-[var(--ink-soft)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
+              <span>正在加载词书…</span>
+            </div>
+          ) : searchResults.length === 0 ? (
             <div className="p-10 text-center text-sm text-[var(--muted)]">未找到匹配的词条</div>
           ) : (
             <div className="divide-y divide-[var(--line)]">
@@ -383,7 +393,12 @@ export function LibraryPage({
             </div>
           )
         ) : tab !== 'units' ? (
-          notebookTuples.length === 0 ? (
+          loadingIndex ? (
+            <div role="status" aria-live="polite" className="flex items-center justify-center gap-2.5 p-10 text-sm text-[var(--ink-soft)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
+              <span>正在加载词书…</span>
+            </div>
+          ) : notebookTuples.length === 0 ? (
             <div className="p-10 text-center text-sm text-[var(--muted)]">
               {tab === 'favorites'
                 ? '当前词书还没有收藏的词条'
@@ -443,10 +458,9 @@ export function LibraryPage({
             </div>
           )
         ) : loadingShard || !shard ? (
-          <div className="space-y-3 p-5">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-12 animate-pulse rounded-xl bg-[var(--raised)]" />
-            ))}
+          <div role="status" aria-live="polite" className="flex items-center justify-center gap-2.5 p-12 text-sm text-[var(--ink-soft)]">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
+            <span>正在加载词书…</span>
           </div>
         ) : (
           <div className="divide-y divide-[var(--line)]">

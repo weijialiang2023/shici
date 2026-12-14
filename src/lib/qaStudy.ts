@@ -2,13 +2,18 @@ import type { ReviewRating, VocabWord } from '../types/vocab';
 
 export interface QaQuestion {
   options: string[];
-  correctIndex: number;
-  correctAnswer: string;
+  correctIndices: number[];
+  correctAnswers: string[];
+  multiSelect: boolean;
 }
 
 export interface QaOutcome {
   rating: ReviewRating;
   verdictLabel: string;
+  hitCount: number;
+  missedCount: number;
+  wrongCount: number;
+  outcomeKind: 'perfect' | 'partial' | 'wrong';
 }
 
 const FALLBACK_DISTRACTORS = [
@@ -57,16 +62,57 @@ export function extractSingleMeaning(raw: string): string {
   return chosen.replace(/[；;，,。]+$/, '').trim();
 }
 
+function tokenizeMeaning(text: string): string[] {
+  return text
+    .split(/[，,；;、/\s（）()]+/)
+    .map((p) => p.trim().toLowerCase())
+    .filter((p) => p.length >= 2);
+}
+
+/**
+ * Extract up to `maxCount` distinct, non-overlapping meanings for a word.
+ * Prioritizes `coreMeanings`, then `meanings`, skipping exact or near-duplicate senses.
+ */
+export function extractDistinctMeanings(word: VocabWord, maxCount = 3): string[] {
+  const candidates = [...word.coreMeanings, ...word.meanings];
+  const kept: string[] = [];
+  const keptNormalized = new Set<string>();
+  const keptTokens: string[] = [];
+
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const single = extractSingleMeaning(raw);
+    if (!single) continue;
+    const lower = single.toLowerCase();
+    if (keptNormalized.has(lower)) continue;
+
+    const tokens = tokenizeMeaning(single);
+    const overlaps =
+      tokens.some((t) =>
+        keptTokens.some((kt) => kt === t || kt.includes(t) || t.includes(kt))
+      ) ||
+      keptNormalized.has(lower);
+    if (overlaps) continue;
+
+    kept.push(single);
+    keptNormalized.add(lower);
+    for (const t of tokens) keptTokens.push(t);
+    if (kept.length >= maxCount) break;
+  }
+
+  if (kept.length === 0) {
+    const fallback = word.coreMeanings[0] || word.meanings[0] || '暂无释义';
+    return [extractSingleMeaning(fallback) || fallback.trim() || '暂无释义'];
+  }
+  return kept;
+}
+
 function buildForbiddenTokenSet(word: VocabWord): Set<string> {
   const tokens = new Set<string>();
   for (const m of word.meanings) {
     const single = extractSingleMeaning(m);
     if (single) tokens.add(single.toLowerCase());
-    const parts = m
-      .split(/[，,；;、/\s（）()]+/)
-      .map((p) => p.trim().toLowerCase())
-      .filter((p) => p.length >= 2);
-    for (const p of parts) {
+    for (const p of tokenizeMeaning(m)) {
       tokens.add(p);
     }
   }
@@ -85,23 +131,29 @@ function hasOverlapWithForbidden(candidate: string, forbidden: Set<string>): boo
 }
 
 /**
- * Build 4 unique single-meaning MCQ options:
+ * Build single-select (1 meaning -> 4 options) or multi-select (2 meanings -> 4 options,
+ * 3 meanings -> 5 options) Q&A choices:
  * - Prevents synonym/polysemy overlap with any valid meaning of the target word
  * - Matches option lengths closely to eliminate guessing by length cues
- * - Shuffles deterministically via optional randomFn
+ * - Guarantees at least 2 real distractors even on 3-sense words
  */
 export function buildQaOptions(
   word: VocabWord,
   distractorPool: string[],
   randomFn: () => number = Math.random
 ): QaQuestion {
-  const rawPrimary = word.coreMeanings[0] || word.meanings[0] || '暂无释义';
-  const correctAnswer = extractSingleMeaning(rawPrimary) || rawPrimary.trim() || '暂无释义';
-  const forbidden = buildForbiddenTokenSet(word);
-  forbidden.add(correctAnswer.toLowerCase());
+  const correctAnswers = extractDistinctMeanings(word, 3);
+  const multiSelect = correctAnswers.length > 1;
+  const distractorCount = correctAnswers.length <= 1 ? 3 : 2;
 
-  const targetLen = correctAnswer.length;
-  const seenNormalized = new Set<string>([correctAnswer.toLowerCase()]);
+  const forbidden = buildForbiddenTokenSet(word);
+  for (const ans of correctAnswers) {
+    forbidden.add(ans.toLowerCase());
+  }
+
+  const targetLen =
+    correctAnswers.reduce((sum, ans) => sum + ans.length, 0) / Math.max(1, correctAnswers.length);
+  const seenNormalized = new Set<string>(correctAnswers.map((a) => a.toLowerCase()));
   const scoredCandidates: { text: string; diff: number; tie: number }[] = [];
 
   const poolLength = distractorPool.length;
@@ -126,12 +178,12 @@ export function buildQaOptions(
     });
   }
 
-  // Sort by length proximity to the correct answer (prevents longest-option bias)
+  // Sort by length proximity to the correct answers (prevents length-cue guessing)
   scoredCandidates.sort((a, b) => a.diff - b.diff || a.tie - b.tie);
-  const distractors = scoredCandidates.slice(0, 3).map((c) => c.text);
+  const distractors = scoredCandidates.slice(0, distractorCount).map((c) => c.text);
 
   for (const fallback of FALLBACK_DISTRACTORS) {
-    if (distractors.length >= 3) break;
+    if (distractors.length >= distractorCount) break;
     const lower = fallback.toLowerCase();
     if (!seenNormalized.has(lower) && !hasOverlapWithForbidden(fallback, forbidden)) {
       seenNormalized.add(lower);
@@ -139,45 +191,139 @@ export function buildQaOptions(
     }
   }
 
-  const options = [correctAnswer, ...distractors.slice(0, 3)];
+  const options = [...correctAnswers, ...distractors.slice(0, distractorCount)];
   for (let i = options.length - 1; i > 0; i -= 1) {
     const j = Math.floor(randomFn() * (i + 1));
     [options[i], options[j]] = [options[j], options[i]];
   }
 
+  const answerSet = new Set(correctAnswers);
+  const correctIndices: number[] = [];
+  for (let i = 0; i < options.length; i += 1) {
+    if (answerSet.has(options[i])) {
+      correctIndices.push(i);
+    }
+  }
+
   return {
     options,
-    correctIndex: options.indexOf(correctAnswer),
-    correctAnswer
+    correctIndices,
+    correctAnswers,
+    multiSelect
   };
 }
 
 /**
- * Calibrate SRS rating from retrieval accuracy and response latency:
- * - Give-up or wrong -> 1 (不认识, re-queued in same round)
- * - Slow correct (>7s) -> 2 (模糊, shorter review interval)
- * - Fast fluent recall on a review word (<=2.8s) -> 4 (很熟)
- * - Normal correct or fast new word -> 3 (认识; new words stay <=3 for 1d confirmation)
+ * Calibrate SRS rating from single/multi-select retrieval accuracy and response latency:
+ * - Give-up -> 1 (不认识, re-queued)
+ * - Any wrong selection or zero hits -> 1 (不认识, re-queued)
+ * - Partial multi-select (0 wrong, missed >=1):
+ *   - Severe miss (<50% hit) -> 1 (不认识, re-queued)
+ *   - Partial recall (>=50% hit) -> 2 (模糊, shorter interval without full reset)
+ * - Full match:
+ *   - Slow (>11s multi / >7s single) -> 2 (模糊)
+ *   - Fast review (<=4.5s multi / <=2.8s single) -> 4 (很熟)
+ *   - Normal correct or fast new word -> 3 (认识; new words stay <=3 for 1d confirmation)
  */
 export function evaluateQaOutcome(params: {
-  isCorrect: boolean;
+  selectedIndices: number[];
+  correctIndices: number[];
   gaveUp: boolean;
   elapsedSec: number;
   isReview: boolean;
+  multiSelect: boolean;
 }): QaOutcome {
-  const { isCorrect, gaveUp, elapsedSec, isReview } = params;
+  const { selectedIndices, correctIndices, gaveUp, elapsedSec, isReview, multiSelect } = params;
+  const correctSet = new Set(correctIndices);
+  const pickedSet = new Set(selectedIndices);
+
+  let hitCount = 0;
+  let wrongCount = 0;
+  for (const idx of pickedSet) {
+    if (correctSet.has(idx)) hitCount += 1;
+    else wrongCount += 1;
+  }
+  const missedCount = Math.max(0, correctSet.size - hitCount);
 
   if (gaveUp) {
-    return { rating: 1, verdictLabel: '已跳过 · 本轮稍后重测' };
+    return {
+      rating: 1,
+      verdictLabel: '已跳过 · 本轮稍后重测',
+      hitCount: 0,
+      missedCount: correctSet.size,
+      wrongCount: 0,
+      outcomeKind: 'wrong'
+    };
   }
-  if (!isCorrect) {
-    return { rating: 1, verdictLabel: '答错 · 本轮稍后重测' };
+
+  if (wrongCount > 0 || hitCount === 0) {
+    const verdictLabel = !multiSelect
+      ? '答错 · 本轮稍后重测'
+      : hitCount > 0
+        ? `误选 ${wrongCount} 项 · 本轮稍后重测`
+        : '选错 · 本轮稍后重测';
+    return {
+      rating: 1,
+      verdictLabel,
+      hitCount,
+      missedCount,
+      wrongCount,
+      outcomeKind: 'wrong'
+    };
   }
-  if (elapsedSec > 7) {
-    return { rating: 2, verdictLabel: '答对 · 偏慢，提前巩固' };
+
+  if (multiSelect && missedCount > 0) {
+    if (hitCount * 2 < correctSet.size) {
+      return {
+        rating: 1,
+        verdictLabel: `漏选 ${missedCount} 项 · 本轮稍后重测`,
+        hitCount,
+        missedCount,
+        wrongCount,
+        outcomeKind: 'wrong'
+      };
+    }
+    return {
+      rating: 2,
+      verdictLabel: `漏选 ${missedCount} 项 · 提前巩固`,
+      hitCount,
+      missedCount,
+      wrongCount,
+      outcomeKind: 'partial'
+    };
   }
-  if (isReview && elapsedSec <= 2.8) {
-    return { rating: 4, verdictLabel: '秒答 · 记忆牢固' };
+
+  const slowThreshold = multiSelect ? 11 : 7;
+  const fastThreshold = multiSelect ? 4.5 : 2.8;
+
+  if (elapsedSec > slowThreshold) {
+    return {
+      rating: 2,
+      verdictLabel: multiSelect ? '全对 · 偏慢，提前巩固' : '答对 · 偏慢，提前巩固',
+      hitCount,
+      missedCount: 0,
+      wrongCount: 0,
+      outcomeKind: 'perfect'
+    };
   }
-  return { rating: 3, verdictLabel: '答对' };
+
+  if (isReview && elapsedSec <= fastThreshold) {
+    return {
+      rating: 4,
+      verdictLabel: multiSelect ? '全对 · 记忆牢固' : '秒答 · 记忆牢固',
+      hitCount,
+      missedCount: 0,
+      wrongCount: 0,
+      outcomeKind: 'perfect'
+    };
+  }
+
+  return {
+    rating: 3,
+    verdictLabel: multiSelect ? '全对' : '答对',
+    hitCount,
+    missedCount: 0,
+    wrongCount: 0,
+    outcomeKind: 'perfect'
+  };
 }

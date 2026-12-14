@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, BookOpen, Layers } from 'lucide-react';
+import { BarChart3, BookOpen, Layers, Loader2 } from 'lucide-react';
 import {
   DEFAULT_SETTINGS,
   db,
@@ -604,6 +604,19 @@ export function App() {
           />
         ) : (
           <>
+            {!activeBook && tab !== 'stats' && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mx-auto max-w-3xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-[var(--shadow-card)] sm:p-10"
+              >
+                <div className="flex items-center gap-2.5 text-sm text-[var(--ink-soft)]">
+                  <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
+                  <span>正在加载词书…</span>
+                </div>
+              </div>
+            )}
+
             {activeBook && tab === 'today' && (
               <TodayPage
                 activeBook={activeBook}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, RotateCcw } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
 import type {
   BookMeta,
   ExamModeDefinition,
@@ -80,8 +80,10 @@ export function TodayPage({
   const [revealed, setRevealed] = useState(false);
   const [sessionQueue, setSessionQueue] = useState<QueueItem[]>([]);
   const [sessionDone, setSessionDone] = useState(false);
-  const [qaSelectedIndex, setQaSelectedIndex] = useState<number | null>(null);
+  const [qaSelectedIndices, setQaSelectedIndices] = useState<number[]>([]);
+  const [qaAnswered, setQaAnswered] = useState(false);
   const [qaGaveUp, setQaGaveUp] = useState(false);
+  const [qaOutcomeKind, setQaOutcomeKind] = useState<'perfect' | 'partial' | 'wrong' | null>(null);
   const [qaVerdict, setQaVerdict] = useState<string | null>(null);
   const [qaNextInterval, setQaNextInterval] = useState<string | null>(null);
   const cardShownAtRef = useRef<number>(Date.now());
@@ -94,6 +96,15 @@ export function TodayPage({
     return [activeBook, ...defaults.slice(0, 2)];
   }, [activeBook, books]);
 
+  const resetQaState = useCallback(() => {
+    setQaSelectedIndices([]);
+    setQaAnswered(false);
+    setQaGaveUp(false);
+    setQaOutcomeKind(null);
+    setQaVerdict(null);
+    setQaNextInterval(null);
+  }, []);
+
   // Reset session state if book or exam mode changes while not studying
   useEffect(() => {
     setStudying(false);
@@ -101,11 +112,8 @@ export function TodayPage({
     setSessionDone(false);
     setIndex(0);
     setRevealed(false);
-    setQaSelectedIndex(null);
-    setQaGaveUp(false);
-    setQaVerdict(null);
-    setQaNextInterval(null);
-  }, [activeBook.id, activeExamMode.id]);
+    resetQaState();
+  }, [activeBook.id, activeExamMode.id, resetQaState]);
 
   const currentItem = studying && !sessionDone ? sessionQueue[index] ?? null : null;
 
@@ -138,16 +146,13 @@ export function TodayPage({
       setSessionQueue(sliced);
       setIndex(0);
       setRevealed(false);
-      setQaSelectedIndex(null);
-      setQaGaveUp(false);
-      setQaVerdict(null);
-      setQaNextInterval(null);
+      resetQaState();
       setSessionDone(false);
       setStudying(true);
       cardShownAtRef.current = Date.now();
       spokenKeyRef.current = '';
     },
-    [queue]
+    [queue, resetQaState]
   );
 
   const handleGrade = useCallback(
@@ -174,20 +179,23 @@ export function TodayPage({
     [currentItem, index, onRate, revealed, sessionQueue]
   );
 
-  const handleQaAnswer = useCallback(
-    async (pickedIndex: number | null, gaveUp: boolean) => {
-      if (!currentItem || !qaQuestion || qaSelectedIndex !== null || qaGaveUp) return;
+  const submitQaAnswer = useCallback(
+    async (picked: number[], gaveUp: boolean) => {
+      if (!currentItem || !qaQuestion || qaAnswered) return;
       const elapsedSec = Math.max(0.5, Number(((Date.now() - cardShownAtRef.current) / 1000).toFixed(1)));
-      const isCorrect = !gaveUp && pickedIndex === qaQuestion.correctIndex;
-      const { rating, verdictLabel } = evaluateQaOutcome({
-        isCorrect,
+      const { rating, verdictLabel, outcomeKind } = evaluateQaOutcome({
+        selectedIndices: picked,
+        correctIndices: qaQuestion.correctIndices,
         gaveUp,
         elapsedSec,
-        isReview: currentItem.kind === 'review'
+        isReview: currentItem.kind === 'review',
+        multiSelect: qaQuestion.multiSelect
       });
 
-      setQaSelectedIndex(pickedIndex);
+      setQaSelectedIndices(picked);
+      setQaAnswered(true);
       setQaGaveUp(gaveUp);
+      setQaOutcomeKind(outcomeKind);
       setQaVerdict(verdictLabel);
       setQaNextInterval(previewIntervals(currentItem.progress)[rating]);
 
@@ -197,7 +205,21 @@ export function TodayPage({
         setSessionQueue((prev) => [...prev, { ...currentItem, kind: 'review' }]);
       }
     },
-    [currentItem, index, onRate, qaGaveUp, qaQuestion, qaSelectedIndex, sessionQueue]
+    [currentItem, index, onRate, qaAnswered, qaQuestion, sessionQueue]
+  );
+
+  const handleQaToggleOption = useCallback(
+    (idx: number) => {
+      if (!currentItem || !qaQuestion || qaAnswered) return;
+      if (!qaQuestion.multiSelect) {
+        void submitQaAnswer([idx], false);
+        return;
+      }
+      setQaSelectedIndices((prev) =>
+        prev.includes(idx) ? prev.filter((item) => item !== idx) : [...prev, idx]
+      );
+    },
+    [currentItem, qaAnswered, qaQuestion, submitQaAnswer]
   );
 
   const handleQaNext = useCallback(() => {
@@ -205,15 +227,12 @@ export function TodayPage({
       setSessionDone(true);
     } else {
       setIndex((i) => i + 1);
-      setQaSelectedIndex(null);
-      setQaGaveUp(false);
-      setQaVerdict(null);
-      setQaNextInterval(null);
+      resetQaState();
       cardShownAtRef.current = Date.now();
     }
-  }, [index, sessionQueue.length]);
+  }, [index, resetQaState, sessionQueue.length]);
 
-  // Desktop keyboard shortcuts: Flashcard (Space flip, 1-4 rate) & Q&A (1-4 option, 5/Space give up, Enter/Space next)
+  // Desktop keyboard shortcuts: Flashcard (Space flip, 1-4 rate) & Q&A (1-5 option, Enter submit multi / next, Space give up / next)
   useEffect(() => {
     if (!studying || sessionDone || !currentItem) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -235,19 +254,32 @@ export function TodayPage({
         return;
       }
 
-      if (studyMode === 'qa') {
-        const answered = qaSelectedIndex !== null || qaGaveUp;
-        if (!answered && ['1', '2', '3', '4'].includes(e.key)) {
+      if (studyMode === 'qa' && qaQuestion) {
+        const optionCount = qaQuestion.options.length;
+        if (!qaAnswered && /^[1-5]$/.test(e.key)) {
+          const num = Number(e.key);
+          if (num <= optionCount) {
+            e.preventDefault();
+            handleQaToggleOption(num - 1);
+            return;
+          }
+          if (!qaQuestion.multiSelect && e.key === '5') {
+            e.preventDefault();
+            void submitQaAnswer([], true);
+            return;
+          }
+        }
+        if (!qaAnswered && qaQuestion.multiSelect && e.key === 'Enter' && qaSelectedIndices.length > 0) {
           e.preventDefault();
-          void handleQaAnswer(Number(e.key) - 1, false);
+          void submitQaAnswer(qaSelectedIndices, false);
           return;
         }
-        if (!answered && (e.key === '5' || e.key === ' ')) {
+        if (!qaAnswered && e.key === ' ') {
           e.preventDefault();
-          void handleQaAnswer(null, true);
+          void submitQaAnswer([], true);
           return;
         }
-        if (answered && (e.key === 'Enter' || e.key === ' ')) {
+        if (qaAnswered && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           handleQaNext();
         }
@@ -271,17 +303,19 @@ export function TodayPage({
   }, [
     currentItem,
     handleGrade,
-    handleQaAnswer,
     handleQaNext,
+    handleQaToggleOption,
     onToggleFavorite,
-    qaGaveUp,
-    qaSelectedIndex,
+    qaAnswered,
+    qaQuestion,
+    qaSelectedIndices,
     revealed,
     sessionDone,
     settings.voiceGender,
     settings.voiceRate,
     studyMode,
-    studying
+    studying,
+    submitQaAnswer
   ]);
 
   const progressPct = Math.min(100, Math.round((todayDone / Math.max(1, settings.dailyGoal)) * 100));
@@ -329,13 +363,17 @@ export function TodayPage({
             bookLabel={activeBook.shortTitle}
             modeLabel={activeExamMode.id === 'all' ? undefined : activeExamMode.label}
             options={qaQuestion.options}
-            correctIndex={qaQuestion.correctIndex}
-            selectedIndex={qaSelectedIndex}
+            correctIndices={qaQuestion.correctIndices}
+            selectedIndices={qaSelectedIndices}
+            multiSelect={qaQuestion.multiSelect}
+            answered={qaAnswered}
             gaveUp={qaGaveUp}
+            outcomeKind={qaOutcomeKind}
             verdictLabel={qaVerdict}
             nextIntervalLabel={qaNextInterval}
-            onSelectOption={(idx) => void handleQaAnswer(idx, false)}
-            onGiveUp={() => void handleQaAnswer(null, true)}
+            onToggleOption={handleQaToggleOption}
+            onSubmitMulti={() => void submitQaAnswer(qaSelectedIndices, false)}
+            onGiveUp={() => void submitQaAnswer([], true)}
             onNext={handleQaNext}
             onSpeak={() => speakWord(currentItem.word.word, { gender: settings.voiceGender, rate: settings.voiceRate })}
             onToggleFavorite={() => void onToggleFavorite(currentItem.word.id)}
@@ -471,12 +509,13 @@ export function TodayPage({
       {/* Main launch card */}
       <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-7 shadow-[var(--shadow-card)] sm:p-10">
         {loading ? (
-          <div className="py-10">
-            <div className="h-9 w-56 animate-pulse rounded-lg bg-[var(--raised)]" />
-            <div className="mt-5 flex gap-2">
-              <div className="h-9 w-20 animate-pulse rounded-xl bg-[var(--raised)]" />
-              <div className="h-9 w-24 animate-pulse rounded-xl bg-[var(--raised)]" />
-              <div className="h-9 w-24 animate-pulse rounded-xl bg-[var(--raised)]" />
+          <div className="py-8" role="status" aria-live="polite">
+            <h2 className="font-serif-display text-balance text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+              {activeBook.title}
+            </h2>
+            <div className="mt-5 flex items-center gap-2.5 text-sm text-[var(--ink-soft)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
+              <span>正在加载词书…</span>
             </div>
           </div>
         ) : (
