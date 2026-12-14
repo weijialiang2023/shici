@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Crosshair, Sparkles, Trash2 } from 'lucide-react';
+import { Crosshair, Trash2 } from 'lucide-react';
 import type { CalibrationSample, Subject, UserSettings, VocabBandsData, WordProgress } from '../types/vocab';
 import { clearCalibrationSamples, getCalibrationSamples } from '../db/database';
 import { estimateVocabulary, loadVocabBands } from '../lib/vocabEstimator';
@@ -57,10 +57,7 @@ export function VocabEstimatorCard({ progressList, settings }: VocabEstimatorCar
   return (
     <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[var(--accent)]" />
-          <h2 className="text-sm font-semibold text-[var(--ink)]">词汇量预测</h2>
-        </div>
+        <h2 className="text-sm font-semibold text-[var(--ink)]">词汇量预测</h2>
 
         <div className="inline-flex rounded-xl border border-[var(--line)] bg-[var(--bg)] p-0.5 text-xs">
           {([
@@ -98,9 +95,9 @@ export function VocabEstimatorCard({ progressList, settings }: VocabEstimatorCar
           <button
             type="button"
             onClick={() => setCalibOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-ink)] hover:opacity-90"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
           >
-            <Crosshair className="h-3.5 w-3.5" />
+            <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
             1 分钟测出初始词汇量
           </button>
         </div>
@@ -161,7 +158,7 @@ export function VocabEstimatorCard({ progressList, settings }: VocabEstimatorCar
                 style={{ width: `${estimate.confidencePct}%` }}
               />
             </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-[var(--muted)]">{estimate.accuracyTip}</p>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">{estimate.accuracyTip}</p>
           </div>
 
           {/* Stratified per-band mastery */}
@@ -180,7 +177,7 @@ export function VocabEstimatorCard({ progressList, settings }: VocabEstimatorCar
                     style={{ width: `${Math.max(b.masteryPct > 0 ? 3 : 0, b.masteryPct)}%` }}
                   />
                 </div>
-                <div className="mt-1 text-[11px] text-[var(--muted)] tabular-nums">
+                <div className="mt-1 text-xs text-[var(--muted)] tabular-nums">
                   已采样 {b.observedCount} / {b.totalInBand} 词
                 </div>
               </div>

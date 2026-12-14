@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, BookOpen, ClipboardCheck, Search, Sparkles, Star } from 'lucide-react';
+import { AlertCircle, Bookmark, BookOpen, ClipboardCheck, Search, Star } from 'lucide-react';
 import type {
   BookMeta,
   BookStage,
@@ -169,9 +169,6 @@ export function LibraryPage({
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h1 className="text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">词书与生词本</h1>
-        <p className="mt-1 text-sm text-[var(--ink-soft)]">
-          按学段切换英语与文言词书，支持跨书进度共享、单元浏览与生词测验
-        </p>
       </div>
 
       {/* Stage Filter Tabs + Balanced Book Grid */}
@@ -194,7 +191,7 @@ export function LibraryPage({
                 }`}
               >
                 {st.label}
-                <span className="ml-1.5 text-[11px] opacity-70 tabular-nums">{count}</span>
+                <span className="ml-1.5 text-xs opacity-70 tabular-nums">{count}</span>
               </button>
             );
           })}
@@ -220,17 +217,14 @@ export function LibraryPage({
                   </span>
                   <div className="flex items-center gap-1.5">
                     {active && (
-                      <span className="rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--accent-ink)]">
-                        当前在学
+                      <span className="rounded-md bg-[var(--accent)] px-1.5 py-0.5 text-xs font-medium text-[var(--accent-ink)]">
+                        在学
                       </span>
                     )}
                     <span className="text-xs text-[var(--muted)] tabular-nums">{book.wordCount} 词</span>
                   </div>
                 </div>
                 <div className="mt-3 text-sm font-semibold text-[var(--ink)]">{book.title}</div>
-                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-soft)]">
-                  {book.description}
-                </p>
               </button>
             );
           })}
@@ -239,12 +233,6 @@ export function LibraryPage({
 
       {/* Search & Sub-tabs */}
       <section className="space-y-3">
-        <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-          <span>
-            当前词库：<strong className="font-medium text-[var(--ink)]">{activeBook.title}</strong>
-          </span>
-          <span className="tabular-nums">{activeBook.category} · {activeBook.wordCount} 词</span>
-        </div>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
           <input
@@ -304,8 +292,8 @@ export function LibraryPage({
                     : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
                 }`}
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                熟词生义专题 ({secondaryTuples.length})
+                <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+                熟词生义 ({secondaryTuples.length})
               </button>
             )}
             {tab !== 'units' && notebookTuples.length > 0 && (
@@ -313,9 +301,9 @@ export function LibraryPage({
                 type="button"
                 disabled={launchingQuiz}
                 onClick={() => void handleStartListQuiz()}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-[var(--accent-ink)] transition-opacity hover:opacity-90 disabled:opacity-60"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--cta-bg)] px-3 py-1.5 text-xs font-medium text-[var(--cta-ink)] transition-opacity hover:opacity-90 disabled:opacity-60"
               >
-                <ClipboardCheck className="h-3.5 w-3.5" />
+                <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {launchingQuiz ? '准备中…' : '测验本组词'}
               </button>
             )}

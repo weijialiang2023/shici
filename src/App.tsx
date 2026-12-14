@@ -10,6 +10,15 @@ import {
   toggleFavorite
 } from './db/database';
 import { findWordById, loadManifest, loadSearchIndex, loadUnitShard } from './lib/vocab';
+import {
+  DEFAULT_EXAM_MODE,
+  getExamModesForBook,
+  getPriorityCandidateTuples,
+  loadExamExpressionPack,
+  rankBookWordsForExamMode,
+  resolveExamMode
+} from './lib/examModes';
+import { loadSecondaryMeaningsMap } from './lib/secondaryMeanings';
 import { isDue, selectDailyReviews, toDateKey } from './lib/srs';
 import { QuizSession } from './components/QuizSession';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -42,7 +51,7 @@ function applyTheme(preference: ThemePreference) {
   document.documentElement.classList.toggle('dark', resolved === 'dark');
   document.documentElement.style.colorScheme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#14171a' : '#f5f4f2');
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121417' : '#f6f5f1');
   try {
     localStorage.setItem('shici.theme.v2', preference);
   } catch {
@@ -99,6 +108,16 @@ export function App() {
     if (!manifest) return null;
     return manifest.books.find((b) => b.id === settings.activeBookId) ?? manifest.books[0] ?? null;
   }, [manifest, settings.activeBookId]);
+
+  const examModes = useMemo(
+    () => (activeBook ? getExamModesForBook(activeBook) : [DEFAULT_EXAM_MODE]),
+    [activeBook]
+  );
+
+  const activeExamMode = useMemo(
+    () => (activeBook ? resolveExamMode(activeBook, settings.activeExamMode) : DEFAULT_EXAM_MODE),
+    [activeBook, settings.activeExamMode]
+  );
 
   const refreshLocalState = useCallback(async () => {
     const [p, v, l, s] = await Promise.all([
@@ -218,23 +237,78 @@ export function App() {
       currentProgress: WordProgress[],
       goal: number,
       reviewCap: number,
+      examModeId: string = 'all',
       extraOnly = false
     ) => {
       setLoadingQueue(true);
       try {
         const now = new Date();
+        const mode = resolveExamMode(book, examModeId);
         const progById = new Map<string, WordProgress>();
         for (const p of currentProgress) progById.set(p.wordId, p);
 
         const items: QueueItem[] = [];
         const usedIds = new Set<string>();
+        let searchIdx: Awaited<ReturnType<typeof loadSearchIndex>> = [];
         let bookIds = new Set<string>();
         try {
-          const searchIdx = await loadSearchIndex(book);
+          searchIdx = await loadSearchIndex(book);
           bookIds = new Set(searchIdx.map((tuple) => tuple[0]));
           setActiveBookWordIds(bookIds);
         } catch {
           bookIds = new Set();
+        }
+
+        const targetCount = extraOnly ? 10 : Math.min(goal, 15);
+
+        // Expression packs (作文词组句型 / 作文名句)
+        if (mode.kind === 'expression' && mode.packKey) {
+          const packWords = await loadExamExpressionPack(mode.packKey, book.subject);
+          const packById = new Map(packWords.map((w) => [w.id, w]));
+
+          if (!extraOnly) {
+            const exprProgress = currentProgress.filter((p) => packById.has(p.wordId));
+            const { selected: dueExpr, deferredCount } = selectDailyReviews(exprProgress, reviewCap, now);
+            setDeferredDueCount(deferredCount);
+            for (const p of dueExpr) {
+              const word = packById.get(p.wordId);
+              if (word && !usedIds.has(word.id)) {
+                usedIds.add(word.id);
+                items.push({ word, progress: p, kind: 'review' });
+              }
+            }
+          } else {
+            setDeferredDueCount(0);
+          }
+
+          for (const w of packWords) {
+            if (items.length >= targetCount) break;
+            if (usedIds.has(w.id)) continue;
+            if (!progById.has(w.id)) {
+              usedIds.add(w.id);
+              items.push({ word: w, progress: null, kind: 'new' });
+            }
+          }
+
+          // If user finished all expressions once and requests another round, allow reviewing from pack
+          if (items.length === 0 && packWords.length > 0 && extraOnly) {
+            for (const w of packWords.slice(0, targetCount)) {
+              items.push({ word: w, progress: progById.get(w.id) ?? null, kind: 'review' });
+            }
+          }
+
+          setQueue(items);
+          return;
+        }
+
+        let secondarySet: Set<string> | undefined;
+        if (mode.kind === 'priority' && mode.useSecondaryBoost) {
+          try {
+            const secMap = await loadSecondaryMeaningsMap();
+            secondarySet = new Set(Object.keys(secMap));
+          } catch {
+            secondarySet = undefined;
+          }
         }
 
         // 1. Collect prioritized due review words up to dailyReviewCap
@@ -250,17 +324,62 @@ export function App() {
           const { selected: dueProgress, deferredCount } = selectDailyReviews(bookProgress, reviewCap, now);
           setDeferredDueCount(deferredCount);
 
+          const dueWords: { word: VocabWord; progress: WordProgress }[] = [];
           for (const p of dueProgress) {
             const word = await findWordById(book, p.wordId);
-            if (word && !usedIds.has(word.id)) {
+            if (word) dueWords.push({ word, progress: p });
+          }
+
+          if (mode.kind === 'priority' && dueWords.length > 1) {
+            const orderedWords = rankBookWordsForExamMode(
+              dueWords.map((d) => d.word),
+              mode,
+              secondarySet
+            );
+            const progLookup = new Map(dueWords.map((d) => [d.word.id, d.progress]));
+            for (const word of orderedWords) {
+              if (usedIds.has(word.id)) continue;
               usedIds.add(word.id);
-              items.push({ word, progress: p, kind: 'review' });
+              items.push({ word, progress: progLookup.get(word.id)!, kind: 'review' });
+            }
+          } else {
+            for (const d of dueWords) {
+              if (!usedIds.has(d.word.id)) {
+                usedIds.add(d.word.id);
+                items.push({ word: d.word, progress: d.progress, kind: 'review' });
+              }
             }
           }
         }
 
-        // 2. Fill remaining slots with unseen words from unit shards on demand
-        const targetCount = extraOnly ? 10 : Math.min(goal, 15);
+        // 2. Fill remaining slots with unseen words prioritized by active exam mode
+        if (mode.kind === 'priority' && items.length < targetCount && searchIdx.length > 0) {
+          const rankedTuples = getPriorityCandidateTuples(searchIdx, mode, secondarySet);
+          const unseenTopTuples = rankedTuples
+            .filter(([id]) => !usedIds.has(id) && !progById.has(id))
+            .slice(0, Math.max(targetCount * 3, 45));
+
+          const unitIdsNeeded = Array.from(new Set(unseenTopTuples.map((t) => t[4])));
+          const candidatePool: VocabWord[] = [];
+          const unseenSet = new Set(unseenTopTuples.map((t) => t[0]));
+
+          for (const uid of unitIdsNeeded) {
+            const shard = await loadUnitShard(book, uid);
+            for (const w of shard.words) {
+              if (unseenSet.has(w.id)) candidatePool.push(w);
+            }
+          }
+
+          const rankedCandidates = rankBookWordsForExamMode(candidatePool, mode, secondarySet);
+          for (const w of rankedCandidates) {
+            if (items.length >= targetCount) break;
+            if (usedIds.has(w.id)) continue;
+            usedIds.add(w.id);
+            items.push({ word: w, progress: null, kind: 'new' });
+          }
+        }
+
+        // Fallback sequential scan if more words are needed
         for (const u of book.units) {
           if (items.length >= targetCount) break;
           const shard = await loadUnitShard(book, u.id);
@@ -284,10 +403,16 @@ export function App() {
 
   useEffect(() => {
     if (!activeBook) return;
-    void buildTodayQueue(activeBook, progressList, settings.dailyGoal, settings.dailyReviewCap);
-    // Rebuild queue when switching book, goal, or daily review cap
+    void buildTodayQueue(
+      activeBook,
+      progressList,
+      settings.dailyGoal,
+      settings.dailyReviewCap,
+      settings.activeExamMode ?? 'all'
+    );
+    // Rebuild queue when switching book, exam mode, goal, or daily review cap
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeBook?.id, settings.dailyGoal, settings.dailyReviewCap]);
+  }, [activeBook?.id, settings.activeExamMode, settings.dailyGoal, settings.dailyReviewCap]);
 
   const todayDone = useMemo(() => {
     const todayLog = logs.find((l) => l.dateKey === toDateKey());
@@ -316,7 +441,11 @@ export function App() {
   }
 
   async function handleSwitchBook(bookId: string) {
-    await handleUpdateSettings({ activeBookId: bookId });
+    await handleUpdateSettings({ activeBookId: bookId, activeExamMode: 'all' });
+  }
+
+  async function handleSwitchExamMode(modeId: string) {
+    await handleUpdateSettings({ activeExamMode: modeId });
   }
 
   async function handleRate(wordId: string, rating: ReviewRating, seconds: number) {
@@ -398,10 +527,7 @@ export function App() {
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ink)] font-serif-display text-base font-semibold text-[var(--bg)]">
             拾
           </span>
-          <div>
-            <div className="text-sm font-semibold tracking-tight text-[var(--ink)]">拾词</div>
-            <div className="text-[11px] text-[var(--muted)]">全学段英语 · 文言实词</div>
-          </div>
+          <div className="text-base font-semibold tracking-tight text-[var(--ink)]">拾词</div>
         </div>
 
         <nav className="mt-8 flex-1 space-y-1" aria-label="主导航">
@@ -472,6 +598,8 @@ export function App() {
               <TodayPage
                 activeBook={activeBook}
                 books={manifest?.books ?? []}
+                examModes={examModes}
+                activeExamMode={activeExamMode}
                 settings={settings}
                 queue={queue}
                 dueCount={dueCount}
@@ -480,12 +608,20 @@ export function App() {
                 favoriteIds={favoriteIds}
                 loading={loadingQueue}
                 onSwitchBook={(id) => void handleSwitchBook(id)}
+                onSwitchExamMode={(modeId) => void handleSwitchExamMode(modeId)}
                 onOpenLibrary={() => setTab('library')}
                 onRate={handleRate}
                 onToggleFavorite={handleToggleFavorite}
                 onLoadMoreNew={async () => {
                   const latest = await refreshLocalState();
-                  await buildTodayQueue(activeBook, latest.p, settings.dailyGoal, settings.dailyReviewCap, true);
+                  await buildTodayQueue(
+                    activeBook,
+                    latest.p,
+                    settings.dailyGoal,
+                    settings.dailyReviewCap,
+                    settings.activeExamMode ?? 'all',
+                    true
+                  );
                 }}
                 onStartQuiz={(items, title) => void handleStartQuizFromQueue(items, title)}
               />
@@ -523,7 +659,8 @@ export function App() {
                       activeBook,
                       latest.p,
                       latest.s.dailyGoal,
-                      latest.s.dailyReviewCap
+                      latest.s.dailyReviewCap,
+                      latest.s.activeExamMode ?? 'all'
                     );
                   }
                 }}

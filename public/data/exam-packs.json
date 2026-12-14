@@ -1,0 +1,1456 @@
+{
+  "gaokao_writing": [
+    {
+      "id": "gk_w_01",
+      "expression": "a surge of warmth welled up inside me",
+      "usageTag": "读后续写 · 感动心理",
+      "meaning": "一股暖流涌上心头",
+      "example": "Hearing his quiet words of encouragement, a surge of warmth welled up inside me.",
+      "translation": "听到他轻声的鼓励，一股暖流瞬间涌上我的心头。",
+      "upgradeTip": "替换平淡的 I felt very happy / moved，用 welled up 写出情绪翻涌感。",
+      "collocations": ["well up inside", "a wave of gratitude", "choke with emotion"]
+    },
+    {
+      "id": "gk_w_02",
+      "expression": "frozen to the spot, unable to utter a single word",
+      "usageTag": "读后续写 · 震惊神态",
+      "meaning": "僵在原地，一句话也说不出来",
+      "example": "Hearing the unexpected announcement, she stood frozen to the spot, unable to utter a single word.",
+      "translation": "听到这个意外的消息，她僵在原地，一个字也说不出来。",
+      "upgradeTip": "替换 surprised / shocked，非谓语结构紧凑自然。",
+      "collocations": ["stand rooted to the spot", "hold one's breath", "eyes widened"]
+    },
+    {
+      "id": "gk_w_03",
+      "expression": "tears blurred my vision as I...",
+      "usageTag": "读后续写 · 情绪细节",
+      "meaning": "泪水模糊了我的视线，当我……",
+      "example": "Tears blurred my vision as I tightly hugged the worn notebook.",
+      "translation": "当我紧紧抱住那本旧笔记本时，泪水模糊了我的视线。",
+      "upgradeTip": "避免直接写 I cried，用视线模糊传递强烈情感。",
+      "collocations": ["blink back tears", "tears rolled down", "voice trembled"]
+    },
+    {
+      "id": "gk_w_04",
+      "expression": "with a heavy heart / weigh heavily on one's mind",
+      "usageTag": "读后续写 · 沉重焦虑",
+      "meaning": "心情沉重地 / 令某人忧心忡忡",
+      "example": "The looming deadline weighed heavily on his mind as he stared at the blank screen.",
+      "translation": "随着截止日期临近，他盯着空白的屏幕，内心沉重不已。",
+      "upgradeTip": "替换 felt sad / worried，体现心理压迫感。",
+      "collocations": ["with a heavy heart", "a lump in one's throat", "pace back and forth"]
+    },
+    {
+      "id": "gk_w_05",
+      "expression": "a faint smile lit up his face",
+      "usageTag": "读后续写 · 释怀表情",
+      "meaning": "一抹淡淡的微笑点亮了他的脸庞",
+      "example": "Seeing the seedlings sprout after days of rain, a faint smile lit up his face.",
+      "translation": "看到连日阴雨后冒出的嫩芽，一抹微笑点亮了他的脸庞。",
+      "upgradeTip": "使用 lit up 作为动作动词，比 smiled happily 更有画面感。",
+      "collocations": ["beam with delight", "wear a gentle smile", "crinkle around the eyes"]
+    },
+    {
+      "id": "gk_w_06",
+      "expression": "summon up all one's courage to...",
+      "usageTag": "读后续写 · 决心行动",
+      "meaning": "鼓起全部勇气去做某事",
+      "example": "Taking a deep breath, Tom summoned up all his courage to step onto the stage.",
+      "translation": "深吸一口气后，汤姆鼓起全部勇气走上了舞台。",
+      "upgradeTip": "替换 tried to be brave，适合故事转折点。",
+      "collocations": ["take a deep breath", "grit one's teeth", "plunge into"]
+    },
+    {
+      "id": "gk_w_07",
+      "expression": "exhausted yet deeply fulfilled",
+      "usageTag": "读后续写 · 升华收尾",
+      "meaning": "虽筋疲力尽，却无比充实",
+      "example": "By dusk, all volunteers walked home, exhausted yet deeply fulfilled.",
+      "translation": "傍晚时分，所有志愿者虽筋疲力尽却内心充实地踏上归途。",
+      "upgradeTip": "形容词作状语收束劳动、比赛、助人类续写结尾极佳。",
+      "collocations": ["tired but proud", "sense of accomplishment", "lingering warmth"]
+    },
+    {
+      "id": "gk_w_08",
+      "expression": "it suddenly dawned on me that...",
+      "usageTag": "读后续写 · 顿悟转折",
+      "meaning": "我突然意识到……（恍然大悟）",
+      "example": "Looking at the folded note, it suddenly dawned on me that kindness travels further than words.",
+      "translation": "看着那张折叠的便条，我突然明白善意比言语传得更远。",
+      "upgradeTip": "替换 I realized，常用于读后续写第二段主题升华。",
+      "collocations": ["strike sb that", "occur to sb", "a realization hit me"]
+    },
+    {
+      "id": "gk_w_09",
+      "expression": "without a moment's hesitation",
+      "usageTag": "读后续写 · 果断动作",
+      "meaning": "毫不犹豫地",
+      "example": "Seeing the cyclist fall on the icy slope, Leo rushed forward without a moment's hesitation.",
+      "translation": "看到骑车人在结冰的坡道摔倒，利奥毫不犹豫地冲了上去。",
+      "upgradeTip": "替换 immediately / quickly，突出人物果敢善良。",
+      "collocations": ["waste no time in", "spring into action", "dash toward"]
+    },
+    {
+      "id": "gk_w_10",
+      "expression": "breathe a huge sigh of relief",
+      "usageTag": "读后续写 · 如释重负",
+      "meaning": "长舒一口气（如释重负）",
+      "example": "When the rescue lantern came into view through the fog, everyone breathed a huge sigh of relief.",
+      "translation": "当救援灯笼穿过浓雾出现在视野中时，所有人都长舒了一口气。",
+      "upgradeTip": "替换 felt relaxed，适合脱险或成功时刻。",
+      "collocations": ["feel a weight lifted", "lean back in relief", "calm returned"]
+    },
+    {
+      "id": "gk_w_11",
+      "expression": "pacing anxiously back and forth",
+      "usageTag": "读后续写 · 焦虑动作",
+      "meaning": "焦急地来回踱步",
+      "example": "Pacing anxiously back and forth outside the hall, Maya checked her watch every few seconds.",
+      "translation": "玛雅在大厅外焦急地来回踱步，每隔几秒就看一眼手表。",
+      "upgradeTip": "用连续动作链展现紧张，不直接说 nervous。",
+      "collocations": ["bite one's lip", "palms sweating", "heart pounding"]
+    },
+    {
+      "id": "gk_w_12",
+      "expression": "exchange a knowing glance",
+      "usageTag": "读后续写 · 默契互动",
+      "meaning": "会心一笑／交换默契的眼神",
+      "example": "The twin brothers exchanged a knowing glance and quietly slipped back into the kitchen.",
+      "translation": "双胞胎兄弟交换了一个心照不宣的眼神，悄悄溜回厨房。",
+      "upgradeTip": "精准描写出人物间的默契，适合温馨结局。",
+      "collocations": ["nod in agreement", "catch someone's eye", "glance sideways"]
+    },
+    {
+      "id": "gk_w_13",
+      "expression": "bathed in the golden glow of sunset",
+      "usageTag": "读后续写 · 环境渲染",
+      "meaning": "沐浴在落日的金色余晖中",
+      "example": "Bathed in the golden glow of sunset, the quiet courtyard seemed softer than ever.",
+      "translation": "沐浴在落日的金色余晖中，安静的小院显得比以往更加柔和。",
+      "upgradeTip": "环境描写烘托结尾温情，切忌只堆砌 nice weather。",
+      "collocations": ["a gentle breeze", "cast long shadows", "glisten under the sun"]
+    },
+    {
+      "id": "gk_w_14",
+      "expression": "my heart sank as...",
+      "usageTag": "读后续写 · 失望转折",
+      "meaning": "当……时，我的心一沉",
+      "example": "My heart sank as I opened the backpack and found the sketchbook missing.",
+      "translation": "打开背包发现素描本不见了时，我的心猛地一沉。",
+      "upgradeTip": "制造紧张转折的极简句式。",
+      "collocations": ["drop in despair", "turn pale", "silence fell over"]
+    },
+    {
+      "id": "gk_w_15",
+      "expression": "reach out a helping hand to",
+      "usageTag": "读后续写 · 互助主题",
+      "meaning": "向……伸出援手",
+      "example": "He promised himself he would reach out a helping hand to anyone trapped in self-doubt.",
+      "translation": "他暗下决心，今后也要向陷入自我怀疑的人伸出援手。",
+      "upgradeTip": "常用于传递善意类的末尾升华句。",
+      "collocations": ["pay it forward", "make a difference", "bridge the gap"]
+    },
+    {
+      "id": "gk_w_16",
+      "expression": "I'm writing to extend my sincere gratitude for...",
+      "usageTag": "应用文 · 感谢信开头",
+      "meaning": "写信旨在向……致以诚挚感谢",
+      "example": "I am writing to extend my sincere gratitude for your thoughtful guidance during my stay.",
+      "translation": "我写信是想对您在我就读期间的悉心指导致以诚挚谢意。",
+      "upgradeTip": "比 thank you very much 更正式得体。",
+      "collocations": ["words fail to express", "appreciate your kindness", "owe a lot to"]
+    },
+    {
+      "id": "gk_w_17",
+      "expression": "aimed at raising awareness of...",
+      "usageTag": "应用文 · 活动目的",
+      "meaning": "旨在提高对……的意识",
+      "example": "Scheduled for next Saturday, the lecture is aimed at raising awareness of campus cybersecurity.",
+      "translation": "定于下周六举办的讲座旨在提高师生对校园网络安全的意识。",
+      "upgradeTip": "过去分词作状语或后置定语，句式干净利落。",
+      "collocations": ["enrich campus life", "foster a habit of", "promote cultural exchange"]
+    },
+    {
+      "id": "gk_w_18",
+      "expression": "what appeals to me most is that...",
+      "usageTag": "应用文 · 推荐理由",
+      "meaning": "最吸引我的一点是……",
+      "example": "What appeals to me most is that the workshop lets students restore traditional woodblocks hands-on.",
+      "translation": "最吸引我的是工作坊能让学生亲手修复传统木版。",
+      "upgradeTip": "用主语从句替换 I like it because，提升高级感。",
+      "collocations": ["stand out from", "leave a lasting impression", "highly recommended"]
+    },
+    {
+      "id": "gk_w_19",
+      "expression": "it would be a wise choice if we could...",
+      "usageTag": "应用文 · 委婉建议",
+      "meaning": "如果能……会是一个明智之选",
+      "example": "It would be a wise choice if we could set up a quiet reading corner alongside the debate club.",
+      "translation": "如果在辩论社旁增设一个安静阅读角，会是更妥当的安排。",
+      "upgradeTip": "替换 you should，语气礼貌且有说服力。",
+      "collocations": ["take ... into account", "make room for", "strike a balance between"]
+    },
+    {
+      "id": "gk_w_20",
+      "expression": "not only does it broaden our horizons, but it also...",
+      "usageTag": "应用文 · 意义递进",
+      "meaning": "这不仅拓宽了我们的视野，而且……（部分倒装）",
+      "example": "Not only does volunteering broaden our horizons, but it also nurtures empathy across generations.",
+      "translation": "志愿服务不仅拓宽了我们的视野，还培育了跨代际的共情力。",
+      "upgradeTip": "高频倒装得分句，务必保证前句助动词倒装、后句正常语序。",
+      "collocations": ["broaden one's horizons", "cultivate teamwork", "yield lasting benefits"]
+    },
+    {
+      "id": "gk_w_21",
+      "expression": "attached are the detailed schedule and registration guide",
+      "usageTag": "应用文 · 附件说明",
+      "meaning": "随信附上详细日程与报名指南（倒装）",
+      "example": "Attached are the detailed schedule and venue map for the upcoming science fair.",
+      "translation": "随信附上即将举办的科技节详细日程与场地地图。",
+      "upgradeTip": "通知、邀请信结尾高频全倒装句式。",
+      "collocations": ["feel free to contact", "look forward to", "sign up by Friday"]
+    },
+    {
+      "id": "gk_w_22",
+      "expression": "no effort should be spared to...",
+      "usageTag": "应用文 · 倡议呼吁",
+      "meaning": "应不遗余力地去……",
+      "example": "No effort should be spared to cut down on single-use plastics in our cafeteria.",
+      "translation": "我们应不遗余力减少食堂里一次性塑料制品的使用。",
+      "upgradeTip": "比 we must try our best 更有倡议力度。",
+      "collocations": ["join hands to", "make a joint effort", "shoulder the responsibility"]
+    },
+    {
+      "id": "gk_w_23",
+      "expression": "having a command of... equips students with...",
+      "usageTag": "议论文 · 能力论证",
+      "meaning": "掌握……能使学生具备……",
+      "example": "Having a solid command of Chinese classics equips students with deeper historical perspective.",
+      "translation": "扎实掌握文言经典能让学生具备更深厚的历史视角。",
+      "upgradeTip": "动名词短语作主语搭配 equip sb with，逻辑紧密。",
+      "collocations": ["pave the way for", "lay a solid foundation", "enable ... to"]
+    },
+    {
+      "id": "gk_w_24",
+      "expression": "I hold a firm belief that joint action counts",
+      "usageTag": "应用文 · 结尾点题",
+      "meaning": "我坚信共同的行动至关重要",
+      "example": "I hold a firm belief that small daily habits will eventually turn our campus greener.",
+      "translation": "我坚信点滴日常习惯终将让我们的校园更加绿色。",
+      "upgradeTip": "同位语从句替换 I think，稳重收尾。",
+      "collocations": ["make a real difference", "every bit helps", "pay off in the long run"]
+    }
+  ],
+  "zhongkao_writing": [
+    {
+      "id": "zk_w_01",
+      "expression": "as the saying goes, practice makes perfect",
+      "usageTag": "中考作文 · 名言引入",
+      "meaning": "俗话说，熟能生巧",
+      "example": "As the saying goes, practice makes perfect. Keeping English diaries has sharpened my writing.",
+      "translation": "俗话说，熟能生巧。坚持写英文日记让我的写作能力明显提升。",
+      "upgradeTip": "开篇点题百搭句，注意逗号隔开。",
+      "collocations": ["where there is a will", "no pain no gain", "step by step"]
+    },
+    {
+      "id": "zk_w_02",
+      "expression": "with the help of..., I managed to...",
+      "usageTag": "中考作文 · 成长经历",
+      "meaning": "在……的帮助下，我设法做到了……",
+      "example": "With the help of my physics teacher, I managed to repair the broken model plane.",
+      "translation": "在物理老师的帮助下，我成功修好了摔坏的模型飞机。",
+      "upgradeTip": "manage to do 强调克服困难后“成功做到”，优于 tried to do。",
+      "collocations": ["thanks to", "give me a hand", "overcome the difficulty"]
+    },
+    {
+      "id": "zk_w_03",
+      "expression": "not only... but also... (connect ideas smoothly)",
+      "usageTag": "中考作文 · 递进连接",
+      "meaning": "不仅……而且……",
+      "example": "Cooking at home not only saves money, but also teaches us to care for our parents.",
+      "translation": "在家做饭不仅省钱，还能教会我们体谅父母。",
+      "upgradeTip": "注意前后动词形式对称（saves ... teaches）。",
+      "collocations": ["what is more", "besides", "in addition"]
+    },
+    {
+      "id": "zk_w_04",
+      "expression": "it takes patience and effort to master...",
+      "usageTag": "中考作文 · 感悟提升",
+      "meaning": "掌握……需要耐心与努力",
+      "example": "It takes patience and steady effort to master any musical instrument.",
+      "translation": "掌握任何一种乐器都需要耐心与持续付出。",
+      "upgradeTip": "it takes + 名词 + to do 替换 we need to spend time。",
+      "collocations": ["stick to", "never give up", "keep trying"]
+    },
+    {
+      "id": "zk_w_05",
+      "expression": "compared with..., ... is much more meaningful",
+      "usageTag": "中考作文 · 对比评价",
+      "meaning": "与……相比，……更有意义",
+      "example": "Compared with playing video games all weekend, volunteering at the library is far more meaningful.",
+      "translation": "相比周末一直打游戏，去图书馆做志愿更有意义。",
+      "upgradeTip": "compared with 作状语放在句首，层次鲜明。",
+      "collocations": ["on the one hand", "on the other hand", "instead of"]
+    },
+    {
+      "id": "zk_w_06",
+      "expression": "from then on, I realized how important it is to...",
+      "usageTag": "中考作文 · 结尾升华",
+      "meaning": "从那以后，我明白了……有多重要",
+      "example": "From then on, I realized how important it is to listen carefully to teammates.",
+      "translation": "从那以后，我意识到认真倾听队友想法是多么重要。",
+      "upgradeTip": "感叹宾语从句结构，非常适合记叙文点题结尾。",
+      "collocations": ["learn a valuable lesson", "make up one's mind", "keep in mind"]
+    },
+    {
+      "id": "zk_w_07",
+      "expression": "I'm looking forward to hearing from you soon",
+      "usageTag": "中考书信 · 礼貌收尾",
+      "meaning": "期待尽快收到您的回信",
+      "example": "Hope our school cultural week interests you. I am looking forward to hearing from you soon.",
+      "translation": "希望我校文化周能让你感兴趣，期待早日收到你的回信。",
+      "upgradeTip": "注意 look forward to 后接动名词 hearing，不接原形。",
+      "collocations": ["write back soon", "best wishes", "warm welcome"]
+    },
+    {
+      "id": "zk_w_08",
+      "expression": "it is our duty to protect the environment around us",
+      "usageTag": "中考作文 · 环保倡议",
+      "meaning": "保护身边的环境是我们的责任",
+      "example": "It is our duty to sort household waste and save clean water every day.",
+      "translation": "每天做好垃圾分类、节约净水是我们应尽的责任。",
+      "upgradeTip": "形式主语 it 句式稳重且不易出错。",
+      "collocations": ["take action", "save energy", "make our city greener"]
+    },
+    {
+      "id": "zk_w_09",
+      "expression": "feel free to ask if you have any questions",
+      "usageTag": "中考书信 · 贴心提示",
+      "meaning": "如有任何问题，随时询问",
+      "example": "Please feel free to email me if you need directions to our campus.",
+      "translation": "如果你需要来我校的路线指引，请随时发邮件给我。",
+      "upgradeTip": "地道自然，优于 you can ask me。",
+      "collocations": ["offer help", "be ready to", "drop by"]
+    },
+    {
+      "id": "zk_w_10",
+      "expression": "make full use of every minute to review",
+      "usageTag": "中考作文 · 学习方法",
+      "meaning": "充分利用每一分钟复习",
+      "example": "We should make full use of short breaks to review key mistakes.",
+      "translation": "我们应该充分利用课间碎片时间复盘错题。",
+      "upgradeTip": "make full use of 是中考写作高频加分短语。",
+      "collocations": ["form a good habit", "take notes", "focus on"]
+    },
+    {
+      "id": "zk_w_11",
+      "expression": "teammates cheered me up when I felt down",
+      "usageTag": "中考作文 · 友情互助",
+      "meaning": "当我低落时，队友们鼓励我振作",
+      "example": "Though I missed the final shot, my teammates cheered me up right away.",
+      "translation": "尽管我没投进最后一球，队友们还是立刻鼓励我振作起来。",
+      "upgradeTip": "cheer sb up 与 let sb down 成对记忆。",
+      "collocations": ["encourage each other", "stand by", "share joy and sorrow"]
+    },
+    {
+      "id": "zk_w_12",
+      "expression": "what an unforgettable experience it was!",
+      "usageTag": "中考作文 · 感叹句尾",
+      "meaning": "这真是一次难忘的经历！",
+      "example": "Looking back at the summer camp photos, what an unforgettable experience it was!",
+      "translation": "翻看夏令营照片，那真是一次令人难忘的经历！",
+      "upgradeTip": "experience 作“经历”可数，配 What an...；作“经验”不可数。",
+      "collocations": ["remember forever", "meaningful day", "treasure memories"]
+    },
+    {
+      "id": "zk_w_13",
+      "expression": "too tired to walk any further, yet still smiling",
+      "usageTag": "中考作文 · 细节描写",
+      "meaning": "累得一步也走不动，脸上却仍带着笑",
+      "example": "After climbing for three hours, we were too tired to walk further, yet excited to see the sunrise.",
+      "translation": "爬了三小时后我们累得走不动了，但看到日出依然兴奋不已。",
+      "upgradeTip": "too... to... 结构简单却能写出反差感。",
+      "collocations": ["catch one's breath", "reach the top", "worth every step"]
+    },
+    {
+      "id": "zk_w_14",
+      "expression": "first of all... besides... finally...",
+      "usageTag": "中考作文 · 逻辑骨架",
+      "meaning": "首先……此外……最后……（清晰分点）",
+      "example": "First of all, get enough sleep; besides, exercise thrice a week; finally, stay optimistic.",
+      "translation": "首先保证充足睡眠；此外每周运动三次；最后保持乐观心态。",
+      "upgradeTip": "建议类作文必备三层清晰连接词。",
+      "collocations": ["what's more", "in short", "all in all"]
+    },
+    {
+      "id": "zk_w_15",
+      "expression": "only in this way can we live a healthier life",
+      "usageTag": "中考作文 · 倒装高亮",
+      "meaning": "只有这样，我们才能过上更健康的生活",
+      "example": "Only in this way can we balance schoolwork with outdoor sports.",
+      "translation": "只有这样，我们才能平衡课业学习与户外运动。",
+      "upgradeTip": "only + 介词短语放句首引起部分倒装，全篇用一句即可拿结构分。",
+      "collocations": ["keep healthy", "balanced diet", "stay away from"]
+    },
+    {
+      "id": "zk_w_16",
+      "expression": "share housework with parents to show our love",
+      "usageTag": "中考作文 · 劳动教育",
+      "meaning": "帮父母分担家务以表达关爱",
+      "example": "Doing chores not only relieves parents' tiredness, but also trains our independence.",
+      "translation": "做家务不仅分担父母劳累，还锻炼我们的独立生活能力。",
+      "upgradeTip": "劳动实践热门话题高频表达。",
+      "collocations": ["sweep the floor", "cook simple dishes", "independent"]
+    },
+    {
+      "id": "zk_w_17",
+      "expression": "take pride in / be proud of every small step",
+      "usageTag": "中考作文 · 自信鼓励",
+      "meaning": "为每一步微小的进步感到骄傲",
+      "example": "Even slow progress matters—we should take pride in every honest step forward.",
+      "translation": "哪怕进步缓慢也有意义——我们应当为每一步踏实前行感到骄傲。",
+      "upgradeTip": "take pride in 与 be proud of 可交替使用避免重复。",
+      "collocations": ["build confidence", "step out of comfort zone", "keep going"]
+    },
+    {
+      "id": "zk_w_18",
+      "expression": "reading opens a window to the wider world",
+      "usageTag": "中考作文 · 阅读话题",
+      "meaning": "阅读为我们打开一扇通往更广阔世界的窗",
+      "example": "Classic books open a quiet window to history, science, and diverse cultures.",
+      "translation": "经典书籍为我们打开了一扇静观历史、科学与多元文化的窗口。",
+      "upgradeTip": "比喻形象，适合校园读书节话题。",
+      "collocations": ["develop a reading habit", "gain knowledge", "broaden mind"]
+    },
+    {
+      "id": "zk_w_19",
+      "expression": "turn failure into a stepping stone to success",
+      "usageTag": "中考作文 · 挫折成长",
+      "meaning": "把失败转化为通往成功的垫脚石",
+      "example": "Instead of blaming myself, I learned to turn failure into a stepping stone.",
+      "translation": "我没有一味自责，而是学会把失败当作垫脚石。",
+      "upgradeTip": "stepping stone 是地道高分意象短语。",
+      "collocations": ["learn from mistakes", "pick oneself up", "face bravely"]
+    },
+    {
+      "id": "zk_w_20",
+      "expression": "in a word, small acts of kindness warm the world",
+      "usageTag": "中考作文 · 总结升华",
+      "meaning": "总之，点滴善举足以温暖世界",
+      "example": "In a word, small acts of kindness warm both strangers and ourselves.",
+      "translation": "总之，点滴善举既温暖了陌生人，也照亮了我们自己。",
+      "upgradeTip": "结尾总结简明有力。",
+      "collocations": ["all in all", "help those in need", "spread warmth"]
+    }
+  ],
+  "wenyan_quotes": [
+    {
+      "id": "wy_q_01",
+      "expression": "不积跬步，无以至千里；不积小流，无以成江海",
+      "usageTag": "作文名句 · 积累坚持",
+      "meaning": "不积累一步半步的行程，就无法到达千里之外；不汇聚细小的水流，就无法形成江海。",
+      "example": "荀子《劝学》以“不积跬步，无以至千里”喻示微末积累决定长远高度。",
+      "translation": "写作切入：谈习惯养成、科研攻坚或厚积薄发，引用此句能精准立骨。",
+      "upgradeTip": "适用立意：积累与突破、耐心与恒心、脚踏实地",
+      "collocations": ["荀子《劝学》", "锲而不舍", "久久为功"]
+    },
+    {
+      "id": "wy_q_02",
+      "expression": "穷则独善其身，达则兼济天下",
+      "usageTag": "作文名句 · 担当格局",
+      "meaning": "不得志时洁身自好、修养自身；显达得志时则把恩泽施及天下百姓。",
+      "example": "从古至今，真正有风骨的读书人皆怀“穷则独善其身，达则兼济天下”之襟抱。",
+      "translation": "写作切入：适合论证个人修养与家国情怀、逆境守节与顺境担当的关系。",
+      "upgradeTip": "适用立意：家国担当、自我修养、顺境与逆境",
+      "collocations": ["《孟子·尽心上》", "士人风骨", "知行合一"]
+    },
+    {
+      "id": "wy_q_03",
+      "expression": "忧劳可以兴国，逸豫可以亡身",
+      "usageTag": "作文名句 · 居安思危",
+      "meaning": "忧虑操劳可以使国家兴盛，安逸享乐可以使自身灭亡。",
+      "example": "欧阳修于《伶官传序》直言“忧劳可以兴国，逸豫可以亡身”，警示后人勿因小满而懈怠。",
+      "translation": "写作切入：剖析时代安逸背后的危机意识、创业守成或青年奋发。",
+      "upgradeTip": "适用立意：忧患意识、自律自警、盛衰之理",
+      "collocations": ["欧阳修《五代史伶官传序》", "生于忧患", "居安思危"]
+    },
+    {
+      "id": "wy_q_04",
+      "expression": "物有本末，事有终始，知所先后，则近道矣",
+      "usageTag": "作文名句 · 思辨秩序",
+      "meaning": "世间万物皆有根本与枝末，事情都有终结与开端，懂得先做什么后做什么，就接近道理了。",
+      "example": "面对信息过载与焦虑并存的当下，“知所先后”恰是我们重塑专注力的钥匙。",
+      "translation": "写作切入：适用于快与慢、主与次、方法论与效率等思辨作文题。",
+      "upgradeTip": "适用立意：抓住本质、主次分明、理性抉择",
+      "collocations": ["《礼记·大学》", "固本培元", "纲举目张"]
+    },
+    {
+      "id": "wy_q_05",
+      "expression": "博观而约取，厚积而薄发",
+      "usageTag": "作文名句 · 读书治学",
+      "meaning": "广泛阅读并谨慎吸取精华，深厚积累而后谨慎发挥。",
+      "example": "苏轼“博观而约取，厚积而薄发”的主张，对今日浮躁的碎片化阅读尤具针砭意义。",
+      "translation": "写作切入：论证深度学习、文化传承、创作沉淀或学问之法。",
+      "upgradeTip": "适用立意：深耕积累、由博返约、拒绝浮躁",
+      "collocations": ["苏轼《稼说送张琥》", "去粗取精", "沉潜蓄势"]
+    },
+    {
+      "id": "wy_q_06",
+      "expression": "君子生非异也，善假于物也",
+      "usageTag": "作文名句 · 善用工具",
+      "meaning": "君子的资质与一般人没有差异，只是善于借助外在条件与工具罢了。",
+      "example": "人机协同的时代里，“善假于物”正考验着我们是驾驭技术，还是沦为算法的附庸。",
+      "translation": "写作切入：谈科技工具、AI 辅助学习、借势而行与守住主体性。",
+      "upgradeTip": "适用立意：善用外物、科技与人文、因势利导",
+      "collocations": ["荀子《劝学》", "借力行远", "主体意识"]
+    },
+    {
+      "id": "wy_q_07",
+      "expression": "操千曲而后晓声，观千剑而后识器",
+      "usageTag": "作文名句 · 实践真知",
+      "meaning": "练习过千首乐曲之后才通晓音律，观察过千把宝剑之后才能识别兵器优劣。",
+      "example": "刘勰所谓“操千曲而后晓声”，点破了审美品位与实干经验皆非一日之功。",
+      "translation": "写作切入：论证工匠精神、实战锤炼、实践出真知。",
+      "upgradeTip": "适用立意：实践历练、审美养成、专业眼光",
+      "collocations": ["刘勰《文心雕龙》", "百炼成钢", "真知灼见"]
+    },
+    {
+      "id": "wy_q_08",
+      "expression": "纸上得来终觉浅，绝知此事要躬行",
+      "usageTag": "作文名句 · 躬行实践",
+      "meaning": "从书本上得到的知识终究浅薄，真正彻底理解事物必须亲身实践。",
+      "example": "课堂之外的田野与车间，才能印证“绝知此事要躬行”的分量。",
+      "translation": "写作切入：谈劳动实践、科学实验、青年深入基层与实干。",
+      "upgradeTip": "适用立意：知行合一、亲身实践、真才实学",
+      "collocations": ["陆游《冬夜读书示子聿》", "实干兴邦", "脚沾泥土"]
+    },
+    {
+      "id": "wy_q_09",
+      "expression": "海纳百川，有容乃大；壁立千仞，无欲则刚",
+      "usageTag": "作文名句 · 包容气节",
+      "meaning": "大海容纳百川因而宏阔，悬崖峭壁矗立千仞因无所私欲而刚劲。",
+      "example": "兼具“海纳百川”的胸襟与“壁立千仞”的原则，方能立身不摇。",
+      "translation": "写作切入：辩证探讨开放包容与坚守底线、多元共处与原则定力。",
+      "upgradeTip": "适用立意：包容与原则、气节定力、清正自律",
+      "collocations": ["林则徐联语", "兼收并蓄", "有所守亦有所容"]
+    },
+    {
+      "id": "wy_q_10",
+      "expression": "苟日新，日日新，又日新",
+      "usageTag": "作文名句 · 革新自强",
+      "meaning": "如果能够一天新，就应保持天天新，新了还要更新。",
+      "example": "中华文明绵延不绝的密码，正藏于“苟日新，日日新，又日新”的自我革新之中。",
+      "translation": "写作切入：谈创新精神、传统文化当代转化、个人每日迭代。",
+      "upgradeTip": "适用立意：守正创新、日进日新、破局重塑",
+      "collocations": ["《礼记·大学》", "革故鼎新", "推陈出新"]
+    },
+    {
+      "id": "wy_q_11",
+      "expression": "非淡泊无以明志，非宁静无以致远",
+      "usageTag": "作文名句 · 定力静气",
+      "meaning": "不恬静寡欲就无法明确志向，不排除杂念心神宁静就无法实现远大目标。",
+      "example": "喧嚣热搜流转不息，更需要一份“宁静致远”的定力去安放长期主义。",
+      "translation": "写作切入：批判短期功利，倡导冷板凳精神与专注深耕。",
+      "upgradeTip": "适用立意：保持定力、淡泊专注、长期主义",
+      "collocations": ["诸葛亮《诫子书》", "静气生慧", "潜心向学"]
+    },
+    {
+      "id": "wy_q_12",
+      "expression": "路漫漫其修远兮，吾将上下而求索",
+      "usageTag": "作文名句 · 探索不息",
+      "meaning": "追寻真理的道路漫长而遥远，我将不遗余力地四处探索。",
+      "example": "每一代科学探路人都在用脚印重申“吾将上下而求索”的回答。",
+      "translation": "写作切入：谈科学探索、追问未知、人生长跑与理想坚持。",
+      "upgradeTip": "适用立意：科学求索、理想追求、无畏远行",
+      "collocations": ["屈原《离骚》", "叩问未知", "薪火相传"]
+    },
+    {
+      "id": "wy_q_13",
+      "expression": "不畏浮云遮望眼，自缘身在最高层",
+      "usageTag": "作文名句 · 格局远见",
+      "meaning": "不怕浮云遮挡住远望的视线，只因为自己正站在最高峰之上。",
+      "example": "把眼光放长到十年乃至百年，眼前的局部起伏便不再足以摇动心志。",
+      "translation": "写作切入：谈格局视野、穿透眼前困境、站在更高维度思考。",
+      "upgradeTip": "适用立意：视野高度、穿透迷雾、长远眼光",
+      "collocations": ["王安石《登飞来峰》", "登高望远", "格局决定选择"]
+    },
+    {
+      "id": "wy_q_14",
+      "expression": "和羹之美，在于合异",
+      "usageTag": "作文名句 · 多元共生",
+      "meaning": "美味肉羹之所以可口，在于将不同食材与滋味调和融合。",
+      "example": "真正有活力的团队与文明从不强求一律，正如古人所言“和羹之美，在于合异”。",
+      "translation": "写作切入：论交流互鉴、团队协同、尊重差异与和而不同。",
+      "upgradeTip": "适用立意：和而不同、包容差异、协作共赢",
+      "collocations": ["《三国志》", "美美与共", "君子和而不同"]
+    },
+    {
+      "id": "wy_q_15",
+      "expression": "千里之堤，溃于蚁穴",
+      "usageTag": "作文名句 · 细节防微",
+      "meaning": "千里长的大堤，往往因为小小的蚂蚁洞而崩溃。",
+      "example": "忽略细微误差的代价，在工程史上屡屡印证“千里之堤，溃于蚁穴”的古训。",
+      "translation": "写作切入：谈细节成败、规则敬畏、防微杜渐与严谨态度。",
+      "upgradeTip": "适用立意：防微杜渐、细节决定成败、底线意识",
+      "collocations": ["《韩非子·喻老》", "防患未然", "慎终如始"]
+    },
+    {
+      "id": "wy_q_16",
+      "expression": "试玉要烧三日满，辨材须待七年期",
+      "usageTag": "作文名句 · 时间检验",
+      "meaning": "检验真玉需要烧足三日，识别栋梁之材要等待七年成长。",
+      "example": "急于贴标签的时代里，“辨材须待七年期”提醒我们给年轻心灵以生长时间。",
+      "translation": "写作切入：探讨人才评价、拒绝唯快不破、允许慢成长。",
+      "upgradeTip": "适用立意：慢成长、真金不怕火炼、静待花开",
+      "collocations": ["白居易《放言五首》", "经久弥新", "久历见真"]
+    },
+    {
+      "id": "wy_q_17",
+      "expression": "历览前贤国与家，成由勤俭破由奢",
+      "usageTag": "作文名句 · 勤俭戒奢",
+      "meaning": "遍览历代先贤治国持家的史实，兴盛都源于勤劳节俭，败亡常起于骄奢淫逸。",
+      "example": "物资丰裕之时，重温“成由勤俭破由奢”尤显清醒自持。",
+      "translation": "写作切入：论珍惜资源、劳动风尚、消费主义反思。",
+      "upgradeTip": "适用立意：崇尚节俭、戒奢以俭、奋斗底色",
+      "collocations": ["李商隐《咏史》", "克勤克俭", "由俭入奢易"]
+    },
+    {
+      "id": "wy_q_18",
+      "expression": "以铜为镜，可以正衣冠；以古为镜，可以知兴替",
+      "usageTag": "作文名句 · 鉴往知来",
+      "meaning": "用铜作镜子能端正衣帽，以历史作镜子能明白朝代兴衰的规律。",
+      "example": "历史不是尘封的故纸，而是让我们少走弯路的一面明镜。",
+      "translation": "写作切入：谈以史为鉴、历史传承、反思纠偏或青年读史的意义。",
+      "upgradeTip": "适用立意：历史镜鉴、自我省察、传承智慧",
+      "collocations": ["《旧唐书·魏征传》", "温故知新", "引以为戒"]
+    },
+    {
+      "id": "wy_q_19",
+      "expression": "先天下之忧而忧，后天下之乐而乐",
+      "usageTag": "作文名句 · 仁人胸怀",
+      "meaning": "在天下人忧愁之前先忧愁，在天下人享乐之后才享乐。",
+      "example": "范仲淹写于贬谪之际，更见“先忧后乐”绝非空言，而是脊梁所在。",
+      "translation": "写作切入：谈青年理想、奉献精神与社会责任。",
+      "upgradeTip": "适用立意：责任担当、无私奉献、精神境界",
+      "collocations": ["范仲淹《岳阳楼记》", "公而忘私", "家国大义"]
+    },
+    {
+      "id": "wy_q_20",
+      "expression": "志合者，不以山海为远",
+      "usageTag": "作文名句 · 同行伙伴",
+      "meaning": "志向相同的人，不会因为隔着千山万水而觉得遥远。",
+      "example": "不同语言与文化背景的学者共研同一课题，正是“志合者，不以山海为远”的生动注脚。",
+      "translation": "写作切入：写文化共鸣、国际合作、跨越距离的友谊与同道。",
+      "upgradeTip": "适用立意：命运共同体、同声相应、开放合作",
+      "collocations": ["葛洪《抱朴子》", "同心同行", "天涯比邻"]
+    }
+  ],
+  "cambridge_pet_writing": [
+    {
+      "id": "pet_w_01",
+      "expression": "guess what happened yesterday!",
+      "usageTag": "PET Email · 自然开场",
+      "meaning": "猜猜昨天发生什么事了！",
+      "example": "Hi Mia, guess what happened yesterday! Our school band won first prize at the town festival.",
+      "translation": "嗨米娅，猜猜昨天发生什么了！我们学校乐队在镇艺术节拿了一等奖。",
+      "upgradeTip": "PET 邮件第一题推荐以口语化亲切句开篇，避免生硬模板。",
+      "collocations": ["you won't believe it", "I can't wait to tell you", "great news"]
+    },
+    {
+      "id": "pet_w_02",
+      "expression": "it would be great if you could come along",
+      "usageTag": "PET Email · 诚恳邀请",
+      "meaning": "如果你能一起来就太棒了",
+      "example": "We are going cycling by the river on Sunday morning—it would be great if you could come along.",
+      "translation": "我们周日早上要去河边骑行，你要是能一起来就太棒了。",
+      "upgradeTip": "come along 比 come with me 更地道。",
+      "collocations": ["join us", "let me know", "sound like fun"]
+    },
+    {
+      "id": "pet_w_03",
+      "expression": "why don't we meet at... instead?",
+      "usageTag": "PET 讨论 · 委婉改期/提议",
+      "meaning": "不如我们改约在……见面怎么样？",
+      "example": "Since the café is under repair, why don't we meet at the park entrance instead?",
+      "translation": "既然那家咖啡馆在装修，我们不如改约在公园入口见面吧？",
+      "upgradeTip": "B1 口语与写作必备交际提议句型。",
+      "collocations": ["how about", "shall we", "what do you reckon"]
+    },
+    {
+      "id": "pet_w_04",
+      "expression": "as soon as I stepped out of the bus,...",
+      "usageTag": "PET Story · 叙事节奏",
+      "meaning": "我一下公交车，就……",
+      "example": "As soon as I stepped out of the bus, dark clouds began to gather overhead.",
+      "translation": "我刚下公交车，头顶就开始乌云密布。",
+      "upgradeTip": "故事题用时间连词推进情节紧凑感。",
+      "collocations": ["all of a sudden", "just then", "in the end"]
+    },
+    {
+      "id": "pet_w_05",
+      "expression": "to my surprise, the box was completely empty",
+      "usageTag": "PET Story · 意外转折",
+      "meaning": "令我惊讶的是，盒子里面居然空空如也",
+      "example": "I carefully untied the blue ribbon, yet to my surprise, the box was empty.",
+      "translation": "我小心解开蓝丝带，但令我惊讶的是，盒子里竟然什么都没有。",
+      "upgradeTip": "故事中间加一段心理意外会让叙事饱满得多。",
+      "collocations": ["to my relief", "couldn't believe my eyes", "turn out to be"]
+    },
+    {
+      "id": "pet_w_06",
+      "expression": "I'm really keen on photography and outdoor trips",
+      "usageTag": "PET 口语 · 个人兴趣",
+      "meaning": "我对摄影和户外旅行非常着迷",
+      "example": "I am really keen on wildlife photography because it teaches patience.",
+      "translation": "我非常喜欢野生动物摄影，因为它能锻炼耐心。",
+      "upgradeTip": "用 be keen on / be fond of 替换单调的 I like。",
+      "collocations": ["be into", "spend spare time", "take up a hobby"]
+    },
+    {
+      "id": "pet_w_07",
+      "expression": "if I were you, I'd choose the second option",
+      "usageTag": "PET 写作/口语 · 给出建议",
+      "meaning": "如果我是你，我会选第二个方案",
+      "example": "If I were you, I would bring a light raincoat just in case it drizzles.",
+      "translation": "要是我处于你的位置，我会带件轻便雨衣以防下毛毛雨。",
+      "upgradeTip": "第二条件句是 B1 迈向 B2 语法高分关键加分点。",
+      "collocations": ["just in case", "make sure you", "worth taking"]
+    },
+    {
+      "id": "pet_w_08",
+      "expression": "have you thought about joining the art club?",
+      "usageTag": "PET 讨论 · 互动提问",
+      "meaning": "你有没有考虑过加入美术社？",
+      "example": "Have you thought about signing up for the weekend swimming course together?",
+      "translation": "你考虑过咱们一起报名周末游泳课吗？",
+      "upgradeTip": "Speaking Part 3 双人讨论拉近互动。",
+      "collocations": ["sound interesting", "what's your opinion", "on the other hand"]
+    },
+    {
+      "id": "pet_w_09",
+      "expression": "it turns out that everyone enjoyed the picnic",
+      "usageTag": "PET 叙事 · 结果反转",
+      "meaning": "结果大家在野餐时都玩得很尽兴",
+      "example": "We worried about the chilly wind, yet it turned out that the sun came out by noon.",
+      "translation": "本来担心风冷，结果到了中午太阳竟然出来了。",
+      "upgradeTip": "story 结尾收束非常自然。",
+      "collocations": ["work out well", "worth the effort", "laugh about it later"]
+    },
+    {
+      "id": "pet_w_10",
+      "expression": "drop me a line when you get a chance",
+      "usageTag": "PET Email · 朋友结尾",
+      "meaning": "有空给我回个信／发个消息",
+      "example": "Gotta run for piano class now—drop me a line when you get a chance!",
+      "translation": "我现在得去上钢琴课了，有空给我回信！",
+      "upgradeTip": "非正式邮件结尾比 bye 更像真实同学交流。",
+      "collocations": ["catch up soon", "take care", "write back soon"]
+    },
+    {
+      "id": "pet_w_11",
+      "expression": "I completely agree with your point about...",
+      "usageTag": "PET 口语 · 观点附和",
+      "meaning": "我完全同意你关于……的看法",
+      "example": "I completely agree with your point about bringing snacks for the hike.",
+      "translation": "我完全同意你关于徒步带上零食的想法。",
+      "upgradeTip": "口语双人讨论礼貌回应搭档。",
+      "collocations": ["that's a good point", "plus", "however, don't forget"]
+    },
+    {
+      "id": "pet_w_12",
+      "expression": "don't hesitate to text me if anything changes",
+      "usageTag": "PET Email · 实用交代",
+      "meaning": "如果行程有变，随时发消息告诉我",
+      "example": "I will book the cinema seats tonight—don't hesitate to text me if you are running late.",
+      "translation": "我今晚订电影票，如果你可能晚到随时给我发消息。",
+      "upgradeTip": "清晰自然地覆盖邮件“confirm details”要点。",
+      "collocations": ["run late", "keep in touch", "save a seat"]
+    },
+    {
+      "id": "pet_w_13",
+      "expression": "nothing beats a hot drink after walking in the rain",
+      "usageTag": "PET 写作 · 生活感表达",
+      "meaning": "雨中步行之后，没有什么比热饮更舒服的了",
+      "example": "We were soaked, and honestly nothing beats a hot mug of cocoa after a muddy hike.",
+      "translation": "我们浑身湿透，说真的，泥泞徒步后没有什么比喝杯热可可更棒了。",
+      "upgradeTip": "故事题收尾提升真实画面感。",
+      "collocations": ["soak wet", "warm up", "cozy"]
+    },
+    {
+      "id": "pet_w_14",
+      "expression": "even though it was tiring, I wouldn't miss it for the world",
+      "usageTag": "PET 表达 · 高度肯定",
+      "meaning": "虽然很累，但我绝不错过这样的体验",
+      "example": "Waking up at 5 a.m. was tough, but I wouldn't miss the mountain sunrise for the world.",
+      "translation": "凌晨五点起床确实辛苦，但山顶日出让我觉得怎么都不想错过。",
+      "upgradeTip": "展示丰富语用，轻松冲击 PET Distinction。",
+      "collocations": ["make lasting memories", "well worth", "once-in-a-lifetime"]
+    },
+    {
+      "id": "pet_w_15",
+      "expression": "we ended up finding a cozy little bookshop",
+      "usageTag": "PET Story · 情节发展",
+      "meaning": "结果我们最后找到了一家温暖小书店",
+      "example": "While trying to shelter from the shower, we ended up discovering a cozy bookshop.",
+      "translation": "躲雨的时候，我们竟然误打误撞发现了一家温馨的小书店。",
+      "upgradeTip": "end up doing 是 PET 高频实用短语动词。",
+      "collocations": ["come across", "take shelter from", "browse around"]
+    },
+    {
+      "id": "pet_w_16",
+      "expression": "I'm terribly sorry I couldn't make it to your party",
+      "usageTag": "PET Email · 真诚致歉",
+      "meaning": "真抱歉没能去参加你的聚会",
+      "example": "I'm terribly sorry I couldn't make it yesterday—I came down with a sudden cold.",
+      "translation": "非常抱歉昨天没能去成，我突然感冒了。",
+      "upgradeTip": "make it 表示“成功赴约”，非常地道。",
+      "collocations": ["make it up to you", "next weekend", "hope you had fun"]
+    },
+    {
+      "id": "pet_w_17",
+      "expression": "from my point of view, team sports teach fairness",
+      "usageTag": "PET 观点 · 清晰表态",
+      "meaning": "在我看来，团队运动能教会公平规则",
+      "example": "From my point of view, cycling is healthier and cheaper than taking the bus.",
+      "translation": "在我看来，骑行比乘公交车既健康又省钱。",
+      "upgradeTip": "替换反复出现的 I think。",
+      "collocations": ["personally speaking", "one advantage is", "another reason"]
+    },
+    {
+      "id": "pet_w_18",
+      "expression": "before long, the whole crowd began cheering",
+      "usageTag": "PET Story · 氛围推高",
+      "meaning": "没过多久，全场观众都开始欢呼",
+      "example": "He played a shaky first note, yet before long the whole hall was clapping to the beat.",
+      "translation": "他开头音还有些颤，但很快全场观众都跟着节奏拍手喝彩。",
+      "upgradeTip": "before long (= soon) 让时间推移显得高级。",
+      "collocations": ["burst into applause", "feel confident", "smile from ear to ear"]
+    },
+    {
+      "id": "pet_w_19",
+      "expression": "let me give you a quick tip about packing",
+      "usageTag": "PET Email · 实用建议",
+      "meaning": "给你分享一条整理行李的小建议",
+      "example": "Since you are flying for the first time, let me give you a quick tip about cabin luggage.",
+      "translation": "你第一次坐飞机，我跟你说条随身行李的小贴士。",
+      "upgradeTip": "友好自然地引入要点信息。",
+      "collocations": ["keep warm clothes handy", "don't pack too heavy", "bring a charger"]
+    },
+    {
+      "id": "pet_w_20",
+      "expression": "either Saturday afternoon or Sunday works for me",
+      "usageTag": "PET Email · 确定时间",
+      "meaning": "周六下午或周日对我来说都方便",
+      "example": "Either Saturday afternoon or Sunday morning works for me—just pick whichever suits you!",
+      "translation": "周六下午或周日早上我都行，你看哪个合适就选哪个！",
+      "upgradeTip": "either... or... 结构自然回应时间确认任务。",
+      "collocations": ["suit your schedule", "around three o'clock", "free all day"]
+    }
+  ],
+  "ielts_writing": [
+    {
+      "id": "ie_w_01",
+      "expression": "pose a pressing challenge to...",
+      "usageTag": "IELTS Task 2 · 提出问题",
+      "meaning": "对……构成迫切挑战",
+      "example": "Rapid urbanization poses a pressing challenge to municipal water infrastructure.",
+      "translation": "快速城市化给城市供水基础设施带来了迫切挑战。",
+      "upgradeTip": "替换 cause a big problem for，学术名词搭配精准。",
+      "collocations": ["exacerbate the strain on", "address root causes", "mitigate the impact"]
+    },
+    {
+      "id": "ie_w_02",
+      "expression": "strike a delicate balance between A and B",
+      "usageTag": "IELTS Task 2 · 辩证核心",
+      "meaning": "在 A 与 B 之间取得精妙平衡",
+      "example": "Policymakers must strike a delicate balance between industrial growth and ecological preservation.",
+      "translation": "决策者必须在工业增长与生态保护之间取得审慎平衡。",
+      "upgradeTip": "双边讨论型大作文万能结论段核心词组。",
+      "collocations": ["at the expense of", "short-term gain", "long-term sustainability"]
+    },
+    {
+      "id": "ie_w_03",
+      "expression": "admittedly, ...; nevertheless, this argument overlooks...",
+      "usageTag": "IELTS Task 2 · 让步反驳",
+      "meaning": "诚然……；然而，这一观点忽视了……",
+      "example": "Admittedly, remote work reduces commuting costs; nevertheless, this overlooks weakened team mentorship.",
+      "translation": "诚然，远程办公降低了通勤成本；然而这忽视了团队传帮带的削弱。",
+      "upgradeTip": "Task Response 冲击 7.5+ 的清晰让步反驳框架。",
+      "collocations": ["grant that", "by contrast", "fail to account for"]
+    },
+    {
+      "id": "ie_w_04",
+      "expression": "exert a profound influence on...",
+      "usageTag": "IELTS Task 2 · 影响论证",
+      "meaning": "对……产生深远影响",
+      "example": "Early exposure to public libraries exerts a profound influence on children's reading stamina.",
+      "translation": "早年多去公共图书馆对儿童长期阅读耐力有深远影响。",
+      "upgradeTip": "比 have a big effect on 更正式学术。",
+      "collocations": ["shape public perception", "foster cognitive growth", "long-lasting"]
+    },
+    {
+      "id": "ie_w_05",
+      "expression": "allocate public funds toward...",
+      "usageTag": "IELTS Task 2 · 政府投资",
+      "meaning": "将公共财政拨款投向……",
+      "example": "Governments ought to allocate public funds toward preventive healthcare rather than solely expanding hospitals.",
+      "translation": "政府应将公共财政优先拨向预防医疗，而不只是扩建医院。",
+      "upgradeTip": "政府类、教育/医疗/环保预算类高频核心搭配。",
+      "collocations": ["subsidize green transit", "prioritize investment", "yield higher returns"]
+    },
+    {
+      "id": "ie_w_06",
+      "expression": "stem largely from...",
+      "usageTag": "IELTS Task 2 · 因果溯源",
+      "meaning": "很大程度上源于……",
+      "example": "Chronic urban congestion stems largely from inadequate suburban rail connectivity.",
+      "translation": "长期城市拥堵很大程度上源于郊区轨交衔接不足。",
+      "upgradeTip": "替换 come from / happen because of，精准分析成因。",
+      "collocations": ["be attributed to", "trigger a vicious cycle", "give rise to"]
+    },
+    {
+      "id": "ie_w_07",
+      "expression": "a growing consensus has emerged that...",
+      "usageTag": "IELTS Task 2 · 开头背景",
+      "meaning": "越来越多的人已形成共识，认为……",
+      "example": "A growing consensus has emerged that lifelong retraining is essential in an automated economy.",
+      "translation": "越来越多的人认为，在自动化经济时代终身再培训至关重要。",
+      "upgradeTip": "彻底告别 Nowadays, more and more people think。",
+      "collocations": ["spark heated debate", "remain divided on", "widely acknowledged"]
+    },
+    {
+      "id": "ie_w_08",
+      "expression": "by the same token",
+      "usageTag": "IELTS Task 2 · 同理类推",
+      "meaning": "出于同样道理",
+      "example": "Physical fitness boosts workplace focus; by the same token, mental rest prevents burnout.",
+      "translation": "体能锻炼能提升专注力；同理，精神休整也能避免倦怠。",
+      "upgradeTip": "Coherence & Cohesion 高级衔接短语，避免机械罗列 First/Second。",
+      "collocations": ["in a similar vein", "conversely", "on a deeper level"]
+    },
+    {
+      "id": "ie_w_09",
+      "expression": "at the expense of long-term well-being",
+      "usageTag": "IELTS Task 2 · 代价批判",
+      "meaning": "以牺牲长远福祉为代价",
+      "example": "Pursuing quarterly output at the expense of worker well-being proves counterproductive.",
+      "translation": "以牺牲员工长远福祉为代价追求季度产出往往适得其反。",
+      "upgradeTip": "counterproductive 与 at the expense of 连用极具说服力。",
+      "collocations": ["short-sighted", "prove counterproductive", "erode social trust"]
+    },
+    {
+      "id": "ie_w_10",
+      "expression": "account for over half of the total...",
+      "usageTag": "IELTS Task 1 · 小作文数据",
+      "meaning": "占总量的半数以上",
+      "example": "Renewable sources accounted for nearly 42% of electricity generation by 2022.",
+      "translation": "到 2022 年，可再生能源占发电总量的近 42%。",
+      "upgradeTip": "雅思图表题占比表达核心动词，不要写 take up。",
+      "collocations": ["constitute the lion's share", "witness a steady climb", "reach a plateau"]
+    },
+    {
+      "id": "ie_w_11",
+      "expression": "experience a pronounced upward trajectory",
+      "usageTag": "IELTS Task 1 · 趋势描绘",
+      "meaning": "呈现显著上升态势",
+      "example": "Postgraduate enrolment experienced a pronounced upward trajectory between 2015 and 2020.",
+      "translation": "2015 至 2020 年间，研究生招生规模呈现明显上升趋势。",
+      "upgradeTip": "同义替换 increase sharply，Lexical Resource 更丰富。",
+      "collocations": ["level off at", "dip modestly", "outpace"]
+    },
+    {
+      "id": "ie_w_12",
+      "expression": "bridge the socio-economic divide",
+      "usageTag": "IELTS Task 2 · 社会公平",
+      "meaning": "弥合社会经济鸿沟",
+      "example": "Public digital literacy workshops help bridge the socio-economic divide among rural seniors.",
+      "translation": "公共数字素养课程有助于弥合农村老年群体的社会经济鸿沟。",
+      "upgradeTip": "教育公平、科技普惠题高分表达。",
+      "collocations": ["narrow the gap", "equal access to", "upward mobility"]
+    },
+    {
+      "id": "ie_w_13",
+      "expression": "render certain traditional skills obsolete",
+      "usageTag": "IELTS Task 2 · 科技替代",
+      "meaning": "使某些传统技能趋于淘汰",
+      "example": "Automation may render repetitive clerical routines obsolete while expanding creative roles.",
+      "translation": "自动化可能淘汰重复性文书工序，同时拓展创意岗位。",
+      "upgradeTip": "render + 宾语 + 形容词（补语）是地道学术句型。",
+      "collocations": ["displace manual labour", "preserve heritage", "reskill"]
+    },
+    {
+      "id": "ie_w_14",
+      "expression": "without robust regulatory oversight",
+      "usageTag": "IELTS Task 2 · 监管约束",
+      "meaning": "若缺乏强有力的监管监督",
+      "example": "Without robust regulatory oversight, targeted advertising can manipulate young consumers.",
+      "translation": "若缺乏有力监管，精准广告极易操纵年轻消费者。",
+      "upgradeTip": "广告、AI、媒体、商业类题型条件论证利器。",
+      "collocations": ["impose strict regulations", "enforce compliance", "consumer protection"]
+    },
+    {
+      "id": "ie_w_15",
+      "expression": "cannot be overstated / is indispensable to...",
+      "usageTag": "IELTS Task 2 · 强调重要性",
+      "meaning": "再怎么强调也不为过 / 对……不可或缺",
+      "example": "The role of early nutrition in cognitive development cannot be overstated.",
+      "translation": "早期营养在认知发育中的作用怎么强调都不为过。",
+      "upgradeTip": "比 very important 更有学术分寸感。",
+      "collocations": ["play a pivotal role", "serve as the cornerstone of", "paramount"]
+    },
+    {
+      "id": "ie_w_16",
+      "expression": "foster civic responsibility among citizens",
+      "usageTag": "IELTS Task 2 · 社会治理",
+      "meaning": "在公民中培育公共责任感",
+      "example": "Community recycling programmes foster civic responsibility alongside reducing landfill waste.",
+      "translation": "社区回收项目在减少填埋垃圾的同时，也培育了公民责任感。",
+      "upgradeTip": "环保与社会行为题兼顾精神与物质双重效益。",
+      "collocations": ["collective effort", "comply with", "public engagement"]
+    },
+    {
+      "id": "ie_w_17",
+      "expression": "be susceptible to misinformation",
+      "usageTag": "IELTS Task 2 · 媒体信息",
+      "meaning": "容易受虚假信息误导",
+      "example": "Readers without media literacy remain particularly susceptible to sensationalist misinformation.",
+      "translation": "缺乏媒介素养的读者尤为容易受煽动性虚假信息的误导。",
+      "upgradeTip": "传媒与新闻题高分短语。",
+      "collocations": ["verify sources", "algorithmic echo chamber", "critical thinking"]
+    },
+    {
+      "id": "ie_w_18",
+      "expression": "while A yields immediate convenience, B ensures resilience",
+      "usageTag": "IELTS Task 2 · 复杂对比句",
+      "meaning": "A 虽能带来眼前便利，B 却能保障长久韧性",
+      "example": "While private vehicles yield door-to-door convenience, electric rail ensures urban resilience.",
+      "translation": "私家车虽提供门到门便利，但电动轨交保障了城市运力韧性。",
+      "upgradeTip": "一个 while 从句展示语法多样性与清晰立意。",
+      "collocations": ["in the short run", "over the long haul", "sustainable alternative"]
+    },
+    {
+      "id": "ie_w_19",
+      "expression": "a nuanced approach tailored to local contexts",
+      "usageTag": "IELTS Task 2 · 对策升华",
+      "meaning": "因地制宜的精细化策略",
+      "example": "Rather than enforcing a one-size-fits-all ban, cities need policies tailored to local transit.",
+      "translation": "与其一刀切禁止，不如制定贴合本地交通状况的精细政策。",
+      "upgradeTip": "批判“one-size-fits-all”并给出定制策略，是考官最青睐的高级思辨结尾。",
+      "collocations": ["one-size-fits-all", "targeted subsidies", "pragmatic"]
+    },
+    {
+      "id": "ie_w_20",
+      "expression": "in light of the foregoing analysis,...",
+      "usageTag": "IELTS Task 2 · 总结段衔接",
+      "meaning": "鉴于上述分析，……",
+      "example": "In light of the foregoing analysis, mandatory art education warrants sustained investment.",
+      "translation": "鉴于上述分析，普及艺术教育理应获得持续投入。",
+      "upgradeTip": "优雅替换 In conclusion，不落俗套。",
+      "collocations": ["on balance", "taken together", "compelling evidence"]
+    }
+  ],
+  "toefl_writing": [
+    {
+      "id": "tf_w_01",
+      "expression": "the lecturer casts doubt on the reading's claim by pointing out that...",
+      "usageTag": "TOEFL 综合写作 · 经典驳斥",
+      "meaning": "听力讲者通过指出……对阅读中的论断提出质疑",
+      "example": "The lecturer casts doubt on the fossil claim by pointing out that erosion could produce similar marks.",
+      "translation": "讲座讲者指出风化侵蚀也能产生类似痕迹，从而质疑阅读中关于化石的论断。",
+      "upgradeTip": "综合写作核心句型，准确对应听力反驳阅读的关系。",
+      "collocations": ["refute the theory", "challenge this assumption", "contradict"]
+    },
+    {
+      "id": "tf_w_02",
+      "expression": "this directly undermines the hypothesis presented in the passage",
+      "usageTag": "TOEFL 综合写作 · 逻辑收束",
+      "meaning": "这一点直接削弱了阅读文章所提出的假设",
+      "example": "Since the dye fades within decades, this evidence undermines the authenticity hypothesis in the passage.",
+      "translation": "由于该染料数十年内便会褪色，这一证据直接动摇了文章中的真品假说。",
+      "upgradeTip": "每一体段末尾用一句话点明听力对阅读的影响。",
+      "collocations": ["weaken the argument", "counter the point", "offer an alternative explanation"]
+    },
+    {
+      "id": "tf_w_03",
+      "expression": "from an empirical standpoint,...",
+      "usageTag": "TOEFL 学术讨论 · 严谨立论",
+      "meaning": "从实证角度来看，……",
+      "example": "From an empirical standpoint, small seminar groups yield stronger student participation than large lectures.",
+      "translation": "从实证角度看，小班研讨课比大班讲授更能提升学生参与度。",
+      "upgradeTip": "托福新版 Academic Discussion 在短短 10 分钟内快速展现学术语气。",
+      "collocations": ["building on Maya's point", "practical constraint", "tangible benefit"]
+    },
+    {
+      "id": "tf_w_04",
+      "expression": "while I see the merit in Claire's point, I would argue that...",
+      "usageTag": "TOEFL 学术讨论 · 回应同学",
+      "meaning": "虽然我认可克莱尔观点的合理之处，但我认为……",
+      "example": "While I see the merit in Andrew's budget concern, subsidizing transit still saves costs long-term.",
+      "translation": "虽然我理解安德鲁对预算的担忧，但补贴公共交通从长远看反而能省钱。",
+      "upgradeTip": "新版学术讨论评分明确考察是否真正与前序同学观点产生互动。",
+      "collocations": ["valid concern", "weigh against", "that said"]
+    },
+    {
+      "id": "tf_w_05",
+      "expression": "in contrast to the passage's assertion, the professor emphasizes...",
+      "usageTag": "TOEFL 综合写作 · 对比过渡",
+      "meaning": "与阅读断言相反，教授强调……",
+      "example": "In contrast to the passage's assertion of high costs, the professor notes maintenance stays modest.",
+      "translation": "与文章声称成本高昂相反，教授指出后期维护费用相当有限。",
+      "upgradeTip": "对比标志词紧扣 ETS 综合写作逻辑评分点。",
+      "collocations": ["conversely", "whereas", "specifically"]
+    },
+    {
+      "id": "tf_w_06",
+      "expression": "corroborate / substantiate an argument with concrete data",
+      "usageTag": "TOEFL 学术讨论 · 实证展开",
+      "meaning": "用具体事例与数据佐证论点",
+      "example": "A pilot project in my city substantiates this view: bus ridership rose 30% after lanes widened.",
+      "translation": "我所在城市的试点项目印证了这一观点：拓宽公交专用道后客流量增长了 30%。",
+      "upgradeTip": "具体例证（人/城/数据）能大幅拉开托福讨论得分差距。",
+      "collocations": ["for instance", "illustrate clearly", "compelling case"]
+    },
+    {
+      "id": "tf_w_07",
+      "expression": "a viable long-term solution rather than a temporary fix",
+      "usageTag": "TOEFL 写作/口语 · 深度判断",
+      "meaning": "可行的长效解决方案，而非权宜之计",
+      "example": "Upgrading insulating materials offers a viable long-term solution rather than a temporary fix.",
+      "translation": "升级隔热材料是可行的长效方案，而非临时应付。",
+      "upgradeTip": "托福独立/讨论与口语 Task 1 通用高分短语。",
+      "collocations": ["band-aid solution", "sustainable", "cost-effective"]
+    },
+    {
+      "id": "tf_w_08",
+      "expression": "according to the lecture, this interpretation is flawed because...",
+      "usageTag": "TOEFL 综合写作 · 指出漏洞",
+      "meaning": "根据讲座内容，这一解读存在缺陷，原因在于……",
+      "example": "According to the lecture, this interpretation is flawed because early records were incomplete.",
+      "translation": "讲座指出该解读有漏洞，因为早期文献记录本身并不完整。",
+      "upgradeTip": "简明扼要，不拖泥带水。",
+      "collocations": ["overlook a critical factor", "misinterpret", "unconvincing"]
+    },
+    {
+      "id": "tf_w_09",
+      "expression": "equip learners with transferable critical-thinking skills",
+      "usageTag": "TOEFL 学术讨论 · 教育维度",
+      "meaning": "赋予学习者可迁移的批判性思维能力",
+      "example": "Interdisciplinary projects equip learners with transferable skills beyond single textbooks.",
+      "translation": "跨学科项目能赋予学生超越单一教材的可迁移能力。",
+      "upgradeTip": "教育话题高频核心词串。",
+      "collocations": ["problem-solving", "adaptability", "prepare for future careers"]
+    },
+    {
+      "id": "tf_w_10",
+      "expression": "on the one hand... yet on closer inspection,...",
+      "usageTag": "TOEFL 口语/写作 · 深入剖析",
+      "meaning": "一方面……但仔细审视后就会发现……",
+      "example": "Grading solely by exams feels objective; yet on closer inspection, it misses collaborative creativity.",
+      "translation": "单靠考试打分看似客观，但细究之下却忽略了团队协作与创造力。",
+      "upgradeTip": "轻松展示批判性思维深度。",
+      "collocations": ["at first glance", "beneath the surface", "ultimately"]
+    },
+    {
+      "id": "tf_w_11",
+      "expression": "the speaker illustrates this point with a telling example",
+      "usageTag": "TOEFL 综合口语 · 例证转述",
+      "meaning": "讲者用一个很有说服力的例子说明了这一点",
+      "example": "In the lecture, the professor illustrates adaptation with a telling example of Arctic foxes.",
+      "translation": "在讲座中，教授以北极狐为例生动说明了环境适应机制。",
+      "upgradeTip": "托福口语 Task 3/4 学术转述必备，a telling example 很地道。",
+      "collocations": ["demonstrate how", "specifically", "as a result"]
+    },
+    {
+      "id": "tf_w_12",
+      "expression": "it stands to reason that...",
+      "usageTag": "TOEFL 学术写作 · 逻辑推导",
+      "meaning": "合乎情理的是……／不难推知……",
+      "example": "When library hours extend past midnight, it stands to reason that evening study spaces fill up.",
+      "translation": "图书馆延长开放至午夜后，晚间自习区坐满学生也是顺理成章的。",
+      "upgradeTip": "自然推动因果逻辑的进阶连词句式。",
+      "collocations": ["consequently", "follow naturally", "inevitably"]
+    },
+    {
+      "id": "tf_w_13",
+      "expression": "incentivize citizens through rebates rather than penalties",
+      "usageTag": "TOEFL 学术讨论 · 激励机制",
+      "meaning": "通过补贴回馈而非罚款来激励市民",
+      "example": "Cities can incentivize solar adoption through tax rebates rather than harsh penalties.",
+      "translation": "城市可通过税收减免来鼓励使用太阳能，而非严厉罚款。",
+      "upgradeTip": "政策题区分“正面激励 vs 惩罚限制”极具亮点。",
+      "collocations": ["encourage voluntary action", "fiscal incentive", "public buy-in"]
+    },
+    {
+      "id": "tf_w_14",
+      "expression": "what distinguishes this policy is its practicality",
+      "usageTag": "TOEFL 学术讨论 · 强调亮点",
+      "meaning": "这项政策之所以脱颖而出，在于它的可操作性",
+      "example": "What distinguishes flexible office hours is how easily employers can pilot them.",
+      "translation": "弹性办公时间最突出的优势在于企业极易先开展试点。",
+      "upgradeTip": "What 引导主语从句强调核心卖点。",
+      "collocations": ["feasible", "scalable", "minimal disruption"]
+    },
+    {
+      "id": "tf_w_15",
+      "expression": "mitigate unintended side effects before scaling up",
+      "usageTag": "TOEFL 学术写作 · 谨慎评估",
+      "meaning": "在全面推广前缓解意外副作用",
+      "example": "Testing AI grading in small cohorts helps mitigate bias before scaling up nationwide.",
+      "translation": "先在小范围试点 AI 阅卷，有助于在全面推广前消除潜在偏差。",
+      "upgradeTip": "体现辩证严密思维。",
+      "collocations": ["pilot phase", "monitor closely", "minimize risk"]
+    },
+    {
+      "id": "tf_w_16",
+      "expression": "in sum, the lecture effectively dismantles each point in the reading",
+      "usageTag": "TOEFL 综合写作 · 简练收尾",
+      "meaning": "总之，讲座有力拆解反驳了阅读中的每一条论点",
+      "example": "Taken together, the professor's three counterexamples thoroughly challenge the reading's conclusion.",
+      "translation": "综合来看，教授的三组反例彻底动摇了阅读文章的结论。",
+      "upgradeTip": "综合写作不必写长结论段，一两句准确总结即可。",
+      "collocations": ["point by point", "render doubtful", "conclusively"]
+    },
+    {
+      "id": "tf_w_17",
+      "expression": "yield measurable dividends over time",
+      "usageTag": "TOEFL 学术讨论 · 长远收益",
+      "meaning": "随时间推移产生可衡量的积极回报",
+      "example": "Funding community music centres yields measurable social dividends for young residents.",
+      "translation": "资助社区音乐中心长期来看能为年轻居民带来显著社会效益。",
+      "upgradeTip": "dividends 作比喻义“红利/回报”，高级且精确。",
+      "collocations": ["long-term payoff", "sustainable growth", "invest early"]
+    },
+    {
+      "id": "tf_w_18",
+      "expression": "weighing immediate convenience against lasting resilience",
+      "usageTag": "TOEFL 学术讨论 · 权衡标准",
+      "meaning": "在眼下便利与持久韧性之间作权衡",
+      "example": "Weighing immediate convenience against privacy protection, clear consent banners remain vital.",
+      "translation": "权衡眼下便捷与隐私安全，清晰的知情授权提示依然十分必要。",
+      "upgradeTip": "分词短语放句首立起全段对比维度。",
+      "collocations": ["trade-off", "outweigh", "crucial criterion"]
+    },
+    {
+      "id": "tf_w_19",
+      "expression": "foster cross-cultural fluency in diverse teams",
+      "usageTag": "TOEFL 写作/口语 · 协作话题",
+      "meaning": "在多元团队中培养跨文化沟通能力",
+      "example": "Group exchanges foster cross-cultural fluency that textbook grammar drills cannot replicate.",
+      "translation": "小组交流能培养教材语法训练难以替代的跨文化沟通力。",
+      "upgradeTip": "留学、合作、全球化类高频地道搭配。",
+      "collocations": ["broaden outlook", "empathy", "collaborate seamlessly"]
+    },
+    {
+      "id": "tf_w_20",
+      "expression": "the bottom line is that human judgment remains irreplaceable",
+      "usageTag": "TOEFL 学术讨论 · 有力收结",
+      "meaning": "归根结底，人类的判断力依然不可替代",
+      "example": "Algorithms accelerate data sorting, yet the bottom line is that ethical judgment stays human.",
+      "translation": "算法固然加快了数据整理，但归根结底，伦理判断仍属于人类。",
+      "upgradeTip": "Academic Discussion 最后一句点睛收束。",
+      "collocations": ["decisive factor", "ultimately", "cannot substitute for"]
+    }
+  ],
+  "cet_writing": [
+    {
+      "id": "cet_w_01",
+      "expression": "with the rapid advancement of digital technology",
+      "usageTag": "四六级作文 · 时代背景",
+      "meaning": "随着数字技术的快速发展",
+      "example": "With the rapid advancement of digital tools, online libraries have reshaped how college students research.",
+      "translation": "随着数字工具的快速发展，线上图书馆重塑了大学生查资料的方式。",
+      "upgradeTip": "替换过于泛滥的 with the development of science and technology。",
+      "collocations": ["transform the way", "give impetus to", "usher in"]
+    },
+    {
+      "id": "cet_w_02",
+      "expression": "there is no denying that... carries both merits and drawbacks",
+      "usageTag": "四六级作文 · 辩证破题",
+      "meaning": "不可否认，……既有利也有弊",
+      "example": "There is no denying that short-video learning platforms carry both merits and distractions.",
+      "translation": "不可否认，短视频学习平台兼有优势与分心隐患。",
+      "upgradeTip": "替换 every coin has two sides（陈词滥调易失分）。",
+      "collocations": ["double-edged sword", "outweigh", "keep in check"]
+    },
+    {
+      "id": "cet_w_03",
+      "expression": "only when individuals and institutions pull together can we...",
+      "usageTag": "四六级作文 · 倒装结论",
+      "meaning": "唯有个人与机构协力，我们才能……",
+      "example": "Only when universities and enterprises pull together can graduates transition smoothly into work.",
+      "translation": "只有高校与企业形成合力，毕业生才能更顺利地迈向职场。",
+      "upgradeTip": "部分倒装句式，四六级阅卷高分标志句。",
+      "collocations": ["make concerted efforts", "join hands", "bridge theory and practice"]
+    },
+    {
+      "id": "cet_w_04",
+      "expression": "play an irreplaceable role in shaping...",
+      "usageTag": "四六级作文 · 意义核心",
+      "meaning": "在塑造……方面发挥不可替代的作用",
+      "example": "Campus clubs play an irreplaceable role in shaping leadership and communication habits.",
+      "translation": "校园社团在塑造领导力与沟通习惯方面发挥着不可替代的作用。",
+      "upgradeTip": "比 is very important 更有句式张力。",
+      "collocations": ["lay a solid foundation", "contribute significantly to", "cultivate"]
+    },
+    {
+      "id": "cet_w_05",
+      "expression": "it is high time that we attached greater importance to...",
+      "usageTag": "四六级作文 · 虚拟呼吁",
+      "meaning": "是时候让我们更加重视……了",
+      "example": "It is high time that we attached greater importance to critical reading rather than rote memorization.",
+      "translation": "我们早该更加重视批判性阅读，而非死记硬背。",
+      "upgradeTip": "注意 it is high time that 从句常用过去时表虚拟语气（attached），极易加语法分。",
+      "collocations": ["give priority to", "shift focus toward", "take concrete measures"]
+    },
+    {
+      "id": "cet_w_06",
+      "expression": "from my perspective, the primary reason lies in...",
+      "usageTag": "四六级作文 · 成因分析",
+      "meaning": "在我看来，首要原因在于……",
+      "example": "From my perspective, the growing popularity of night schools lies in young adults' desire to reskill.",
+      "translation": "在我看来，夜校日益受欢迎，根源在于年轻人提升技能的迫切愿望。",
+      "upgradeTip": "lie in 精准替换 is because。",
+      "collocations": ["attribute to", "stem from", "for another thing"]
+    },
+    {
+      "id": "cet_w_07",
+      "expression": "as is vividly depicted in the chart / cartoon,...",
+      "usageTag": "四六级作文 · 漫画图表破题",
+      "meaning": "正如漫画／图表所生动展现的，……",
+      "example": "As is vividly depicted in the cartoon, a student climbs toward success step by step via small habits.",
+      "translation": "正如漫画生动展示的，一名学生凭借日常微习惯一步步攀登通往成功的阶梯。",
+      "upgradeTip": "六级常考图画寓意题、四级图表题标准高效第一句。",
+      "collocations": ["symbolize", "convey a clear message", "reflect a common phenomenon"]
+    },
+    {
+      "id": "cet_w_08",
+      "expression": "spare no effort to cultivate a sense of responsibility",
+      "usageTag": "四六级作文 · 品质培养",
+      "meaning": "不遗余力培养责任感",
+      "example": "As young citizens, we should spare no effort to cultivate civic responsibility in daily life.",
+      "translation": "作为青年一代，我们应不遗余力地在日常生活中涵养公民责任感。",
+      "upgradeTip": "道德品格、青年责任类四六级高频主题绝配。",
+      "collocations": ["shoulder duties", "integrity", "set an example"]
+    },
+    {
+      "id": "cet_w_09",
+      "expression": "far from discouraging us, setbacks help refine our plans",
+      "usageTag": "四六级作文 · 逆境转折",
+      "meaning": "挫折非但没有击垮我们，反而帮助完善计划",
+      "example": "Far from discouraging true learners, temporary setbacks prompt deeper reflection.",
+      "translation": "暂时的挫折远不足以令真正的求学者气馁，反而会促使更深入的反思。",
+      "upgradeTip": "far from doing 结构精炼地道。",
+      "collocations": ["turn pressure into motivation", "emerge stronger", "persevere"]
+    },
+    {
+      "id": "cet_w_10",
+      "expression": "enable young people to navigate uncertainties calmly",
+      "usageTag": "四六级作文 · 能力提升",
+      "meaning": "让年轻人能够从容应对不确定性",
+      "example": "Cross-disciplinary learning enables graduates to navigate career uncertainties with confidence.",
+      "translation": "跨学科学习能让毕业生更加自信地应对职业变化与不确定性。",
+      "upgradeTip": "navigate 替代 deal with，立刻显出地道词汇水准。",
+      "collocations": ["adapt swiftly", "equip with", "stay resilient"]
+    },
+    {
+      "id": "cet_w_11",
+      "expression": "blindly chasing trends leads nowhere",
+      "usageTag": "四六级作文 · 理性批判",
+      "meaning": "盲目跟风终将一无所获",
+      "example": "Blindly chasing viral trends wastes precious focus; independent judgment matters far more.",
+      "translation": "盲目追逐网络热点会消耗宝贵精力，独立判断更为重要。",
+      "upgradeTip": "社会热点批评类作文犀利短句。",
+      "collocations": ["rational consumption", "resist peer pressure", "stay true to oneself"]
+    },
+    {
+      "id": "cet_w_12",
+      "expression": "a case in point is...",
+      "usageTag": "四六级作文 · 举例论证",
+      "meaning": "一个恰当的例子就是……",
+      "example": "A case in point is our campus textbook-sharing shelf, which saves hundreds of volumes each term.",
+      "translation": "一个典型例子便是校园教材共享架，每学期能流转数百本旧书。",
+      "upgradeTip": "比 for example 更简练稳重。",
+      "collocations": ["take ... for instance", "serve as evidence", "illustrate"]
+    },
+    {
+      "id": "cet_w_13",
+      "expression": "be deeply rooted in traditional Chinese culture",
+      "usageTag": "四六级翻译/作文 · 文化表达",
+      "meaning": "深深植根于中国传统文化之中",
+      "example": "Respect for elders and diligence are values deeply rooted in Chinese family traditions.",
+      "translation": "尊老爱幼与勤劳节俭深深植根于中国传统家风之中。",
+      "upgradeTip": "四六级汉译英文化段几乎每次必用结构。",
+      "collocations": ["pass down from generation to generation", "carry forward", "spiritual heritage"]
+    },
+    {
+      "id": "cet_w_14",
+      "expression": "gain growing popularity at home and abroad",
+      "usageTag": "四六级翻译/作文 · 流行发展",
+      "meaning": "在国内外越来越受欢迎",
+      "example": "Chinese tea culture and traditional handicrafts are gaining growing popularity worldwide.",
+      "translation": "中国茶文化与传统手工艺正在全球范围内愈发受到欢迎。",
+      "upgradeTip": "汉译英“越来越受国内外青睐”地道对应表达。",
+      "collocations": ["win wide acclaim", "attract global attention", "be well received"]
+    },
+    {
+      "id": "cet_w_15",
+      "expression": "witness remarkable breakthroughs over the past decade",
+      "usageTag": "四六级翻译 · 发展成就",
+      "meaning": "近十年来见证了显著突破",
+      "example": "High-speed rail and green energy have witnessed remarkable breakthroughs over the past decade.",
+      "translation": "过去十年间，高铁与绿色能源领域见证了令人瞩目的突破。",
+      "upgradeTip": "以时间或国家作主语搭配 witness，完美化解汉语无主句。",
+      "collocations": ["make rapid strides", "rank among the top", "transform daily convenience"]
+    },
+    {
+      "id": "cet_w_16",
+      "expression": "harmonious coexistence between humanity and nature",
+      "usageTag": "四六级翻译/作文 · 生态理念",
+      "meaning": "人与自然的和谐共生",
+      "example": "Wetland conservation reflects a long-term commitment to harmonious coexistence with nature.",
+      "translation": "湿地保护体现了促进人与自然和谐共生的长远承诺。",
+      "upgradeTip": "高频翻译专有名词组。",
+      "collocations": ["ecological civilization", "preserve biodiversity", "lucid waters and lush mountains"]
+    },
+    {
+      "id": "cet_w_17",
+      "expression": "strike a balance between efficiency and warmth",
+      "usageTag": "四六级作文 · 科技人文",
+      "meaning": "在效率与温度之间取得平衡",
+      "example": "Smart hospitals should balance fast self-service kiosks with warm care for elderly patients.",
+      "translation": "智慧医院应在高效自助服务与对老年患者的人文关怀间保持平衡。",
+      "upgradeTip": "科技与老年关怀/人文温度高频考点。",
+      "collocations": ["bridge the digital gap", "user-friendly", "care for"]
+    },
+    {
+      "id": "cet_w_18",
+      "expression": "it takes sustained persistence to turn vision into reality",
+      "usageTag": "四六级作文 · 结尾激励",
+      "meaning": "唯有持之以恒，方能将愿景化为现实",
+      "example": "Grand plans sound inspiring, yet it takes daily persistence to turn vision into reality.",
+      "translation": "宏大规划固然振奋人心，但唯有日复一日的坚持方能化愿景为现实。",
+      "upgradeTip": "议论文结尾收尾稳健大方。",
+      "collocations": ["translate into action", "bear fruit", "pave the path"]
+    },
+    {
+      "id": "cet_w_19",
+      "expression": "contribute one's modest share to social progress",
+      "usageTag": "四六级作文 · 青年贡献",
+      "meaning": "为社会进步贡献自己的一份微薄力量",
+      "example": "Every volunteer teaching in rural summers contributes their share to educational equity.",
+      "translation": "每位暑期乡村支教志愿者都在为教育公平贡献自己的力量。",
+      "upgradeTip": "替换 do something good for society。",
+      "collocations": ["make a positive impact", "volunteer service", "dedicate oneself to"]
+    },
+    {
+      "id": "cet_w_20",
+      "expression": "taken together, proactive action beats endless hesitation",
+      "usageTag": "四六级作文 · 行动收束",
+      "meaning": "总而言之，积极行动胜过无休止的犹豫",
+      "example": "Taken together, taking the first concrete step always outweighs endless hesitation.",
+      "translation": "归根结底，迈出扎实的第一步永远胜过反复犹豫。",
+      "upgradeTip": "干净利落的点睛结束语。",
+      "collocations": ["seize the opportunity", "act decisively", "live up to"]
+    }
+  ]
+}

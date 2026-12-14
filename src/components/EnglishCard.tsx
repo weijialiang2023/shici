@@ -11,6 +11,7 @@ interface EnglishCardProps {
   isFavorite: boolean;
   isReview: boolean;
   bookLabel?: string;
+  modeLabel?: string;
   onReveal: () => void;
   onSpeak: () => void;
   onToggleFavorite: () => void;
@@ -22,6 +23,7 @@ export function EnglishCard({
   isFavorite,
   isReview,
   bookLabel,
+  modeLabel,
   onReveal,
   onSpeak,
   onToggleFavorite
@@ -29,6 +31,7 @@ export function EnglishCard({
   const [showTranslation, setShowTranslation] = useState(true);
   const [showExtended, setShowExtended] = useState(false);
   const [secondaryEntry, setSecondaryEntry] = useState<SecondaryMeaningEntry | null>(null);
+  const isExpression = word.category === 'expression';
 
   useEffect(() => {
     setShowExtended(false);
@@ -54,9 +57,9 @@ export function EnglishCard({
   return (
     <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-          {bookLabel || '英语'} · {isReview ? '复习' : '新词'}
+        <span className="text-xs font-medium text-[var(--muted)]">
+          {bookLabel || '英语'}
+          {modeLabel ? ` · ${modeLabel}` : ''} · {isReview ? '复习' : '新词'}
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -86,8 +89,12 @@ export function EnglishCard({
       </div>
 
       {/* Word Hero */}
-      <div className={`transition-[padding] duration-150 ease-out ${revealed ? 'py-5' : 'py-14 sm:py-16'}`}>
-        <h2 className="font-serif-display text-balance break-words text-4xl font-semibold leading-[1.15] tracking-tight text-[var(--ink)] sm:text-5xl">
+      <div className={`transition-[padding] duration-150 ease-out ${revealed ? 'py-5' : 'py-12 sm:py-14'}`}>
+        <h2
+          className={`font-serif-display text-balance break-words font-semibold tracking-tight text-[var(--ink)] ${
+            isExpression ? 'text-2xl leading-snug sm:text-3xl' : 'text-4xl leading-[1.15] sm:text-5xl'
+          }`}
+        >
           {word.word}
         </h2>
         <div className="mt-3 flex flex-wrap items-center gap-2.5">
@@ -100,11 +107,6 @@ export function EnglishCard({
             </span>
           )}
         </div>
-        {!revealed && (
-          <p className="mt-6 text-sm text-[var(--muted)]">
-            先回忆高频释义，再按 <kbd className="rounded border border-[var(--line-strong)] bg-[var(--raised)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink-soft)]">Space</kbd> 或点击下方按钮翻面
-          </p>
-        )}
       </div>
 
       {!revealed ? (
@@ -112,9 +114,10 @@ export function EnglishCard({
           <button
             type="button"
             onClick={onReveal}
-            className="w-full rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
+            aria-keyshortcuts="Space"
+            className="w-full rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
           >
-            显示释义与真题例句
+            显示释义
           </button>
         </div>
       ) : (
@@ -123,7 +126,7 @@ export function EnglishCard({
           {secondaryEntry && (
             <div className="rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/[0.08] p-3.5 sm:p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-md border border-[var(--amber)]/40 bg-[var(--amber)]/15 px-1.5 py-0.5 text-[11px] font-semibold text-[var(--amber)]">
+                <span className="rounded-md border border-[var(--amber)]/40 bg-[var(--amber)]/15 px-1.5 py-0.5 text-xs font-semibold text-[var(--amber)]">
                   生义
                 </span>
                 <span className="text-xs font-medium text-[var(--amber)]">高频熟词生义</span>
@@ -146,7 +149,9 @@ export function EnglishCard({
 
           {/* High-frequency meanings */}
           <div>
-            <div className="text-xs font-medium text-[var(--muted)]">高频释义</div>
+            <div className="text-xs font-medium text-[var(--muted)]">
+              {isExpression ? '表达含义' : '高频释义'}
+            </div>
             <p className="mt-1.5 text-lg font-medium leading-relaxed text-[var(--ink)]">
               {primaryMeanings.join('；')}
             </p>
@@ -168,14 +173,18 @@ export function EnglishCard({
             )}
           </div>
 
-          {/* On-demand Wikimedia + Custom mnemonic image (ONLY when revealed) */}
-          <EnglishWordMedia wordId={word.id} wordText={word.word} revealed={revealed} />
+          {/* On-demand Wikimedia + Custom mnemonic image (only for regular words) */}
+          {!isExpression && (
+            <EnglishWordMedia wordId={word.id} wordText={word.word} revealed={revealed} />
+          )}
 
           {/* Exam-style example with click-to-toggle translation */}
           {word.example && (
             <div className="rounded-xl border border-[var(--line)] bg-[var(--raised)] p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[var(--muted)]">语境例句</span>
+                <span className="text-xs font-medium text-[var(--muted)]">
+                  {isExpression ? '写作例句' : '语境例句'}
+                </span>
                 {word.translation && (
                   <button
                     type="button"
@@ -198,12 +207,21 @@ export function EnglishCard({
             </div>
           )}
 
+          {isExpression && word.tip && (
+            <div className="rounded-xl border border-[var(--line)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-soft)]">
+              <span className="mr-1.5 font-medium text-[var(--ink)]">写作升级：</span>
+              {word.tip}
+            </div>
+          )}
+
           {/* Collocations & Word family */}
           {(word.collocations.length > 0 || word.family) && (
             <div className="grid gap-4 sm:grid-cols-2">
               {word.collocations.length > 0 && (
                 <div>
-                  <div className="text-xs font-medium text-[var(--muted)]">常考搭配</div>
+                  <div className="text-xs font-medium text-[var(--muted)]">
+                    {isExpression ? '关联表达' : '常考搭配'}
+                  </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {word.collocations.slice(0, 4).map((col) => (
                       <span

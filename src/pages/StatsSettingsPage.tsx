@@ -130,7 +130,6 @@ export function StatsSettingsPage({
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h1 className="text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">统计与设置</h1>
-        <p className="mt-1 text-sm text-[var(--ink-soft)]">学习热力图、记忆分布、云同步与偏好设置</p>
       </div>
 
       {/* KPI Strip */}
@@ -251,7 +250,7 @@ export function StatsSettingsPage({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-ink)] hover:opacity-90"
+                className="rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
               >
                 登录 / 注册
               </button>
@@ -388,8 +387,8 @@ export function StatsSettingsPage({
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] text-[var(--muted)]">
-              断档积压时优先安排易忘词，超出部分自动顺延至后续几天
+            <p className="mt-1.5 text-xs text-[var(--muted)]">
+              断档积压时优先安排易忘词，超出部分自动顺延
             </p>
           </div>
         </div>

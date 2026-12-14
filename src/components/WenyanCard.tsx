@@ -11,6 +11,7 @@ interface WenyanCardProps {
   isFavorite: boolean;
   isReview: boolean;
   bookLabel?: string;
+  modeLabel?: string;
   onReveal: () => void;
   onSpeak: () => void;
   onToggleFavorite: () => void;
@@ -24,6 +25,7 @@ export function WenyanCard({
   isFavorite,
   isReview,
   bookLabel,
+  modeLabel,
   onReveal,
   onSpeak,
   onToggleFavorite
@@ -32,6 +34,7 @@ export function WenyanCard({
   const [etymology, setEtymology] = useState<WenyanEtymologyEntry | null>(null);
   const [showEtymology, setShowEtymology] = useState(true);
   const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];
+  const isExpression = word.category === 'expression';
 
   useEffect(() => {
     setShowEtymology(true);
@@ -69,9 +72,9 @@ export function WenyanCard({
   return (
     <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--amber)]" aria-hidden="true" />
-          {bookLabel || '文言实词'} · {isReview ? '复习' : '新词'}
+        <span className="text-xs font-medium text-[var(--muted)]">
+          {bookLabel || '文言实词'}
+          {modeLabel ? ` · ${modeLabel}` : ''} · {isReview ? '复习' : '新词'}
         </span>
         <div className="flex items-center gap-2">
           <button
@@ -101,9 +104,13 @@ export function WenyanCard({
       </div>
 
       {/* Classical Character Hero */}
-      <div className={`transition-[padding] duration-150 ease-out ${revealed ? 'py-5' : 'py-12 sm:py-14'}`}>
-        <div className="flex items-baseline gap-4">
-          <h2 className="font-serif-display text-5xl font-semibold text-[var(--ink)] sm:text-6xl">
+      <div className={`transition-[padding] duration-150 ease-out ${revealed ? 'py-5' : 'py-10 sm:py-12'}`}>
+        <div className="flex flex-wrap items-baseline gap-4">
+          <h2
+            className={`font-serif-display text-balance break-words font-semibold text-[var(--ink)] ${
+              isExpression ? 'text-2xl leading-relaxed sm:text-3xl' : 'text-5xl sm:text-6xl'
+            }`}
+          >
             {word.word}
           </h2>
           {word.ipa && (
@@ -130,12 +137,6 @@ export function WenyanCard({
             })}
           </div>
         )}
-
-        {!revealed && (
-          <p className="mt-6 text-sm text-[var(--muted)]">
-            回想一词多义与课内出处，按 <kbd className="rounded border border-[var(--line-strong)] bg-[var(--raised)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink-soft)]">Space</kbd> 展开释义
-          </p>
-        )}
       </div>
 
       {!revealed ? (
@@ -143,22 +144,27 @@ export function WenyanCard({
           <button
             type="button"
             onClick={onReveal}
-            className="w-full rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
+            aria-keyshortcuts="Space"
+            className="w-full rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
           >
-            显示一词多义与课内书证
+            显示释义
           </button>
         </div>
       ) : (
         <div className="animate-card-reveal space-y-5 border-t border-[var(--line)] pt-5">
           {/* Numbered multi-sense list */}
           <div>
-            <div className="text-xs font-medium text-[var(--muted)]">一词多义</div>
+            <div className="text-xs font-medium text-[var(--muted)]">
+              {isExpression ? '名句释义' : '一词多义'}
+            </div>
             <ol className="mt-2 space-y-1.5">
               {word.meanings.map((meaning, idx) => (
                 <li key={idx} className="flex items-baseline gap-2 text-[15px] leading-relaxed text-[var(--ink)]">
-                  <span className="shrink-0 text-xs font-medium text-[var(--accent)]">
-                    {CIRCLED_NUMS[idx] ?? `${idx + 1}.`}
-                  </span>
+                  {!isExpression && (
+                    <span className="shrink-0 text-xs font-medium text-[var(--accent)]">
+                      {CIRCLED_NUMS[idx] ?? `${idx + 1}.`}
+                    </span>
+                  )}
                   <span>{meaning}</span>
                 </li>
               ))}
@@ -171,7 +177,7 @@ export function WenyanCard({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
                   <BookMarked className="h-3.5 w-3.5" />
-                  课内书证
+                  {isExpression ? '写作示范' : '课内书证'}
                   {word.collocations.length > 0 && (
                     <span className="text-[var(--ink-soft)]">· {word.collocations.join(' / ')}</span>
                   )}
@@ -183,12 +189,12 @@ export function WenyanCard({
                     className="inline-flex items-center gap-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
                   >
                     {showTranslation ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                    {showTranslation ? '隐藏译文' : '显示译文'}
+                    {showTranslation ? '隐藏说明' : '显示说明'}
                   </button>
                 )}
               </div>
               <p className="font-serif-display mt-2.5 text-base leading-relaxed text-[var(--ink)]">
-                {highlightWordInText(word.example, word.word)}
+                {isExpression ? word.example : highlightWordInText(word.example, word.word)}
               </p>
               {word.translation && showTranslation && (
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-soft)]">
@@ -210,8 +216,10 @@ export function WenyanCard({
           {/* Exam distinction / grammar tip */}
           {word.tip && (
             <div className="rounded-xl border border-[var(--line)] px-4 py-3 text-sm leading-relaxed text-[var(--ink-soft)]">
-              <span className="mr-1.5 font-medium text-[var(--ink)]">辨析：</span>
-              {word.tip}
+              <span className="mr-1.5 font-medium text-[var(--ink)]">
+                {isExpression ? '适用立意：' : '辨析：'}
+              </span>
+              {isExpression ? word.tip.replace(/^适用立意[：:]\s*/, '') : word.tip}
             </div>
           )}
         </div>

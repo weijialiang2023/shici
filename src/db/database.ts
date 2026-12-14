@@ -26,6 +26,7 @@ export interface AppMetaRecord {
 
 export const DEFAULT_SETTINGS: UserSettings = {
   activeBookId: 'gaokao',
+  activeExamMode: 'all',
   dailyGoal: 20,
   dailyReviewCap: 60,
   theme: 'system',

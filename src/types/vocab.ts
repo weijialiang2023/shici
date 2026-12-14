@@ -108,12 +108,37 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 
 export interface UserSettings {
   activeBookId: string;
+  activeExamMode?: string;
   dailyGoal: number;
   dailyReviewCap: number;
   theme: ThemePreference;
   voiceGender: 'female' | 'male';
   voiceRate: number;
   autoSpeak: boolean;
+}
+
+export type ExamModeKind = 'all' | 'priority' | 'expression';
+
+export interface ExamModeDefinition {
+  id: string;
+  label: string;
+  kind: ExamModeKind;
+  packKey?: string;
+  priorityWords?: string[];
+  useSecondaryBoost?: boolean;
+  grammarFilter?: 'tongjia' | 'huoyong' | 'all_tags';
+  posHints?: string[];
+}
+
+export interface ExamPackItem {
+  id: string;
+  expression: string;
+  usageTag: string;
+  meaning: string;
+  example: string;
+  translation: string;
+  upgradeTip?: string;
+  collocations?: string[];
 }
 
 export interface SecondaryMeaningEntry {
