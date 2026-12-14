@@ -67,6 +67,7 @@ export function App() {
   const [vocabBookList, setVocabBookList] = useState<VocabBookEntry[]>([]);
   const [logs, setLogs] = useState<StudyLog[]>([]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [qaMeaningPool, setQaMeaningPool] = useState<string[]>([]);
   const [activeBookWordIds, setActiveBookWordIds] = useState<Set<string>>(new Set());
   const [deferredDueCount, setDeferredDueCount] = useState(0);
   const [loadingQueue, setLoadingQueue] = useState(true);
@@ -297,8 +298,13 @@ export function App() {
             }
           }
 
+          setQaMeaningPool(packWords.map((w) => w.meanings[0]).filter(Boolean));
           setQueue(items);
           return;
+        }
+
+        if (searchIdx.length > 0) {
+          setQaMeaningPool(searchIdx.map((t) => t[3]).filter(Boolean));
         }
 
         let secondarySet: Set<string> | undefined;
@@ -391,6 +397,10 @@ export function App() {
               items.push({ word: w, progress: null, kind: 'new' });
             }
           }
+        }
+
+        if (searchIdx.length === 0) {
+          setQaMeaningPool(items.map((it) => it.word.meanings[0]).filter(Boolean));
         }
 
         setQueue(items);
@@ -602,6 +612,7 @@ export function App() {
                 activeExamMode={activeExamMode}
                 settings={settings}
                 queue={queue}
+                qaMeaningPool={qaMeaningPool}
                 dueCount={dueCount}
                 deferredDueCount={deferredDueCount}
                 todayDone={todayDone}
@@ -609,6 +620,7 @@ export function App() {
                 loading={loadingQueue}
                 onSwitchBook={(id) => void handleSwitchBook(id)}
                 onSwitchExamMode={(modeId) => void handleSwitchExamMode(modeId)}
+                onSwitchStudyMode={(mode) => void handleUpdateSettings({ studyMode: mode })}
                 onOpenLibrary={() => setTab('library')}
                 onRate={handleRate}
                 onToggleFavorite={handleToggleFavorite}

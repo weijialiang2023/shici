@@ -4,14 +4,17 @@ import type {
   BookMeta,
   ExamModeDefinition,
   ReviewRating,
+  StudyMode,
   UserSettings,
   VocabWord,
   WordProgress
 } from '../types/vocab';
 import { previewIntervals } from '../lib/srs';
+import { buildQaOptions, evaluateQaOutcome } from '../lib/qaStudy';
 import { speakWord } from '../lib/tts';
 import { EnglishCard } from '../components/EnglishCard';
 import { WenyanCard } from '../components/WenyanCard';
+import { QaStudyCard } from '../components/QaStudyCard';
 
 export interface QueueItem {
   word: VocabWord;
@@ -26,6 +29,7 @@ interface TodayPageProps {
   activeExamMode: ExamModeDefinition;
   settings: UserSettings;
   queue: QueueItem[];
+  qaMeaningPool: string[];
   dueCount: number;
   deferredDueCount: number;
   todayDone: number;
@@ -33,6 +37,7 @@ interface TodayPageProps {
   loading: boolean;
   onSwitchBook: (bookId: string) => void;
   onSwitchExamMode: (modeId: string) => void;
+  onSwitchStudyMode: (mode: StudyMode) => void;
   onOpenLibrary: () => void;
   onRate: (wordId: string, rating: ReviewRating, seconds: number) => Promise<void>;
   onToggleFavorite: (wordId: string) => Promise<void>;
@@ -54,6 +59,7 @@ export function TodayPage({
   activeExamMode,
   settings,
   queue,
+  qaMeaningPool,
   dueCount,
   deferredDueCount,
   todayDone,
@@ -61,6 +67,7 @@ export function TodayPage({
   loading,
   onSwitchBook,
   onSwitchExamMode,
+  onSwitchStudyMode,
   onOpenLibrary,
   onRate,
   onToggleFavorite,
@@ -73,8 +80,13 @@ export function TodayPage({
   const [revealed, setRevealed] = useState(false);
   const [sessionQueue, setSessionQueue] = useState<QueueItem[]>([]);
   const [sessionDone, setSessionDone] = useState(false);
+  const [qaSelectedIndex, setQaSelectedIndex] = useState<number | null>(null);
+  const [qaGaveUp, setQaGaveUp] = useState(false);
+  const [qaVerdict, setQaVerdict] = useState<string | null>(null);
+  const [qaNextInterval, setQaNextInterval] = useState<string | null>(null);
   const cardShownAtRef = useRef<number>(Date.now());
   const spokenKeyRef = useRef<string>('');
+  const studyMode: StudyMode = settings.studyMode === 'qa' ? 'qa' : 'flashcard';
 
   const quickBooks = useMemo(() => {
     const defaults = books.filter((b) => ['gaokao', 'curated', 'wenyan'].includes(b.id));
@@ -89,6 +101,10 @@ export function TodayPage({
     setSessionDone(false);
     setIndex(0);
     setRevealed(false);
+    setQaSelectedIndex(null);
+    setQaGaveUp(false);
+    setQaVerdict(null);
+    setQaNextInterval(null);
   }, [activeBook.id, activeExamMode.id]);
 
   const currentItem = studying && !sessionDone ? sessionQueue[index] ?? null : null;
@@ -97,6 +113,13 @@ export function TodayPage({
     () => (currentItem ? previewIntervals(currentItem.progress) : null),
     [currentItem]
   );
+
+  const qaQuestion = useMemo(() => {
+    if (!currentItem || studyMode !== 'qa') return null;
+    return buildQaOptions(currentItem.word, qaMeaningPool);
+    // Keep options fixed for this card position
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentItem?.word.id, index, qaMeaningPool, studyMode]);
 
   // Auto-pronounce when a new card appears
   useEffect(() => {
@@ -115,6 +138,10 @@ export function TodayPage({
       setSessionQueue(sliced);
       setIndex(0);
       setRevealed(false);
+      setQaSelectedIndex(null);
+      setQaGaveUp(false);
+      setQaVerdict(null);
+      setQaNextInterval(null);
       setSessionDone(false);
       setStudying(true);
       cardShownAtRef.current = Date.now();
@@ -147,7 +174,46 @@ export function TodayPage({
     [currentItem, index, onRate, revealed, sessionQueue]
   );
 
-  // Desktop keyboard shortcuts: Space flip, 1-4 rate, R pronounce, S favorite
+  const handleQaAnswer = useCallback(
+    async (pickedIndex: number | null, gaveUp: boolean) => {
+      if (!currentItem || !qaQuestion || qaSelectedIndex !== null || qaGaveUp) return;
+      const elapsedSec = Math.max(0.5, Number(((Date.now() - cardShownAtRef.current) / 1000).toFixed(1)));
+      const isCorrect = !gaveUp && pickedIndex === qaQuestion.correctIndex;
+      const { rating, verdictLabel } = evaluateQaOutcome({
+        isCorrect,
+        gaveUp,
+        elapsedSec,
+        isReview: currentItem.kind === 'review'
+      });
+
+      setQaSelectedIndex(pickedIndex);
+      setQaGaveUp(gaveUp);
+      setQaVerdict(verdictLabel);
+      setQaNextInterval(previewIntervals(currentItem.progress)[rating]);
+
+      await onRate(currentItem.word.id, rating, Math.max(1, Math.round(elapsedSec)));
+
+      if (rating === 1 && !sessionQueue.slice(index + 1).some((q) => q.word.id === currentItem.word.id)) {
+        setSessionQueue((prev) => [...prev, { ...currentItem, kind: 'review' }]);
+      }
+    },
+    [currentItem, index, onRate, qaGaveUp, qaQuestion, qaSelectedIndex, sessionQueue]
+  );
+
+  const handleQaNext = useCallback(() => {
+    if (index + 1 >= sessionQueue.length) {
+      setSessionDone(true);
+    } else {
+      setIndex((i) => i + 1);
+      setQaSelectedIndex(null);
+      setQaGaveUp(false);
+      setQaVerdict(null);
+      setQaNextInterval(null);
+      cardShownAtRef.current = Date.now();
+    }
+  }, [index, sessionQueue.length]);
+
+  // Desktop keyboard shortcuts: Flashcard (Space flip, 1-4 rate) & Q&A (1-4 option, 5/Space give up, Enter/Space next)
   useEffect(() => {
     if (!studying || sessionDone || !currentItem) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -157,13 +223,6 @@ export function TodayPage({
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      if (e.key === ' ' || e.key === 'Enter') {
-        if (!revealed) {
-          e.preventDefault();
-          setRevealed(true);
-        }
-        return;
-      }
       const lower = e.key.toLowerCase();
       if (lower === 'r') {
         e.preventDefault();
@@ -175,6 +234,33 @@ export function TodayPage({
         void onToggleFavorite(currentItem!.word.id);
         return;
       }
+
+      if (studyMode === 'qa') {
+        const answered = qaSelectedIndex !== null || qaGaveUp;
+        if (!answered && ['1', '2', '3', '4'].includes(e.key)) {
+          e.preventDefault();
+          void handleQaAnswer(Number(e.key) - 1, false);
+          return;
+        }
+        if (!answered && (e.key === '5' || e.key === ' ')) {
+          e.preventDefault();
+          void handleQaAnswer(null, true);
+          return;
+        }
+        if (answered && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          handleQaNext();
+        }
+        return;
+      }
+
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (!revealed) {
+          e.preventDefault();
+          setRevealed(true);
+        }
+        return;
+      }
       if (revealed && ['1', '2', '3', '4'].includes(e.key)) {
         e.preventDefault();
         void handleGrade(Number(e.key) as ReviewRating);
@@ -182,7 +268,21 @@ export function TodayPage({
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentItem, handleGrade, onToggleFavorite, revealed, sessionDone, settings.voiceGender, settings.voiceRate, studying]);
+  }, [
+    currentItem,
+    handleGrade,
+    handleQaAnswer,
+    handleQaNext,
+    onToggleFavorite,
+    qaGaveUp,
+    qaSelectedIndex,
+    revealed,
+    sessionDone,
+    settings.voiceGender,
+    settings.voiceRate,
+    studyMode,
+    studying
+  ]);
 
   const progressPct = Math.min(100, Math.round((todayDone / Math.max(1, settings.dailyGoal)) * 100));
 
@@ -220,7 +320,27 @@ export function TodayPage({
           />
         </div>
 
-        {currentItem.word.subject === 'wenyan' ? (
+        {studyMode === 'qa' && qaQuestion ? (
+          <QaStudyCard
+            key={`qa-${index}-${currentItem.word.id}`}
+            word={currentItem.word}
+            isFavorite={favoriteIds.has(currentItem.word.id)}
+            isReview={currentItem.kind === 'review'}
+            bookLabel={activeBook.shortTitle}
+            modeLabel={activeExamMode.id === 'all' ? undefined : activeExamMode.label}
+            options={qaQuestion.options}
+            correctIndex={qaQuestion.correctIndex}
+            selectedIndex={qaSelectedIndex}
+            gaveUp={qaGaveUp}
+            verdictLabel={qaVerdict}
+            nextIntervalLabel={qaNextInterval}
+            onSelectOption={(idx) => void handleQaAnswer(idx, false)}
+            onGiveUp={() => void handleQaAnswer(null, true)}
+            onNext={handleQaNext}
+            onSpeak={() => speakWord(currentItem.word.word, { gender: settings.voiceGender, rate: settings.voiceRate })}
+            onToggleFavorite={() => void onToggleFavorite(currentItem.word.id)}
+          />
+        ) : currentItem.word.subject === 'wenyan' ? (
           <WenyanCard
             key={currentItem.word.id}
             word={currentItem.word}
@@ -248,7 +368,7 @@ export function TodayPage({
           />
         )}
 
-        {revealed && intervals && (
+        {studyMode === 'flashcard' && revealed && intervals && (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {RATING_META.map((item) => (
               <button
@@ -408,22 +528,56 @@ export function TodayPage({
               </p>
             )}
 
-            {/* Unified Action Row: one Ink primary CTA + subtle inline secondaries */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            {/* Unified Action Row: Primary CTA + Compact 翻卡/问答 switcher right beside it + inline secondaries */}
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
               {queue.length > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => startSession(false)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
-                >
-                  {isExpressionMode ? '开始背词组句型' : '开始背词'}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => startSession(false)}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
+                  >
+                    {isExpressionMode ? '开始背词组句型' : '开始背词'}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+
+                  {/* Compact study-mode toggle positioned cleanly to the right of 开始背词 */}
+                  <div
+                    role="group"
+                    aria-label="背词方式"
+                    className="inline-flex items-center rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] p-1 text-xs"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={studyMode === 'flashcard'}
+                      onClick={() => onSwitchStudyMode('flashcard')}
+                      className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                        studyMode === 'flashcard'
+                          ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
+                          : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      翻卡
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={studyMode === 'qa'}
+                      onClick={() => onSwitchStudyMode('qa')}
+                      className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                        studyMode === 'qa'
+                          ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
+                          : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      问答
+                    </button>
+                  </div>
+                </>
               ) : (
                 <button
                   type="button"
                   onClick={() => void onLoadMoreNew()}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
                 >
                   追加一组
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -105,10 +105,12 @@ export interface StudyLog {
 }
 
 export type ThemePreference = 'system' | 'light' | 'dark';
+export type StudyMode = 'flashcard' | 'qa';
 
 export interface UserSettings {
   activeBookId: string;
   activeExamMode?: string;
+  studyMode?: StudyMode;
   dailyGoal: number;
   dailyReviewCap: number;
   theme: ThemePreference;
