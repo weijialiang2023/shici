@@ -69,18 +69,47 @@ function tokenizeMeaning(text: string): string[] {
     .filter((p) => p.length >= 2);
 }
 
+const RARE_TAG_RE = /<[^>]+>|〈[^〉]+〉|【[^】]+】|\[[^\]]+\]/;
+const PROPER_OR_INFLECTION_RE =
+  /(?:^|[（(）)\s])(?:人名|姓氏|牌名|商标)(?:$|[；;，,\s])|\([A-Za-z]+\)\s*人名|(?:的复数|复数形式|过去式|过去分词|现在分词)[）)]?$/;
+const ENGLISH_NICHE_DOMAIN_RE =
+  /^[（(](?:法律|医学|化学|物理|生物|植物|动物|矿物|数学|天文|音乐|体育|军事|宗教|航海|航空|船、飞机|建筑|计算机|电学|农业|财政|会计|语言学|语法|古|旧|俚|方|罕|贬|美|英|澳|苏格兰|英格兰|爱尔兰|美国[^）)]*|英国[^）)]*)[）)]/;
+const ENGLISH_LONG_PAREN_RE = /[（(][^）)]{6,}[）)]/;
+
 /**
- * Extract up to `maxCount` distinct, non-overlapping meanings for a word.
- * Prioritizes `coreMeanings`, then `meanings`, skipping exact or near-duplicate senses.
+ * Identify rare, slang, proper-noun, inflectional, or niche-domain glosses that should
+ * not be tested as multi-select choices or distractors. Evaluated on the raw string
+ * before tags like `<俚>` are stripped.
+ */
+export function isRareOrObscureMeaning(
+  raw: string,
+  subject: 'english' | 'wenyan' = 'english'
+): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return true;
+  if (RARE_TAG_RE.test(trimmed)) return true;
+  if (PROPER_OR_INFLECTION_RE.test(trimmed)) return true;
+  if (subject === 'english') {
+    if (ENGLISH_NICHE_DOMAIN_RE.test(trimmed)) return true;
+    if (ENGLISH_LONG_PAREN_RE.test(trimmed)) return true;
+  }
+  return false;
+}
+
+/**
+ * Extract up to `maxCount` common, distinct, non-overlapping meanings for a word.
+ * Restricts multi-select options to `coreMeanings` (never `extendedMeanings`), falling
+ * back to `meanings.slice(0, 2)` only when `coreMeanings` is empty, and skips rare/obscure senses.
  */
 export function extractDistinctMeanings(word: VocabWord, maxCount = 3): string[] {
-  const candidates = [...word.coreMeanings, ...word.meanings];
+  const candidates =
+    word.coreMeanings.length > 0 ? word.coreMeanings : word.meanings.slice(0, 2);
   const kept: string[] = [];
   const keptNormalized = new Set<string>();
   const keptTokens: string[] = [];
 
   for (const raw of candidates) {
-    if (!raw) continue;
+    if (!raw || isRareOrObscureMeaning(raw, word.subject)) continue;
     const single = extractSingleMeaning(raw);
     if (!single) continue;
     const lower = single.toLowerCase();
@@ -163,7 +192,7 @@ export function buildQaOptions(
   for (let count = 0; count < poolLength && scoredCandidates.length < 48; count += 1) {
     const idx = (startOffset + count * stride) % poolLength;
     const raw = distractorPool[idx];
-    if (!raw) continue;
+    if (!raw || isRareOrObscureMeaning(raw, word.subject)) continue;
     const single = extractSingleMeaning(raw);
     if (!single || single.length < 2 || single.length > 26) continue;
     const lower = single.toLowerCase();

@@ -3,7 +3,8 @@ import {
   buildQaOptions,
   evaluateQaOutcome,
   extractDistinctMeanings,
-  extractSingleMeaning
+  extractSingleMeaning,
+  isRareOrObscureMeaning
 } from '../qaStudy';
 import type { VocabWord } from '../../types/vocab';
 
@@ -47,7 +48,7 @@ describe('scientific multi-select Q&A study engine', () => {
     expect(extractSingleMeaning('同“披”，穿在身上')).toBe('穿在身上');
   });
 
-  it('extractDistinctMeanings deduplicates overlapping meanings while preserving up to 3 senses', () => {
+  it('extractDistinctMeanings restricts to coreMeanings and deduplicates overlapping senses', () => {
     const ability = makeWord({
       word: 'ability',
       meanings: ['能力，能耐', '才能', '能力'],
@@ -55,12 +56,66 @@ describe('scientific multi-select Q&A study engine', () => {
     });
     expect(extractDistinctMeanings(ability)).toEqual(['能力，能耐', '才能']);
 
+    // Overlapping sense inside coreMeanings is skipped; extendedMeanings are NOT pulled in
     const overlap = makeWord({
       word: 'care',
       meanings: ['关心，照料', '关心', '谨慎，小心'],
-      coreMeanings: ['关心，照料', '关心']
+      coreMeanings: ['关心，照料', '关心'],
+      extendedMeanings: ['谨慎，小心']
     });
-    expect(extractDistinctMeanings(overlap)).toEqual(['关心，照料', '谨慎，小心']);
+    expect(extractDistinctMeanings(overlap)).toEqual(['关心，照料']);
+  });
+
+  it('excludes extended/low-frequency senses from correctAnswers and blocks them as distractors', () => {
+    const abandon = makeWord({
+      word: 'abandon',
+      meanings: ['放弃', '遗弃', '放任', '狂热'],
+      coreMeanings: ['放弃', '遗弃'],
+      extendedMeanings: ['放任', '狂热']
+    });
+    const poolWithExt = ['放任', '狂热', ...SAMPLE_POOL];
+    const q = buildQaOptions(abandon, poolWithExt, () => 0.35);
+    expect(q.multiSelect).toBe(true);
+    expect(q.options.length).toBe(4);
+    expect(q.correctAnswers).toEqual(['放弃', '遗弃']);
+    expect(q.options).not.toContain('放任');
+    expect(q.options).not.toContain('狂热');
+  });
+
+  it('filters rare, slang, proper-noun, and niche-domain senses out of both choices and distractors', () => {
+    expect(isRareOrObscureMeaning('<俚>迷幻药', 'english')).toBe(true);
+    expect(isRareOrObscureMeaning('〈口〉笔迹', 'english')).toBe(true);
+    expect(isRareOrObscureMeaning('(Its)人名', 'english')).toBe(true);
+    expect(isRareOrObscureMeaning('（美国海、陆、空三军穿的）蓝色制服', 'english')).toBe(true);
+    expect(isRareOrObscureMeaning('(法律)损害，伤害', 'english')).toBe(true);
+    expect(isRareOrObscureMeaning('放弃', 'english')).toBe(false);
+
+    const cases: VocabWord[] = [
+      makeWord({ word: 'acid', coreMeanings: ['酸', '<俚>迷幻药'], meanings: ['酸', '<俚>迷幻药'] }),
+      makeWord({ word: 'fist', coreMeanings: ['拳，拳头', '〈口〉笔迹'], meanings: ['拳，拳头', '〈口〉笔迹'] }),
+      makeWord({
+        word: 'blue',
+        coreMeanings: ['蓝色', '（美国海、陆、空三军穿的）蓝色制服'],
+        meanings: ['蓝色', '（美国海、陆、空三军穿的）蓝色制服']
+      }),
+      makeWord({ word: 'its', coreMeanings: ['它的', '(Its)人名'], meanings: ['它的', '(Its)人名'] }),
+      makeWord({
+        word: 'prejudice',
+        coreMeanings: ['偏见，成见', '(法律)损害，伤害'],
+        meanings: ['偏见，成见', '(法律)损害，伤害']
+      })
+    ];
+
+    const dirtyPool = ['<俚>迷幻药', '(Cubic)人名', '〈口〉笔迹', ...SAMPLE_POOL];
+    for (const word of cases) {
+      const q = buildQaOptions(word, dirtyPool, () => 0.25);
+      expect(q.multiSelect).toBe(false);
+      expect(q.options.length).toBe(4);
+      expect(q.correctAnswers.length).toBe(1);
+      expect(q.options).not.toContain('迷幻药');
+      expect(q.options).not.toContain('笔迹');
+      expect(q.options).not.toContain('Cubic');
+    }
   });
 
   it('single-meaning words generate 4 options with multiSelect=false', () => {
@@ -94,7 +149,23 @@ describe('scientific multi-select Q&A study engine', () => {
     );
   });
 
-  it('3+-meaning words generate 5 options (3 correct + 2 distractors) and filter overlapping distractors', () => {
+  it('3-core-meaning words generate 5 options while Wenyan extended senses are excluded', () => {
+    const cheng = makeWord({
+      id: 'wy_乘',
+      word: '乘',
+      subject: 'wenyan',
+      ipa: 'chéng',
+      pos: '核心实词',
+      meanings: ['乘坐，登上', '趁着，凭借', '四马一车'],
+      coreMeanings: ['乘坐，登上', '趁着，凭借'],
+      extendedMeanings: ['四马一车']
+    });
+    const qCheng = buildQaOptions(cheng, ['四马一车', ...SAMPLE_POOL], () => 0.42);
+    expect(qCheng.multiSelect).toBe(true);
+    expect(qCheng.options.length).toBe(4);
+    expect(qCheng.correctAnswers).toEqual(['乘坐，登上', '趁着，凭借']);
+    expect(qCheng.options).not.toContain('四马一车');
+
     const polysemous = makeWord({
       id: 'wy_兵',
       word: '兵',
@@ -102,8 +173,8 @@ describe('scientific multi-select Q&A study engine', () => {
       ipa: 'bīng',
       pos: '核心实词',
       meanings: ['兵器，武器', '士兵，军队', '战争，军事', '用兵策略'],
-      coreMeanings: ['兵器，武器', '士兵，军队'],
-      extendedMeanings: ['战争，军事']
+      coreMeanings: ['兵器，武器', '士兵，军队', '战争，军事'],
+      extendedMeanings: ['用兵策略']
     });
     const poolWithOverlap = ['军队', '军备战争', ...SAMPLE_POOL];
     const q = buildQaOptions(polysemous, poolWithOverlap, () => 0.42);
