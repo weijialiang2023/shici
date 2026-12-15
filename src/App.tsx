@@ -20,6 +20,7 @@ import {
 } from './lib/examModes';
 import { loadSecondaryMeaningsMap } from './lib/secondaryMeanings';
 import { isDue, selectDailyReviews, toDateKey } from './lib/srs';
+import type { QaDistractorEntry } from './lib/qaStudy';
 import { clearAllSavedSessions, clearSavedSession } from './lib/studySession';
 import { QuizSession } from './components/QuizSession';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -68,7 +69,7 @@ export function App() {
   const [vocabBookList, setVocabBookList] = useState<VocabBookEntry[]>([]);
   const [logs, setLogs] = useState<StudyLog[]>([]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
-  const [qaMeaningPool, setQaMeaningPool] = useState<string[]>([]);
+  const [qaMeaningPool, setQaMeaningPool] = useState<QaDistractorEntry[]>([]);
   const [activeBookWordIds, setActiveBookWordIds] = useState<Set<string>>(new Set());
   const [deferredDueCount, setDeferredDueCount] = useState(0);
   const [loadingQueue, setLoadingQueue] = useState(true);
@@ -299,14 +300,16 @@ export function App() {
             }
           }
 
-          setQaMeaningPool(packWords.map((w) => w.meanings[0]).filter(Boolean));
+          setQaMeaningPool(
+            packWords
+              .filter((w) => Boolean(w.meanings[0]))
+              .map((w) => ({ word: w.word, meaning: w.meanings[0], pos: w.pos }))
+          );
           setQueue(items);
           return;
         }
 
-        if (searchIdx.length > 0) {
-          setQaMeaningPool(searchIdx.map((t) => t[3]).filter(Boolean));
-        }
+        const loadedWordById = new Map<string, VocabWord>();
 
         let secondarySet: Set<string> | undefined;
         if (mode.kind === 'priority' && mode.useSecondaryBoost) {
@@ -334,7 +337,10 @@ export function App() {
           const dueWords: { word: VocabWord; progress: WordProgress }[] = [];
           for (const p of dueProgress) {
             const word = await findWordById(book, p.wordId);
-            if (word) dueWords.push({ word, progress: p });
+            if (word) {
+              loadedWordById.set(word.id, word);
+              dueWords.push({ word, progress: p });
+            }
           }
 
           if (mode.kind === 'priority' && dueWords.length > 1) {
@@ -373,6 +379,7 @@ export function App() {
           for (const uid of unitIdsNeeded) {
             const shard = await loadUnitShard(book, uid);
             for (const w of shard.words) {
+              loadedWordById.set(w.id, w);
               if (unseenSet.has(w.id)) candidatePool.push(w);
             }
           }
@@ -391,6 +398,7 @@ export function App() {
           if (items.length >= targetCount) break;
           const shard = await loadUnitShard(book, u.id);
           for (const w of shard.words) {
+            loadedWordById.set(w.id, w);
             if (items.length >= targetCount) break;
             if (usedIds.has(w.id)) continue;
             if (!progById.has(w.id)) {
@@ -400,8 +408,32 @@ export function App() {
           }
         }
 
-        if (searchIdx.length === 0) {
-          setQaMeaningPool(items.map((it) => it.word.meanings[0]).filter(Boolean));
+        if (searchIdx.length > 0) {
+          const richPool: QaDistractorEntry[] = [];
+          for (const [id, wordText, , meaning] of searchIdx) {
+            const loaded = loadedWordById.get(id);
+            if (meaning) {
+              richPool.push({ word: wordText, meaning, pos: loaded?.pos });
+            }
+            if (loaded && loaded.coreMeanings[1] && loaded.coreMeanings[1] !== meaning) {
+              richPool.push({
+                word: loaded.word,
+                meaning: loaded.coreMeanings[1],
+                pos: loaded.pos
+              });
+            }
+          }
+          setQaMeaningPool(richPool);
+        } else {
+          setQaMeaningPool(
+            items
+              .filter((it) => Boolean(it.word.coreMeanings[0] || it.word.meanings[0]))
+              .map((it) => ({
+                word: it.word.word,
+                meaning: it.word.coreMeanings[0] || it.word.meanings[0],
+                pos: it.word.pos
+              }))
+          );
         }
 
         setQueue(items);

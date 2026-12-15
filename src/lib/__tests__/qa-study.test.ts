@@ -278,4 +278,83 @@ describe('scientific multi-select Q&A study engine', () => {
       })
     ).toMatchObject({ rating: 1, outcomeKind: 'wrong', missedCount: 2 });
   });
+
+  it('selects plausible POS-matched, semantically close, and confusable distractors while blocking cognates and near-synonyms', () => {
+    const abandon = makeWord({
+      word: 'abandon',
+      pos: 'n. / v.',
+      meanings: ['放弃', '遗弃'],
+      coreMeanings: ['放弃', '遗弃']
+    });
+    const mixedPool = [
+      { word: 'breakfast', meaning: '早餐', pos: 'n.' },
+      { word: 'bookshelf', meaning: '书架', pos: 'n.' },
+      { word: 'abandoned', meaning: '被抛弃的', pos: 'adj.' }, // cognate -> must skip!
+      { word: 'discard', meaning: '抛弃', pos: 'v.' }, // shares 弃 -> must skip!
+      { word: 'abolish', meaning: '废除', pos: 'v.' },
+      { word: 'absorb', meaning: '吸收', pos: 'v.' },
+      { word: 'adopt', meaning: '采取', pos: 'v.' },
+      { word: 'admit', meaning: '承认', pos: 'v.' }
+    ];
+    const qAbandon = buildQaOptions(abandon, mixedPool, () => 0.35);
+    expect(qAbandon.options).not.toContain('早餐');
+    expect(qAbandon.options).not.toContain('书架');
+    expect(qAbandon.options).not.toContain('被抛弃的');
+    expect(qAbandon.options).not.toContain('抛弃');
+
+    const abnormal = makeWord({
+      word: 'abnormal',
+      pos: 'adj.',
+      meanings: ['反常的，不规则的', '变态的'],
+      coreMeanings: ['反常的，不规则的', '变态的']
+    });
+    const adjMixedPool = [
+      { word: 'apple', meaning: '苹果', pos: 'n.' },
+      { word: 'run', meaning: '奔跑', pos: 'v.' },
+      { word: 'abrupt', meaning: '生硬的，突然的', pos: 'adj.' },
+      { word: 'absent', meaning: '缺席的，不在场的', pos: 'adj.' },
+      { word: 'absolute', meaning: '绝对的，完全的', pos: 'adj.' }
+    ];
+    const qAbn = buildQaOptions(abnormal, adjMixedPool, () => 0.25);
+    expect(qAbn.options).not.toContain('苹果');
+    expect(qAbn.options).not.toContain('奔跑');
+
+    const adapt = makeWord({
+      word: 'adapt',
+      pos: 'v.',
+      meanings: ['使适应', '改编'],
+      coreMeanings: ['使适应', '改编']
+    });
+    const confusablePool = [
+      { word: 'adopt', meaning: '收养', pos: 'v.' },
+      { word: 'adjust', meaning: '调整', pos: 'v.' },
+      { word: 'swim', meaning: '游泳', pos: 'v.' },
+      { word: 'cook', meaning: '烹饪', pos: 'v.' },
+      { word: 'desk', meaning: '书桌', pos: 'n.' }
+    ];
+    const qAdapt = buildQaOptions(adapt, confusablePool, () => 0.3);
+    const adaptDistractors = qAdapt.options.filter((_, idx) => !qAdapt.correctIndices.includes(idx));
+    expect(adaptDistractors.sort()).toEqual(['调整', '收养'].sort());
+
+    const wyAi = makeWord({
+      id: 'wy_爱',
+      word: '爱',
+      subject: 'wenyan',
+      pos: '核心实词',
+      meanings: ['喜爱，关爱', '吝惜，舍不得'],
+      coreMeanings: ['喜爱，关爱', '吝惜，舍不得']
+    });
+    const wyPool = [
+      { word: '疼爱', meaning: '疼爱，溺爱' }, // shares 爱 -> blocked
+      { word: '兵', meaning: '兵器，武器' },
+      { word: '安', meaning: '怎么，哪里' },
+      { word: '厌', meaning: '厌恶，讨厌' },
+      { word: '慕', meaning: '仰慕，敬仰' },
+      { word: '愧', meaning: '羞愧，惭愧' }
+    ];
+    const qAi = buildQaOptions(wyAi, wyPool, () => 0.3);
+    expect(qAi.options).not.toContain('疼爱，溺爱');
+    expect(qAi.options).not.toContain('兵器，武器');
+    expect(qAi.options).not.toContain('怎么，哪里');
+  });
 });

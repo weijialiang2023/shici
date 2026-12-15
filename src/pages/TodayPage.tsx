@@ -10,7 +10,7 @@ import type {
   WordProgress
 } from '../types/vocab';
 import { previewIntervals } from '../lib/srs';
-import { buildQaOptions, evaluateQaOutcome } from '../lib/qaStudy';
+import { buildQaOptions, evaluateQaOutcome, type QaDistractorInput } from '../lib/qaStudy';
 import {
   clearSavedSession,
   computeResumeIndex,
@@ -36,7 +36,7 @@ interface TodayPageProps {
   activeExamMode: ExamModeDefinition;
   settings: UserSettings;
   queue: QueueItem[];
-  qaMeaningPool: string[];
+  qaMeaningPool: QaDistractorInput[];
   dueCount: number;
   deferredDueCount: number;
   todayDone: number;
