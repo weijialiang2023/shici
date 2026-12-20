@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Loader2, RotateCcw } from 'lucide-react';
 import type {
   BookMeta,
   ExamModeDefinition,
+  GradeLevel,
   ReviewRating,
   StudyMode,
   UserSettings,
@@ -11,6 +12,7 @@ import type {
 } from '../types/vocab';
 import { previewIntervals } from '../lib/srs';
 import { buildQaOptions, evaluateQaOutcome, type QaDistractorInput } from '../lib/qaStudy';
+import { getGradeOption, GRADE_OPTIONS, isGradeEnabled } from '../lib/gradeOrder';
 import {
   clearSavedSession,
   computeResumeIndex,
@@ -27,6 +29,7 @@ export interface QueueItem {
   word: VocabWord;
   progress: WordProgress | null;
   kind: 'review' | 'new';
+  gradeMatch?: boolean;
 }
 
 interface TodayPageProps {
@@ -45,6 +48,7 @@ interface TodayPageProps {
   onSwitchBook: (bookId: string) => void;
   onSwitchExamMode: (modeId: string) => void;
   onSwitchStudyMode: (mode: StudyMode) => void;
+  onSwitchGrade: (grade: GradeLevel) => void;
   onOpenLibrary: () => void;
   onRate: (wordId: string, rating: ReviewRating, seconds: number) => Promise<void>;
   onToggleFavorite: (wordId: string) => Promise<void>;
@@ -76,6 +80,7 @@ export function TodayPage({
   onSwitchBook,
   onSwitchExamMode,
   onSwitchStudyMode,
+  onSwitchGrade,
   onOpenLibrary,
   onRate,
   onToggleFavorite,
@@ -146,7 +151,7 @@ export function TodayPage({
     [activeBook.id, activeExamMode.id]
   );
 
-  // Reset session state and check saved progress if book or exam mode changes
+  // Reset session state and check saved progress if book, exam mode, or grade changes
   useEffect(() => {
     setStudying(false);
     setSprintMode(false);
@@ -155,7 +160,7 @@ export function TodayPage({
     setRevealed(false);
     resetQaState();
     setSavedSession(loadSavedSession(activeBook.id, activeExamMode.id));
-  }, [activeBook.id, activeExamMode.id, resetQaState]);
+  }, [activeBook.id, activeExamMode.id, settings.gradeLevel, resetQaState]);
 
   const currentItem = studying && !sessionDone ? sessionQueue[index] ?? null : null;
 
@@ -421,10 +426,17 @@ export function TodayPage({
   const progressPct = Math.min(100, Math.round((todayDone / Math.max(1, settings.dailyGoal)) * 100));
 
   const modeSuffix = activeExamMode.id === 'all' ? '' : ` · ${activeExamMode.label}`;
+  const activeGrade: GradeLevel = settings.gradeLevel ?? 'all';
+  const activeGradeOption = getGradeOption(activeGrade);
 
   // Active study session view
   if (studying && currentItem) {
-    const pct = Math.round(((index) / Math.max(1, sessionQueue.length)) * 100);
+    const pct = Math.round((index / Math.max(1, sessionQueue.length)) * 100);
+    const cardModeParts = [
+      activeExamMode.id === 'all' ? null : activeExamMode.label,
+      currentItem.gradeMatch && isGradeEnabled(activeGrade) ? activeGradeOption.shortLabel : null
+    ].filter(Boolean);
+    const cardModeLabel = cardModeParts.length > 0 ? cardModeParts.join(' · ') : undefined;
     return (
       <div className="mx-auto max-w-3xl space-y-5">
         <div className="flex items-center justify-between gap-4">
@@ -461,7 +473,7 @@ export function TodayPage({
             isFavorite={favoriteIds.has(currentItem.word.id)}
             isReview={currentItem.kind === 'review'}
             bookLabel={activeBook.shortTitle}
-            modeLabel={activeExamMode.id === 'all' ? undefined : activeExamMode.label}
+            modeLabel={cardModeLabel}
             options={qaQuestion.options}
             correctIndices={qaQuestion.correctIndices}
             selectedIndices={qaSelectedIndices}
@@ -486,7 +498,7 @@ export function TodayPage({
             isFavorite={favoriteIds.has(currentItem.word.id)}
             isReview={currentItem.kind === 'review'}
             bookLabel={activeBook.shortTitle}
-            modeLabel={activeExamMode.id === 'all' ? undefined : activeExamMode.label}
+            modeLabel={cardModeLabel}
             onReveal={() => setRevealed(true)}
             onSpeak={() => speakWord(currentItem.word.word, { gender: settings.voiceGender, rate: settings.voiceRate })}
             onToggleFavorite={() => void onToggleFavorite(currentItem.word.id)}
@@ -499,7 +511,7 @@ export function TodayPage({
             isFavorite={favoriteIds.has(currentItem.word.id)}
             isReview={currentItem.kind === 'review'}
             bookLabel={activeBook.shortTitle}
-            modeLabel={activeExamMode.id === 'all' ? undefined : activeExamMode.label}
+            modeLabel={cardModeLabel}
             onReveal={() => setRevealed(true)}
             onSpeak={() => speakWord(currentItem.word.word, { gender: settings.voiceGender, rate: settings.voiceRate })}
             onToggleFavorite={() => void onToggleFavorite(currentItem.word.id)}
@@ -622,19 +634,56 @@ export function TodayPage({
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h2 className="font-serif-display text-balance text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
-                {activeBook.title}
-              </h2>
-              {goalMet && (
-                <span className="rounded-md bg-[var(--raised)] px-2 py-0.5 text-xs font-medium text-[var(--ok)]">
-                  今日已完成
-                </span>
-              )}
-              {!goalMet && queue.length === 0 && (
-                <span className="rounded-md bg-[var(--raised)] px-2 py-0.5 text-xs font-medium text-[var(--muted)]">
-                  已全部学完
-                </span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-baseline gap-3">
+                <h2 className="font-serif-display text-balance text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+                  {activeBook.title}
+                </h2>
+                {goalMet && (
+                  <span className="rounded-md bg-[var(--raised)] px-2 py-0.5 text-xs font-medium text-[var(--ok)]">
+                    今日已完成
+                  </span>
+                )}
+                {!goalMet && queue.length === 0 && (
+                  <span className="rounded-md bg-[var(--raised)] px-2 py-0.5 text-xs font-medium text-[var(--muted)]">
+                    已全部学完
+                  </span>
+                )}
+              </div>
+
+              {/* Compact Grade/Semester Selector for 1:1 curriculum-mixed ordering */}
+              {!isExpressionMode && (
+                <label
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                    isGradeEnabled(activeGrade)
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink-soft)] hover:border-[var(--line-strong)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <GraduationCap className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <select
+                    aria-label="所在年级"
+                    value={activeGrade}
+                    onChange={(e) => onSwitchGrade(e.target.value as GradeLevel)}
+                    className="cursor-pointer bg-transparent pr-1 text-xs font-medium text-inherit outline-none"
+                  >
+                    <option value="all">不限年级</option>
+                    <optgroup label="高中">
+                      {GRADE_OPTIONS.filter((g) => g.group === 'senior').map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.shortLabel}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="初中">
+                      {GRADE_OPTIONS.filter((g) => g.group === 'junior').map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.shortLabel}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </label>
               )}
             </div>
 

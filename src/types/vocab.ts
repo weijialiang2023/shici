@@ -106,11 +106,26 @@ export interface StudyLog {
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type StudyMode = 'flashcard' | 'qa';
+export type GradeLevel =
+  | 'all'
+  | 'j1a'
+  | 'j1b'
+  | 'j2a'
+  | 'j2b'
+  | 'j3a'
+  | 'j3b'
+  | 'g1a'
+  | 'g1b'
+  | 'g2a'
+  | 'g2b'
+  | 'g3a'
+  | 'g3b';
 
 export interface UserSettings {
   activeBookId: string;
   activeExamMode?: string;
   studyMode?: StudyMode;
+  gradeLevel?: GradeLevel;
   dailyGoal: number;
   dailyReviewCap: number;
   theme: ThemePreference;

@@ -19,6 +19,8 @@ import {
   resolveExamMode
 } from './lib/examModes';
 import { loadSecondaryMeaningsMap } from './lib/secondaryMeanings';
+import { loadVocabBands } from './lib/vocabEstimator';
+import { evaluateWordForGrade, isGradeEnabled, selectGradeOrderedTuples } from './lib/gradeOrder';
 import { isDue, selectDailyReviews, toDateKey } from './lib/srs';
 import type { QaDistractorEntry } from './lib/qaStudy';
 import { clearAllSavedSessions, clearSavedSession } from './lib/studySession';
@@ -29,6 +31,7 @@ import { markGuestDataForMerge, syncWithSupabase, type SyncResult } from './lib/
 import { speakWord } from './lib/tts';
 import type {
   BookMeta,
+  GradeLevel,
   ReviewRating,
   StudyLog,
   ThemePreference,
@@ -241,12 +244,14 @@ export function App() {
       goal: number,
       reviewCap: number,
       examModeId: string = 'all',
-      extraOnly = false
+      extraOnly = false,
+      gradeLevel: GradeLevel = 'all'
     ) => {
       setLoadingQueue(true);
       try {
         const now = new Date();
         const mode = resolveExamMode(book, examModeId);
+        const gradeActive = isGradeEnabled(gradeLevel);
         const progById = new Map<string, WordProgress>();
         for (const p of currentProgress) progById.set(p.wordId, p);
 
@@ -312,12 +317,26 @@ export function App() {
         const loadedWordById = new Map<string, VocabWord>();
 
         let secondarySet: Set<string> | undefined;
-        if (mode.kind === 'priority' && mode.useSecondaryBoost) {
+        const needSecondary =
+          (mode.kind === 'priority' && mode.useSecondaryBoost) ||
+          (gradeActive && book.subject === 'english' && (gradeLevel === 'g3a' || gradeLevel === 'g3b'));
+        if (needSecondary) {
           try {
             const secMap = await loadSecondaryMeaningsMap();
             secondarySet = new Set(Object.keys(secMap));
           } catch {
             secondarySet = undefined;
+          }
+        }
+
+        let wordBandMap: Record<string, number> | undefined;
+        if (gradeActive) {
+          try {
+            const bands = await loadVocabBands();
+            wordBandMap =
+              book.subject === 'wenyan' ? bands?.wenyan.wordBand : bands?.english.wordBand;
+          } catch {
+            wordBandMap = undefined;
           }
         }
 
@@ -334,12 +353,21 @@ export function App() {
           const { selected: dueProgress, deferredCount } = selectDailyReviews(bookProgress, reviewCap, now);
           setDeferredDueCount(deferredCount);
 
-          const dueWords: { word: VocabWord; progress: WordProgress }[] = [];
+          const dueWords: { word: VocabWord; progress: WordProgress; gradeMatch?: boolean }[] = [];
           for (const p of dueProgress) {
             const word = await findWordById(book, p.wordId);
             if (word) {
               loadedWordById.set(word.id, word);
-              dueWords.push({ word, progress: p });
+              const gradeMatch = gradeActive
+                ? evaluateWordForGrade({
+                    wordText: word.word,
+                    subject: book.subject,
+                    gradeLevel,
+                    wordBand: wordBandMap?.[word.word.trim().toLowerCase()],
+                    isSecondary: secondarySet?.has(word.word.trim().toLowerCase())
+                  }).isTarget
+                : undefined;
+              dueWords.push({ word, progress: p, gradeMatch });
             }
           }
 
@@ -349,24 +377,77 @@ export function App() {
               mode,
               secondarySet
             );
-            const progLookup = new Map(dueWords.map((d) => [d.word.id, d.progress]));
+            const lookup = new Map(dueWords.map((d) => [d.word.id, d]));
             for (const word of orderedWords) {
               if (usedIds.has(word.id)) continue;
+              const rec = lookup.get(word.id)!;
               usedIds.add(word.id);
-              items.push({ word, progress: progLookup.get(word.id)!, kind: 'review' });
+              items.push({
+                word,
+                progress: rec.progress,
+                kind: 'review',
+                gradeMatch: rec.gradeMatch
+              });
             }
           } else {
-            for (const d of dueWords) {
+            const orderedDue = gradeActive
+              ? [...dueWords].sort((a, b) => Number(Boolean(b.gradeMatch)) - Number(Boolean(a.gradeMatch)))
+              : dueWords;
+            for (const d of orderedDue) {
               if (!usedIds.has(d.word.id)) {
                 usedIds.add(d.word.id);
-                items.push({ word: d.word, progress: d.progress, kind: 'review' });
+                items.push({
+                  word: d.word,
+                  progress: d.progress,
+                  kind: 'review',
+                  gradeMatch: d.gradeMatch
+                });
               }
             }
           }
         }
 
-        // 2. Fill remaining slots with unseen words prioritized by active exam mode
-        if (mode.kind === 'priority' && items.length < targetCount && searchIdx.length > 0) {
+        // 2. Fill remaining slots with unseen words:
+        //    - If a grade/semester is selected, mix ~1:1 (selected grade : rest of book)
+        //    - Otherwise follow exam-mode priority or default book order
+        if (gradeActive && items.length < targetCount && searchIdx.length > 0) {
+          const unseenTuples = searchIdx.filter(([id]) => !usedIds.has(id) && !progById.has(id));
+          let examPriorityBonus: Map<string, number> | undefined;
+          if (mode.kind === 'priority') {
+            const rankedExam = getPriorityCandidateTuples(searchIdx, mode, secondarySet);
+            examPriorityBonus = new Map<string, number>();
+            rankedExam.slice(0, 120).forEach(([id], idx) => {
+              examPriorityBonus!.set(id, Math.max(4, 24 - Math.floor(idx / 6)));
+            });
+          }
+
+          const selected = selectGradeOrderedTuples({
+            unseenTuples,
+            subject: book.subject,
+            gradeLevel,
+            targetCount: targetCount - items.length,
+            wordBandMap,
+            secondarySet,
+            examPriorityBonus,
+            primaryRatio: 0.5
+          });
+
+          const unitIdsNeeded = Array.from(new Set(selected.map((s) => s.tuple[4])));
+          for (const uid of unitIdsNeeded) {
+            const shard = await loadUnitShard(book, uid);
+            for (const w of shard.words) {
+              loadedWordById.set(w.id, w);
+            }
+          }
+
+          for (const { tuple, gradeMatch } of selected) {
+            if (items.length >= targetCount) break;
+            const w = loadedWordById.get(tuple[0]);
+            if (!w || usedIds.has(w.id)) continue;
+            usedIds.add(w.id);
+            items.push({ word: w, progress: null, kind: 'new', gradeMatch });
+          }
+        } else if (mode.kind === 'priority' && items.length < targetCount && searchIdx.length > 0) {
           const rankedTuples = getPriorityCandidateTuples(searchIdx, mode, secondarySet);
           const unseenTopTuples = rankedTuples
             .filter(([id]) => !usedIds.has(id) && !progById.has(id))
@@ -451,11 +532,19 @@ export function App() {
       progressList,
       settings.dailyGoal,
       settings.dailyReviewCap,
-      settings.activeExamMode ?? 'all'
+      settings.activeExamMode ?? 'all',
+      false,
+      settings.gradeLevel ?? 'all'
     );
-    // Rebuild queue when switching book, exam mode, goal, or daily review cap
+    // Rebuild queue when switching book, exam mode, grade, goal, or daily review cap
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeBook?.id, settings.activeExamMode, settings.dailyGoal, settings.dailyReviewCap]);
+  }, [
+    activeBook?.id,
+    settings.activeExamMode,
+    settings.gradeLevel,
+    settings.dailyGoal,
+    settings.dailyReviewCap
+  ]);
 
   const todayDone = useMemo(() => {
     const todayLog = logs.find((l) => l.dateKey === toDateKey());
@@ -478,6 +567,9 @@ export function App() {
   }, [activeBook, activeBookWordIds, progressList, settings.dailyReviewCap]);
 
   async function handleUpdateSettings(patch: Partial<UserSettings>) {
+    if (patch.gradeLevel !== undefined && patch.gradeLevel !== settings.gradeLevel && activeBook) {
+      clearSavedSession(activeBook.id, settings.activeExamMode ?? 'all');
+    }
     const next = await saveSettings(patch);
     setSettings(next);
     applyTheme(next.theme);
@@ -670,6 +762,7 @@ export function App() {
                 onSwitchBook={(id) => void handleSwitchBook(id)}
                 onSwitchExamMode={(modeId) => void handleSwitchExamMode(modeId)}
                 onSwitchStudyMode={(mode) => void handleUpdateSettings({ studyMode: mode })}
+                onSwitchGrade={(grade) => void handleUpdateSettings({ gradeLevel: grade })}
                 onOpenLibrary={() => setTab('library')}
                 onRate={handleRate}
                 onToggleFavorite={handleToggleFavorite}
@@ -681,7 +774,8 @@ export function App() {
                     settings.dailyGoal,
                     settings.dailyReviewCap,
                     settings.activeExamMode ?? 'all',
-                    true
+                    true,
+                    settings.gradeLevel ?? 'all'
                   );
                 }}
                 onSessionComplete={async () => {
@@ -691,7 +785,9 @@ export function App() {
                     latest.p,
                     settings.dailyGoal,
                     settings.dailyReviewCap,
-                    settings.activeExamMode ?? 'all'
+                    settings.activeExamMode ?? 'all',
+                    false,
+                    settings.gradeLevel ?? 'all'
                   );
                 }}
                 onStartQuiz={(items, title) => void handleStartQuizFromQueue(items, title)}
@@ -732,7 +828,9 @@ export function App() {
                       latest.p,
                       latest.s.dailyGoal,
                       latest.s.dailyReviewCap,
-                      latest.s.activeExamMode ?? 'all'
+                      latest.s.activeExamMode ?? 'all',
+                      false,
+                      latest.s.gradeLevel ?? 'all'
                     );
                   }
                 }}

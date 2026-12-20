@@ -28,6 +28,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   activeBookId: 'gaokao',
   activeExamMode: 'all',
   studyMode: 'flashcard',
+  gradeLevel: 'all',
   dailyGoal: 20,
   dailyReviewCap: 60,
   theme: 'system',

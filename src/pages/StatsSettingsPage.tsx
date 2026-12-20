@@ -1,6 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import { Cloud, CloudOff, Download, Keyboard, LogOut, RefreshCw, Upload, Volume2 } from 'lucide-react';
-import type { StudyLog, ThemePreference, UserSettings, WordProgress } from '../types/vocab';
+import type {
+  GradeLevel,
+  StudyLog,
+  ThemePreference,
+  UserSettings,
+  WordProgress
+} from '../types/vocab';
+import { GRADE_OPTIONS } from '../lib/gradeOrder';
 import type { SyncResult } from '../lib/sync';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { exportBackupJson, importBackupJson } from '../lib/backup';
@@ -389,6 +396,40 @@ export function StatsSettingsPage({
             </div>
             <p className="mt-1.5 text-xs text-[var(--muted)]">
               断档积压时优先安排易忘词，超出部分自动顺延
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--muted)]">所在年级</span>
+              <span className="text-[var(--ink-soft)]">
+                {(GRADE_OPTIONS.find((g) => g.id === (settings.gradeLevel ?? 'all')) ?? GRADE_OPTIONS[0]).shortLabel}
+              </span>
+            </div>
+            <select
+              aria-label="设置所在年级"
+              value={settings.gradeLevel ?? 'all'}
+              onChange={(e) => void onUpdateSettings({ gradeLevel: e.target.value as GradeLevel })}
+              className="mt-2 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3 py-2 text-xs font-medium text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+            >
+              <option value="all">不限年级（按词书默认顺序）</option>
+              <optgroup label="高中">
+                {GRADE_OPTIONS.filter((g) => g.group === 'senior').map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.label}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="初中">
+                {GRADE_OPTIONS.filter((g) => g.group === 'junior').map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.label}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+            <p className="mt-1.5 text-xs text-[var(--muted)]">
+              本学期词与整本词书按约 1:1 交替推送
             </p>
           </div>
         </div>
