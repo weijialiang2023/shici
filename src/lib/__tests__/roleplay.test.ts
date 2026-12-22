@@ -1,19 +1,35 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AGENT_CONFIG_PROMPT,
   buildEndpointUrl,
+  clearRoleplayApiConfig,
   DEFAULT_ROLEPLAY_API_CONFIG,
   isApiConfigReady,
+  isSecureEndpointUrl,
   loadRoleplayApiConfig,
+  maskApiKey,
   normalizeBaseUrl,
+  parseAgentConfigSnippet,
   saveRoleplayApiConfig
 } from '../roleplayConfig';
-import { BUILTIN_SCENARIOS } from '../roleplayScenarios';
+import {
+  BUILTIN_SCENARIOS,
+  deleteCustomScenario,
+  loadCustomScenarios,
+  loadRoleplayHistory,
+  loadTrainingSettings,
+  recordRoleplayCompletion,
+  saveCustomScenario,
+  saveTrainingSettings
+} from '../roleplayScenarios';
 import {
   buildRoleplaySystemPrompt,
+  evaluateRoleplaySession,
   extractJsonBlock,
   findUsedChallengeWords,
   formatApiError,
   parseAiTurnPayload,
+  requestRescueHint,
   sendRoleplayTurn,
   testApiConnection
 } from '../roleplayAi';
@@ -144,5 +160,233 @@ describe('slimmed vocab-driven roleplay modules', () => {
       challengeWords: ['ability']
     });
     expect(turn.reply).toBe('OK');
+  });
+
+  it('enforces HTTPS for remote endpoints, masks keys, and clears stored config', () => {
+    expect(isSecureEndpointUrl('https://api.openai.com/v1')).toBe(true);
+    expect(isSecureEndpointUrl('http://localhost:11434/v1')).toBe(true);
+    expect(isSecureEndpointUrl('http://127.0.0.1:8080/v1')).toBe(true);
+    expect(isSecureEndpointUrl('http://[::1]:11434/v1')).toBe(true);
+    expect(isSecureEndpointUrl('http://evil.example.com/v1')).toBe(false);
+    expect(isSecureEndpointUrl('')).toBe(false);
+
+    expect(
+      isApiConfigReady({
+        ...DEFAULT_ROLEPLAY_API_CONFIG,
+        providerId: 'custom',
+        baseUrl: 'http://evil.example.com/v1',
+        apiKey: 'sk-secret',
+        model: 'gpt-4o-mini'
+      })
+    ).toBe(false);
+
+    expect(maskApiKey('')).toBe('（本机免密钥）');
+    expect(maskApiKey('short')).toBe('sh••••');
+    expect(maskApiKey('AIzaSyTestFakeKey1234567890')).toBe('AIza••••••7890');
+
+    saveRoleplayApiConfig({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-to-delete' });
+    expect(loadRoleplayApiConfig().apiKey).toBe('AIza-to-delete');
+    const cleared = clearRoleplayApiConfig();
+    expect(cleared.apiKey).toBe('');
+    expect(loadRoleplayApiConfig().apiKey).toBe('');
+  });
+
+  it('parses AI-agent generated JSON, .env, bare keys, and local Ollama safely', () => {
+    expect(AGENT_CONFIG_PROMPT).toContain('"providerId":"gemini"');
+
+    // 1. Fenced JSON inside prose + legacy gemini-3.8-flash upgrade
+    const fencedJson = parseAgentConfigSnippet(
+      '好的，以下是你的配置：\n```json\n{"provider":"gemini","model":"gemini-3.8-flash","api_key":"AIzaSyRealKey123456789012"}\n```'
+    );
+    expect(fencedJson.ok).toBe(true);
+    if (fencedJson.ok) {
+      expect(fencedJson.config.providerId).toBe('gemini');
+      expect(fencedJson.config.model).toBe('gemini-2.5-flash');
+      expect(fencedJson.config.baseUrl).toBe('https://generativelanguage.googleapis.com/v1beta/openai');
+      expect(fencedJson.config.apiKey).toBe('AIzaSyRealKey123456789012');
+    }
+
+    // 2. Shell export / .env lines
+    const deepseekEnv = parseAgentConfigSnippet('export DEEPSEEK_API_KEY="sk-ds-9988776655"');
+    expect(deepseekEnv.ok).toBe(true);
+    if (deepseekEnv.ok) {
+      expect(deepseekEnv.config.providerId).toBe('deepseek');
+      expect(deepseekEnv.config.baseUrl).toBe('https://api.deepseek.com/v1');
+      expect(deepseekEnv.config.model).toBe('deepseek-chat');
+    }
+
+    // 3. OpenAI-compatible .env pointing to SiliconFlow infers siliconflow
+    const sfEnv = parseAgentConfigSnippet(
+      'OPENAI_API_KEY=sk-sf-12345678\nOPENAI_BASE_URL=https://api.siliconflow.cn/v1'
+    );
+    expect(sfEnv.ok).toBe(true);
+    if (sfEnv.ok) {
+      expect(sfEnv.config.providerId).toBe('siliconflow');
+      expect(sfEnv.config.model).toBe('Qwen/Qwen2.5-7B-Instruct');
+    }
+
+    // 4. Bare Google AI Studio key
+    const bareGemini = parseAgentConfigSnippet('Here is your key: AIzaSyBareTestKey9876543210ABC');
+    expect(bareGemini.ok).toBe(true);
+    if (bareGemini.ok) {
+      expect(bareGemini.config.providerId).toBe('gemini');
+      expect(bareGemini.config.apiKey).toBe('AIzaSyBareTestKey9876543210ABC');
+    }
+
+    // 5. Local Ollama via OLLAMA_HOST needs no key and appends /v1
+    const ollamaEnv = parseAgentConfigSnippet('OLLAMA_HOST=http://localhost:11434\nMODEL=qwen2.5:7b');
+    expect(ollamaEnv.ok).toBe(true);
+    if (ollamaEnv.ok) {
+      expect(ollamaEnv.config.providerId).toBe('custom');
+      expect(ollamaEnv.config.baseUrl).toBe('http://localhost:11434/v1');
+      expect(ollamaEnv.config.model).toBe('qwen2.5:7b');
+      expect(ollamaEnv.config.apiKey).toBe('');
+    }
+
+    // 6. Rejects placeholders and remote plaintext HTTP
+    const placeholder = parseAgentConfigSnippet(
+      '{"providerId":"gemini","baseUrl":"https://generativelanguage.googleapis.com/v1beta/openai","model":"gemini-2.5-flash","apiKey":"填入我的API Key"}'
+    );
+    expect(placeholder.ok).toBe(false);
+
+    const placeholderBracket = parseAgentConfigSnippet('{"providerId":"openai","apiKey":"<YOUR_API_KEY>"}');
+    expect(placeholderBracket.ok).toBe(false);
+
+    const insecureRemote = parseAgentConfigSnippet(
+      '{"providerId":"custom","baseUrl":"http://evil.example.com/v1","model":"gpt-4o-mini","apiKey":"sk-real123456"}'
+    );
+    expect(insecureRemote.ok).toBe(false);
+    if (!insecureRemote.ok) {
+      expect(insecureRemote.error).toContain('https://');
+    }
+  });
+
+  it('supports foreign-environment coping prompts, goals, twists, rescue hints, custom scenarios, and history', async () => {
+    // 1. All built-in scenarios have goals, twists, and survival phrases
+    expect(BUILTIN_SCENARIOS.length).toBeGreaterThanOrEqual(10);
+    for (const sc of BUILTIN_SCENARIOS) {
+      expect(sc.goals.length).toBeGreaterThanOrEqual(2);
+      expect(sc.twist.length).toBeGreaterThan(10);
+      expect(sc.survivalPhrases.length).toBeGreaterThanOrEqual(3);
+    }
+
+    // 2. Prompt includes difficulty, goals, and triggers twist on turn >= 2
+    const customs = BUILTIN_SCENARIOS[0];
+    const promptTurn2 = buildRoleplaySystemPrompt(customs, {
+      difficulty: 'B2',
+      enableTwist: true,
+      turnNumber: 2,
+      twistAlreadyTriggered: false
+    });
+    expect(promptTurn2).toContain('CEFR B2');
+    expect(promptTurn2).toContain('CRITICAL REAL-WORLD TWIST');
+    expect(promptTurn2).toContain('[0]');
+
+    // 3. Turn payload parses goalsAchieved and twistTriggered safely
+    const turnPayload = parseAiTurnPayload(
+      '{"reply":"Could you show me your return ticket?","translation":"请出示返程机票","goalsAchieved":[0,1,99],"twistTriggered":true,"coaching":{"score":5,"feedback":"表达清楚","betterWay":"I am staying for two weeks."}}',
+      3
+    );
+    expect(turnPayload.goalsAchieved).toEqual([0, 1]);
+    expect(turnPayload.twistTriggered).toBe(true);
+
+    // 4. Training settings, custom scenarios, and history persist cleanly
+    saveTrainingSettings({
+      difficulty: 'B2',
+      enableTwist: true,
+      blindListening: true,
+      speechRate: 1.1,
+      includeVocabBonus: false
+    });
+    const loadedTrain = loadTrainingSettings();
+    expect(loadedTrain.blindListening).toBe(true);
+    expect(loadedTrain.speechRate).toBe(1.1);
+
+    const created = saveCustomScenario({
+      title: '伦敦租房沟通',
+      category: 'daily',
+      difficulty: 'B2',
+      aiRoleZh: '英国房东',
+      setting: '现场看房确认水电网和押金退还条款',
+      goals: ['确认包水电网', '确认押金退还条件'],
+      twistZh: '房东临时要求多付一个月押金'
+    });
+    expect(loadCustomScenarios()).toHaveLength(1);
+    expect(created.goals).toHaveLength(2);
+    expect(deleteCustomScenario(created.id)).toHaveLength(0);
+
+    recordRoleplayCompletion(customs.id, 91, 3, 3);
+    expect(loadRoleplayHistory()[customs.id]?.bestScore).toBe(91);
+
+    // 5. Rescue hint & 3-dimension evaluation parse cleanly
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  simple: "Sorry, here is my return ticket.",
+                  natural: "Sure, let me pull up my return flight confirmation on my phone.",
+                  tip: '先冷静说明手机里有确认单，再展示日期。'
+                })
+              }
+            }
+          ]
+        })
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  overallScore: 89,
+                  dimensions: { clarity: 5, adaptability: 4, naturalness: 4 },
+                  goalsAchieved: [0, 1, 2],
+                  fluencyNote: '面对边检追问沉着清晰，全部目标达成。',
+                  upgrades: [
+                    {
+                      original: 'I live in hotel.',
+                      upgraded: "I'll be staying at a hotel downtown.",
+                      reason: '用将来进行时表达短期入住更地道。'
+                    }
+                  ],
+                  takeawayPhrases: [
+                    { en: "Here's my return flight confirmation.", zh: '这是我的返程航班确认单。' }
+                  ],
+                  nextTip: '下次可以尝试 1.1x 语速盲听模式。'
+                })
+              }
+            }
+          ]
+        })
+      } as Response);
+
+    const hint = await requestRescueHint({
+      config: { ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'test' },
+      scenario: customs,
+      history: [],
+      remainingGoals: [customs.goals[0]]
+    });
+    expect(hint.simple).toContain('return ticket');
+
+    const summary = await evaluateRoleplaySession({
+      config: { ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'test' },
+      scenario: customs,
+      messages: [
+        { id: 'a1', role: 'assistant', content: customs.openingLine, timestamp: 1 },
+        { id: 'u1', role: 'user', content: 'I am here for a summer program.', timestamp: 2 }
+      ],
+      challengeWords: [],
+      completedGoalIndices: [0]
+    });
+    expect(summary.overallScore).toBe(89);
+    expect(summary.dimensions.clarity).toBe(5);
+    expect(summary.goalsStatus.filter((g) => g.achieved)).toHaveLength(3);
+    expect(summary.takeawayPhrases).toHaveLength(1);
   });
 });

@@ -1,34 +1,89 @@
-import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, ChevronDown, Eye, EyeOff, KeyRound, Loader2, ShieldCheck, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  Bot,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ClipboardPaste,
+  Copy,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  ShieldCheck,
+  Trash2,
+  X
+} from 'lucide-react';
 import type { ApiProviderPresetId, RoleplayApiConfig } from '../types/roleplay';
-import { API_PROVIDER_PRESETS, getProviderPreset, isApiConfigReady } from '../lib/roleplayConfig';
+import {
+  AGENT_CONFIG_PROMPT,
+  API_PROVIDER_PRESETS,
+  getProviderPreset,
+  isApiConfigReady,
+  isSecureEndpointUrl,
+  maskApiKey,
+  parseAgentConfigSnippet
+} from '../lib/roleplayConfig';
 import { testApiConnection, type ApiTestResult } from '../lib/roleplayAi';
+
+export type ApiModalTab = 'manual' | 'agent';
 
 interface RoleplayApiModalProps {
   open: boolean;
+  initialTab?: ApiModalTab;
   config: RoleplayApiConfig;
   onClose: () => void;
   onSave: (next: RoleplayApiConfig) => void;
+  onClear?: () => void;
 }
 
-export function RoleplayApiModal({ open, config, onClose, onSave }: RoleplayApiModalProps) {
+export function RoleplayApiModal({
+  open,
+  initialTab = 'manual',
+  config,
+  onClose,
+  onSave,
+  onClear
+}: RoleplayApiModalProps) {
+  const [tab, setTab] = useState<ApiModalTab>(initialTab);
   const [draft, setDraft] = useState<RoleplayApiConfig>(config);
   const [showKey, setShowKey] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(config.providerId === 'custom');
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<ApiTestResult | null>(null);
 
-  useEffect(() => {
+  // Agent-assisted setup state
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const [agentText, setAgentText] = useState('');
+  const [clipboardErr, setClipboardErr] = useState<string | null>(null);
+
+  // Sync draft & active tab synchronously on open transition to avoid a 1-frame flash
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     if (open) {
+      setTab(initialTab);
       setDraft(config);
       setTestResult(null);
       setShowAdvanced(config.providerId === 'custom');
+      setAgentText('');
+      setClipboardErr(null);
+      setCopiedPrompt(false);
     }
-  }, [config, open]);
+  }
+
+  const parsedAgent = useMemo(() => {
+    if (!agentText.trim()) return null;
+    return parseAgentConfigSnippet(agentText, draft);
+  }, [agentText, draft]);
 
   if (!open) return null;
 
   const activePreset = getProviderPreset(draft.providerId);
+  const hasSavedConfig = isApiConfigReady(config) || Boolean(config.apiKey.trim());
+  const endpointInsecure = Boolean(draft.baseUrl.trim()) && !isSecureEndpointUrl(draft.baseUrl);
+  const ready = isApiConfigReady(draft);
 
   function selectProvider(id: ApiProviderPresetId) {
     const preset = getProviderPreset(id);
@@ -42,21 +97,57 @@ export function RoleplayApiModal({ open, config, onClose, onSave }: RoleplayApiM
     }));
   }
 
-  async function handleTest() {
+  async function runConnectionTest(targetConfig: RoleplayApiConfig) {
     setTesting(true);
     setTestResult(null);
     try {
-      setTestResult(await testApiConnection(draft));
+      setTestResult(await testApiConnection(targetConfig));
     } finally {
       setTesting(false);
     }
   }
 
-  const ready = isApiConfigReady(draft);
+  async function handleCopyAgentPrompt() {
+    setClipboardErr(null);
+    try {
+      await navigator.clipboard.writeText(AGENT_CONFIG_PROMPT);
+      setCopiedPrompt(true);
+      window.setTimeout(() => setCopiedPrompt(false), 2200);
+    } catch {
+      setClipboardErr('浏览器限制了自动复制，请长按上方指令框手动复制。');
+    }
+  }
+
+  async function handlePasteFromClipboard() {
+    setClipboardErr(null);
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text.trim()) {
+        setClipboardErr('剪贴板为空，请先复制智能体返回的配置。');
+        return;
+      }
+      setAgentText(text);
+    } catch {
+      setClipboardErr('无法直接读取剪贴板，请点进下方输入框手动粘贴（Cmd+V / 长按粘贴）。');
+    }
+  }
+
+  function handleApplyAgentConfig(saveImmediately: boolean) {
+    if (!parsedAgent || !parsedAgent.ok) return;
+    setDraft(parsedAgent.config);
+    setTestResult(null);
+    if (saveImmediately) {
+      onSave(parsedAgent.config);
+      onClose();
+    } else {
+      setTab('manual');
+      void runConnectionTest(parsedAgent.config);
+    }
+  }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-black/45 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="配置口语对话 API"
@@ -65,6 +156,7 @@ export function RoleplayApiModal({ open, config, onClose, onSave }: RoleplayApiM
       }}
     >
       <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl sm:p-6">
+        {/* Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
@@ -80,166 +172,325 @@ export function RoleplayApiModal({ open, config, onClose, onSave }: RoleplayApiM
           </button>
         </div>
 
-        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--ok)]" aria-hidden="true" />
-          密钥仅存在本地浏览器，直连所选模型接口。
-        </p>
-
-        {/* Provider Presets */}
-        <div className="mt-4">
-          <div className="text-xs font-medium text-[var(--muted)]">选择服务商</div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {API_PROVIDER_PRESETS.map((preset) => {
-              const active = draft.providerId === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => selectProvider(preset.id)}
-                  className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* API Key */}
-        <div className="mt-4">
-          <label htmlFor="rp-api-key" className="block text-xs font-medium text-[var(--muted)]">
-            API Key
-          </label>
-          <div className="relative mt-1.5">
-            <input
-              id="rp-api-key"
-              type={showKey ? 'text' : 'password'}
-              value={draft.apiKey}
-              onChange={(e) => setDraft((p) => ({ ...p, apiKey: e.target.value }))}
-              placeholder={activePreset.keyPlaceholder}
-              className="min-h-[44px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] py-2.5 pl-3.5 pr-11 font-mono text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
-            />
-            <button
-              type="button"
-              onClick={() => setShowKey((v) => !v)}
-              aria-label={showKey ? '隐藏密钥' : '显示密钥'}
-              className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--ink)]"
-            >
-              {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Collapsible Advanced Settings */}
-        <div className="mt-4">
+        {/* Mode Switcher: Manual vs Let Your Agent Configure */}
+        <div
+          role="tablist"
+          aria-label="配置方式"
+          className="mt-3 grid grid-cols-2 gap-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-1"
+        >
           <button
             type="button"
-            onClick={() => setShowAdvanced((v) => !v)}
-            className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
-          >
-            <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform ${showAdvanced ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            />
-            {showAdvanced ? '收起高级设置' : '高级设置（接口地址 / 模型 / 自动朗读）'}
-          </button>
-
-          {showAdvanced && (
-            <div className="mt-2.5 space-y-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
-              <div>
-                <label htmlFor="rp-base-url" className="block text-xs font-medium text-[var(--muted)]">
-                  Base URL
-                </label>
-                <input
-                  id="rp-base-url"
-                  type="url"
-                  value={draft.baseUrl}
-                  onChange={(e) => setDraft((p) => ({ ...p, baseUrl: e.target.value }))}
-                  placeholder="https://api.openai.com/v1"
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="rp-model" className="block text-xs font-medium text-[var(--muted)]">
-                  模型名称
-                </label>
-                <input
-                  id="rp-model"
-                  type="text"
-                  value={draft.model}
-                  onChange={(e) => setDraft((p) => ({ ...p, model: e.target.value }))}
-                  placeholder="如 gemini-2.5-flash / deepseek-chat"
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
-                />
-              </div>
-
-              <label className="flex min-h-[36px] items-center justify-between text-xs text-[var(--ink-soft)]">
-                <span>AI 回复后自动朗读</span>
-                <input
-                  type="checkbox"
-                  checked={draft.autoSpeak}
-                  onChange={(e) => setDraft((p) => ({ ...p, autoSpeak: e.target.checked }))}
-                  className="h-4 w-4 accent-[var(--accent)]"
-                />
-              </label>
-            </div>
-          )}
-        </div>
-
-        {testResult && (
-          <div
-            className={`mt-4 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
-              testResult.ok
-                ? 'border-[var(--ok)]/35 bg-[var(--ok)]/10 text-[var(--ok)]'
-                : 'border-[var(--warn)]/35 bg-[var(--warn)]/10 text-[var(--warn)]'
+            role="tab"
+            aria-selected={tab === 'manual'}
+            onClick={() => setTab('manual')}
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              tab === 'manual'
+                ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
+                : 'text-[var(--muted)] hover:text-[var(--ink)]'
             }`}
           >
-            {testResult.ok ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-            ) : (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            )}
-            <span>{testResult.message}</span>
-          </div>
-        )}
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+            手动填写
+          </button>
           <button
             type="button"
-            disabled={!ready || testing}
-            onClick={() => void handleTest()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-4 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-45"
+            role="tab"
+            aria-selected={tab === 'agent'}
+            onClick={() => setTab('agent')}
+            className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              tab === 'agent'
+                ? 'bg-[var(--surface)] text-[var(--accent)] shadow-xs'
+                : 'text-[var(--muted)] hover:text-[var(--ink)]'
+            }`}
           >
-            {testing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            {testing ? '测试中…' : '测试连接'}
+            <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+            让你的智能体配置
           </button>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[44px] rounded-xl border border-[var(--line)] px-4 py-2 text-xs font-medium text-[var(--ink-soft)] hover:bg-[var(--raised)]"
-            >
-              取消
-            </button>
-            <button
-              type="button"
-              disabled={!ready}
-              onClick={() => {
-                onSave(draft);
-                onClose();
-              }}
-              className="min-h-[44px] rounded-xl bg-[var(--cta-bg)] px-5 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-40"
-            >
-              保存
-            </button>
-          </div>
         </div>
+
+        <p className="mt-3 flex items-center gap-1.5 text-xs leading-relaxed text-[var(--muted)]">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--ok)]" aria-hidden="true" />
+          <span>密钥仅存在本机浏览器，直连所选 HTTPS 模型接口，不会上传拾词服务器。</span>
+        </p>
+
+        {tab === 'manual' ? (
+          <>
+            {/* Concise 1-Step Hint */}
+            <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink-soft)]">
+              <strong className="font-medium text-[var(--ink)]">1 步即可开聊：</strong>
+              接口地址与推荐模型（默认 <code className="font-mono text-[var(--ink)]">{activePreset.defaultModel || '自定义'}</code>）已自动填好，贴入 API Key → 测试连接 → 保存即可。
+            </div>
+
+            {/* Provider Presets */}
+            <div className="mt-4">
+              <div className="text-xs font-medium text-[var(--muted)]">选择服务商</div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {API_PROVIDER_PRESETS.map((preset) => {
+                  const active = draft.providerId === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => selectProvider(preset.id)}
+                      className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* API Key */}
+            <div className="mt-4">
+              <label htmlFor="rp-api-key" className="block text-xs font-medium text-[var(--muted)]">
+                API Key
+              </label>
+              <div className="relative mt-1.5">
+                <input
+                  id="rp-api-key"
+                  type={showKey ? 'text' : 'password'}
+                  value={draft.apiKey}
+                  onChange={(e) => setDraft((p) => ({ ...p, apiKey: e.target.value }))}
+                  placeholder={activePreset.keyPlaceholder}
+                  autoComplete="off"
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] py-2.5 pl-3.5 pr-12 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowKey((v) => !v)}
+                  aria-label={showKey ? '隐藏密钥' : '显示密钥'}
+                  className="absolute right-0.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--ink)]"
+                >
+                  {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Collapsible Advanced Settings */}
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((v) => !v)}
+                className="inline-flex min-h-[44px] items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
+              >
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${showAdvanced ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+                {showAdvanced ? '收起高级设置' : '高级设置（接口地址 / 模型 / 自动朗读）'}
+              </button>
+
+              {showAdvanced && (
+                <div className="mt-2 space-y-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+                  <div>
+                    <label htmlFor="rp-base-url" className="block text-xs font-medium text-[var(--muted)]">
+                      Base URL
+                    </label>
+                    <input
+                      id="rp-base-url"
+                      type="url"
+                      value={draft.baseUrl}
+                      onChange={(e) => setDraft((p) => ({ ...p, baseUrl: e.target.value }))}
+                      placeholder="https://api.openai.com/v1"
+                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                    />
+                    {endpointInsecure && (
+                      <p className="mt-1 text-xs text-[var(--warn)]">
+                        非本机地址必须使用 https://，避免密钥明文传输。
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="rp-model" className="block text-xs font-medium text-[var(--muted)]">
+                      模型名称
+                    </label>
+                    <input
+                      id="rp-model"
+                      type="text"
+                      value={draft.model}
+                      onChange={(e) => setDraft((p) => ({ ...p, model: e.target.value }))}
+                      placeholder="如 gemini-2.5-flash / deepseek-chat"
+                      className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                    />
+                  </div>
+
+                  <label className="flex min-h-[40px] items-center justify-between text-xs text-[var(--ink-soft)]">
+                    <span>AI 回复后自动朗读</span>
+                    <input
+                      type="checkbox"
+                      checked={draft.autoSpeak}
+                      onChange={(e) => setDraft((p) => ({ ...p, autoSpeak: e.target.checked }))}
+                      className="h-4 w-4 accent-[var(--accent)]"
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
+
+            {testResult && (
+              <div
+                className={`mt-4 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+                  testResult.ok
+                    ? 'border-[var(--ok)]/35 bg-[var(--ok)]/10 text-[var(--ok)]'
+                    : 'border-[var(--warn)]/35 bg-[var(--warn)]/10 text-[var(--warn)]'
+                }`}
+              >
+                {testResult.ok ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                )}
+                <span>{testResult.message}</span>
+              </div>
+            )}
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!ready || testing}
+                  onClick={() => void runConnectionTest(draft)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-45"
+                >
+                  {testing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {testing ? '测试中…' : '测试连接'}
+                </button>
+                {hasSavedConfig && onClear && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClear();
+                      onClose();
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-[var(--line)] px-3 py-2 text-xs text-[var(--warn)] hover:bg-[var(--raised)]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    清空
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                disabled={!ready}
+                onClick={() => {
+                  onSave(draft);
+                  onClose();
+                }}
+                className="min-h-[44px] rounded-xl bg-[var(--cta-bg)] px-5 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-40"
+              >
+                保存配置
+              </button>
+            </div>
+          </>
+        ) : (
+          /* Agent-Assisted Configuration Tab */
+          <div className="mt-3.5 space-y-3.5">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--ink)]">第 1 步 · 复制指令给智能体</span>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyAgentPrompt()}
+                  className="inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)] hover:opacity-90"
+                >
+                  {copiedPrompt ? <Check className="h-3.5 w-3.5 shrink-0" /> : <Copy className="h-3.5 w-3.5 shrink-0" />}
+                  {copiedPrompt ? '已复制' : '复制指令'}
+                </button>
+              </div>
+              <pre className="mt-2 max-h-28 overflow-y-auto whitespace-pre-wrap break-all rounded-lg border border-[var(--line)] bg-[var(--surface)] p-2.5 font-mono text-[11px] leading-relaxed text-[var(--ink-soft)]">
+                {AGENT_CONFIG_PROMPT}
+              </pre>
+              <p className="mt-1.5 text-[11px] text-[var(--muted)]">
+                支持 Antigravity、Claude、Codex、Cursor、OpenClaw 等任意智能体。
+              </p>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="rp-agent-input" className="text-xs font-semibold text-[var(--ink)]">
+                  第 2 步 · 粘贴回复自动识别
+                </label>
+                <button
+                  type="button"
+                  onClick={() => void handlePasteFromClipboard()}
+                  className="inline-flex min-h-[36px] shrink-0 whitespace-nowrap items-center gap-1 rounded-lg border border-[var(--line-strong)] px-2.5 py-1 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  一键粘贴
+                </button>
+              </div>
+              <textarea
+                id="rp-agent-input"
+                rows={3}
+                value={agentText}
+                onChange={(e) => {
+                  setAgentText(e.target.value);
+                  setClipboardErr(null);
+                }}
+                placeholder="粘贴 JSON、.env（如 GEMINI_API_KEY=...）或 AIza... 密钥"
+                className="mt-2 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] p-2.5 font-mono text-base leading-snug text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+              />
+              {clipboardErr && <p className="mt-1.5 text-xs text-[var(--warn)]">{clipboardErr}</p>}
+            </div>
+
+            {/* Live Parsed Preview */}
+            {parsedAgent && (
+              parsedAgent.ok ? (
+                <div className="rounded-xl border border-[var(--ok)]/35 bg-[var(--ok)]/10 p-3 text-xs">
+                  <div className="flex items-center gap-1.5 font-medium text-[var(--ok)]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    已自动识别配置：{parsedAgent.summary}
+                  </div>
+                  <dl className="mt-1.5 space-y-1 text-[var(--ink-soft)]">
+                    <div className="flex justify-between gap-2">
+                      <dt className="shrink-0 text-[var(--muted)]">接口</dt>
+                      <dd className="truncate font-mono text-[var(--ink)]">{parsedAgent.config.baseUrl}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="shrink-0 text-[var(--muted)]">模型</dt>
+                      <dd className="font-mono text-[var(--ink)]">{parsedAgent.config.model}</dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="shrink-0 text-[var(--muted)]">密钥</dt>
+                      <dd className="font-mono text-[var(--ink)]">{maskApiKey(parsedAgent.config.apiKey)}</dd>
+                    </div>
+                  </dl>
+                </div>
+              ) : (
+                <div className="flex items-start gap-2 rounded-xl border border-[var(--warn)]/35 bg-[var(--warn)]/10 px-3 py-2 text-xs text-[var(--warn)]">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{parsedAgent.error}</span>
+                </div>
+              )
+            )}
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5">
+              <button
+                type="button"
+                disabled={!parsedAgent?.ok}
+                onClick={() => handleApplyAgentConfig(false)}
+                className="min-h-[44px] rounded-xl border border-[var(--line-strong)] px-4 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-40"
+              >
+                填入并测试连接
+              </button>
+              <button
+                type="button"
+                disabled={!parsedAgent?.ok}
+                onClick={() => handleApplyAgentConfig(true)}
+                className="min-h-[44px] rounded-xl bg-[var(--cta-bg)] px-5 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-40"
+              >
+                应用并保存
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

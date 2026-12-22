@@ -154,8 +154,9 @@ export function stopRoleplayVoice(): void {
 
 export async function speakRoleplayLine(
   text: string,
-  rate = 0.94,
-  onEnd?: () => void
+  rate = 0.95,
+  onEnd?: () => void,
+  lang: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
 ): Promise<void> {
   if (!text.trim()) {
     onEnd?.();
@@ -165,7 +166,7 @@ export async function speakRoleplayLine(
   await speakUtterance(text, {
     gender: 'female',
     rate,
-    lang: 'en-US',
+    lang,
     onEnd
   });
 }

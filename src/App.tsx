@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, BookOpen, Layers, Loader2, WifiOff } from 'lucide-react';
+import { BarChart3, BookOpen, Layers, Loader2, Mic, WifiOff } from 'lucide-react';
 import {
   DEFAULT_SETTINGS,
   db,
@@ -101,6 +101,8 @@ export function App() {
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
   const [studyingInToday, setStudyingInToday] = useState(false);
+  const [inActiveRoleplay, setInActiveRoleplay] = useState(false);
+  const [roleplayFromStudy, setRoleplayFromStudy] = useState(false);
   const [roleplaySeedWords, setRoleplaySeedWords] = useState<string[]>([]);
   const [detailWord, setDetailWord] = useState<VocabWord | null>(null);
   const [quizSession, setQuizSession] = useState<{
@@ -780,8 +782,9 @@ export function App() {
     return picked;
   }, [progressList, queue, roleplaySeedWords, vocabBookMap]);
 
-  const navItems: { id: Exclude<NavTab, 'roleplay'>; label: string; mobileLabel: string; icon: typeof Layers }[] = [
+  const navItems: { id: NavTab; label: string; mobileLabel: string; icon: typeof Layers }[] = [
     { id: 'today', label: '今日背词', mobileLabel: '背词', icon: Layers },
+    { id: 'roleplay', label: '情景口语', mobileLabel: '口语', icon: Mic },
     { id: 'library', label: '词书与生词本', mobileLabel: '词书', icon: BookOpen },
     { id: 'stats', label: '统计与设置', mobileLabel: '统计', icon: BarChart3 }
   ];
@@ -808,6 +811,7 @@ export function App() {
                 aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   setQuizSession(null);
+                  setRoleplayFromStudy(false);
                   setTab(item.id);
                 }}
                 className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.985] ${
@@ -974,6 +978,7 @@ export function App() {
                 onStartQuiz={(items, title) => void handleStartQuizFromQueue(items, title)}
                 onOpenRoleplay={(words) => {
                   setRoleplaySeedWords(words.map((w) => w.word));
+                  setRoleplayFromStudy(true);
                   setStudyingInToday(false);
                   setTab('roleplay');
                 }}
@@ -983,7 +988,12 @@ export function App() {
             {tab === 'roleplay' && (
               <RoleplayPage
                 challengeWords={roleplayChallengeWords}
-                onBackToStudy={() => setTab('today')}
+                preferVocabBonus={roleplayFromStudy}
+                onActiveSessionChange={setInActiveRoleplay}
+                onBackToStudy={() => {
+                  setRoleplayFromStudy(false);
+                  setTab('today');
+                }}
               />
             )}
 
@@ -1035,11 +1045,11 @@ export function App() {
         </Suspense>
       </main>
 
-      {/* Mobile Bottom 3-Tab Navigation (hidden while actively studying so thumb dock stays unobstructed) */}
-      {!(tab === 'today' && studyingInToday) && (
+      {/* Mobile Bottom 4-Tab Navigation (hidden while actively studying or chatting in a roleplay room) */}
+      {!(tab === 'today' && studyingInToday) && !(tab === 'roleplay' && inActiveRoleplay) && (
       <nav
         aria-label="移动端导航"
-        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 shadow-[var(--shadow-card)] backdrop-blur md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 shadow-[var(--shadow-card)] backdrop-blur md:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
