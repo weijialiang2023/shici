@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, BookOpen, Layers, Loader2 } from 'lucide-react';
+import { BarChart3, BookOpen, Layers, Loader2, Mic } from 'lucide-react';
 import {
   DEFAULT_SETTINGS,
   db,
@@ -42,12 +42,13 @@ import type {
   WordProgress
 } from './types/vocab';
 import { TodayPage, type QueueItem } from './pages/TodayPage';
+import { RoleplayPage } from './pages/RoleplayPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { StatsSettingsPage } from './pages/StatsSettingsPage';
 import { AuthModal } from './components/AuthModal';
 import { WordDetailModal } from './components/WordDetailModal';
 
-type NavTab = 'today' | 'library' | 'stats';
+type NavTab = 'today' | 'roleplay' | 'library' | 'stats';
 
 function applyTheme(preference: ThemePreference) {
   const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -651,10 +652,22 @@ export function App() {
     await handleStartQuizFromQueue(items, title);
   }
 
-  const navItems: { id: NavTab; label: string; icon: typeof Layers }[] = [
-    { id: 'today', label: '今日背词', icon: Layers },
-    { id: 'library', label: '词书与生词本', icon: BookOpen },
-    { id: 'stats', label: '统计与设置', icon: BarChart3 }
+  const roleplayChallengeWords = useMemo(() => {
+    const picked: string[] = [];
+    for (const item of queue) {
+      if (item.word.subject === 'english' && /^[a-zA-Z]{4,16}$/.test(item.word.word)) {
+        if (!picked.includes(item.word.word)) picked.push(item.word.word);
+      }
+      if (picked.length >= 3) break;
+    }
+    return picked;
+  }, [queue]);
+
+  const navItems: { id: NavTab; label: string; mobileLabel: string; icon: typeof Layers }[] = [
+    { id: 'today', label: '今日背词', mobileLabel: '背词', icon: Layers },
+    { id: 'roleplay', label: '情景口语', mobileLabel: '口语', icon: Mic },
+    { id: 'library', label: '词书与生词本', mobileLabel: '词书', icon: BookOpen },
+    { id: 'stats', label: '统计与设置', mobileLabel: '统计', icon: BarChart3 }
   ];
 
   return (
@@ -732,7 +745,7 @@ export function App() {
           />
         ) : (
           <>
-            {!activeBook && tab !== 'stats' && (
+            {!activeBook && tab !== 'stats' && tab !== 'roleplay' && (
               <div
                 role="status"
                 aria-live="polite"
@@ -794,6 +807,8 @@ export function App() {
               />
             )}
 
+            {tab === 'roleplay' && <RoleplayPage challengeWords={roleplayChallengeWords} />}
+
             {activeBook && tab === 'library' && (
               <LibraryPage
                 books={manifest?.books ?? []}
@@ -840,10 +855,10 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile Bottom 3-Tab Navigation */}
+      {/* Mobile Bottom 4-Tab Navigation */}
       <nav
         aria-label="移动端导航"
-        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-3 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 shadow-[var(--shadow-card)] backdrop-blur md:hidden"
+        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 shadow-[var(--shadow-card)] backdrop-blur md:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -857,14 +872,14 @@ export function App() {
                 setQuizSession(null);
                 setTab(item.id);
               }}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-xs font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-95 ${
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-95 ${
                 active
                   ? 'bg-[var(--raised)] text-[var(--ink)]'
                   : 'text-[var(--muted)]'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span>{item.mobileLabel}</span>
             </button>
           );
         })}
