@@ -88,5 +88,6 @@ describe('Sync conflict resolution and JSON backup', () => {
     const v1Res = await importBackupJson(legacy, dbB);
     expect(v1Res.importedProgress).toBe(1);
     expect((await dbB.vocabBook.get('wy_爱'))?.isFavorite).toBe(true);
+    expect(await dbB.reviewEvents.count()).toBe(1);
   });
 });

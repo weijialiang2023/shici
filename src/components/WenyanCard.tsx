@@ -12,6 +12,8 @@ interface WenyanCardProps {
   isReview: boolean;
   bookLabel?: string;
   modeLabel?: string;
+  targetSenseIndex?: number;
+  hideInlineReveal?: boolean;
   onReveal: () => void;
   onSpeak: () => void;
   onToggleFavorite: () => void;
@@ -26,6 +28,8 @@ export function WenyanCard({
   isReview,
   bookLabel,
   modeLabel,
+  targetSenseIndex = 0,
+  hideInlineReveal = false,
   onReveal,
   onSpeak,
   onToggleFavorite
@@ -140,12 +144,12 @@ export function WenyanCard({
       </div>
 
       {!revealed ? (
-        <div className="border-t border-[var(--line)] pt-5">
+        <div className={hideInlineReveal ? 'hidden border-t border-[var(--line)] pt-5 md:block' : 'border-t border-[var(--line)] pt-5'}>
           <button
             type="button"
             onClick={onReveal}
             aria-keyshortcuts="Space"
-            className="w-full rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
+            className="min-h-[44px] w-full rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
           >
             显示释义
           </button>
@@ -154,15 +158,26 @@ export function WenyanCard({
         <div className="animate-card-reveal space-y-5 border-t border-[var(--line)] pt-5">
           {/* Numbered multi-sense list */}
           <div>
-            <div className="text-xs font-medium text-[var(--muted)]">
-              {isExpression ? '名句释义' : '一词多义'}
+            <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--muted)]">
+              <span>{isExpression ? '名句释义' : '一词多义'}</span>
+              {!isExpression && word.meanings.length >= 2 && (
+                <span className="rounded bg-[var(--raised)] px-1.5 py-0.5 text-[11px] text-[var(--ink-soft)]">
+                  本轮主攻义项 {CIRCLED_NUMS[targetSenseIndex] ?? targetSenseIndex + 1}
+                </span>
+              )}
             </div>
             <ol className="mt-2 space-y-2.5">
               {word.meanings.map((meaning, idx) => {
                 const senseEx = !isExpression ? word.senseExamples?.[idx] : undefined;
                 const hasVerifiedExample = Boolean(senseEx?.example && senseEx.source !== '待人工核对');
+                const isTargetSense = !isExpression && word.meanings.length >= 2 && idx === targetSenseIndex;
                 return (
-                  <li key={idx} className="space-y-1 text-[15px] leading-relaxed text-[var(--ink)]">
+                  <li
+                    key={idx}
+                    className={`space-y-1 rounded-xl px-2.5 py-1.5 text-[15px] leading-relaxed text-[var(--ink)] ${
+                      isTargetSense ? 'bg-[var(--accent-soft)]/70' : ''
+                    }`}
+                  >
                     <div className="flex items-baseline gap-2">
                       {!isExpression && (
                         <span className="shrink-0 text-xs font-medium text-[var(--accent)]">

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Cloud, CloudOff, Download, Keyboard, LogOut, RefreshCw, Upload, Volume2 } from 'lucide-react';
 import type {
   GradeLevel,
+  ReviewEventRecord,
   StudyLog,
   ThemePreference,
   UserSettings,
@@ -11,7 +12,7 @@ import { GRADE_OPTIONS } from '../lib/gradeOrder';
 import type { SyncResult } from '../lib/sync';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { exportBackupJson, importBackupJson } from '../lib/backup';
-import { toDateKey } from '../lib/srs';
+import { computeRetentionMetrics, toDateKey } from '../lib/srs';
 import { speakWord } from '../lib/tts';
 import { VocabEstimatorCard } from '../components/VocabEstimatorCard';
 
@@ -19,6 +20,7 @@ interface StatsSettingsPageProps {
   settings: UserSettings;
   logs: StudyLog[];
   progressList: WordProgress[];
+  reviewEvents: ReviewEventRecord[];
   userEmail: string | null;
   syncResult: SyncResult | null;
   syncing: boolean;
@@ -33,6 +35,7 @@ export function StatsSettingsPage({
   settings,
   logs,
   progressList,
+  reviewEvents,
   userEmail,
   syncResult,
   syncing,
@@ -98,6 +101,7 @@ export function StatsSettingsPage({
   const totalLearned = progressList.length;
   const totalMastered = progressList.filter((p) => p.state === 'mastered').length;
   const activeDays = logs.filter((l) => l.learnedCount + l.reviewedCount > 0).length;
+  const retention = useMemo(() => computeRetentionMetrics(reviewEvents), [reviewEvents]);
 
   async function handleExport() {
     try {
@@ -157,6 +161,42 @@ export function StatsSettingsPage({
 
       {/* Vocabulary Size Estimator (Bayesian + IRT with Sample-Driven Precision) */}
       <VocabEstimatorCard progressList={progressList} settings={settings} />
+
+      {/* Retention Metrics: Day 1-2 & Day 7+ recall accuracy */}
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-[var(--ink)]">长期记忆留存率</h2>
+          <span className="text-xs text-[var(--muted)]">按复习间隔后实际回忆准确率（认识 / 很熟）统计</span>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
+            <div className="text-xs text-[var(--muted)]">隔天正确率（间隔 1–2 天）</div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-2xl font-semibold text-[var(--ink)] tabular-nums">
+                {retention.day1to2.accuracyPct !== null ? `${retention.day1to2.accuracyPct}%` : '—'}
+              </span>
+              <span className="text-xs text-[var(--muted)]">
+                {retention.day1to2.total > 0
+                  ? `${retention.day1to2.passed} / ${retention.day1to2.total} 次回忆`
+                  : '隔天复习后自动累计'}
+              </span>
+            </div>
+          </div>
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
+            <div className="text-xs text-[var(--muted)]">7 天后正确率（间隔 ≥ 7 天）</div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-2xl font-semibold text-[var(--accent)] tabular-nums">
+                {retention.day7plus.accuracyPct !== null ? `${retention.day7plus.accuracyPct}%` : '—'}
+              </span>
+              <span className="text-xs text-[var(--muted)]">
+                {retention.day7plus.total > 0
+                  ? `${retention.day7plus.passed} / ${retention.day7plus.total} 次回忆`
+                  : '满 7 天再复习后自动统计'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Heatmap & Memory Distribution */}
       <div className="grid gap-4 lg:grid-cols-2">

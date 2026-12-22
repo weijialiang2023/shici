@@ -1,5 +1,13 @@
 import { db, getSettings, saveSettings, type ShiciDatabase } from '../db/database';
-import type { StudyLog, UserSettings, VocabBookEntry, WordMediaRecord, WordProgress } from '../types/vocab';
+import type {
+  ReviewEventRecord,
+  SenseProgressRecord,
+  StudyLog,
+  UserSettings,
+  VocabBookEntry,
+  WordMediaRecord,
+  WordProgress
+} from '../types/vocab';
 
 export interface ShiciBackupV2 {
   schemaVersion: 2;
@@ -9,16 +17,21 @@ export interface ShiciBackupV2 {
   vocabBook: VocabBookEntry[];
   studyLogs: StudyLog[];
   wordMedia?: WordMediaRecord[];
+  senseProgress?: SenseProgressRecord[];
+  reviewEvents?: ReviewEventRecord[];
 }
 
 export async function exportBackupJson(database: ShiciDatabase = db): Promise<string> {
-  const [settings, wordProgress, vocabBook, studyLogs, allMedia] = await Promise.all([
-    getSettings(database),
-    database.wordProgress.toArray(),
-    database.vocabBook.toArray(),
-    database.studyLogs.toArray(),
-    database.word_media.toArray()
-  ]);
+  const [settings, wordProgress, vocabBook, studyLogs, allMedia, senseProgress, reviewEvents] =
+    await Promise.all([
+      getSettings(database),
+      database.wordProgress.toArray(),
+      database.vocabBook.toArray(),
+      database.studyLogs.toArray(),
+      database.word_media.toArray(),
+      database.senseProgress.toArray(),
+      database.reviewEvents.toArray()
+    ]);
 
   const wordMedia = allMedia.filter((m) => Boolean(m.customImage || m.wikiBlocked));
 
@@ -29,7 +42,9 @@ export async function exportBackupJson(database: ShiciDatabase = db): Promise<st
     wordProgress,
     vocabBook,
     studyLogs,
-    wordMedia
+    wordMedia,
+    senseProgress,
+    reviewEvents
   };
 
   return JSON.stringify(payload, null, 2);
@@ -87,15 +102,33 @@ export async function importBackupJson(
             updatedAt: typeof r.updatedAt === 'number' && Number.isFinite(r.updatedAt) ? r.updatedAt : Date.now()
           }))
       : [];
+    const senses: SenseProgressRecord[] = Array.isArray(parsed.senseProgress)
+      ? parsed.senseProgress.filter((r) => r && typeof r.key === 'string' && typeof r.wordId === 'string')
+      : [];
+    const events: ReviewEventRecord[] = Array.isArray(parsed.reviewEvents)
+      ? parsed.reviewEvents
+          .filter((r) => r && typeof r.wordId === 'string' && typeof r.dateKey === 'string')
+          .map(({ id: _omitId, ...rest }) => rest)
+      : [];
 
     await database.transaction(
       'rw',
-      [database.wordProgress, database.vocabBook, database.studyLogs, database.appMeta, database.word_media],
+      [
+        database.wordProgress,
+        database.vocabBook,
+        database.studyLogs,
+        database.appMeta,
+        database.word_media,
+        database.senseProgress,
+        database.reviewEvents
+      ],
       async () => {
         if (progress.length) await database.wordProgress.bulkPut(progress);
         if (vocab.length) await database.vocabBook.bulkPut(vocab);
         if (logs.length) await database.studyLogs.bulkPut(logs);
         if (media.length) await database.word_media.bulkPut(media);
+        if (senses.length) await database.senseProgress.bulkPut(senses);
+        if (events.length) await database.reviewEvents.bulkAdd(events);
         if (parsed.settings && typeof parsed.settings === 'object') {
           await saveSettings(parsed.settings, database);
         }

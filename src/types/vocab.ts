@@ -219,3 +219,36 @@ export interface WordMediaRecord {
   wikiBlocked?: boolean;
   updatedAt: number;
 }
+
+export interface SenseProgressRecord {
+  key: string; // `${wordId}#${senseIndex}`
+  wordId: string;
+  senseIndex: number;
+  meaning: string;
+  reps: number;
+  lapses: number;
+  lastResult: 'ok' | 'wrong';
+  updatedAt: string;
+}
+
+export interface ReviewEventRecord {
+  id?: number;
+  wordId: string;
+  bookId: string;
+  dateKey: string;
+  rating: ReviewRating;
+  elapsedDays: number;
+  createdAt: string;
+}
+
+export interface ReviewUndoSnapshot {
+  wordId: string;
+  bookId: string;
+  dateKey: string;
+  prevProgress: WordProgress | null;
+  prevVocab: VocabBookEntry | null;
+  prevLog: StudyLog | null;
+  prevSense: SenseProgressRecord | null;
+  senseKey: string | null;
+  eventId: number | null;
+}

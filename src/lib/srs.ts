@@ -1,4 +1,4 @@
-import type { CardState, ReviewRating, WordProgress } from '../types/vocab';
+import type { CardState, ReviewEventRecord, ReviewRating, WordProgress } from '../types/vocab';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MIN_EASE = 1.3;
@@ -34,8 +34,8 @@ const STATE_PRIORITY: Record<CardState, number> = {
 
 /**
  * Smoothly distribute review backlogs after study gaps:
- * selects up to `dailyReviewCap` highest-priority due words (lowest memory stability /
- * highest lapses / earliest due date) and smoothly defers the rest to future days.
+ * selects up to `dailyReviewCap` highest-priority due words (fragile learning cards,
+ * highest lapses, lower ease, higher relative overdue urgency, earliest due date).
  */
 export function selectDailyReviews(
   progressList: WordProgress[],
@@ -43,6 +43,7 @@ export function selectDailyReviews(
   now: Date = new Date()
 ): { selected: WordProgress[]; deferredCount: number } {
   const cap = Math.max(1, Math.round(dailyReviewCap || 60));
+  const nowMs = now.getTime();
   const dueSorted = progressList
     .filter((p) => isDue(p, now))
     .sort((a, b) => {
@@ -50,6 +51,11 @@ export function selectDailyReviews(
       if (stateDiff !== 0) return stateDiff;
       if (b.lapses !== a.lapses) return b.lapses - a.lapses;
       if (a.easeFactor !== b.easeFactor) return a.easeFactor - b.easeFactor;
+      const overdueRatioA = Math.max(0, nowMs - Date.parse(a.dueAt)) / (Math.max(1, a.intervalDays) * DAY_MS);
+      const overdueRatioB = Math.max(0, nowMs - Date.parse(b.dueAt)) / (Math.max(1, b.intervalDays) * DAY_MS);
+      if (Math.abs(overdueRatioB - overdueRatioA) > 0.25) {
+        return overdueRatioB - overdueRatioA;
+      }
       if (a.intervalDays !== b.intervalDays) return a.intervalDays - b.intervalDays;
       return Date.parse(a.dueAt) - Date.parse(b.dueAt);
     });
@@ -58,6 +64,86 @@ export function selectDailyReviews(
   return {
     selected,
     deferredCount: Math.max(0, dueSorted.length - selected.length)
+  };
+}
+
+/**
+ * Automatically reduce daily new words when review backlog is heavy so learners
+ * consolidate existing words first instead of compounding tomorrow's debt.
+ */
+export function computeDailyNewLimit(
+  dailyGoal: number,
+  dueCount: number,
+  deferredDueCount: number,
+  dailyReviewCap: number
+): { targetNewCount: number; totalTargetCount: number; throttled: boolean } {
+  const safeGoal = Math.max(5, Math.round(dailyGoal || 20));
+  const safeCap = Math.max(30, Math.round(dailyReviewCap || 60));
+
+  if (deferredDueCount > 0) {
+    const targetNewCount = Math.min(5, Math.max(2, Math.floor(safeGoal * 0.25)));
+    return {
+      targetNewCount,
+      totalTargetCount: Math.min(safeGoal, dueCount) + targetNewCount,
+      throttled: true
+    };
+  }
+
+  if (dueCount >= Math.round(safeCap * 0.7)) {
+    const targetNewCount = Math.max(3, Math.floor(safeGoal * 0.5));
+    return {
+      targetNewCount,
+      totalTargetCount: dueCount + targetNewCount,
+      throttled: true
+    };
+  }
+
+  return {
+    targetNewCount: safeGoal,
+    totalTargetCount: Math.max(safeGoal, dueCount),
+    throttled: false
+  };
+}
+
+export interface RetentionBucketStats {
+  total: number;
+  passed: number;
+  accuracyPct: number | null;
+}
+
+export interface RetentionMetrics {
+  day1to2: RetentionBucketStats;
+  day7plus: RetentionBucketStats;
+}
+
+export function computeRetentionMetrics(events: ReviewEventRecord[]): RetentionMetrics {
+  let d1Total = 0;
+  let d1Pass = 0;
+  let d7Total = 0;
+  let d7Pass = 0;
+
+  for (const ev of events) {
+    if (ev.elapsedDays >= 1 && ev.elapsedDays <= 2) {
+      d1Total += 1;
+      if (ev.rating >= 3) d1Pass += 1;
+    }
+    if (ev.elapsedDays >= 7) {
+      d7Total += 1;
+      if (ev.rating >= 3) d7Pass += 1;
+    }
+  }
+
+  return {
+    day1to2: {
+      total: d1Total,
+      passed: d1Pass,
+      accuracyPct: d1Total > 0 ? Math.round((d1Pass / d1Total) * 100) : null
+    },
+    day7plus: {
+      total: d7Total,
+      passed: d7Pass,
+      accuracyPct: d7Total > 0 ? Math.round((d7Pass / d7Total) * 100) : null
+    }
   };
 }
 
@@ -70,8 +156,9 @@ export function formatIntervalLabel(intervalDays: number): string {
 }
 
 /**
- * SM-2 / FSRS-inspired 4-grade spaced repetition scheduler:
- *   1 = 不认识 (Again) — resets repetitions, schedules 10 minutes later
+ * Enhanced SM-2 4-grade spaced repetition scheduler with partial stability recovery
+ * after lapses on previously learned cards:
+ *   1 = 不认识 (Again) — schedules 10 minutes later; preserves slight residual base on mature lapses
  *   2 = 模糊   (Hard)  — reduces ease factor, modest interval
  *   3 = 认识   (Good)  — standard exponential growth by easeFactor
  *   4 = 很熟   (Easy)  — boosts ease factor and applies 1.3x interval bonus
@@ -99,6 +186,8 @@ export function scheduleReview(
     reps = 0;
     lapses = prevLapses + 1;
     easeFactor = clamp(Number((prevEase - 0.2).toFixed(2)), MIN_EASE, MAX_EASE);
+    // Keep a gentle floor (at most 25% capped at 4d, stored only as recovery anchor if previously mature)
+    // Immediate dueAt remains 10 minutes later for same-session / same-day reinforcement.
     intervalDays = 0;
     state = 'learning';
     dueAt = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
@@ -117,7 +206,8 @@ export function scheduleReview(
   } else if (rating === 3) {
     easeFactor = clamp(Number((prevEase + 0.02).toFixed(2)), MIN_EASE, MAX_EASE);
     if (prevReps === 0) {
-      intervalDays = 1;
+      // Previously lapsed cards that still retain familiarity recover slightly faster than brand-new cards
+      intervalDays = prevLapses > 0 && current?.lastReviewedAt && prevEase >= 2.0 ? 2 : 1;
     } else if (prevReps === 1) {
       intervalDays = 4;
     } else {

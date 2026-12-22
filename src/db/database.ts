@@ -1,11 +1,15 @@
 import Dexie, { type Table } from 'dexie';
 import type {
   CalibrationSample,
+  ReviewEventRecord,
   ReviewRating,
+  ReviewUndoSnapshot,
+  SenseProgressRecord,
   StudyLog,
   UnitShard,
   UserSettings,
   VocabBookEntry,
+  VocabWord,
   WordMediaRecord,
   WordProgress
 } from '../types/vocab';
@@ -44,6 +48,8 @@ export class ShiciDatabase extends Dexie {
   bookShards!: Table<CachedShardRecord, string>;
   appMeta!: Table<AppMetaRecord, string>;
   word_media!: Table<WordMediaRecord, string>;
+  senseProgress!: Table<SenseProgressRecord, string>;
+  reviewEvents!: Table<ReviewEventRecord, number>;
 
   constructor(name = 'shici_v2') {
     super(name);
@@ -61,6 +67,16 @@ export class ShiciDatabase extends Dexie {
       bookShards: 'key, bookId, unitId',
       appMeta: 'key',
       word_media: 'wordId, updatedAt'
+    });
+    this.version(3).stores({
+      wordProgress: 'wordId, bookId, state, dueAt, updatedAt, dirty',
+      vocabBook: 'wordId, bookId, isFavorite, isMistake, updatedAt, dirty',
+      studyLogs: 'dateKey, updatedAt, dirty',
+      bookShards: 'key, bookId, unitId',
+      appMeta: 'key',
+      word_media: 'wordId, updatedAt',
+      senseProgress: 'key, wordId, updatedAt',
+      reviewEvents: '++id, wordId, dateKey, elapsedDays, createdAt'
     });
   }
 }
@@ -94,6 +110,113 @@ export async function saveSettings(
   return next;
 }
 
+export async function recordReviewWithUndo(
+  wordId: string,
+  bookId: string,
+  rating: ReviewRating,
+  seconds = 5,
+  database: ShiciDatabase = db,
+  now: Date = new Date(),
+  senseTarget?: { senseIndex: number; meaning: string }
+): Promise<{ progress: WordProgress; undo: ReviewUndoSnapshot }> {
+  const dateKey = toDateKey(now);
+  const isoNow = now.toISOString();
+
+  return database.transaction(
+    'rw',
+    [database.wordProgress, database.vocabBook, database.studyLogs, database.senseProgress, database.reviewEvents],
+    async () => {
+      const existing = (await database.wordProgress.get(wordId)) ?? null;
+      const prevVocab = (await database.vocabBook.get(wordId)) ?? null;
+      const prevLog = (await database.studyLogs.get(dateKey)) ?? null;
+
+      const isNew = !existing;
+      const next = scheduleReview(existing, rating, wordId, bookId, now);
+      await database.wordProgress.put(next);
+
+      // Track mistakes automatically when user rates "不认识" (1)
+      if (rating === 1) {
+        await database.vocabBook.put({
+          wordId,
+          bookId,
+          isFavorite: prevVocab?.isFavorite ?? false,
+          isMistake: true,
+          mistakeCount: (prevVocab?.mistakeCount ?? 0) + 1,
+          note: prevVocab?.note ?? '',
+          updatedAt: isoNow,
+          dirty: 1
+        });
+      } else if (rating >= 3 && prevVocab && prevVocab.isMistake && next.reps >= 2) {
+        await database.vocabBook.put({
+          ...prevVocab,
+          isMistake: false,
+          updatedAt: isoNow,
+          dirty: 1
+        });
+      }
+
+      const clampedSec = Math.max(0, Math.min(180, Math.round(seconds)));
+      const nextLog: StudyLog = {
+        dateKey,
+        learnedCount: (prevLog?.learnedCount ?? 0) + (isNew ? 1 : 0),
+        reviewedCount: (prevLog?.reviewedCount ?? 0) + (isNew ? 0 : 1),
+        againCount: (prevLog?.againCount ?? 0) + (rating === 1 ? 1 : 0),
+        hardCount: (prevLog?.hardCount ?? 0) + (rating === 2 ? 1 : 0),
+        goodCount: (prevLog?.goodCount ?? 0) + (rating === 3 ? 1 : 0),
+        easyCount: (prevLog?.easyCount ?? 0) + (rating === 4 ? 1 : 0),
+        seconds: (prevLog?.seconds ?? 0) + clampedSec,
+        updatedAt: isoNow,
+        dirty: 1
+      };
+      await database.studyLogs.put(nextLog);
+
+      let senseKey: string | null = null;
+      let prevSense: SenseProgressRecord | null = null;
+      if (senseTarget && Number.isInteger(senseTarget.senseIndex) && senseTarget.senseIndex >= 0) {
+        senseKey = `${wordId}#${senseTarget.senseIndex}`;
+        prevSense = (await database.senseProgress.get(senseKey)) ?? null;
+        await database.senseProgress.put({
+          key: senseKey,
+          wordId,
+          senseIndex: senseTarget.senseIndex,
+          meaning: senseTarget.meaning,
+          reps: rating >= 2 ? (prevSense?.reps ?? 0) + 1 : 0,
+          lapses: (prevSense?.lapses ?? 0) + (rating === 1 ? 1 : 0),
+          lastResult: rating >= 2 ? 'ok' : 'wrong',
+          updatedAt: isoNow
+        });
+      }
+
+      const elapsedDays = existing?.lastReviewedAt
+        ? Math.max(0, Math.round((now.getTime() - Date.parse(existing.lastReviewedAt)) / (24 * 60 * 60 * 1000)))
+        : 0;
+      const eventId = await database.reviewEvents.add({
+        wordId,
+        bookId,
+        dateKey,
+        rating,
+        elapsedDays,
+        createdAt: isoNow
+      });
+
+      return {
+        progress: next,
+        undo: {
+          wordId,
+          bookId,
+          dateKey,
+          prevProgress: existing,
+          prevVocab,
+          prevLog,
+          prevSense,
+          senseKey,
+          eventId: typeof eventId === 'number' ? eventId : null
+        }
+      };
+    }
+  );
+}
+
 export async function recordReview(
   wordId: string,
   bookId: string,
@@ -102,58 +225,88 @@ export async function recordReview(
   database: ShiciDatabase = db,
   now: Date = new Date()
 ): Promise<WordProgress> {
-  const dateKey = toDateKey(now);
-  const isoNow = now.toISOString();
+  const res = await recordReviewWithUndo(wordId, bookId, rating, seconds, database, now);
+  return res.progress;
+}
 
-  return database.transaction('rw', [database.wordProgress, database.vocabBook, database.studyLogs], async () => {
-    const existing = await database.wordProgress.get(wordId);
-    const isNew = !existing;
-    const next = scheduleReview(existing, rating, wordId, bookId, now);
-    await database.wordProgress.put(next);
+export async function revertReview(
+  undo: ReviewUndoSnapshot,
+  database: ShiciDatabase = db
+): Promise<void> {
+  await database.transaction(
+    'rw',
+    [database.wordProgress, database.vocabBook, database.studyLogs, database.senseProgress, database.reviewEvents],
+    async () => {
+      if (undo.prevProgress) {
+        await database.wordProgress.put({ ...undo.prevProgress, dirty: 1 });
+      } else {
+        await database.wordProgress.delete(undo.wordId);
+      }
 
-    // Track mistakes automatically when user rates "不认识" (1)
-    if (rating === 1) {
-      const entry = await database.vocabBook.get(wordId);
-      await database.vocabBook.put({
-        wordId,
-        bookId,
-        isFavorite: entry?.isFavorite ?? false,
-        isMistake: true,
-        mistakeCount: (entry?.mistakeCount ?? 0) + 1,
-        note: entry?.note ?? '',
-        updatedAt: isoNow,
-        dirty: 1
-      });
-    } else if (rating >= 3) {
-      const entry = await database.vocabBook.get(wordId);
-      if (entry && entry.isMistake && next.reps >= 2) {
-        await database.vocabBook.put({
-          ...entry,
-          isMistake: false,
-          updatedAt: isoNow,
-          dirty: 1
-        });
+      if (undo.prevVocab) {
+        await database.vocabBook.put({ ...undo.prevVocab, dirty: 1 });
+      } else {
+        await database.vocabBook.delete(undo.wordId);
+      }
+
+      if (undo.prevLog) {
+        await database.studyLogs.put({ ...undo.prevLog, dirty: 1 });
+      } else {
+        await database.studyLogs.delete(undo.dateKey);
+      }
+
+      if (undo.senseKey) {
+        if (undo.prevSense) {
+          await database.senseProgress.put(undo.prevSense);
+        } else {
+          await database.senseProgress.delete(undo.senseKey);
+        }
+      }
+
+      if (undo.eventId !== null) {
+        await database.reviewEvents.delete(undo.eventId);
       }
     }
+  );
+}
 
-    const log = await database.studyLogs.get(dateKey);
-    const clampedSec = Math.max(0, Math.min(180, Math.round(seconds)));
-    const nextLog: StudyLog = {
-      dateKey,
-      learnedCount: (log?.learnedCount ?? 0) + (isNew ? 1 : 0),
-      reviewedCount: (log?.reviewedCount ?? 0) + (isNew ? 0 : 1),
-      againCount: (log?.againCount ?? 0) + (rating === 1 ? 1 : 0),
-      hardCount: (log?.hardCount ?? 0) + (rating === 2 ? 1 : 0),
-      goodCount: (log?.goodCount ?? 0) + (rating === 3 ? 1 : 0),
-      easyCount: (log?.easyCount ?? 0) + (rating === 4 ? 1 : 0),
-      seconds: (log?.seconds ?? 0) + clampedSec,
-      updatedAt: isoNow,
-      dirty: 1
-    };
-    await database.studyLogs.put(nextLog);
+/**
+ * Pick which meaning index of a polysemous word to practice next:
+ * always starts at sense 0 (Gaokao high-frequency sense) and rotates to
+ * unmastered senses (1, 2, ...) after sense 0 is recalled at least once.
+ */
+export function pickTargetSenseIndex(
+  word: Pick<VocabWord, 'id' | 'meanings'>,
+  senseRecords: SenseProgressRecord[]
+): number {
+  const total = word.meanings.length;
+  if (total <= 1) return 0;
 
-    return next;
-  });
+  const byIdx = new Map<number, SenseProgressRecord>();
+  for (const r of senseRecords) {
+    if (r.wordId === word.id) byIdx.set(r.senseIndex, r);
+  }
+
+  const s0 = byIdx.get(0);
+  if (!s0 || s0.reps === 0 || s0.lastResult === 'wrong') return 0;
+
+  // Prefer the lowest-index sense not yet passed once
+  for (let i = 1; i < Math.min(total, 4); i += 1) {
+    const rec = byIdx.get(i);
+    if (!rec || rec.reps === 0 || rec.lastResult === 'wrong') return i;
+  }
+
+  // All practiced: pick the sense with fewest reps
+  let bestIdx = 0;
+  let minReps = s0.reps;
+  for (let i = 1; i < Math.min(total, 4); i += 1) {
+    const r = byIdx.get(i)?.reps ?? 0;
+    if (r < minReps) {
+      minReps = r;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
 }
 
 export async function toggleFavorite(

@@ -12,6 +12,8 @@ interface EnglishCardProps {
   isReview: boolean;
   bookLabel?: string;
   modeLabel?: string;
+  targetSenseIndex?: number;
+  hideInlineReveal?: boolean;
   onReveal: () => void;
   onSpeak: () => void;
   onToggleFavorite: () => void;
@@ -24,6 +26,8 @@ export function EnglishCard({
   isReview,
   bookLabel,
   modeLabel,
+  targetSenseIndex = 0,
+  hideInlineReveal = false,
   onReveal,
   onSpeak,
   onToggleFavorite
@@ -110,12 +114,12 @@ export function EnglishCard({
       </div>
 
       {!revealed ? (
-        <div className="border-t border-[var(--line)] pt-5">
+        <div className={hideInlineReveal ? 'hidden border-t border-[var(--line)] pt-5 md:block' : 'border-t border-[var(--line)] pt-5'}>
           <button
             type="button"
             onClick={onReveal}
             aria-keyshortcuts="Space"
-            className="w-full rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
+            className="min-h-[44px] w-full rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:w-auto"
           >
             显示释义
           </button>
@@ -149,12 +153,22 @@ export function EnglishCard({
 
           {/* High-frequency meanings */}
           <div>
-            <div className="text-xs font-medium text-[var(--muted)]">
-              {isExpression ? '表达含义' : '高频释义'}
+            <div className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--muted)]">
+              <span>{isExpression ? '表达含义' : '高频释义'}</span>
+              {word.meanings.length >= 2 && (
+                <span className="rounded bg-[var(--raised)] px-1.5 py-0.5 text-[11px] text-[var(--ink-soft)]">
+                  主攻义项 {targetSenseIndex + 1}/{Math.min(word.meanings.length, 4)}
+                </span>
+              )}
             </div>
             <p className="mt-1.5 text-lg font-medium leading-relaxed text-[var(--ink)]">
               {primaryMeanings.join('；')}
             </p>
+            {targetSenseIndex >= primaryMeanings.length && word.meanings[targetSenseIndex] && (
+              <p className="mt-1.5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 py-1.5 text-sm text-[var(--accent)]">
+                本轮考核义项：{word.meanings[targetSenseIndex]}
+              </p>
+            )}
             {extraMeanings.length > 0 && (
               <div className="mt-2">
                 <button

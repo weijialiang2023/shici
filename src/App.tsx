@@ -5,7 +5,8 @@ import {
   db,
   getSettings,
   migrateLegacyV1IfNeeded,
-  recordReview,
+  recordReviewWithUndo,
+  revertReview,
   saveSettings,
   toggleFavorite
 } from './db/database';
@@ -21,7 +22,7 @@ import {
 import { loadSecondaryMeaningsMap } from './lib/secondaryMeanings';
 import { loadVocabBands } from './lib/vocabEstimator';
 import { evaluateWordForGrade, isGradeEnabled, selectGradeOrderedTuples } from './lib/gradeOrder';
-import { isDue, selectDailyReviews, toDateKey } from './lib/srs';
+import { computeDailyNewLimit, selectDailyReviews, toDateKey } from './lib/srs';
 import type { QaDistractorEntry } from './lib/qaStudy';
 import { clearAllSavedSessions, clearSavedSession } from './lib/studySession';
 import { QuizSession } from './components/QuizSession';
@@ -32,7 +33,10 @@ import { speakWord } from './lib/tts';
 import type {
   BookMeta,
   GradeLevel,
+  ReviewEventRecord,
   ReviewRating,
+  ReviewUndoSnapshot,
+  SenseProgressRecord,
   StudyLog,
   ThemePreference,
   UserSettings,
@@ -72,11 +76,14 @@ export function App() {
   const [progressList, setProgressList] = useState<WordProgress[]>([]);
   const [vocabBookList, setVocabBookList] = useState<VocabBookEntry[]>([]);
   const [logs, setLogs] = useState<StudyLog[]>([]);
+  const [senseProgressList, setSenseProgressList] = useState<SenseProgressRecord[]>([]);
+  const [reviewEvents, setReviewEvents] = useState<ReviewEventRecord[]>([]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [qaMeaningPool, setQaMeaningPool] = useState<QaDistractorEntry[]>([]);
-  const [activeBookWordIds, setActiveBookWordIds] = useState<Set<string>>(new Set());
   const [deferredDueCount, setDeferredDueCount] = useState(0);
+  const [newCountThrottled, setNewCountThrottled] = useState(false);
   const [loadingQueue, setLoadingQueue] = useState(true);
+  const [studyingInToday, setStudyingInToday] = useState(false);
   const [detailWord, setDetailWord] = useState<VocabWord | null>(null);
   const [quizSession, setQuizSession] = useState<{
     items: QueueItem[];
@@ -127,16 +134,20 @@ export function App() {
   );
 
   const refreshLocalState = useCallback(async () => {
-    const [p, v, l, s] = await Promise.all([
+    const [p, v, l, s, senses, events] = await Promise.all([
       db.wordProgress.toArray(),
       db.vocabBook.toArray(),
       db.studyLogs.toArray(),
-      getSettings()
+      getSettings(),
+      db.senseProgress.toArray(),
+      db.reviewEvents.toArray()
     ]);
     setProgressList(p);
     setVocabBookList(v);
     setLogs(l);
     setSettings(s);
+    setSenseProgressList(senses);
+    setReviewEvents(events);
     applyTheme(s.theme);
     return { p, v, l, s };
   }, []);
@@ -263,12 +274,14 @@ export function App() {
         try {
           searchIdx = await loadSearchIndex(book);
           bookIds = new Set(searchIdx.map((tuple) => tuple[0]));
-          setActiveBookWordIds(bookIds);
         } catch {
           bookIds = new Set();
         }
 
-        const targetCount = extraOnly ? 10 : Math.min(goal, 15);
+        const baseNewCap = extraOnly ? 10 : Math.min(goal, 15);
+        let maxNewWords = baseNewCap;
+        let targetCount = baseNewCap;
+        setNewCountThrottled(false);
 
         // Expression packs (作文词组句型 / 作文名句)
         if (mode.kind === 'expression' && mode.packKey) {
@@ -354,6 +367,18 @@ export function App() {
           const { selected: dueProgress, deferredCount } = selectDailyReviews(bookProgress, reviewCap, now);
           setDeferredDueCount(deferredCount);
 
+          if (!extraOnly) {
+            const throttle = computeDailyNewLimit(
+              Math.min(goal, 15),
+              dueProgress.length,
+              deferredCount,
+              reviewCap
+            );
+            maxNewWords = throttle.targetNewCount;
+            targetCount = Math.max(dueProgress.length + maxNewWords, Math.min(goal, 15));
+            setNewCountThrottled(throttle.throttled);
+          }
+
           const dueWords: { word: VocabWord; progress: WordProgress; gradeMatch?: boolean }[] = [];
           for (const p of dueProgress) {
             const word = await findWordById(book, p.wordId);
@@ -408,10 +433,12 @@ export function App() {
           }
         }
 
-        // 2. Fill remaining slots with unseen words:
+        let newAdded = 0;
+
+        // 2. Fill remaining slots with unseen words (respecting backlog throttling maxNewWords):
         //    - If a grade/semester is selected, mix ~1:1 (selected grade : rest of book)
         //    - Otherwise follow exam-mode priority or default book order
-        if (gradeActive && items.length < targetCount && searchIdx.length > 0) {
+        if (gradeActive && items.length < targetCount && newAdded < maxNewWords && searchIdx.length > 0) {
           const unseenTuples = searchIdx.filter(([id]) => !usedIds.has(id) && !progById.has(id));
           let examPriorityBonus: Map<string, number> | undefined;
           if (mode.kind === 'priority') {
@@ -426,7 +453,7 @@ export function App() {
             unseenTuples,
             subject: book.subject,
             gradeLevel,
-            targetCount: targetCount - items.length,
+            targetCount: Math.min(maxNewWords - newAdded, targetCount - items.length),
             wordBandMap,
             secondarySet,
             examPriorityBonus,
@@ -442,13 +469,14 @@ export function App() {
           }
 
           for (const { tuple, gradeMatch } of selected) {
-            if (items.length >= targetCount) break;
+            if (items.length >= targetCount || newAdded >= maxNewWords) break;
             const w = loadedWordById.get(tuple[0]);
             if (!w || usedIds.has(w.id)) continue;
             usedIds.add(w.id);
             items.push({ word: w, progress: null, kind: 'new', gradeMatch });
+            newAdded += 1;
           }
-        } else if (mode.kind === 'priority' && items.length < targetCount && searchIdx.length > 0) {
+        } else if (mode.kind === 'priority' && items.length < targetCount && newAdded < maxNewWords && searchIdx.length > 0) {
           const rankedTuples = getPriorityCandidateTuples(searchIdx, mode, secondarySet);
           const unseenTopTuples = rankedTuples
             .filter(([id]) => !usedIds.has(id) && !progById.has(id))
@@ -468,24 +496,26 @@ export function App() {
 
           const rankedCandidates = rankBookWordsForExamMode(candidatePool, mode, secondarySet);
           for (const w of rankedCandidates) {
-            if (items.length >= targetCount) break;
+            if (items.length >= targetCount || newAdded >= maxNewWords) break;
             if (usedIds.has(w.id)) continue;
             usedIds.add(w.id);
             items.push({ word: w, progress: null, kind: 'new' });
+            newAdded += 1;
           }
         }
 
         // Fallback sequential scan if more words are needed
         for (const u of book.units) {
-          if (items.length >= targetCount) break;
+          if (items.length >= targetCount || newAdded >= maxNewWords) break;
           const shard = await loadUnitShard(book, u.id);
           for (const w of shard.words) {
             loadedWordById.set(w.id, w);
-            if (items.length >= targetCount) break;
+            if (items.length >= targetCount || newAdded >= maxNewWords) break;
             if (usedIds.has(w.id)) continue;
             if (!progById.has(w.id)) {
               usedIds.add(w.id);
               items.push({ word: w, progress: null, kind: 'new' });
+              newAdded += 1;
             }
           }
         }
@@ -552,21 +582,6 @@ export function App() {
     return todayLog ? todayLog.learnedCount + todayLog.reviewedCount : 0;
   }, [logs]);
 
-  const dueCount = useMemo(() => {
-    if (!activeBook) return 0;
-    const now = new Date();
-    const rawDue = progressList.filter((p) => {
-      const matchesBook =
-        activeBookWordIds.size > 0
-          ? activeBookWordIds.has(p.wordId)
-          : p.bookId === activeBook.id ||
-            (activeBook.id === 'curated' && p.bookId === 'wenyan') ||
-            (activeBook.id === 'wenyan' && p.bookId === 'curated');
-      return matchesBook && isDue(p, now);
-    }).length;
-    return Math.min(rawDue, settings.dailyReviewCap);
-  }, [activeBook, activeBookWordIds, progressList, settings.dailyReviewCap]);
-
   async function handleUpdateSettings(patch: Partial<UserSettings>) {
     if (patch.gradeLevel !== undefined && patch.gradeLevel !== settings.gradeLevel && activeBook) {
       clearSavedSession(activeBook.id, settings.activeExamMode ?? 'all');
@@ -584,11 +599,27 @@ export function App() {
     await handleUpdateSettings({ activeExamMode: modeId });
   }
 
-  async function handleRate(wordId: string, rating: ReviewRating, seconds: number) {
-    if (!activeBook) return;
-    await recordReview(wordId, activeBook.id, rating, seconds);
+  async function handleRate(
+    wordId: string,
+    rating: ReviewRating,
+    seconds: number,
+    senseTarget?: { senseIndex: number; meaning: string }
+  ): Promise<{ progress: WordProgress; undo: ReviewUndoSnapshot } | null> {
+    if (!activeBook) return null;
+    const res = await recordReviewWithUndo(wordId, activeBook.id, rating, seconds, db, new Date(), senseTarget);
     await refreshLocalState();
     scheduleBackgroundSync();
+    return res;
+  }
+
+  async function handleRevertRate(undo: ReviewUndoSnapshot) {
+    await revertReview(undo);
+    await refreshLocalState();
+    scheduleBackgroundSync();
+  }
+
+  async function handleQuizRate(wordId: string, rating: ReviewRating, seconds: number) {
+    await handleRate(wordId, rating, seconds);
   }
 
   async function handleToggleFavorite(wordId: string) {
@@ -739,7 +770,7 @@ export function App() {
             title={quizSession.title}
             settings={settings}
             favoriteIds={favoriteIds}
-            onRate={handleRate}
+            onRate={handleQuizRate}
             onToggleFavorite={handleToggleFavorite}
             onExit={() => setQuizSession(null)}
           />
@@ -767,8 +798,9 @@ export function App() {
                 settings={settings}
                 queue={queue}
                 qaMeaningPool={qaMeaningPool}
-                dueCount={dueCount}
+                senseProgressList={senseProgressList}
                 deferredDueCount={deferredDueCount}
+                newCountThrottled={newCountThrottled}
                 todayDone={todayDone}
                 favoriteIds={favoriteIds}
                 loading={loadingQueue}
@@ -777,7 +809,9 @@ export function App() {
                 onSwitchStudyMode={(mode) => void handleUpdateSettings({ studyMode: mode })}
                 onSwitchGrade={(grade) => void handleUpdateSettings({ gradeLevel: grade })}
                 onOpenLibrary={() => setTab('library')}
+                onStudyingChange={setStudyingInToday}
                 onRate={handleRate}
+                onRevertRate={handleRevertRate}
                 onToggleFavorite={handleToggleFavorite}
                 onLoadMoreNew={async () => {
                   const latest = await refreshLocalState();
@@ -804,6 +838,10 @@ export function App() {
                   );
                 }}
                 onStartQuiz={(items, title) => void handleStartQuizFromQueue(items, title)}
+                onOpenRoleplay={() => {
+                  setStudyingInToday(false);
+                  setTab('roleplay');
+                }}
               />
             )}
 
@@ -827,6 +865,7 @@ export function App() {
                 settings={settings}
                 logs={logs}
                 progressList={progressList}
+                reviewEvents={reviewEvents}
                 userEmail={userEmail}
                 syncResult={syncResult}
                 syncing={syncing}
@@ -855,7 +894,8 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile Bottom 4-Tab Navigation */}
+      {/* Mobile Bottom Navigation (hidden while actively studying so thumb dock stays unobstructed) */}
+      {!(tab === 'today' && studyingInToday) && (
       <nav
         aria-label="移动端导航"
         className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 shadow-[var(--shadow-card)] backdrop-blur md:hidden"
@@ -884,6 +924,7 @@ export function App() {
           );
         })}
       </nav>
+      )}
 
       <AuthModal
         open={authOpen}

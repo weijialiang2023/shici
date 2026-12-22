@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { formatIntervalLabel, isDue, previewIntervals, scheduleReview, selectDailyReviews } from '../srs';
-import type { WordProgress } from '../../types/vocab';
+import {
+  computeDailyNewLimit,
+  computeRetentionMetrics,
+  formatIntervalLabel,
+  isDue,
+  previewIntervals,
+  scheduleReview,
+  selectDailyReviews,
+  toDateKey
+} from '../srs';
+import type { ReviewEventRecord, WordProgress } from '../../types/vocab';
 
 describe('SM-2 / FSRS 4-grade SRS scheduler', () => {
   const base = new Date('2026-12-12T08:00:00.000Z');
@@ -98,5 +107,72 @@ describe('SM-2 / FSRS 4-grade SRS scheduler', () => {
     expect(selected[0].wordId).toBe('w_205');
     // Review card with 2 lapses must come next
     expect(selected[1].wordId).toBe('w_200');
+  });
+
+  it('recovers interval gently after a lapse on a familiar card and clamps ease factor', () => {
+    const mature = scheduleReview(
+      scheduleReview(null, 4, 'w5', 'gaokao', base),
+      4,
+      'w5',
+      'gaokao',
+      new Date('2026-12-16T08:00:00.000Z')
+    );
+    let lapsed = scheduleReview(mature, 1, 'w5', 'gaokao', new Date('2026-12-23T08:00:00.000Z'));
+    expect(lapsed.lapses).toBe(1);
+    expect(lapsed.easeFactor).toBeGreaterThanOrEqual(1.3);
+
+    // Next Good review recovers to 2 days instead of resetting to 1 day
+    const recovered = scheduleReview(lapsed, 3, 'w5', 'gaokao', new Date('2026-12-23T08:15:00.000Z'));
+    expect(recovered.intervalDays).toBe(2);
+
+    // Consecutive lapses never drop easeFactor below 1.3
+    for (let i = 0; i < 10; i += 1) {
+      lapsed = scheduleReview(lapsed, 1, 'w5', 'gaokao', new Date('2026-12-24T08:00:00.000Z'));
+    }
+    expect(lapsed.easeFactor).toBe(1.3);
+    expect(lapsed.lapses).toBe(11);
+  });
+
+  it('handles cross-day dateKey and exact dueAt timestamp boundary', () => {
+    const beforeMidnight = new Date(2026, 11, 22, 23, 59, 0);
+    const afterMidnight = new Date(2026, 11, 23, 0, 1, 0);
+    expect(toDateKey(beforeMidnight)).toBe('2026-12-22');
+    expect(toDateKey(afterMidnight)).toBe('2026-12-23');
+
+    const dueAtExact = '2026-12-23T00:00:00.000Z';
+    expect(isDue({ dueAt: dueAtExact }, new Date('2026-12-22T23:59:59.999Z'))).toBe(false);
+    expect(isDue({ dueAt: dueAtExact }, new Date('2026-12-23T00:00:00.000Z'))).toBe(true);
+  });
+
+  it('throttles new words automatically when backlog is heavy', () => {
+    expect(computeDailyNewLimit(20, 10, 0, 60)).toEqual({
+      targetNewCount: 20,
+      totalTargetCount: 20,
+      throttled: false
+    });
+    expect(computeDailyNewLimit(20, 45, 0, 60)).toEqual({
+      targetNewCount: 10,
+      totalTargetCount: 55,
+      throttled: true
+    });
+    expect(computeDailyNewLimit(20, 60, 40, 60)).toEqual({
+      targetNewCount: 5,
+      totalTargetCount: 25,
+      throttled: true
+    });
+  });
+
+  it('computes day 1-2 and day 7+ retention metrics accurately', () => {
+    const events: ReviewEventRecord[] = [
+      { wordId: 'a', bookId: 'gaokao', dateKey: '2026-12-10', rating: 3, elapsedDays: 1, createdAt: '' },
+      { wordId: 'b', bookId: 'gaokao', dateKey: '2026-12-10', rating: 1, elapsedDays: 2, createdAt: '' },
+      { wordId: 'c', bookId: 'gaokao', dateKey: '2026-12-10', rating: 4, elapsedDays: 7, createdAt: '' },
+      { wordId: 'd', bookId: 'gaokao', dateKey: '2026-12-10', rating: 3, elapsedDays: 10, createdAt: '' },
+      { wordId: 'e', bookId: 'gaokao', dateKey: '2026-12-10', rating: 2, elapsedDays: 8, createdAt: '' }
+    ];
+    const stats = computeRetentionMetrics(events);
+    expect(stats.day1to2).toEqual({ total: 2, passed: 1, accuracyPct: 50 });
+    expect(stats.day7plus).toEqual({ total: 3, passed: 2, accuracyPct: 67 });
+    expect(computeRetentionMetrics([]).day7plus.accuracyPct).toBeNull();
   });
 });

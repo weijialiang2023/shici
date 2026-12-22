@@ -6,7 +6,10 @@ import {
   clearCustomWordImage,
   getSettings,
   getWordMedia,
+  pickTargetSenseIndex,
   recordReview,
+  recordReviewWithUndo,
+  revertReview,
   saveSettings,
   toggleFavorite,
   upsertWordMedia
@@ -101,5 +104,35 @@ describe('Dexie Local-First database layer', () => {
     expect(afterClear?.customImage).toBeUndefined();
     expect(afterClear?.wikiBlocked).toBe(true);
     upgradedDb.close();
+  });
+
+  it('reverts a review atomically and tracks polysemy senses cleanly', async () => {
+    const t1 = new Date('2026-12-15T08:00:00.000Z');
+    const first = await recordReviewWithUndo('wy_安', 'curated', 1, 6, testDb, t1, {
+      senseIndex: 0,
+      meaning: '安逸，安乐'
+    });
+    expect(await testDb.wordProgress.get('wy_安')).toBeDefined();
+    expect((await testDb.vocabBook.get('wy_安'))?.isMistake).toBe(true);
+    expect((await testDb.studyLogs.get('2026-12-15'))?.learnedCount).toBe(1);
+    expect(await testDb.reviewEvents.count()).toBe(1);
+
+    await revertReview(first.undo, testDb);
+    expect(await testDb.wordProgress.get('wy_安')).toBeUndefined();
+    expect(await testDb.vocabBook.get('wy_安')).toBeUndefined();
+    expect(await testDb.studyLogs.get('2026-12-15')).toBeUndefined();
+    expect(await testDb.reviewEvents.count()).toBe(0);
+    expect(await testDb.senseProgress.count()).toBe(0);
+
+    // Sense progression starts at 0, then rotates to 1 after 0 passes
+    const polyWord = { id: 'wy_安', meanings: ['安逸，安乐', '怎么，哪里', '安定，安置'] };
+    expect(pickTargetSenseIndex(polyWord, [])).toBe(0);
+
+    await recordReviewWithUndo('wy_安', 'curated', 3, 4, testDb, t1, {
+      senseIndex: 0,
+      meaning: '安逸，安乐'
+    });
+    const senses = await testDb.senseProgress.where('wordId').equals('wy_安').toArray();
+    expect(pickTargetSenseIndex(polyWord, senses)).toBe(1);
   });
 });
