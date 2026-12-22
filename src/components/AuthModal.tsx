@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { resendConfirmationEmail, submitEmailAuth } from '../lib/auth';
 
 interface AuthModalProps {
@@ -24,16 +24,17 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!supabase) {
-      setError('当前未配置云同步服务，请先设置 Supabase 环境变量。');
-      return;
-    }
     setError(null);
     setNotice(null);
     setCanResend(false);
     setLoading(true);
     try {
-      const outcome = await submitEmailAuth(supabase, {
+      const client = await getSupabase();
+      if (!client) {
+        setError('当前未配置云同步服务，请先设置 Supabase 环境变量。');
+        return;
+      }
+      const outcome = await submitEmailAuth(client, {
         email,
         password,
         mode,
@@ -57,11 +58,13 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   }
 
   async function handleResend() {
-    if (!supabase || resending) return;
+    if (resending) return;
     setResending(true);
     setError(null);
     try {
-      const res = await resendConfirmationEmail(supabase, email);
+      const client = await getSupabase();
+      if (!client) return;
+      const res = await resendConfirmationEmail(client, email);
       if (res.ok) {
         setNotice(res.message);
       } else {

@@ -7,21 +7,17 @@ import {
   normalizeBaseUrl,
   saveRoleplayApiConfig
 } from '../roleplayConfig';
-import {
-  BUILTIN_SCENARIOS,
-  deleteCustomScenario,
-  loadCustomScenarios,
-  saveCustomScenario
-} from '../roleplayScenarios';
+import { BUILTIN_SCENARIOS } from '../roleplayScenarios';
 import {
   buildRoleplaySystemPrompt,
   extractJsonBlock,
+  findUsedChallengeWords,
   formatApiError,
   parseAiTurnPayload,
   sendRoleplayTurn,
   testApiConnection
 } from '../roleplayAi';
-import { isBrowserSpeechRecognitionSupported, mapSpeechError } from '../voiceEngine';
+import { mapSpeechError } from '../voiceEngine';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -47,7 +43,7 @@ function createMemoryStorage(): Storage {
   };
 }
 
-describe('real-world AI voice roleplay modules', () => {
+describe('slimmed vocab-driven roleplay modules', () => {
   const originalWindow = globalThis.window;
   const originalFetch = globalThis.fetch;
 
@@ -68,154 +64,85 @@ describe('real-world AI voice roleplay modules', () => {
     globalThis.fetch = originalFetch;
   });
 
-  it('normalizes user API endpoints and validates local vs remote API config', () => {
+  it('preserves existing localStorage configs and upgrades legacy Gemini default safely', () => {
     expect(normalizeBaseUrl('https://api.deepseek.com/v1/')).toBe('https://api.deepseek.com/v1');
-    expect(normalizeBaseUrl('https://api.openai.com/v1/chat/completions')).toBe(
-      'https://api.openai.com/v1'
-    );
     expect(buildEndpointUrl('https://api.openai.com/v1/', '/chat/completions')).toBe(
       'https://api.openai.com/v1/chat/completions'
     );
 
-    expect(DEFAULT_ROLEPLAY_API_CONFIG.providerId).toBe('gemini');
-    expect(DEFAULT_ROLEPLAY_API_CONFIG.model).toBe('gemini-3.8-flash');
-
     expect(isApiConfigReady({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: '' })).toBe(false);
-    expect(isApiConfigReady({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-test-123' })).toBe(true);
+    expect(isApiConfigReady({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-test' })).toBe(true);
 
-    // Migrates retired gemini-2.0-flash to active gemini-3.8-flash on load
+    // Migrates retired gemini-3.8-flash string while keeping user apiKey
     saveRoleplayApiConfig({
       ...DEFAULT_ROLEPLAY_API_CONFIG,
       providerId: 'gemini',
-      model: 'gemini-2.0-flash',
-      apiKey: 'AIza-old-saved'
+      model: 'gemini-3.8-flash',
+      apiKey: 'AIza-saved-key'
     });
-    expect(loadRoleplayApiConfig().model).toBe('gemini-3.8-flash');
+    const loaded = loadRoleplayApiConfig();
+    expect(loaded.apiKey).toBe('AIza-saved-key');
+    expect(loaded.model).toBe('gemini-2.5-flash');
 
-    // Local Ollama endpoint allowed without API key
-    expect(
-      isApiConfigReady({
-        ...DEFAULT_ROLEPLAY_API_CONFIG,
-        providerId: 'custom',
-        baseUrl: 'http://localhost:11434/v1',
-        apiKey: '',
-        model: 'qwen2.5:7b'
-      })
-    ).toBe(true);
-
-    const saved = saveRoleplayApiConfig({
-      ...DEFAULT_ROLEPLAY_API_CONFIG,
-      baseUrl: 'https://api.deepseek.com/v1/chat/completions',
-      apiKey: '  sk-abc  ',
-      speechRate: 2.5
-    });
-    expect(saved.baseUrl).toBe('https://api.deepseek.com/v1');
-    expect(saved.apiKey).toBe('sk-abc');
-    expect(saved.speechRate).toBe(1.25);
-    expect(loadRoleplayApiConfig().apiKey).toBe('sk-abc');
-  });
-
-  it('provides rich builtin scenarios and supports saving/deleting custom scenarios', () => {
-    expect(BUILTIN_SCENARIOS.length).toBeGreaterThanOrEqual(10);
-    for (const s of BUILTIN_SCENARIOS) {
-      expect(s.missions.length).toBeGreaterThanOrEqual(2);
-      expect(s.openingLine.length).toBeGreaterThan(10);
-      expect(s.usefulPhrases.length).toBeGreaterThanOrEqual(3);
-    }
-
-    const custom = {
-      ...BUILTIN_SCENARIOS[0],
-      id: 'custom_rent_flat',
-      title: '伦敦租房看房沟通'
-    };
-    saveCustomScenario(custom);
-    expect(loadCustomScenarios().map((s) => s.id)).toEqual(['custom_rent_flat']);
-    deleteCustomScenario('custom_rent_flat');
-    expect(loadCustomScenarios()).toEqual([]);
-  });
-
-  it('parses structured JSON, fenced JSON, and plain-text fallbacks safely', () => {
-    const clean = parseAiTurnPayload(
+    // Maps legacy removed preset cleanly to 'custom' without dropping baseUrl or key
+    window.localStorage.setItem(
+      'shici_roleplay_api_v1',
       JSON.stringify({
-        reply: 'Sure! How long will you be staying in London?',
-        translation: '好的！您打算在伦敦停留多久？',
-        coaching: {
-          score: 4,
-          feedback: '表达清楚自然',
-          betterWay: "I'm visiting London for a ten-day sightseeing trip."
-        },
-        completedMissions: [0, 99, -1],
-        suggestedReplies: ['For ten days.', 'Just a week.']
-      }),
-      3
+        providerId: 'groq',
+        baseUrl: 'https://api.groq.com/openai/v1',
+        apiKey: 'gsk_keep_me',
+        model: 'llama-3.3-70b-versatile'
+      })
     );
-    expect(clean.reply).toBe('Sure! How long will you be staying in London?');
-    expect(clean.coaching?.score).toBe(4);
-    expect(clean.completedMissions).toEqual([0]);
-    expect(clean.suggestedReplies).toEqual(['For ten days.', 'Just a week.']);
-
-    const fenced = extractJsonBlock('Here is JSON:\n```json\n{"reply":"Hello!"}\n```');
-    expect(fenced?.reply).toBe('Hello!');
-
-    const plainFallback = parseAiTurnPayload('Welcome! What would you like to order?', 3);
-    expect(plainFallback.reply).toBe('Welcome! What would you like to order?');
-    expect(plainFallback.completedMissions).toEqual([]);
+    const legacyGroq = loadRoleplayApiConfig();
+    expect(legacyGroq.providerId).toBe('custom');
+    expect(legacyGroq.apiKey).toBe('gsk_keep_me');
+    expect(legacyGroq.baseUrl).toBe('https://api.groq.com/openai/v1');
   });
 
-  it('builds focused system prompts and sends/tests OpenAI-compatible requests cleanly', async () => {
+  it('tracks target challenge word usage and parses AI turn JSON', () => {
     const scenario = BUILTIN_SCENARIOS[0];
-    const prompt = buildRoleplaySystemPrompt(scenario, 'B1', ['accommodation', 'itinerary']);
-    expect(prompt).toContain(scenario.aiRole);
-    expect(prompt).toContain('accommodation');
+    const prompt = buildRoleplaySystemPrompt(scenario, ['abandon', 'ability']);
+    expect(prompt).toContain('abandon, ability');
 
-    const mockFetch = vi.fn().mockResolvedValue({
+    const used = findUsedChallengeWords(
+      [
+        { role: 'assistant', content: 'Please share your plan with abandon or ability.' },
+        { role: 'user', content: 'I decided to abandon the old plan and improve my ability.' }
+      ],
+      ['abandon', 'ability', 'achieve']
+    );
+    expect(used).toEqual(['abandon', 'ability']);
+
+    const parsed = parseAiTurnPayload(
+      '```json\n{"reply":"Great point!","translation":"说得不错！","coaching":{"score":5,"feedback":"用词准确","betterWay":"I chose to drop the plan."}}\n```'
+    );
+    expect(parsed.reply).toBe('Great point!');
+    expect(parsed.coaching?.score).toBe(5);
+    expect(extractJsonBlock('bad')).toBeNull();
+  });
+
+  it('maps speech and API errors and tests live turn requests', async () => {
+    expect(mapSpeechError('not-allowed')).toContain('麦克风权限');
+    expect(formatApiError(401)).toContain('API Key');
+
+    globalThis.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
-        choices: [
-          {
-            message: {
-              content: JSON.stringify({
-                reply: 'Got it. Where will you be staying during your trip?',
-                translation: '明白了，请问您旅行期间住在哪里？',
-                coaching: {
-                  score: 5,
-                  feedback: '非常地道！',
-                  betterWay: "I'm here for sightseeing."
-                },
-                completedMissions: [0],
-                suggestedReplies: ["I'm staying at the Hilton downtown."]
-              })
-            }
-          }
-        ]
+        choices: [{ message: { content: JSON.stringify({ reply: 'OK' }) } }]
       })
-    });
-    globalThis.fetch = mockFetch as unknown as typeof fetch;
+    } as Response);
 
-    const cfg = { ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-live-test' };
-    const ping = await testApiConnection(cfg);
-    expect(ping.ok).toBe(true);
+    const okRes = await testApiConnection({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'test' });
+    expect(okRes.ok).toBe(true);
 
     const turn = await sendRoleplayTurn({
-      config: cfg,
-      scenario,
-      difficulty: 'B1',
-      history: [{ id: 'm0', role: 'assistant', content: scenario.openingLine, timestamp: 1 }],
-      userText: "I'm here for sightseeing.",
-      challengeWords: ['accommodation']
+      config: { ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'test' },
+      scenario: BUILTIN_SCENARIOS[0],
+      history: [],
+      userText: 'Hello!',
+      challengeWords: ['ability']
     });
-    expect(turn.reply).toContain('Where will you be staying');
-    expect(turn.completedMissions).toEqual([0]);
-
-    const secondCallBody = JSON.parse(mockFetch.mock.calls[1][1].body as string);
-    expect(secondCallBody.model).toBe('gemini-3.8-flash');
-    expect(secondCallBody.reasoning_effort).toBe('low');
-    expect(secondCallBody.response_format).toEqual({ type: 'json_object' });
-    expect(secondCallBody.max_tokens).toBeGreaterThanOrEqual(1200);
-
-    expect(formatApiError(401)).toContain('API Key');
-    expect(mapSpeechError('not-allowed')).toContain('麦克风权限');
-    expect(mapSpeechError('network')).toContain('Whisper');
-    expect(isBrowserSpeechRecognitionSupported()).toBe(false);
+    expect(turn.reply).toBe('OK');
   });
 });

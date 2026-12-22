@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { Cloud, CloudOff, Download, Keyboard, LogOut, RefreshCw, Upload, Volume2 } from 'lucide-react';
 import type {
   GradeLevel,
@@ -14,7 +14,10 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { exportBackupJson, importBackupJson } from '../lib/backup';
 import { computeRetentionMetrics, toDateKey } from '../lib/srs';
 import { speakWord } from '../lib/tts';
-import { VocabEstimatorCard } from '../components/VocabEstimatorCard';
+
+const VocabEstimatorCard = lazy(() =>
+  import('../components/VocabEstimatorCard').then((m) => ({ default: m.VocabEstimatorCard }))
+);
 
 interface StatsSettingsPageProps {
   settings: UserSettings;
@@ -160,7 +163,9 @@ export function StatsSettingsPage({
       </section>
 
       {/* Vocabulary Size Estimator (Bayesian + IRT with Sample-Driven Precision) */}
-      <VocabEstimatorCard progressList={progressList} settings={settings} />
+      <Suspense fallback={<div className="h-32 rounded-2xl border border-[var(--line)] bg-[var(--surface)]" />}>
+        <VocabEstimatorCard progressList={progressList} settings={settings} />
+      </Suspense>
 
       {/* Retention Metrics: Day 1-2 & Day 7+ recall accuracy */}
       <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">

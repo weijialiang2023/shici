@@ -63,10 +63,21 @@ export default defineConfig(({ command, mode }) => {
     build: {
       rollupOptions: {
         output: {
-          manualChunks: {
-            react: ['react', 'react-dom'],
-            dexie: ['dexie'],
-            supabase: ['@supabase/supabase-js']
+          manualChunks(id) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'react';
+            }
+            if (id.includes('node_modules/dexie/')) {
+              return 'dexie';
+            }
+            if (id.includes('node_modules/@supabase/')) {
+              return 'supabase';
+            }
+            return undefined;
           }
         }
       }

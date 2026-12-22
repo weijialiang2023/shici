@@ -102,13 +102,41 @@ export async function loadUnitShard(
   return shard;
 }
 
-export async function loadSearchIndex(book: BookMeta): Promise<SearchTuple[]> {
+export async function loadSearchIndex(
+  book: BookMeta,
+  database: ShiciDatabase = db
+): Promise<SearchTuple[]> {
+  if (cacheSyncPromise) await cacheSyncPromise;
   const mem = searchMemCache.get(book.id);
   if (mem) return mem;
+
+  const cacheKey = `search:${book.id}`;
+  try {
+    const cached = await database.bookShards.get(cacheKey);
+    if (cached?.data && Array.isArray((cached.data as unknown as { words?: unknown }).words)) {
+      const list = (cached.data as unknown as { words: SearchTuple[] }).words;
+      searchMemCache.set(book.id, list);
+      return list;
+    }
+  } catch {
+    // ignore IndexedDB cache read error
+  }
+
   const res = await fetch(assetUrl(book.searchIndex));
   if (!res.ok) throw new Error(`Search index load failed: ${book.searchIndex}`);
   const list = (await res.json()) as SearchTuple[];
   searchMemCache.set(book.id, list);
+  try {
+    await database.bookShards.put({
+      key: cacheKey,
+      bookId: book.id,
+      unitId: -1,
+      cachedAt: new Date().toISOString(),
+      data: { bookId: book.id, unitId: -1, title: 'search', subtitle: '', words: list as unknown as VocabWord[] }
+    });
+  } catch {
+    // non-fatal
+  }
   return list;
 }
 
@@ -123,7 +151,27 @@ export async function findWordById(
     const found = shard.words.find((w) => w.id === wordId);
     if (found) return found;
   }
-  const index = await loadSearchIndex(book);
+
+  // Fast path: check already-cached unit shards in memory & Dexie before fetching full search index
+  for (const [k, shard] of shardMemCache.entries()) {
+    if (k.startsWith(`${book.id}:`)) {
+      const found = shard.words.find((w) => w.id === wordId);
+      if (found) return found;
+    }
+  }
+  try {
+    const cachedRows = await database.bookShards.where('bookId').equals(book.id).toArray();
+    for (const row of cachedRows) {
+      if (row.unitId > 0 && Array.isArray(row.data?.words)) {
+        const found = row.data.words.find((w) => w.id === wordId);
+        if (found) return found;
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  const index = await loadSearchIndex(book, database);
   const tuple = index.find((item) => item[0] === wordId);
   if (!tuple) return null;
   const shard = await loadUnitShard(book, tuple[4], database);
