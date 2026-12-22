@@ -51,10 +51,10 @@ export function formatAuthError(message: string): string {
     return '邮箱或密码错误，请检查后重试。';
   }
   if (lower.includes('user already registered') || lower.includes('already exists')) {
-    return '该邮箱已注册，但密码不正确，请检查密码后重试。';
+    return '邮箱或密码不正确，请检查后重试。';
   }
-  if (lower.includes('at least 6 characters') || lower.includes('password should be')) {
-    return '密码长度至少需要 6 位。';
+  if (lower.includes('at least 6 characters') || lower.includes('at least 8 characters') || lower.includes('password should be')) {
+    return '密码长度不足，新注册账号请至少设置 8 位密码。';
   }
   if (lower.includes('rate limit') || lower.includes('too many requests') || lower.includes('seconds')) {
     return '操作或发送邮件过于频繁，请稍等片刻后再试。';
@@ -103,7 +103,7 @@ export async function submitEmailAuth(
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
       return {
         status: 'error',
-        message: '该邮箱已注册，但密码不正确，请检查密码后重试。'
+        message: '邮箱或密码不正确，请检查后重试。'
       };
     }
 

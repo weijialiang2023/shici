@@ -32,6 +32,11 @@ export async function loadVocabBands(database: ShiciDatabase = db): Promise<Voca
       // ignore IndexedDB cache read error
     }
 
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      loadPromise = null;
+      return null;
+    }
+
     try {
       const res = await fetch(assetUrl('data/vocab-bands.json'));
       if (!res.ok) return null;

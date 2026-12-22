@@ -13,7 +13,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [autoRegister, setAutoRegister] = useState(true);
+  const [autoRegister, setAutoRegister] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [canResend, setCanResend] = useState(false);
@@ -91,7 +91,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
             type="button"
             onClick={onClose}
             aria-label="关闭"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[var(--muted)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -120,18 +120,18 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 
           <div>
             <label htmlFor="auth-password" className="block text-xs font-medium text-[var(--muted)]">
-              密码（至少 6 位）
+              {mode === 'signup' || autoRegister ? '密码（新注册建议至少 8 位）' : '密码'}
             </label>
             <input
               id="auth-password"
               type="password"
               required
-              minLength={6}
+              minLength={mode === 'signup' ? 8 : 6}
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="输入密码"
-              className="mt-1.5 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-base text-[var(--ink)] placeholder:text-[var(--muted)] sm:text-sm"
+              placeholder={mode === 'signup' ? '设置至少 8 位密码' : '输入密码'}
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 py-2.5 text-base text-[var(--ink)] placeholder:text-[var(--muted)] sm:text-sm"
             />
           </div>
 

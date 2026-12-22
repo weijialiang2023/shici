@@ -77,6 +77,8 @@ export const DEFAULT_ROLEPLAY_API_CONFIG: RoleplayApiConfig = {
 };
 
 export const ROLEPLAY_API_STORAGE_KEY = 'shici_roleplay_api_v1';
+export const ROLEPLAY_API_SESSION_KEY = 'shici_roleplay_api_session_v1';
+export type ApiKeyStorageScope = 'session' | 'local';
 
 export const AGENT_CONFIG_PROMPT = `请帮我配置「拾词」英语情景口语的 AI 接口。
 请优先使用我已有的低延迟对话模型配置（如 Gemini 2.5 Flash、DeepSeek、OpenAI、硅基流动、智谱 GLM、Kimi 或本地 Ollama），只输出一段可直接粘贴的 JSON（不要多余解释）：
@@ -306,46 +308,71 @@ export function parseAgentConfigSnippet(
   };
 }
 
+function parseStoredRoleplayConfig(raw: string): RoleplayApiConfig {
+  const parsed = JSON.parse(raw) as Partial<RoleplayApiConfig> & { providerId?: string };
+  const known = API_PROVIDER_PRESETS.some((p) => p.id === parsed.providerId);
+  const providerId: ApiProviderPresetId = known
+    ? (parsed.providerId as ApiProviderPresetId)
+    : 'custom';
+
+  const merged: RoleplayApiConfig = {
+    ...DEFAULT_ROLEPLAY_API_CONFIG,
+    ...parsed,
+    providerId
+  };
+
+  if (merged.providerId === 'gemini' && merged.model === 'gemini-3.8-flash') {
+    merged.model = DEFAULT_ROLEPLAY_API_CONFIG.model;
+  }
+
+  return merged;
+}
+
+export function getRoleplayApiStorageScope(): ApiKeyStorageScope {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage?.getItem(ROLEPLAY_API_STORAGE_KEY)) {
+      return 'local';
+    }
+  } catch {
+    // ignore
+  }
+  return 'session';
+}
+
 export function loadRoleplayApiConfig(): RoleplayApiConfig {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) {
-      return { ...DEFAULT_ROLEPLAY_API_CONFIG };
-    }
-    const raw = window.localStorage.getItem(ROLEPLAY_API_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_ROLEPLAY_API_CONFIG };
-    const parsed = JSON.parse(raw) as Partial<RoleplayApiConfig> & { providerId?: string };
-
-    // Map removed presets (groq / openrouter) safely to custom preserving baseUrl/apiKey/model
-    const known = API_PROVIDER_PRESETS.some((p) => p.id === parsed.providerId);
-    const providerId: ApiProviderPresetId = known
-      ? (parsed.providerId as ApiProviderPresetId)
-      : 'custom';
-
-    const merged: RoleplayApiConfig = {
-      ...DEFAULT_ROLEPLAY_API_CONFIG,
-      ...parsed,
-      providerId
-    };
-
-    if (merged.providerId === 'gemini' && merged.model === 'gemini-3.8-flash') {
-      merged.model = DEFAULT_ROLEPLAY_API_CONFIG.model;
-    }
-
-    return merged;
+    if (typeof window === 'undefined') return { ...DEFAULT_ROLEPLAY_API_CONFIG };
+    const sessionRaw = window.sessionStorage?.getItem(ROLEPLAY_API_SESSION_KEY);
+    if (sessionRaw) return parseStoredRoleplayConfig(sessionRaw);
+    const localRaw = window.localStorage?.getItem(ROLEPLAY_API_STORAGE_KEY);
+    if (localRaw) return parseStoredRoleplayConfig(localRaw);
+    return { ...DEFAULT_ROLEPLAY_API_CONFIG };
   } catch {
     return { ...DEFAULT_ROLEPLAY_API_CONFIG };
   }
 }
 
-export function saveRoleplayApiConfig(config: RoleplayApiConfig): RoleplayApiConfig {
+export function saveRoleplayApiConfig(
+  config: RoleplayApiConfig,
+  scope: ApiKeyStorageScope = 'local'
+): RoleplayApiConfig {
   const cleaned: RoleplayApiConfig = {
     ...config,
     baseUrl: normalizeBaseUrl(config.baseUrl),
     apiKey: config.apiKey.trim(),
     model: config.model.trim()
   };
+  const serialized = JSON.stringify(cleaned);
   try {
-    window.localStorage.setItem(ROLEPLAY_API_STORAGE_KEY, JSON.stringify(cleaned));
+    if (typeof window === 'undefined') return cleaned;
+    const useSession = scope === 'session' && Boolean(window.sessionStorage);
+    if (useSession) {
+      window.sessionStorage.setItem(ROLEPLAY_API_SESSION_KEY, serialized);
+      window.localStorage?.removeItem(ROLEPLAY_API_STORAGE_KEY);
+    } else if (window.localStorage) {
+      window.localStorage.setItem(ROLEPLAY_API_STORAGE_KEY, serialized);
+      window.sessionStorage?.removeItem(ROLEPLAY_API_SESSION_KEY);
+    }
   } catch {
     // ignore storage errors
   }
@@ -354,8 +381,9 @@ export function saveRoleplayApiConfig(config: RoleplayApiConfig): RoleplayApiCon
 
 export function clearRoleplayApiConfig(): RoleplayApiConfig {
   try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.removeItem(ROLEPLAY_API_STORAGE_KEY);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage?.removeItem(ROLEPLAY_API_SESSION_KEY);
+      window.localStorage?.removeItem(ROLEPLAY_API_STORAGE_KEY);
     }
   } catch {
     // ignore storage errors

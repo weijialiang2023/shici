@@ -38,7 +38,8 @@ import {
   getProviderPreset,
   isApiConfigReady,
   loadRoleplayApiConfig,
-  saveRoleplayApiConfig
+  saveRoleplayApiConfig,
+  type ApiKeyStorageScope
 } from '../lib/roleplayConfig';
 import { RoleplayApiModal, type ApiModalTab } from '../components/RoleplayApiModal';
 import { CustomScenarioModal } from '../components/CustomScenarioModal';
@@ -116,8 +117,8 @@ export function RoleplayPage({
     setApiModalOpen(true);
   }
 
-  function handleSaveConfig(next: RoleplayApiConfig) {
-    setApiConfig(saveRoleplayApiConfig(next));
+  function handleSaveConfig(next: RoleplayApiConfig, scope: ApiKeyStorageScope = 'session') {
+    setApiConfig(saveRoleplayApiConfig(next, scope));
   }
 
   function handleClearConfig() {

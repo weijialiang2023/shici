@@ -95,6 +95,9 @@ export interface VocabBookEntry {
   mistakeCount: number;
   note: string;
   updatedAt: string;
+  favoriteUpdatedAt?: string;
+  mistakeUpdatedAt?: string;
+  noteUpdatedAt?: string;
   dirty: 0 | 1;
 }
 

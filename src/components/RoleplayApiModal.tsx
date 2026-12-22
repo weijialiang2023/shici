@@ -20,10 +20,13 @@ import {
   AGENT_CONFIG_PROMPT,
   API_PROVIDER_PRESETS,
   getProviderPreset,
+  getRoleplayApiStorageScope,
   isApiConfigReady,
+  isLocalEndpoint,
   isSecureEndpointUrl,
   maskApiKey,
-  parseAgentConfigSnippet
+  parseAgentConfigSnippet,
+  type ApiKeyStorageScope
 } from '../lib/roleplayConfig';
 import { testApiConnection, type ApiTestResult } from '../lib/roleplayAi';
 
@@ -34,7 +37,7 @@ interface RoleplayApiModalProps {
   initialTab?: ApiModalTab;
   config: RoleplayApiConfig;
   onClose: () => void;
-  onSave: (next: RoleplayApiConfig) => void;
+  onSave: (next: RoleplayApiConfig, scope: ApiKeyStorageScope) => void;
   onClear?: () => void;
 }
 
@@ -48,6 +51,7 @@ export function RoleplayApiModal({
 }: RoleplayApiModalProps) {
   const [tab, setTab] = useState<ApiModalTab>(initialTab);
   const [draft, setDraft] = useState<RoleplayApiConfig>(config);
+  const [storageScope, setStorageScope] = useState<ApiKeyStorageScope>(() => getRoleplayApiStorageScope());
   const [showKey, setShowKey] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(config.providerId === 'custom');
   const [testing, setTesting] = useState(false);
@@ -65,6 +69,7 @@ export function RoleplayApiModal({
     if (open) {
       setTab(initialTab);
       setDraft(config);
+      setStorageScope(getRoleplayApiStorageScope());
       setTestResult(null);
       setShowAdvanced(config.providerId === 'custom');
       setAgentText('');
@@ -83,6 +88,11 @@ export function RoleplayApiModal({
   const activePreset = getProviderPreset(draft.providerId);
   const hasSavedConfig = isApiConfigReady(config) || Boolean(config.apiKey.trim());
   const endpointInsecure = Boolean(draft.baseUrl.trim()) && !isSecureEndpointUrl(draft.baseUrl);
+  const isCustomRemoteEndpoint =
+    draft.providerId === 'custom' &&
+    Boolean(draft.baseUrl.trim()) &&
+    isSecureEndpointUrl(draft.baseUrl) &&
+    !isLocalEndpoint(draft.baseUrl);
   const ready = isApiConfigReady(draft);
 
   function selectProvider(id: ApiProviderPresetId) {
@@ -137,7 +147,7 @@ export function RoleplayApiModal({
     setDraft(parsedAgent.config);
     setTestResult(null);
     if (saveImmediately) {
-      onSave(parsedAgent.config);
+      onSave(parsedAgent.config, storageScope);
       onClose();
     } else {
       setTab('manual');
@@ -304,6 +314,11 @@ export function RoleplayApiModal({
                         非本机地址必须使用 https://，避免密钥明文传输。
                       </p>
                     )}
+                    {isCustomRemoteEndpoint && (
+                      <p className="mt-1 text-xs text-[var(--amber)]">
+                        提醒：保存后密钥将直接发往你填写的自定义域名，请确认该接口可信并建议使用带额度上限的子 Key。
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -350,7 +365,22 @@ export function RoleplayApiModal({
               </div>
             )}
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <label className="mt-3.5 flex min-h-[40px] cursor-pointer items-start gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-xs text-[var(--ink-soft)]">
+              <input
+                type="checkbox"
+                checked={storageScope === 'local'}
+                onChange={(e) => setStorageScope(e.target.checked ? 'local' : 'session')}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+              />
+              <span>
+                <span className="font-medium text-[var(--ink)]">持久保存在本设备</span>
+                <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+                  不勾选则仅保存在当前标签页会话中，关闭页面后自动销毁（公共设备推荐）
+                </span>
+              </span>
+            </label>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -380,7 +410,7 @@ export function RoleplayApiModal({
                 type="button"
                 disabled={!ready}
                 onClick={() => {
-                  onSave(draft);
+                  onSave(draft, storageScope);
                   onClose();
                 }}
                 className="min-h-[44px] rounded-xl bg-[var(--cta-bg)] px-5 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-40"

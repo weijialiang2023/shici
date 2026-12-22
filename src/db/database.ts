@@ -83,6 +83,79 @@ export class ShiciDatabase extends Dexie {
 
 export const db = new ShiciDatabase();
 
+export const ACTIVE_OWNER_META_KEY = 'activeOwnerUserId';
+export const PENDING_DELETES_META_KEY = 'syncPendingDeletes';
+
+export interface PendingCloudDeletes {
+  wordProgress: string[];
+  vocabBook: string[];
+  studyLogs: string[];
+}
+
+export async function getActiveOwnerUserId(database: ShiciDatabase = db): Promise<string> {
+  const row = await database.appMeta.get(ACTIVE_OWNER_META_KEY);
+  return typeof row?.value === 'string' && row.value.trim() ? row.value.trim() : 'guest';
+}
+
+export async function setActiveOwnerUserId(ownerId: string, database: ShiciDatabase = db): Promise<void> {
+  await database.appMeta.put({ key: ACTIVE_OWNER_META_KEY, value: ownerId || 'guest' });
+}
+
+export async function getPendingCloudDeletes(database: ShiciDatabase = db): Promise<PendingCloudDeletes> {
+  const row = await database.appMeta.get(PENDING_DELETES_META_KEY);
+  const val = row?.value as Partial<PendingCloudDeletes> | undefined;
+  return {
+    wordProgress: Array.isArray(val?.wordProgress) ? val.wordProgress.filter((s) => typeof s === 'string') : [],
+    vocabBook: Array.isArray(val?.vocabBook) ? val.vocabBook.filter((s) => typeof s === 'string') : [],
+    studyLogs: Array.isArray(val?.studyLogs) ? val.studyLogs.filter((s) => typeof s === 'string') : []
+  };
+}
+
+export async function clearPendingCloudDeletes(database: ShiciDatabase = db): Promise<void> {
+  await database.appMeta.delete(PENDING_DELETES_META_KEY);
+}
+
+/**
+ * Wipe ONLY user-owned study state on sign-out or account switch (SEC-01),
+ * preserving read-only dictionary shard caches (`bookShards`, `cachedManifestV2`, `vocabCacheVersion`).
+ */
+export async function clearUserStateTables(database: ShiciDatabase = db): Promise<void> {
+  await database.transaction(
+    'rw',
+    [
+      database.wordProgress,
+      database.vocabBook,
+      database.studyLogs,
+      database.word_media,
+      database.senseProgress,
+      database.reviewEvents,
+      database.appMeta
+    ],
+    async () => {
+      await Promise.all([
+        database.wordProgress.clear(),
+        database.vocabBook.clear(),
+        database.studyLogs.clear(),
+        database.word_media.clear(),
+        database.senseProgress.clear(),
+        database.reviewEvents.clear()
+      ]);
+      const allMeta = await database.appMeta.toArray();
+      const keysToDelete = allMeta
+        .map((m) => m.key)
+        .filter(
+          (k) =>
+            k.startsWith('lastSyncedAt:') ||
+            k === CALIBRATION_META_KEY ||
+            k === PENDING_DELETES_META_KEY ||
+            k === ACTIVE_OWNER_META_KEY
+        );
+      if (keysToDelete.length) await database.appMeta.bulkDelete(keysToDelete);
+      await database.appMeta.put({ key: ACTIVE_OWNER_META_KEY, value: 'guest' });
+    }
+  );
+}
+
 export async function getSettings(database: ShiciDatabase = db): Promise<UserSettings> {
   const row = await database.appMeta.get('settings');
   if (!row || typeof row.value !== 'object' || row.value === null) {
@@ -138,11 +211,14 @@ export async function recordReviewWithUndo(
       if (rating === 1) {
         await database.vocabBook.put({
           wordId,
-          bookId,
+          bookId: prevVocab?.bookId || bookId,
           isFavorite: prevVocab?.isFavorite ?? false,
           isMistake: true,
           mistakeCount: (prevVocab?.mistakeCount ?? 0) + 1,
           note: prevVocab?.note ?? '',
+          favoriteUpdatedAt: prevVocab?.favoriteUpdatedAt,
+          mistakeUpdatedAt: isoNow,
+          noteUpdatedAt: prevVocab?.noteUpdatedAt,
           updatedAt: isoNow,
           dirty: 1
         });
@@ -150,6 +226,7 @@ export async function recordReviewWithUndo(
         await database.vocabBook.put({
           ...prevVocab,
           isMistake: false,
+          mistakeUpdatedAt: isoNow,
           updatedAt: isoNow,
           dirty: 1
         });
@@ -235,24 +312,53 @@ export async function revertReview(
 ): Promise<void> {
   await database.transaction(
     'rw',
-    [database.wordProgress, database.vocabBook, database.studyLogs, database.senseProgress, database.reviewEvents],
+    [
+      database.wordProgress,
+      database.vocabBook,
+      database.studyLogs,
+      database.senseProgress,
+      database.reviewEvents,
+      database.appMeta
+    ],
     async () => {
+      const pending = await getPendingCloudDeletes(database);
+      let pendingChanged = false;
+
       if (undo.prevProgress) {
         await database.wordProgress.put({ ...undo.prevProgress, dirty: 1 });
       } else {
         await database.wordProgress.delete(undo.wordId);
+        if (!pending.wordProgress.includes(undo.wordId)) {
+          pending.wordProgress.push(undo.wordId);
+          pendingChanged = true;
+        }
       }
 
       if (undo.prevVocab) {
         await database.vocabBook.put({ ...undo.prevVocab, dirty: 1 });
       } else {
-        await database.vocabBook.delete(undo.wordId);
+        const hadVocab = await database.vocabBook.get(undo.wordId);
+        if (hadVocab) {
+          await database.vocabBook.delete(undo.wordId);
+          if (!pending.vocabBook.includes(undo.wordId)) {
+            pending.vocabBook.push(undo.wordId);
+            pendingChanged = true;
+          }
+        }
       }
 
       if (undo.prevLog) {
         await database.studyLogs.put({ ...undo.prevLog, dirty: 1 });
       } else {
         await database.studyLogs.delete(undo.dateKey);
+        if (!pending.studyLogs.includes(undo.dateKey)) {
+          pending.studyLogs.push(undo.dateKey);
+          pendingChanged = true;
+        }
+      }
+
+      if (pendingChanged) {
+        await database.appMeta.put({ key: PENDING_DELETES_META_KEY, value: pending });
       }
 
       if (undo.senseKey) {
@@ -325,11 +431,14 @@ export async function toggleFavorite(
   const nextFav = !(existing?.isFavorite ?? false);
   await database.vocabBook.put({
     wordId,
-    bookId,
+    bookId: existing?.bookId || bookId,
     isFavorite: nextFav,
     isMistake: existing?.isMistake ?? false,
     mistakeCount: existing?.mistakeCount ?? 0,
     note: existing?.note ?? '',
+    favoriteUpdatedAt: isoNow,
+    mistakeUpdatedAt: existing?.mistakeUpdatedAt,
+    noteUpdatedAt: existing?.noteUpdatedAt,
     updatedAt: isoNow,
     dirty: 1
   });
@@ -346,11 +455,14 @@ export async function setMistakeStatus(
   const existing = await database.vocabBook.get(wordId);
   await database.vocabBook.put({
     wordId,
-    bookId,
+    bookId: existing?.bookId || bookId,
     isFavorite: existing?.isFavorite ?? false,
     isMistake,
     mistakeCount: existing?.mistakeCount ?? (isMistake ? 1 : 0),
     note: existing?.note ?? '',
+    favoriteUpdatedAt: existing?.favoriteUpdatedAt,
+    mistakeUpdatedAt: isoNow,
+    noteUpdatedAt: existing?.noteUpdatedAt,
     updatedAt: isoNow,
     dirty: 1
   });
@@ -481,6 +593,10 @@ export async function migrateLegacyV1IfNeeded(database: ShiciDatabase = db): Pro
         const dueIso = rec.due && /^\d{4}-\d{2}-\d{2}$/.test(rec.due)
           ? `${rec.due}T04:00:00.000Z`
           : nowIso;
+        const lastRevIso =
+          typeof rec.lastReviewed === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rec.lastReviewed)
+            ? `${rec.lastReviewed}T04:00:00.000Z`
+            : nowIso;
         progressRows.push({
           wordId,
           bookId,
@@ -490,7 +606,7 @@ export async function migrateLegacyV1IfNeeded(database: ShiciDatabase = db): Pro
           easeFactor: 2.5,
           intervalDays: interval,
           dueAt: dueIso,
-          lastReviewedAt: rec.lastReviewed ? `${rec.lastReviewed}T04:00:00.000Z` : nowIso,
+          lastReviewedAt: lastRevIso,
           updatedAt: nowIso,
           dirty: 1
         });
@@ -525,8 +641,12 @@ export async function migrateLegacyV1IfNeeded(database: ShiciDatabase = db): Pro
     });
 
     return progressRows.length;
-  } catch {
-    await database.appMeta.put({ key: 'migratedV1', value: true });
+  } catch (err) {
+    // Only mark permanently migrated when legacy JSON itself is unparseable (SEC-09);
+    // transient IndexedDB/quota errors will retry cleanly on next launch.
+    if (err instanceof SyntaxError) {
+      await database.appMeta.put({ key: 'migratedV1', value: true });
+    }
     return 0;
   }
 }

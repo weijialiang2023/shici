@@ -4,6 +4,7 @@ import {
   buildEndpointUrl,
   clearRoleplayApiConfig,
   DEFAULT_ROLEPLAY_API_CONFIG,
+  getRoleplayApiStorageScope,
   isApiConfigReady,
   isSecureEndpointUrl,
   loadRoleplayApiConfig,
@@ -65,7 +66,10 @@ describe('slimmed vocab-driven roleplay modules', () => {
 
   beforeEach(() => {
     Object.defineProperty(globalThis, 'window', {
-      value: { localStorage: createMemoryStorage() },
+      value: {
+        localStorage: createMemoryStorage(),
+        sessionStorage: createMemoryStorage()
+      },
       configurable: true,
       writable: true
     });
@@ -184,11 +188,18 @@ describe('slimmed vocab-driven roleplay modules', () => {
     expect(maskApiKey('short')).toBe('sh••••');
     expect(maskApiKey('AIzaSyTestFakeKey1234567890')).toBe('AIza••••••7890');
 
-    saveRoleplayApiConfig({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-to-delete' });
+    saveRoleplayApiConfig({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-session-only' }, 'session');
+    expect(getRoleplayApiStorageScope()).toBe('session');
+    expect(window.localStorage.getItem('shici_roleplay_api_v1')).toBeNull();
+    expect(loadRoleplayApiConfig().apiKey).toBe('AIza-session-only');
+
+    saveRoleplayApiConfig({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-to-delete' }, 'local');
+    expect(getRoleplayApiStorageScope()).toBe('local');
     expect(loadRoleplayApiConfig().apiKey).toBe('AIza-to-delete');
     const cleared = clearRoleplayApiConfig();
     expect(cleared.apiKey).toBe('');
     expect(loadRoleplayApiConfig().apiKey).toBe('');
+    expect(window.sessionStorage.getItem('shici_roleplay_api_session_v1')).toBeNull();
   });
 
   it('parses AI-agent generated JSON, .env, bare keys, and local Ollama safely', () => {
