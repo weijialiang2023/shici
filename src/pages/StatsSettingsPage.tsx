@@ -302,7 +302,7 @@ export function StatsSettingsPage({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+                className="min-h-[44px] rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
               >
                 登录 / 注册
               </button>
@@ -313,7 +313,7 @@ export function StatsSettingsPage({
                   type="button"
                   disabled={syncing}
                   onClick={() => void onManualSync()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-50"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-50"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
                   {syncing ? '同步中…' : '立即同步'}
@@ -321,7 +321,7 @@ export function StatsSettingsPage({
                 <button
                   type="button"
                   onClick={() => void onSignOut()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] px-3.5 py-2 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line)] px-3.5 py-2 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   退出登录
@@ -340,7 +340,7 @@ export function StatsSettingsPage({
             <button
               type="button"
               onClick={() => void handleExport()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
             >
               <Download className="h-3.5 w-3.5" />
               导出 JSON
@@ -348,7 +348,7 @@ export function StatsSettingsPage({
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
             >
               <Upload className="h-3.5 w-3.5" />
               导入备份
@@ -383,7 +383,7 @@ export function StatsSettingsPage({
                   key={val}
                   type="button"
                   onClick={() => void onUpdateSettings({ theme: val })}
-                  className={`rounded-xl border py-2 text-xs font-medium transition-colors ${
+                  className={`min-h-[44px] rounded-xl border py-2 text-xs font-medium transition-colors ${
                     settings.theme === val
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                       : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
@@ -406,7 +406,7 @@ export function StatsSettingsPage({
                   key={goal}
                   type="button"
                   onClick={() => void onUpdateSettings({ dailyGoal: goal })}
-                  className={`flex-1 rounded-xl border py-1.5 text-xs font-medium tabular-nums ${
+                  className={`min-h-[44px] flex-1 rounded-xl border py-1.5 text-xs font-medium tabular-nums ${
                     settings.dailyGoal === goal
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                       : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
@@ -429,7 +429,7 @@ export function StatsSettingsPage({
                   key={cap}
                   type="button"
                   onClick={() => void onUpdateSettings({ dailyReviewCap: cap })}
-                  className={`flex-1 rounded-xl border py-1.5 text-xs font-medium tabular-nums ${
+                  className={`min-h-[44px] flex-1 rounded-xl border py-1.5 text-xs font-medium tabular-nums ${
                     settings.dailyReviewCap === cap
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                       : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
@@ -455,7 +455,7 @@ export function StatsSettingsPage({
               aria-label="设置所在年级"
               value={settings.gradeLevel ?? 'all'}
               onChange={(e) => void onUpdateSettings({ gradeLevel: e.target.value as GradeLevel })}
-              className="mt-2 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3 py-2 text-xs font-medium text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+              className="mt-2 min-h-[44px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3 py-2 text-xs font-medium text-[var(--ink)] outline-none focus:border-[var(--accent)]"
             >
               <option value="all">不限年级（按词书默认顺序）</option>
               <optgroup label="高中">
@@ -498,7 +498,7 @@ export function StatsSettingsPage({
                   key={g}
                   type="button"
                   onClick={() => void onUpdateSettings({ voiceGender: g })}
-                  className={`rounded-xl border py-1.5 text-xs font-medium ${
+                  className={`min-h-[44px] rounded-xl border py-1.5 text-xs font-medium ${
                     settings.voiceGender === g
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                       : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'

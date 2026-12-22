@@ -49,8 +49,11 @@ export function LibraryPage({
   const [secondaryMap, setSecondaryMap] = useState<Record<string, SecondaryMeaningEntry>>({});
   const [query, setQuery] = useState('');
   const [loadingShard, setLoadingShard] = useState(false);
+  const [shardError, setShardError] = useState<string | null>(null);
   const [loadingIndex, setLoadingIndex] = useState(false);
+  const [indexError, setIndexError] = useState<string | null>(null);
   const [launchingQuiz, setLaunchingQuiz] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
 
   const stageBooks = useMemo(
     () => books.filter((b) => (b.stage ?? 'senior') === selectedStage),
@@ -66,12 +69,16 @@ export function LibraryPage({
     }
     let cancelled = false;
     setLoadingIndex(true);
+    setIndexError(null);
     loadSearchIndex(activeBook)
       .then((idx) => {
         if (!cancelled) setSearchIndex(idx);
       })
       .catch(() => {
-        if (!cancelled) setSearchIndex([]);
+        if (!cancelled) {
+          setSearchIndex([]);
+          setIndexError('词库索引暂未缓存，请联网后再搜索或查看专题列表。');
+        }
       })
       .finally(() => {
         if (!cancelled) setLoadingIndex(false);
@@ -91,9 +98,16 @@ export function LibraryPage({
   useEffect(() => {
     let cancelled = false;
     setLoadingShard(true);
+    setShardError(null);
     loadUnitShard(activeBook, selectedUnitId)
       .then((data) => {
         if (!cancelled) setShard(data);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setShard(null);
+          setShardError('该单元词表暂未缓存，连接网络后点击重试即可加载。');
+        }
       })
       .finally(() => {
         if (!cancelled) setLoadingShard(false);
@@ -101,7 +115,7 @@ export function LibraryPage({
     return () => {
       cancelled = true;
     };
-  }, [activeBook, selectedUnitId]);
+  }, [activeBook, retryToken, selectedUnitId]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -189,7 +203,7 @@ export function LibraryPage({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedStage(st.id)}
-                className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-medium transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.985] ${
+                className={`min-h-[44px] shrink-0 rounded-xl border px-3.5 py-2 text-xs font-medium transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.985] ${
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
@@ -254,7 +268,7 @@ export function LibraryPage({
             <button
               type="button"
               onClick={() => setTab('units')}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 tab === 'units'
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
@@ -266,7 +280,7 @@ export function LibraryPage({
             <button
               type="button"
               onClick={() => setTab('favorites')}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors tabular-nums ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors tabular-nums ${
                 tab === 'favorites'
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
@@ -278,7 +292,7 @@ export function LibraryPage({
             <button
               type="button"
               onClick={() => setTab('mistakes')}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors tabular-nums ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors tabular-nums ${
                 tab === 'mistakes'
                   ? 'border-[var(--warn)] bg-[var(--warn)]/10 text-[var(--warn)]'
                   : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
@@ -291,7 +305,7 @@ export function LibraryPage({
               <button
                 type="button"
                 onClick={() => setTab('secondary')}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors tabular-nums ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors tabular-nums ${
                   tab === 'secondary'
                     ? 'border-[var(--amber)] bg-[var(--amber)]/10 text-[var(--amber)]'
                     : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
@@ -306,7 +320,7 @@ export function LibraryPage({
                 type="button"
                 disabled={launchingQuiz}
                 onClick={() => void handleStartListQuiz()}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--cta-bg)] px-3 py-1.5 text-xs font-medium text-[var(--cta-ink)] transition-opacity hover:opacity-90 disabled:opacity-60"
+                className="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[var(--cta-bg)] px-3 py-1.5 text-xs font-medium text-[var(--cta-ink)] transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 {launchingQuiz ? '准备中…' : '测验本组词'}
@@ -325,7 +339,7 @@ export function LibraryPage({
                   key={u.id}
                   type="button"
                   onClick={() => setSelectedUnitId(u.id)}
-                  className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs transition-colors tabular-nums ${
+                  className={`min-h-[44px] shrink-0 rounded-lg border px-3 py-1.5 text-xs transition-colors tabular-nums ${
                     active
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
                       : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
@@ -347,6 +361,8 @@ export function LibraryPage({
               <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
               <span>正在加载词书…</span>
             </div>
+          ) : indexError ? (
+            <div className="p-10 text-center text-sm text-[var(--warn)]">{indexError}</div>
           ) : searchResults.length === 0 ? (
             <div className="p-10 text-center text-sm text-[var(--muted)]">未找到匹配的词条</div>
           ) : (
@@ -381,7 +397,7 @@ export function LibraryPage({
                       type="button"
                       onClick={() => void onToggleFavorite(id)}
                       aria-label={fav ? '取消收藏' : '收藏'}
-                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
                         fav ? 'text-[var(--accent)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'
                       }`}
                     >
@@ -446,7 +462,7 @@ export function LibraryPage({
                       type="button"
                       onClick={() => void onToggleFavorite(id)}
                       aria-label={fav ? '取消收藏' : '收藏'}
-                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
                         fav ? 'text-[var(--accent)]' : 'text-[var(--muted)] hover:text-[var(--ink)]'
                       }`}
                     >
@@ -457,6 +473,17 @@ export function LibraryPage({
               })}
             </div>
           )
+        ) : shardError ? (
+          <div className="space-y-3 p-10 text-center">
+            <p className="text-sm text-[var(--warn)]">{shardError}</p>
+            <button
+              type="button"
+              onClick={() => setRetryToken((t) => t + 1)}
+              className="min-h-[44px] rounded-xl border border-[var(--line-strong)] px-4 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+            >
+              重新加载
+            </button>
+          </div>
         ) : loadingShard || !shard ? (
           <div role="status" aria-live="polite" className="flex items-center justify-center gap-2.5 p-12 text-sm text-[var(--ink-soft)]">
             <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />

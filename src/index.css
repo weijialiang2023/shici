@@ -53,7 +53,7 @@ body {
   overflow-x: clip;
   background-color: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -71,7 +71,11 @@ a {
 }
 
 .font-serif-display {
-  font-family: "Iowan Old Style", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+  font-family: "Iowan Old Style", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "KaiTi", Georgia, "Times New Roman", serif;
+}
+
+.font-mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans", monospace;
 }
 
 .tabular-nums {

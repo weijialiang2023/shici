@@ -16,7 +16,7 @@ export default defineConfig(({ command, mode }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['assets/favicon.svg', 'assets/apple-touch-icon.png', 'assets/icon-192.png', 'assets/icon-512.png'],
+        includeManifestIcons: false,
         manifest: {
           name: '拾词 · 高中英语与文言实词',
           short_name: '拾词',
@@ -43,7 +43,9 @@ export default defineConfig(({ command, mode }) => {
           ]
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+          clientsClaim: true,
+          skipWaiting: true,
+          globPatterns: ['**/*.{js,css,html,svg,png}'],
           runtimeCaching: [
             {
               urlPattern: /data\/(manifest\.json|wenyan-etymology\.json|gaokao-secondary-meanings\.json|vocab-bands\.json|shards\/.*\.json|search\/.*\.json)$/,

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, BookOpen, Layers, Loader2 } from 'lucide-react';
+import { BarChart3, BookOpen, Layers, Loader2, WifiOff } from 'lucide-react';
 import {
   DEFAULT_SETTINGS,
   db,
@@ -96,6 +96,10 @@ export function App() {
   const [deferredDueCount, setDeferredDueCount] = useState(0);
   const [newCountThrottled, setNewCountThrottled] = useState(false);
   const [loadingQueue, setLoadingQueue] = useState(true);
+  const [manifestError, setManifestError] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
   const [studyingInToday, setStudyingInToday] = useState(false);
   const [roleplaySeedWords, setRoleplaySeedWords] = useState<string[]>([]);
   const [detailWord, setDetailWord] = useState<VocabWord | null>(null);
@@ -195,18 +199,41 @@ export function App() {
     }, 1500);
   }, [triggerSync, userId]);
 
+  const bootApp = useCallback(async () => {
+    setManifestError(null);
+    await migrateLegacyV1IfNeeded();
+    const [m] = await Promise.all([
+      loadManifest().catch(() => {
+        setManifestError('词书目录加载失败，请检查网络或刷新重试。');
+        return null;
+      }),
+      refreshLocalState()
+    ]);
+    if (m) setManifest(m);
+  }, [refreshLocalState]);
+
   // Initial boot: migrate legacy v1 localStorage if present, load manifest & local Dexie state
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      await migrateLegacyV1IfNeeded();
-      const [m] = await Promise.all([loadManifest(), refreshLocalState()]);
-      if (!cancelled) setManifest(m);
+    void (async () => {
+      if (!cancelled) await bootApp();
     })();
     return () => {
       cancelled = true;
     };
-  }, [refreshLocalState]);
+  }, [bootApp]);
+
+  // Track online/offline connectivity for crisp offline banner
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   // Listen to system theme changes when preference is 'system'
   useEffect(() => {
@@ -308,7 +335,7 @@ export function App() {
           }
         }
 
-        const baseNewCap = extraOnly ? 10 : Math.min(goal, 15);
+        const baseNewCap = extraOnly ? 10 : Math.min(goal, 20);
         let maxNewWords = baseNewCap;
         let targetCount = baseNewCap;
         setNewCountThrottled(false);
@@ -399,13 +426,13 @@ export function App() {
 
           if (!extraOnly) {
             const throttle = computeDailyNewLimit(
-              Math.min(goal, 15),
+              Math.min(goal, 20),
               dueProgress.length,
               deferredCount,
               reviewCap
             );
             maxNewWords = throttle.targetNewCount;
-            targetCount = Math.max(dueProgress.length + maxNewWords, Math.min(goal, 15));
+            targetCount = Math.max(dueProgress.length + maxNewWords, Math.min(goal, 20));
             setNewCountThrottled(throttle.throttled);
           }
 
@@ -821,6 +848,32 @@ export function App() {
 
       {/* Main Content */}
       <main className="min-w-0 flex-1 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 md:ml-56 md:pb-12 md:pt-10">
+        {!isOnline && (
+          <div
+            role="status"
+            className="mx-auto mb-4 flex max-w-3xl items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs text-[var(--ink-soft)]"
+          >
+            <WifiOff className="h-3.5 w-3.5 shrink-0 text-[var(--amber)]" aria-hidden="true" />
+            <span>离线模式 · 已缓存词书与背词记录均可正常使用，联网后自动同步</span>
+          </div>
+        )}
+
+        {syncResult?.status === 'error' && userId && syncResult.error && (
+          <div
+            role="alert"
+            className="mx-auto mb-4 flex max-w-3xl items-center justify-between gap-2 rounded-xl border border-[var(--warn)]/35 bg-[var(--warn)]/10 px-3.5 py-2 text-xs text-[var(--warn)]"
+          >
+            <span>云同步失败：{syncResult.error}（本地记录已安全保存）</span>
+            <button
+              type="button"
+              onClick={() => void triggerSync(userId)}
+              className="shrink-0 font-medium underline"
+            >
+              重试
+            </button>
+          </div>
+        )}
+
         <Suspense
           fallback={
             <div className="mx-auto max-w-3xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-[var(--shadow-card)]">
@@ -850,10 +903,23 @@ export function App() {
                 aria-live="polite"
                 className="mx-auto max-w-3xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-[var(--shadow-card)] sm:p-10"
               >
-                <div className="flex items-center gap-2.5 text-sm text-[var(--ink-soft)]">
-                  <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
-                  <span>正在加载词书…</span>
-                </div>
+                {manifestError ? (
+                  <div className="space-y-3">
+                    <p className="text-sm text-[var(--warn)]">{manifestError}</p>
+                    <button
+                      type="button"
+                      onClick={() => void bootApp()}
+                      className="min-h-[44px] rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)]"
+                    >
+                      重试加载词书
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2.5 text-sm text-[var(--ink-soft)]">
+                    <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
+                    <span>正在加载词书…</span>
+                  </div>
+                )}
               </div>
             )}
 
