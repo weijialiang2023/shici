@@ -1,0 +1,43 @@
+name: Vocab Quality Check (词库质检)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/books/**'
+      - 'scripts/qc-vocab.mjs'
+      - 'scripts/lib/vocab-qc-core.mjs'
+      - '.github/workflows/vocab-qc.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/books/**'
+      - 'scripts/qc-vocab.mjs'
+      - 'scripts/lib/vocab-qc-core.mjs'
+      - '.github/workflows/vocab-qc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vocab-qc:
+    name: Check data/books (fail on definite errors only)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run vocab QC script
+        id: qc
+        run: node scripts/qc-vocab.mjs
+      - name: Upload vocab QC report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vocab-qc-report
+          path: data/vocab-qc-report.md
+          retention-days: 14

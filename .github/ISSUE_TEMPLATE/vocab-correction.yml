@@ -1,0 +1,62 @@
+name: 词库内容纠错反馈
+description: 反馈英语或文言实词词条的释义、例句、出处、音标或拼音问题
+title: "[词库纠错] "
+labels: ["vocab-correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢帮助校对「拾词」词库内容。请尽可能提供权威教材或词典来源；纠错内容经核实后会通过 Pull Request 提交审核。
+  - type: dropdown
+    id: book
+    attributes:
+      label: 所属词书文件
+      options:
+        - data/books/gaokao.json（高中英语 3500）
+        - data/books/curated.json（文言实词精讲 120）
+        - data/books/wenyan.json（高中文言重点字词 1200）
+        - data/books/zhongkao.json（初中英语 1600）
+        - data/books/zhongkao_wenyan.json（中考文言实词 80）
+        - data/books/cambridge_pet.json（剑桥 KET / PET）
+        - data/books/cambridge_ielts.json（剑桥雅思真题高频）
+        - data/books/ielts.json（雅思全库）
+        - data/books/toefl.json（托福学术）
+        - data/books/cet4.json（四级核心）
+        - data/books/cet6.json（六级进阶）
+    validations:
+      required: true
+  - type: input
+    id: word_id
+    attributes:
+      label: 词条 ID 或单词/实词
+      placeholder: 例如：gaokao 中的 abandon，或 curated 中的 wy_安
+    validations:
+      required: true
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: 问题类型
+      options:
+        - 释义错误或不完整
+        - 例句缺少目标词 / 例句残缺 / 搭配不地道
+        - 译文缺失或与例句不符
+        - 音标或拼音错误
+        - 文言出处错误或缺失
+        - 重复词条
+        - 其他内容问题
+    validations:
+      required: true
+  - type: textarea
+    id: current_and_suggestion
+    attributes:
+      label: 现状与修改建议
+      placeholder: 请描述当前展示的错误内容及建议修改后的内容
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 查证来源（必填，严禁编造）
+      placeholder: 例如：人教版高中语文必修上册《师说》、牛津高阶英汉双解词典（第 10 版）、王力《古代汉语常用字字典》等
+    validations:
+      required: true

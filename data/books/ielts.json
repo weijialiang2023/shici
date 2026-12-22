@@ -21887,7 +21887,7 @@
     {
       "id": "export",
       "word": "export",
-      "ipa": "/ˈekspɔːt；ɪkˈ-/",
+      "ipa": "/ˈekspɔːt; ɪkˈspɔːt/",
       "pos": "v. / n.",
       "meanings": [
         "输出，出口",
@@ -32462,7 +32462,7 @@
     {
       "id": "invalid",
       "word": "invalid",
-      "ipa": "/ˈɪnvəlɪd；ɪnˈvælɪd/",
+      "ipa": "/ˈɪnvəlɪd; ɪnˈvælɪd/",
       "pos": "adj. / n.",
       "meanings": [
         "无效的，作废的",
@@ -34881,7 +34881,7 @@
     {
       "id": "live",
       "word": "live",
-      "ipa": "/laɪv；lɪv/",
+      "ipa": "/laɪv; lɪv/",
       "pos": "v. / adj.",
       "meanings": [
         "活，生活",
@@ -35186,7 +35186,7 @@
         "逻辑，逻辑学，条理性"
       ],
       "unit": 4,
-      "example": "There isa certain logicin their choice of architect.",
+      "example": "There is a certain logic in their choice of architect.",
       "translation": "他们对建筑师的选择是有一定道理的。",
       "collocations": [
         "fuzzy logic 模糊逻辑",
@@ -62367,7 +62367,7 @@
         "轻拍，轻敲"
       ],
       "unit": 7,
-      "example": "is usually heavily treated with chemicals.",
+      "example": "Tap water is usually heavily treated with chemicals.",
       "translation": "自来水一般都用化学品严格处理过。",
       "collocations": [
         "tap water 自来水；非蒸馏水",
@@ -67798,7 +67798,7 @@
     {
       "id": "via",
       "word": "via",
-      "ipa": "/ˈvaɪə，ˈviːə/",
+      "ipa": "/ˈvaɪə, ˈviːə/",
       "pos": "prep.",
       "meanings": [
         "径，由"
