@@ -50,7 +50,7 @@ export function QaStudyCard({
   onSpeak,
   onToggleFavorite
 }: QaStudyCardProps) {
-  const [showTranslation, setShowTranslation] = useState(true);
+  const [showTranslation, setShowTranslation] = useState(false);
   const isWenyan = word.subject === 'wenyan';
   const isExpression = word.category === 'expression';
   const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];

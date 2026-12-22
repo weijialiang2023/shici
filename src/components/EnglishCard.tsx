@@ -32,12 +32,13 @@ export function EnglishCard({
   onSpeak,
   onToggleFavorite
 }: EnglishCardProps) {
-  const [showTranslation, setShowTranslation] = useState(true);
+  const [showTranslation, setShowTranslation] = useState(false);
   const [showExtended, setShowExtended] = useState(false);
   const [secondaryEntry, setSecondaryEntry] = useState<SecondaryMeaningEntry | null>(null);
   const isExpression = word.category === 'expression';
 
   useEffect(() => {
+    setShowTranslation(false);
     setShowExtended(false);
     setSecondaryEntry(null);
   }, [word.id]);

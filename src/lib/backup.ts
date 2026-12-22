@@ -128,7 +128,23 @@ export async function importBackupJson(
         if (logs.length) await database.studyLogs.bulkPut(logs);
         if (media.length) await database.word_media.bulkPut(media);
         if (senses.length) await database.senseProgress.bulkPut(senses);
-        if (events.length) await database.reviewEvents.bulkAdd(events);
+        if (events.length) {
+          const existingEvents = await database.reviewEvents.toArray();
+          const seen = new Set(
+            existingEvents.map(
+              (ev) => `${ev.wordId}|${ev.bookId}|${ev.dateKey}|${ev.rating}|${ev.elapsedDays}|${ev.createdAt}`
+            )
+          );
+          const uniqueNew: ReviewEventRecord[] = [];
+          for (const ev of events) {
+            const sig = `${ev.wordId}|${ev.bookId}|${ev.dateKey}|${ev.rating}|${ev.elapsedDays}|${ev.createdAt}`;
+            if (!seen.has(sig)) {
+              seen.add(sig);
+              uniqueNew.push(ev);
+            }
+          }
+          if (uniqueNew.length) await database.reviewEvents.bulkAdd(uniqueNew);
+        }
         if (parsed.settings && typeof parsed.settings === 'object') {
           await saveSettings(parsed.settings, database);
         }

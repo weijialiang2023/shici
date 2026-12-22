@@ -7,12 +7,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:e2e": "tsc -b && vite build --mode e2e",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "migrate:vocab": "node scripts/migrate-vocab.mjs",
     "audit:vocab": "node scripts/audit-vocab.mjs",
+    "qc:vocab": "node scripts/qc-vocab.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },
@@ -24,6 +27,7 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.1.7",
     "@tauri-apps/cli": "^2.5.0",
     "@types/node": "^22.15.21",

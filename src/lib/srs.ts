@@ -25,6 +25,27 @@ export function isDue(progress: Pick<WordProgress, 'dueAt'> | null | undefined, 
   return Date.parse(progress.dueAt) <= now.getTime();
 }
 
+/**
+ * Estimate current recall probability R(t, S) in [0, 1] using the FSRS power-law decay shape:
+ *   R = (1 + elapsedDays / (9 * stabilityDays))^-1
+ * where R = 0.9 when elapsedDays === intervalDays.
+ */
+export function estimateRetrievability(
+  progress: Pick<WordProgress, 'intervalDays' | 'dueAt' | 'lastReviewedAt'>,
+  now: Date = new Date()
+): number {
+  const stability = Math.max(0.5, progress.intervalDays || 0.5);
+  const nowMs = now.getTime();
+  let elapsedDays: number;
+  if (progress.lastReviewedAt) {
+    elapsedDays = Math.max(0, (nowMs - Date.parse(progress.lastReviewedAt)) / DAY_MS);
+  } else {
+    const overdueDays = Math.max(0, (nowMs - Date.parse(progress.dueAt)) / DAY_MS);
+    elapsedDays = stability + overdueDays;
+  }
+  return Number(Math.pow(1 + elapsedDays / (9 * stability), -1).toFixed(4));
+}
+
 const STATE_PRIORITY: Record<CardState, number> = {
   learning: 0,
   review: 1,
@@ -34,8 +55,11 @@ const STATE_PRIORITY: Record<CardState, number> = {
 
 /**
  * Smoothly distribute review backlogs after study gaps:
- * selects up to `dailyReviewCap` highest-priority due words (fragile learning cards,
- * highest lapses, lower ease, higher relative overdue urgency, earliest due date).
+ * 1. Fragile `learning` cards (fresh lapses / unstabilized) always come first.
+ * 2. Among `review` / `mastered` cards, prioritize highest forgetting risk:
+ *    lowest estimated retrievability R (relative overdue ratio against stability),
+ *    weighted by lapse history and low easeFactor — preventing a tiny easeFactor
+ *    difference on a stable 30-day card from starving a 5x-overdue 1-day card.
  */
 export function selectDailyReviews(
   progressList: WordProgress[],
@@ -43,19 +67,34 @@ export function selectDailyReviews(
   now: Date = new Date()
 ): { selected: WordProgress[]; deferredCount: number } {
   const cap = Math.max(1, Math.round(dailyReviewCap || 60));
-  const nowMs = now.getTime();
+
+  const urgencyScore = (p: WordProgress): number => {
+    const r = estimateRetrievability(p, now);
+    const forgettingRisk = 1 - r; // Higher when more overdue relative to stability
+    const lapseBoost = Math.min(0.45, p.lapses * 0.09);
+    const easePenalty = Math.max(0, (DEFAULT_EASE - p.easeFactor) * 0.15);
+    return forgettingRisk + lapseBoost + easePenalty;
+  };
+
   const dueSorted = progressList
     .filter((p) => isDue(p, now))
     .sort((a, b) => {
+      // Learning cards always precede review/mastered
+      const aLearning = a.state === 'learning' ? 0 : 1;
+      const bLearning = b.state === 'learning' ? 0 : 1;
+      if (aLearning !== bLearning) return aLearning - bLearning;
+
+      if (aLearning === 0) {
+        if (b.lapses !== a.lapses) return b.lapses - a.lapses;
+        return Date.parse(a.dueAt) - Date.parse(b.dueAt);
+      }
+
+      const scoreDiff = urgencyScore(b) - urgencyScore(a);
+      if (Math.abs(scoreDiff) > 0.015) return scoreDiff;
+
       const stateDiff = (STATE_PRIORITY[a.state] ?? 2) - (STATE_PRIORITY[b.state] ?? 2);
       if (stateDiff !== 0) return stateDiff;
       if (b.lapses !== a.lapses) return b.lapses - a.lapses;
-      if (a.easeFactor !== b.easeFactor) return a.easeFactor - b.easeFactor;
-      const overdueRatioA = Math.max(0, nowMs - Date.parse(a.dueAt)) / (Math.max(1, a.intervalDays) * DAY_MS);
-      const overdueRatioB = Math.max(0, nowMs - Date.parse(b.dueAt)) / (Math.max(1, b.intervalDays) * DAY_MS);
-      if (Math.abs(overdueRatioB - overdueRatioA) > 0.25) {
-        return overdueRatioB - overdueRatioA;
-      }
       if (a.intervalDays !== b.intervalDays) return a.intervalDays - b.intervalDays;
       return Date.parse(a.dueAt) - Date.parse(b.dueAt);
     });
@@ -69,7 +108,11 @@ export function selectDailyReviews(
 
 /**
  * Automatically reduce daily new words when review backlog is heavy so learners
- * consolidate existing words first instead of compounding tomorrow's debt.
+ * consolidate existing words first instead of compounding tomorrow's debt:
+ *  - Severe backlog (deferredDueCount > 0, exceeds dailyReviewCap): pause new words (0)
+ *  - Heavy backlog (dueCount >= 70% of dailyReviewCap): cut to 25% (2–5 words)
+ *  - Moderate backlog (dueCount >= dailyGoal): cut to 50% (min 4 words)
+ *  - Normal load: full dailyGoal
  */
 export function computeDailyNewLimit(
   dailyGoal: number,
@@ -81,16 +124,24 @@ export function computeDailyNewLimit(
   const safeCap = Math.max(30, Math.round(dailyReviewCap || 60));
 
   if (deferredDueCount > 0) {
-    const targetNewCount = Math.min(5, Math.max(2, Math.floor(safeGoal * 0.25)));
     return {
-      targetNewCount,
-      totalTargetCount: Math.min(safeGoal, dueCount) + targetNewCount,
+      targetNewCount: 0,
+      totalTargetCount: dueCount,
       throttled: true
     };
   }
 
   if (dueCount >= Math.round(safeCap * 0.7)) {
-    const targetNewCount = Math.max(3, Math.floor(safeGoal * 0.5));
+    const targetNewCount = Math.min(5, Math.max(2, Math.floor(safeGoal * 0.25)));
+    return {
+      targetNewCount,
+      totalTargetCount: dueCount + targetNewCount,
+      throttled: true
+    };
+  }
+
+  if (dueCount >= safeGoal) {
+    const targetNewCount = Math.max(4, Math.floor(safeGoal * 0.5));
     return {
       targetNewCount,
       totalTargetCount: dueCount + targetNewCount,
@@ -156,12 +207,11 @@ export function formatIntervalLabel(intervalDays: number): string {
 }
 
 /**
- * Enhanced SM-2 4-grade spaced repetition scheduler with partial stability recovery
- * after lapses on previously learned cards:
- *   1 = 不认识 (Again) — schedules 10 minutes later; preserves slight residual base on mature lapses
- *   2 = 模糊   (Hard)  — reduces ease factor, modest interval
- *   3 = 认识   (Good)  — standard exponential growth by easeFactor
- *   4 = 很熟   (Easy)  — boosts ease factor and applies 1.3x interval bonus
+ * Enhanced SM-2 4-grade spaced repetition scheduler with:
+ *  - Clear initial grade separation: Again (10m) / Hard (1d) / Good (2d) / Easy (4d)
+ *  - Post-lapse stability recovery + Ease-Hell escape (+0.05 ease rebound when ease < 2.2)
+ *  - Overdue recall bonus (spacing effect): recalling an overdue review card credits
+ *    a portion of the actual elapsed gap into the next interval
  */
 export function scheduleReview(
   current: WordProgress | null | undefined,
@@ -175,6 +225,12 @@ export function scheduleReview(
   const prevEase = current?.easeFactor ?? DEFAULT_EASE;
   const prevInterval = current?.intervalDays ?? 0;
 
+  const actualElapsedDays =
+    current?.lastReviewedAt && prevInterval >= 1
+      ? Math.max(prevInterval, Math.round((now.getTime() - Date.parse(current.lastReviewedAt)) / DAY_MS))
+      : prevInterval;
+  const overdueBonusDays = Math.max(0, actualElapsedDays - prevInterval);
+
   let reps = prevReps;
   let lapses = prevLapses;
   let easeFactor = prevEase;
@@ -186,8 +242,6 @@ export function scheduleReview(
     reps = 0;
     lapses = prevLapses + 1;
     easeFactor = clamp(Number((prevEase - 0.2).toFixed(2)), MIN_EASE, MAX_EASE);
-    // Keep a gentle floor (at most 25% capped at 4d, stored only as recovery anchor if previously mature)
-    // Immediate dueAt remains 10 minutes later for same-session / same-day reinforcement.
     intervalDays = 0;
     state = 'learning';
     dueAt = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
@@ -204,14 +258,23 @@ export function scheduleReview(
     }
     dueAt = addDaysIso(now, intervalDays);
   } else if (rating === 3) {
-    easeFactor = clamp(Number((prevEase + 0.02).toFixed(2)), MIN_EASE, MAX_EASE);
+    // Faster ease rebound when recovering from repeated lapses ("Ease Hell" escape)
+    const easeDelta = prevEase < 2.2 ? 0.05 : 0.02;
+    easeFactor = clamp(Number((prevEase + easeDelta).toFixed(2)), MIN_EASE, MAX_EASE);
+
     if (prevReps === 0) {
-      // Previously lapsed cards that still retain familiarity recover slightly faster than brand-new cards
-      intervalDays = prevLapses > 0 && current?.lastReviewedAt && prevEase >= 2.0 ? 2 : 1;
+      if (prevLapses > 0) {
+        // Post-lapse recovery: familiar lapsed cards bounce to 2d, fragile cards consolidate at 1d
+        intervalDays = prevEase >= 2.1 ? 2 : 1;
+      } else {
+        // Brand-new card rated Good: clearly separated from Hard (1d) and Easy (4d)
+        intervalDays = 2;
+      }
     } else if (prevReps === 1) {
-      intervalDays = 4;
+      intervalDays = prevLapses > 0 && prevEase < 2.0 ? 3 : 5;
     } else {
-      intervalDays = Math.max(prevInterval + 1, Math.round(prevInterval * easeFactor));
+      const effectiveBase = prevInterval + Math.min(prevInterval, Math.round(overdueBonusDays * 0.35));
+      intervalDays = Math.max(prevInterval + 1, Math.round(effectiveBase * easeFactor));
     }
     reps = prevReps + 1;
     state = intervalDays >= 21 && reps >= 3 ? 'mastered' : 'review';
@@ -224,7 +287,8 @@ export function scheduleReview(
     } else if (prevReps === 1) {
       intervalDays = 7;
     } else {
-      intervalDays = Math.max(prevInterval + 2, Math.round(prevInterval * easeFactor * 1.3));
+      const effectiveBase = prevInterval + Math.min(prevInterval, Math.round(overdueBonusDays * 0.5));
+      intervalDays = Math.max(prevInterval + 2, Math.round(effectiveBase * easeFactor * 1.3));
     }
     reps = prevReps + 1;
     state = intervalDays >= 14 && reps >= 2 ? 'mastered' : 'review';

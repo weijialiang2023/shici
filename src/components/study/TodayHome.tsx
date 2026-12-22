@@ -160,7 +160,7 @@ export function TodayHome({
             {(deferredDueCount > 0 || newCountThrottled) && (
               <p className="mt-3 text-xs leading-relaxed text-[var(--muted)]">
                 {deferredDueCount > 0
-                  ? `积压较多，已优先安排 ${dueInQueue} 词复习，其余顺延；新词已自动减量。`
+                  ? `积压较多，已优先安排 ${dueInQueue} 词复习，其余顺延；已暂停新增新词优先巩固。`
                   : '今日待复习较多，已自动减少新词数量优先巩固记忆。'}
               </p>
             )}

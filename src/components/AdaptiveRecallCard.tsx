@@ -232,7 +232,7 @@ export function AdaptiveRecallCard({
             </div>
           </div>
 
-          {maskedExample.masked && (
+          {((answered && word.example) || maskedExample.found) && (
             <div className="rounded-xl border border-[var(--line)] bg-[var(--raised)] p-4 text-sm leading-relaxed text-[var(--ink)]">
               {answered ? highlightWordInText(word.example, word.word) : maskedExample.masked}
               {answered && word.translation && (
@@ -284,7 +284,7 @@ export function AdaptiveRecallCard({
             </div>
           </div>
 
-          {maskedExample.masked && (
+          {((answered && word.example) || maskedExample.found) && (
             <div className="rounded-xl border border-[var(--line)] bg-[var(--raised)] p-4 text-sm leading-relaxed text-[var(--ink)]">
               {answered ? highlightWordInText(word.example, word.word) : maskedExample.masked}
               {answered && word.translation && (

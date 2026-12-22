@@ -38,8 +38,20 @@ async function syncReadOnlyShardVersion(version: string, database: ShiciDatabase
 
 export async function loadManifest(database: ShiciDatabase = db): Promise<VocabManifest> {
   if (!manifestPromise) {
-    manifestPromise = fetch(assetUrl('data/manifest.json'))
-      .then(async (res) => {
+    manifestPromise = (async () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        try {
+          const fallback = await database.appMeta.get(CACHED_MANIFEST_KEY);
+          if (fallback?.value && typeof fallback.value === 'object') {
+            return fallback.value as VocabManifest;
+          }
+        } catch {
+          // fall through to fetch (may be served by SW cache)
+        }
+      }
+
+      try {
+        const res = await fetch(assetUrl('data/manifest.json'));
         if (!res.ok) throw new Error(`Manifest load failed: ${res.status}`);
         const manifest = (await res.json()) as VocabManifest;
         cacheSyncPromise = syncReadOnlyShardVersion(manifest.generatedAt || manifest.version, database);
@@ -50,8 +62,7 @@ export async function loadManifest(database: ShiciDatabase = db): Promise<VocabM
           // non-fatal
         }
         return manifest;
-      })
-      .catch(async (err) => {
+      } catch (err) {
         manifestPromise = null;
         try {
           const fallback = await database.appMeta.get(CACHED_MANIFEST_KEY);
@@ -62,7 +73,8 @@ export async function loadManifest(database: ShiciDatabase = db): Promise<VocabM
           // ignore
         }
         throw err;
-      });
+      }
+    })();
   }
   return manifestPromise;
 }

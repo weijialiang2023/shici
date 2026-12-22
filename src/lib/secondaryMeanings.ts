@@ -33,6 +33,11 @@ export async function loadSecondaryMeaningsMap(
       // ignore IndexedDB cache read failure
     }
 
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      loadPromise = null;
+      return {};
+    }
+
     try {
       const res = await fetch(assetUrl('data/gaokao-secondary-meanings.json'));
       if (!res.ok) return {};

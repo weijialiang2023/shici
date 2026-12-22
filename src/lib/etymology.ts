@@ -33,6 +33,11 @@ export async function loadWenyanEtymologyMap(
       // Ignore cache read error and fall back to network fetch
     }
 
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      loadPromise = null;
+      return {};
+    }
+
     try {
       const res = await fetch(assetUrl('data/wenyan-etymology.json'));
       if (!res.ok) return {};

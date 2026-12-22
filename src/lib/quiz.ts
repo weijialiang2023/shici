@@ -8,8 +8,142 @@ export function normalizeSpelling(input: string): string {
   return input.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+const IRREGULAR_MASK_FORMS: Record<string, string[]> = {
+  be: ['am', 'is', 'are', 'was', 'were', 'been', 'being'],
+  have: ['has', 'had', 'having'],
+  do: ['does', 'did', 'done', 'doing'],
+  go: ['goes', 'went', 'gone', 'going'],
+  say: ['says', 'said'],
+  make: ['made'],
+  take: ['took', 'taken'],
+  come: ['came'],
+  see: ['saw', 'seen'],
+  know: ['knew', 'known'],
+  get: ['got', 'gotten'],
+  give: ['gave', 'given'],
+  find: ['found'],
+  think: ['thought'],
+  tell: ['told'],
+  become: ['became'],
+  show: ['shown'],
+  leave: ['left'],
+  feel: ['felt'],
+  bring: ['brought'],
+  begin: ['began', 'begun', 'beginning'],
+  keep: ['kept'],
+  hold: ['held'],
+  write: ['wrote', 'written', 'writing'],
+  stand: ['stood'],
+  hear: ['heard'],
+  mean: ['meant'],
+  meet: ['met'],
+  run: ['ran', 'running'],
+  pay: ['paid'],
+  sit: ['sat', 'sitting'],
+  speak: ['spoke', 'spoken'],
+  lie: ['lay', 'lain', 'lying'],
+  lead: ['led'],
+  grow: ['grew', 'grown'],
+  lose: ['lost'],
+  fall: ['fell', 'fallen'],
+  send: ['sent'],
+  build: ['built'],
+  understand: ['understood'],
+  draw: ['drew', 'drawn'],
+  break: ['broke', 'broken'],
+  spend: ['spent'],
+  rise: ['rose', 'risen'],
+  drive: ['drove', 'driven'],
+  buy: ['bought'],
+  wear: ['wore', 'worn'],
+  choose: ['chose', 'chosen'],
+  eat: ['ate', 'eaten'],
+  drink: ['drank', 'drunk'],
+  sing: ['sang', 'sung'],
+  swim: ['swam', 'swum', 'swimming'],
+  fly: ['flew', 'flown'],
+  throw: ['threw', 'thrown'],
+  catch: ['caught'],
+  teach: ['taught'],
+  fight: ['fought'],
+  seek: ['sought'],
+  sell: ['sold'],
+  sleep: ['slept'],
+  win: ['won', 'winning'],
+  beat: ['beaten'],
+  shoot: ['shot'],
+  bite: ['bit', 'bitten'],
+  hide: ['hid', 'hidden'],
+  ride: ['rode', 'ridden'],
+  wake: ['woke', 'woken'],
+  shake: ['shook', 'shaken'],
+  steal: ['stole', 'stolen'],
+  freeze: ['froze', 'frozen'],
+  tear: ['tore', 'torn'],
+  bear: ['bore', 'borne', 'born'],
+  swear: ['swore', 'sworn'],
+  strike: ['struck', 'stricken'],
+  stick: ['stuck'],
+  dig: ['dug', 'digging'],
+  hang: ['hung'],
+  ring: ['rang', 'rung'],
+  sink: ['sank', 'sunk'],
+  shrink: ['shrank', 'shrunk'],
+  spring: ['sprang', 'sprung'],
+  blow: ['blew', 'blown'],
+  forget: ['forgot', 'forgotten', 'forgetting'],
+  forgive: ['forgave', 'forgiven'],
+  forbid: ['forbade', 'forbidden'],
+  arise: ['arose', 'arisen'],
+  bend: ['bent'],
+  lend: ['lent'],
+  bind: ['bound'],
+  wind: ['wound'],
+  feed: ['fed'],
+  flee: ['fled'],
+  burn: ['burnt'],
+  learn: ['learnt'],
+  deal: ['dealt'],
+  lay: ['laid'],
+  light: ['lit'],
+  slide: ['slid'],
+  shine: ['shone'],
+  die: ['dying'],
+  tie: ['tying'],
+  good: ['better', 'best'],
+  bad: ['worse', 'worst'],
+  far: ['farther', 'farthest', 'further', 'furthest'],
+  little: ['less', 'least'],
+  much: ['more', 'most'],
+  many: ['more', 'most'],
+  man: ['men'],
+  woman: ['women'],
+  child: ['children'],
+  foot: ['feet'],
+  tooth: ['teeth'],
+  goose: ['geese'],
+  mouse: ['mice'],
+  person: ['people'],
+  knife: ['knives'],
+  wife: ['wives'],
+  life: ['lives'],
+  leaf: ['leaves'],
+  half: ['halves'],
+  wolf: ['wolves'],
+  thief: ['thieves'],
+  shelf: ['shelves'],
+  analysis: ['analyses'],
+  basis: ['bases'],
+  crisis: ['crises'],
+  criterion: ['criteria'],
+  phenomenon: ['phenomena'],
+  medium: ['media']
+};
+
 /**
- * Mask occurrences of target English word (and common inflections) in an example sentence.
+ * Mask occurrences of target English word (including irregulars, consonant doubling,
+ * silent-e / -y changes, and US/UK spelling variants) in an example sentence so prompts
+ * never prematurely leak the target word.
  */
 export function maskWordInExample(example: string, targetWord: string): { masked: string; found: boolean } {
   const cleanExample = example.trim();
@@ -18,17 +152,68 @@ export function maskWordInExample(example: string, targetWord: string): { masked
     return { masked: cleanExample, found: false };
   }
 
-  const parts = [escapeRegExp(cleanTarget)];
-  if (!cleanTarget.includes(' ') && cleanTarget.length >= 3) {
-    parts.push(`${escapeRegExp(cleanTarget)}(?:s|es|ed|ing|er|est|ly)`);
-    if (cleanTarget.endsWith('e')) {
-      parts.push(`${escapeRegExp(cleanTarget.slice(0, -1))}(?:ed|ing|er|est)`);
-    } else if (cleanTarget.endsWith('y')) {
-      parts.push(`${escapeRegExp(cleanTarget.slice(0, -1))}(?:ies|ied|ier|iest)`);
+  const lower = cleanTarget.toLowerCase();
+  const forms = new Set<string>([cleanTarget]);
+
+  if (!cleanTarget.includes(' ') && cleanTarget.length >= 2) {
+    const irregulars = IRREGULAR_MASK_FORMS[lower];
+    if (irregulars) {
+      for (const f of irregulars) forms.add(f);
+    }
+
+    // Spelling variants (-our/-or, -ise/-ize, -re/-er)
+    if (lower.endsWith('our')) forms.add(`${lower.slice(0, -3)}or`);
+    else if (lower.endsWith('or') && lower.length > 3) forms.add(`${lower.slice(0, -2)}our`);
+    if (lower.endsWith('ise') && lower.length > 4) forms.add(`${lower.slice(0, -3)}ize`);
+    else if (lower.endsWith('ize') && lower.length > 4) forms.add(`${lower.slice(0, -3)}ise`);
+
+    const bases = [...forms];
+    for (const base of bases) {
+      const esc = escapeRegExp(base);
+      forms.add(`${base}s`);
+      forms.add(`${base}es`);
+      forms.add(`${base}ed`);
+      forms.add(`${base}d`);
+      forms.add(`${base}ing`);
+      forms.add(`${base}er`);
+      forms.add(`${base}est`);
+      forms.add(`${base}ly`);
+      if (base.endsWith('e') && base.length > 2) {
+        const stem = base.slice(0, -1);
+        forms.add(`${stem}ed`);
+        forms.add(`${stem}ing`);
+        forms.add(`${stem}er`);
+        forms.add(`${stem}est`);
+      } else if (base.endsWith('y') && base.length > 2) {
+        const stem = base.slice(0, -1);
+        forms.add(`${stem}ies`);
+        forms.add(`${stem}ied`);
+        forms.add(`${stem}ier`);
+        forms.add(`${stem}iest`);
+        forms.add(`${stem}ily`);
+      }
+      // Consonant doubling (stop -> stopped/stopping, plan -> planned/planning, prefer -> preferred)
+      const last = base[base.length - 1];
+      if (base.length >= 3 && /[bcdfghjklmnpqrstvwxz]/i.test(last)) {
+        forms.add(`${base}${last}ed`);
+        forms.add(`${base}${last}ing`);
+        forms.add(`${base}${last}er`);
+        forms.add(`${base}${last}est`);
+      }
+      if (base.endsWith('c')) {
+        forms.add(`${base}ked`);
+        forms.add(`${base}king`);
+      }
+      void esc;
     }
   }
 
-  const pattern = new RegExp(`\\b(?:${parts.join('|')})\\b`, 'gi');
+  // Sort longer forms first so regex matches longest inflection cleanly
+  const sortedPatterns = [...forms]
+    .sort((a, b) => b.length - a.length)
+    .map((f) => escapeRegExp(f));
+
+  const pattern = new RegExp(`\\b(?:${sortedPatterns.join('|')})\\b`, 'gi');
   let found = false;
   const masked = cleanExample.replace(pattern, () => {
     found = true;

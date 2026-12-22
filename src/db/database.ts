@@ -276,7 +276,7 @@ export async function revertReview(
  * unmastered senses (1, 2, ...) after sense 0 is recalled at least once.
  */
 export function pickTargetSenseIndex(
-  word: Pick<VocabWord, 'id' | 'meanings'>,
+  word: Pick<VocabWord, 'id' | 'meanings'> & { coreMeanings?: string[] },
   senseRecords: SenseProgressRecord[]
 ): number {
   const total = word.meanings.length;
@@ -287,19 +287,25 @@ export function pickTargetSenseIndex(
     if (r.wordId === word.id) byIdx.set(r.senseIndex, r);
   }
 
-  const s0 = byIdx.get(0);
-  if (!s0 || s0.reps === 0 || s0.lastResult === 'wrong') return 0;
+  const limit = Math.min(total, 4);
+  const coreCount = Math.min(limit, Math.max(1, word.coreMeanings?.length ?? 1));
 
-  // Prefer the lowest-index sense not yet passed once
-  for (let i = 1; i < Math.min(total, 4); i += 1) {
+  // Phase 1: Master high-frequency Gaokao core meanings first (indices 0 .. coreCount - 1)
+  for (let i = 0; i < coreCount; i += 1) {
     const rec = byIdx.get(i);
     if (!rec || rec.reps === 0 || rec.lastResult === 'wrong') return i;
   }
 
-  // All practiced: pick the sense with fewest reps
+  // Phase 2: Rotate to secondary / extended senses once core senses are passed
+  for (let i = coreCount; i < limit; i += 1) {
+    const rec = byIdx.get(i);
+    if (!rec || rec.reps === 0 || rec.lastResult === 'wrong') return i;
+  }
+
+  // Phase 3: All senses practiced — reinforce the one with fewest reps
   let bestIdx = 0;
-  let minReps = s0.reps;
-  for (let i = 1; i < Math.min(total, 4); i += 1) {
+  let minReps = byIdx.get(0)?.reps ?? 0;
+  for (let i = 1; i < limit; i += 1) {
     const r = byIdx.get(i)?.reps ?? 0;
     if (r < minReps) {
       minReps = r;

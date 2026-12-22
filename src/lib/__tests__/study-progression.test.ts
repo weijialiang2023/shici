@@ -5,7 +5,8 @@ import {
   insertRequeueWithGap,
   resolveAdaptivePromptType
 } from '../studyProgression';
-import type { VocabWord, WordProgress } from '../../types/vocab';
+import { pickTargetSenseIndex } from '../../db/database';
+import type { SenseProgressRecord, VocabWord, WordProgress } from '../../types/vocab';
 
 const sampleEn: VocabWord = {
   id: 'abandon',
@@ -102,5 +103,30 @@ describe('adaptive study progression & spaced requeue', () => {
     expect(res.nextQueue[4].word.id).toBe('w_0');
     expect(res.nextQueue[4].progress?.lapses).toBe(1);
     expect(res.nextQueue[4].kind).toBe('review');
+  });
+
+  it('masters Gaokao core meanings first before rotating to extended polysemy senses', () => {
+    // Initially targets core sense 0
+    expect(pickTargetSenseIndex(sampleWy, [])).toBe(0);
+
+    // After passing sense 0, still finishes core sense 1 before extended sense 2
+    const afterCore0: SenseProgressRecord[] = [
+      { key: 'wy_安#0', wordId: 'wy_安', senseIndex: 0, meaning: '安逸，安乐', reps: 1, lapses: 0, lastResult: 'ok', updatedAt: '' }
+    ];
+    expect(pickTargetSenseIndex(sampleWy, afterCore0)).toBe(1);
+
+    // After passing both core senses (0 & 1), rotates to extended sense 2
+    const afterCore01: SenseProgressRecord[] = [
+      ...afterCore0,
+      { key: 'wy_安#1', wordId: 'wy_安', senseIndex: 1, meaning: '怎么，哪里', reps: 1, lapses: 0, lastResult: 'ok', updatedAt: '' }
+    ];
+    expect(pickTargetSenseIndex(sampleWy, afterCore01)).toBe(2);
+
+    // If core sense 0 is forgotten later, returns to core sense 0 first
+    const core0Relapsed: SenseProgressRecord[] = [
+      { key: 'wy_安#0', wordId: 'wy_安', senseIndex: 0, meaning: '安逸，安乐', reps: 0, lapses: 1, lastResult: 'wrong', updatedAt: '' },
+      { key: 'wy_安#1', wordId: 'wy_安', senseIndex: 1, meaning: '怎么，哪里', reps: 2, lapses: 0, lastResult: 'ok', updatedAt: '' }
+    ];
+    expect(pickTargetSenseIndex(sampleWy, core0Relapsed)).toBe(0);
   });
 });

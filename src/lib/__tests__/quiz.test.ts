@@ -22,10 +22,22 @@ const SAMPLE_WENYAN: VocabWord = {
 };
 
 describe('Active recall quiz helpers', () => {
-  it('masks English words and inflections cleanly in examples', () => {
+  it('masks English words including irregulars and consonant-doubled inflections without leaking', () => {
     const res1 = maskWordInExample('She addressed the audience warmly yesterday.', 'address');
     expect(res1.found).toBe(true);
     expect(res1.masked).toBe('She ______ the audience warmly yesterday.');
+
+    const resIrreg = maskWordInExample('He took the early bus and has taken it all week.', 'take');
+    expect(resIrreg.found).toBe(true);
+    expect(resIrreg.masked).toBe('He ______ the early bus and has ______ it all week.');
+
+    const resDouble = maskWordInExample('They planned a trip after the rain stopped.', 'plan');
+    expect(resDouble.found).toBe(true);
+    expect(resDouble.masked).toBe('They ______ a trip after the rain stopped.');
+
+    const resChild = maskWordInExample('The children played in the yard.', 'child');
+    expect(resChild.found).toBe(true);
+    expect(resChild.masked).toBe('The ______ played in the yard.');
 
     const res2 = maskWordInExample('No matching word appears here.', 'abandon');
     expect(res2.found).toBe(false);

@@ -34,13 +34,14 @@ export function WenyanCard({
   onSpeak,
   onToggleFavorite
 }: WenyanCardProps) {
-  const [showTranslation, setShowTranslation] = useState(true);
+  const [showTranslation, setShowTranslation] = useState(false);
   const [etymology, setEtymology] = useState<WenyanEtymologyEntry | null>(null);
   const [showEtymology, setShowEtymology] = useState(true);
   const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];
   const isExpression = word.category === 'expression';
 
   useEffect(() => {
+    setShowTranslation(false);
     setShowEtymology(true);
     setEtymology(null);
   }, [word.id]);

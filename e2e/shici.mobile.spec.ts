@@ -1,0 +1,396 @@
+import fs from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import {
+  assertCleanRuntime,
+  attachTestGuards,
+  goToMobileTab,
+  readIndexedDbSnapshot,
+  revealAndRate,
+  wipeAllLocalData
+} from './helpers';
+
+test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
+  test.beforeEach(async ({ page }) => {
+    // Enforce exact 375px mobile width
+    expect(page.viewportSize()?.width).toBe(375);
+  });
+
+  test('1. 开始背词与四档评分（不认识/模糊/认识/很熟），刷新后学习记录不丢失', async ({
+    context,
+    page
+  }) => {
+    const monitor = await attachTestGuards(context, page);
+    await page.goto('./', { waitUntil: 'networkidle' });
+
+    // Home renders due/new counts and starts cleanly
+    const startBtn = page.locator('button:has-text("开始背词"):visible').first();
+    await expect(startBtn).toBeVisible();
+    await expect(page.getByText('待复习')).toBeVisible();
+    await expect(page.getByText('今日新词')).toBeVisible();
+
+    // Start studying
+    await startBtn.click();
+
+    // Card front should show word and reveal button without exposing answer prematurely
+    const revealBtn = page.locator('button:has-text("显示释义"):visible').first();
+    await expect(revealBtn).toBeVisible();
+    await expect(page.getByText('高频释义')).toBeHidden();
+
+    // Rate 4 distinct words using all 4 grades
+    const againWord = await revealAndRate(page, '不认识');
+    const hardWord = await revealAndRate(page, '模糊');
+    const goodWord = await revealAndRate(page, '认识');
+    const easyWord = await revealAndRate(page, '很熟');
+
+    // Ensure 4 different words were rated
+    expect(new Set([againWord, hardWord, goodWord, easyWord]).size).toBe(4);
+
+    // Top bar progress updates to 4 / 20
+    await expect(page.locator('header').getByText('今日 4 / 20 词')).toBeVisible();
+
+    // Wait for IndexedDB writes to settle and inspect persistence
+    await expect
+      .poll(async () => (await readIndexedDbSnapshot(page)).wordProgress.length)
+      .toBe(4);
+
+    const snapBeforeReload = await readIndexedDbSnapshot(page);
+    expect(snapBeforeReload.wordProgress).toHaveLength(4);
+    expect(snapBeforeReload.studyLogs).toHaveLength(1);
+    expect(snapBeforeReload.studyLogs[0].learnedCount).toBe(4);
+    expect(snapBeforeReload.studyLogs[0].againCount).toBe(1);
+    expect(snapBeforeReload.studyLogs[0].hardCount).toBe(1);
+    expect(snapBeforeReload.studyLogs[0].goodCount).toBe(1);
+    expect(snapBeforeReload.studyLogs[0].easyCount).toBe(1);
+    expect(snapBeforeReload.reviewEvents).toHaveLength(4);
+
+    // Verify all 4 ratings produced distinct/expected SRS outcomes
+    const byRating = snapBeforeReload.reviewEvents.map((e) => e.rating);
+    expect(byRating).toEqual([1, 2, 3, 4]);
+
+    const againProgress = snapBeforeReload.wordProgress.find(
+      (p) => p.wordId === snapBeforeReload.reviewEvents[0].wordId
+    );
+    const hardProgress = snapBeforeReload.wordProgress.find(
+      (p) => p.wordId === snapBeforeReload.reviewEvents[1].wordId
+    );
+    const goodProgress = snapBeforeReload.wordProgress.find(
+      (p) => p.wordId === snapBeforeReload.reviewEvents[2].wordId
+    );
+    const easyProgress = snapBeforeReload.wordProgress.find(
+      (p) => p.wordId === snapBeforeReload.reviewEvents[3].wordId
+    );
+
+    expect(againProgress?.lapses).toBe(1);
+    expect(hardProgress?.reps).toBe(1);
+    expect(goodProgress?.reps).toBe(1);
+    expect(easyProgress?.reps).toBe(1);
+    expect(easyProgress!.intervalDays).toBeGreaterThan(goodProgress!.intervalDays);
+
+    // Word rated "不认识" must be recorded in vocabBook as mistake
+    const mistakeEntry = snapBeforeReload.vocabBook.find(
+      (v) => v.wordId === againProgress!.wordId
+    );
+    expect(mistakeEntry?.isMistake).toBe(true);
+    expect(mistakeEntry?.mistakeCount).toBeGreaterThanOrEqual(1);
+
+    // Word rated "不认识" should reappear later in this round (next card after gap=4 is index 5)
+    const fifthCardWord = (await page.locator('article h2').first().innerText()).trim();
+    expect(fifthCardWord).toBe(againWord);
+
+    // Reload page and confirm ZERO learning records were lost
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('header').getByText('今日 4 / 20 词')).toBeVisible();
+
+    const snapAfterReload = await readIndexedDbSnapshot(page);
+    expect(snapAfterReload.wordProgress).toEqual(snapBeforeReload.wordProgress);
+    expect(snapAfterReload.vocabBook).toEqual(snapBeforeReload.vocabBook);
+    expect(snapAfterReload.studyLogs).toEqual(snapBeforeReload.studyLogs);
+    expect(snapAfterReload.reviewEvents.length).toBe(4);
+
+    // Check 错词本 in Library shows the word rated "不认识"
+    await goToMobileTab(page, '词书');
+    const mistakeTab = page.locator('button:has-text("错词本 (1)")');
+    await expect(mistakeTab).toBeVisible();
+    await mistakeTab.click();
+    await expect(page.getByText(againWord, { exact: true }).first()).toBeVisible();
+
+    assertCleanRuntime(monitor);
+  });
+
+  test('2. 中断续背：主动返回与强制刷新均从原词位恢复且已学记录不丢失', async ({
+    context,
+    page
+  }) => {
+    const monitor = await attachTestGuards(context, page);
+    await page.goto('./', { waitUntil: 'networkidle' });
+
+    await page.locator('button:has-text("开始背词"):visible').first().click();
+
+    // Study 3 words cleanly (grades 3, 2, 4) -> advances to card 4/20
+    await revealAndRate(page, '认识');
+    await revealAndRate(page, '模糊');
+    await revealAndRate(page, '很熟');
+
+    await expect(page.getByText('4 / 20')).toBeVisible();
+    const fourthWord = (await page.locator('article h2').first().innerText()).trim();
+
+    // Case A: Exit back to Home via "← 返回"
+    await page.locator('button:has-text("← 返回")').click();
+    const resumeBtnA = page.locator('button:has-text("继续背词（第 4/20 词）")');
+    await expect(resumeBtnA).toBeVisible();
+
+    // Tap Resume -> must land directly on card 4 with the exact same word
+    await resumeBtnA.click();
+    await expect(page.getByText('4 / 20')).toBeVisible();
+    await expect(page.locator('article h2').first()).toHaveText(fourthWord);
+
+    // Case B: Rate card 4 -> reaches card 5/20 -> hard reload page mid-session
+    await revealAndRate(page, '认识');
+    await expect(page.getByText('5 / 20')).toBeVisible();
+    const fifthWord = (await page.locator('article h2').first().innerText()).trim();
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('header').getByText('今日 4 / 20 词')).toBeVisible();
+
+    const resumeBtnB = page.locator('button:has-text("继续背词（第 5/20 词）")');
+    await expect(resumeBtnB).toBeVisible();
+    await resumeBtnB.click();
+
+    await expect(page.getByText('5 / 20')).toBeVisible();
+    await expect(page.locator('article h2').first()).toHaveText(fifthWord);
+
+    // Confirm all 4 prior rated words remain intact in IndexedDB
+    const snap = await readIndexedDbSnapshot(page);
+    expect(snap.wordProgress).toHaveLength(4);
+    expect(snap.studyLogs[0]?.learnedCount).toBe(4);
+
+    assertCleanRuntime(monitor);
+  });
+
+  test('3. 收藏与取消收藏：刷新后收藏状态与学习记录均持久保留', async ({ context, page }) => {
+    const monitor = await attachTestGuards(context, page);
+    await page.goto('./', { waitUntil: 'networkidle' });
+
+    await page.locator('button:has-text("开始背词"):visible').first().click();
+
+    const wordText = (await page.locator('article h2').first().innerText()).trim();
+    const favBtn = page.locator('button[aria-label="收藏"]:visible').first();
+    await expect(favBtn).toBeVisible();
+    await favBtn.click();
+
+    const unfavBtn = page.locator('button[aria-label="取消收藏"]:visible').first();
+    await expect(unfavBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Rate this word so it also has study progress
+    await revealAndRate(page, '认识');
+
+    // Exit to Home -> Library -> 收藏本
+    await page.locator('button:has-text("← 返回")').click();
+    await goToMobileTab(page, '词书');
+
+    const favTab = page.locator('button:has-text("收藏本 (1)")');
+    await expect(favTab).toBeVisible();
+    await favTab.click();
+    await expect(page.getByText(wordText, { exact: true }).first()).toBeVisible();
+
+    // Reload browser and verify favorite & learning record survive
+    await page.reload({ waitUntil: 'networkidle' });
+    await goToMobileTab(page, '词书');
+    await expect(page.locator('button:has-text("收藏本 (1)")')).toBeVisible();
+    await page.locator('button:has-text("收藏本 (1)")').click();
+    await expect(page.getByText(wordText, { exact: true }).first()).toBeVisible();
+
+    const snapFav = await readIndexedDbSnapshot(page);
+    expect(snapFav.vocabBook.some((v) => v.isFavorite)).toBe(true);
+    expect(snapFav.wordProgress).toHaveLength(1);
+
+    // Unfavorite from 收藏本 -> reload -> verify unfavorite persisted without losing wordProgress
+    const listUnfavBtn = page.locator('button[aria-label="取消收藏"]:visible').first();
+    await listUnfavBtn.click();
+    await expect(page.locator('button:has-text("收藏本 (0)")')).toBeVisible();
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await goToMobileTab(page, '词书');
+    await expect(page.locator('button:has-text("收藏本 (0)")')).toBeVisible();
+
+    const snapAfterUnfav = await readIndexedDbSnapshot(page);
+    expect(snapAfterUnfav.vocabBook.filter((v) => v.isFavorite)).toHaveLength(0);
+    expect(snapAfterUnfav.wordProgress).toHaveLength(1);
+
+    assertCleanRuntime(monitor);
+  });
+
+  test('4. 断网使用：离线刷新可正常启动、背词、收藏并保存本地记录', async ({
+    context,
+    page
+  }) => {
+    const monitor = await attachTestGuards(context, page);
+    await page.goto('./', { waitUntil: 'networkidle' });
+    await expect(page.locator('button:has-text("开始背词"):visible').first()).toBeVisible();
+
+    // Wait for PWA Service Worker to activate and take control of the page
+    const swControlled = await page.evaluate(async () => {
+      if (!('serviceWorker' in navigator)) return false;
+      const reg = await navigator.serviceWorker.ready;
+      if (!reg.active) return false;
+      if (navigator.serviceWorker.controller) return true;
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 2500);
+        navigator.serviceWorker.addEventListener(
+          'controllerchange',
+          () => {
+            clearTimeout(timer);
+            resolve();
+          },
+          { once: true }
+        );
+      });
+      return Boolean(navigator.serviceWorker.controller);
+    });
+    expect(swControlled).toBe(true);
+
+    // Go completely offline and reload the app
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+
+    // Offline banner must show, and study CTA must still work from cached PWA + IndexedDB
+    await expect(page.getByText('离线模式')).toBeVisible();
+    const startOfflineBtn = page.locator('button:has-text("开始背词"):visible').first();
+    await expect(startOfflineBtn).toBeVisible();
+
+    // Study, favorite, and rate 2 words while offline
+    await startOfflineBtn.click();
+    await page.locator('button[aria-label="收藏"]:visible').first().click();
+    await revealAndRate(page, '不认识');
+    await revealAndRate(page, '认识');
+
+    await expect(page.locator('header').getByText('今日 2 / 20 词')).toBeVisible();
+
+    // Reload a SECOND time while STILL offline -> verify offline records & resume state persisted!
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('离线模式')).toBeVisible();
+    await expect(page.locator('header').getByText('今日 2 / 20 词')).toBeVisible();
+    await expect(page.locator('button:has-text("继续背词（第 3/21 词）")')).toBeVisible();
+
+    const offlineSnap = await readIndexedDbSnapshot(page);
+    expect(offlineSnap.wordProgress).toHaveLength(2);
+    expect(offlineSnap.vocabBook.some((v) => v.isFavorite)).toBe(true);
+    expect(offlineSnap.vocabBook.some((v) => v.isMistake)).toBe(true);
+    expect(offlineSnap.studyLogs[0]?.learnedCount).toBe(2);
+
+    await context.setOffline(false);
+    assertCleanRuntime(monitor);
+  });
+
+  test('5. JSON 导出再导入（纯本地模式）：清空数据后恢复所有学习记录、收藏、错词与设置', async ({
+    context,
+    page
+  }) => {
+    const monitor = await attachTestGuards(context, page);
+    await page.goto('./', { waitUntil: 'networkidle' });
+
+    // Verify we are running in pure local mode (zero live Supabase connection)
+    await goToMobileTab(page, '统计');
+    await expect(page.getByText('当前运行在纯本地模式')).toBeVisible();
+
+    // Change a user setting (dailyGoal = 30) to confirm settings also survive round-trip
+    await page.locator('button', { hasText: /^30$/ }).first().click();
+    await expect(page.getByText('30 词 / 天')).toBeVisible();
+
+    // Generate rich study data: favorite + all 4 ratings (creates mistakes, progress, logs, events)
+    await goToMobileTab(page, '背词');
+    await page.locator('button:has-text("开始背词"):visible').first().click();
+
+    const favWord = (await page.locator('article h2').first().innerText()).trim();
+    await page.locator('button[aria-label="收藏"]:visible').first().click();
+
+    await revealAndRate(page, '不认识');
+    await revealAndRate(page, '模糊');
+    await revealAndRate(page, '认识');
+    await revealAndRate(page, '很熟');
+
+    await expect
+      .poll(async () => (await readIndexedDbSnapshot(page)).wordProgress.length)
+      .toBe(4);
+    const snapshotBeforeExport = await readIndexedDbSnapshot(page);
+
+    // Exit study and export JSON backup via UI
+    await page.locator('button:has-text("← 返回")').click();
+    await goToMobileTab(page, '统计');
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('button:has-text("导出 JSON")').click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^shici-backup-\d{4}-\d{2}-\d{2}\.json$/);
+
+    const downloadPath = await download.path();
+    expect(downloadPath).toBeTruthy();
+    const exportedRaw = await fs.readFile(downloadPath!, 'utf-8');
+    const exportedJson = JSON.parse(exportedRaw) as {
+      schemaVersion: number;
+      wordProgress: unknown[];
+      vocabBook: unknown[];
+      studyLogs: unknown[];
+      reviewEvents?: unknown[];
+      settings?: { dailyGoal?: number };
+    };
+
+    expect(exportedJson.schemaVersion).toBe(2);
+    expect(exportedJson.wordProgress).toHaveLength(4);
+    expect(exportedJson.vocabBook.length).toBeGreaterThanOrEqual(1);
+    expect(exportedJson.studyLogs).toHaveLength(1);
+    expect(exportedJson.reviewEvents).toHaveLength(4);
+    expect(exportedJson.settings?.dailyGoal).toBe(30);
+
+    // Wipe ALL local browser storage (IndexedDB + localStorage) to simulate new device / data loss
+    await wipeAllLocalData(page);
+    await page.reload({ waitUntil: 'networkidle' });
+
+    await expect(page.locator('header').getByText('今日 0 / 20 词')).toBeVisible();
+    const wipedSnap = await readIndexedDbSnapshot(page);
+    expect(wipedSnap.wordProgress).toHaveLength(0);
+    expect(wipedSnap.vocabBook).toHaveLength(0);
+    expect(wipedSnap.studyLogs).toHaveLength(0);
+
+    // Import the exported JSON backup via the real file input
+    await goToMobileTab(page, '统计');
+    const fileInput = page.locator('input[type="file"][accept*="json"]');
+    await fileInput.setInputFiles(downloadPath!);
+
+    await expect(page.getByText(/导入成功：4 条进度/)).toBeVisible();
+
+    // Reload to verify restored records are truly persisted in IndexedDB
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('header').getByText('今日 4 / 30 词')).toBeVisible();
+
+    const restoredSnap = await readIndexedDbSnapshot(page);
+    expect(restoredSnap.wordProgress).toEqual(snapshotBeforeExport.wordProgress);
+    expect(restoredSnap.vocabBook).toEqual(snapshotBeforeExport.vocabBook);
+    expect(restoredSnap.studyLogs).toEqual(snapshotBeforeExport.studyLogs);
+    expect(restoredSnap.senseProgress).toEqual(snapshotBeforeExport.senseProgress);
+    expect(restoredSnap.reviewEvents.length).toBe(snapshotBeforeExport.reviewEvents.length);
+    expect(restoredSnap.settings?.dailyGoal).toBe(30);
+
+    // Verify restored favorite and mistake appear in Library UI
+    await goToMobileTab(page, '词书');
+    await expect(page.locator('button:has-text("收藏本 (1)")')).toBeVisible();
+    await expect(page.locator('button:has-text("错词本 (1)")')).toBeVisible();
+    await page.locator('button:has-text("收藏本 (1)")').click();
+    await expect(page.getByText(favWord, { exact: true }).first()).toBeVisible();
+
+    // Re-importing the exact same backup file must be idempotent (must not duplicate reviewEvents!)
+    await goToMobileTab(page, '统计');
+    await page.locator('input[type="file"][accept*="json"]').setInputFiles(downloadPath!);
+    await expect(page.getByText(/导入成功：4 条进度/)).toBeVisible();
+
+    const snapAfterReimport = await readIndexedDbSnapshot(page);
+    expect(snapAfterReimport.wordProgress).toEqual(snapshotBeforeExport.wordProgress);
+    expect(snapAfterReimport.studyLogs).toEqual(snapshotBeforeExport.studyLogs);
+    expect(
+      snapAfterReimport.reviewEvents.length,
+      '重复导入同一份备份不应产生重复的 reviewEvents 记录'
+    ).toBe(snapshotBeforeExport.reviewEvents.length);
+
+    assertCleanRuntime(monitor);
+  });
+});
