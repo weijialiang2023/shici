@@ -128,7 +128,7 @@ export function RoleplayApiModal({ open, config, onClose, onSave }: RoleplayApiM
                 setTestResult(null);
                 setDraft((p) => ({ ...p, baseUrl: e.target.value }));
               }}
-              placeholder="https://api.deepseek.com/v1"
+              placeholder="https://generativelanguage.googleapis.com/v1beta/openai"
               className="mt-1.5 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
             />
           </div>
@@ -173,7 +173,7 @@ export function RoleplayApiModal({ open, config, onClose, onSave }: RoleplayApiM
                 setTestResult(null);
                 setDraft((p) => ({ ...p, model: e.target.value }));
               }}
-              placeholder="例如 deepseek-chat / gpt-4o-mini"
+              placeholder="例如 gemini-3.8-flash / deepseek-chat / gpt-4o-mini"
               className="mt-1.5 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 py-2.5 font-mono text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
             />
             {activePreset.modelHints.length > 0 && (
@@ -193,6 +193,11 @@ export function RoleplayApiModal({ open, config, onClose, onSave }: RoleplayApiM
                   </button>
                 ))}
               </div>
+            )}
+            {draft.providerId === 'gemini' && (
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--muted)]">
+                默认 <code className="rounded bg-[var(--raised)] px-1">gemini-3.8-flash</code>（带免费额度且纠错准确，已自动开启低延迟推理）；追求极致响应速度可选 <code className="rounded bg-[var(--raised)] px-1">gemini-3.1-flash-lite</code>。
+              </p>
             )}
           </div>
         </div>

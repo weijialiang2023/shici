@@ -156,7 +156,7 @@ export function RoleplayPage({ challengeWords }: RoleplayPageProps) {
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-[var(--ink)]">接入你的 AI API，开启真实语音情景演练</h2>
               <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)]">
-                支持 DeepSeek、OpenAI、硅基流动、智谱 GLM、Kimi、Gemini、Groq 或本地 Ollama。密钥仅存本地，支持语音自动连麦、盲听训练与实时地道纠错。
+                已默认预设 Gemini 3.8 Flash（支持免费额度、低延迟推理与实时语音纠错），也支持 DeepSeek、OpenAI、硅基流动、智谱 GLM、Kimi 或本地 Ollama。密钥仅存本地。
               </p>
             </div>
           </div>

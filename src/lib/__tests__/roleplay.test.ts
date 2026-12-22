@@ -77,8 +77,21 @@ describe('real-world AI voice roleplay modules', () => {
       'https://api.openai.com/v1/chat/completions'
     );
 
+    expect(DEFAULT_ROLEPLAY_API_CONFIG.providerId).toBe('gemini');
+    expect(DEFAULT_ROLEPLAY_API_CONFIG.model).toBe('gemini-3.8-flash');
+
     expect(isApiConfigReady({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: '' })).toBe(false);
-    expect(isApiConfigReady({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'sk-test-123' })).toBe(true);
+    expect(isApiConfigReady({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-test-123' })).toBe(true);
+
+    // Migrates retired gemini-2.0-flash to active gemini-3.8-flash on load
+    saveRoleplayApiConfig({
+      ...DEFAULT_ROLEPLAY_API_CONFIG,
+      providerId: 'gemini',
+      model: 'gemini-2.0-flash',
+      apiKey: 'AIza-old-saved'
+    });
+    expect(loadRoleplayApiConfig().model).toBe('gemini-3.8-flash');
+
     // Local Ollama endpoint allowed without API key
     expect(
       isApiConfigReady({
@@ -179,7 +192,7 @@ describe('real-world AI voice roleplay modules', () => {
     });
     globalThis.fetch = mockFetch as unknown as typeof fetch;
 
-    const cfg = { ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'sk-live-test' };
+    const cfg = { ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-live-test' };
     const ping = await testApiConnection(cfg);
     expect(ping.ok).toBe(true);
 
@@ -193,6 +206,13 @@ describe('real-world AI voice roleplay modules', () => {
     });
     expect(turn.reply).toContain('Where will you be staying');
     expect(turn.completedMissions).toEqual([0]);
+
+    const secondCallBody = JSON.parse(mockFetch.mock.calls[1][1].body as string);
+    expect(secondCallBody.model).toBe('gemini-3.8-flash');
+    expect(secondCallBody.reasoning_effort).toBe('low');
+    expect(secondCallBody.response_format).toEqual({ type: 'json_object' });
+    expect(secondCallBody.max_tokens).toBeGreaterThanOrEqual(1200);
+
     expect(formatApiError(401)).toContain('API Key');
     expect(mapSpeechError('not-allowed')).toContain('麦克风权限');
     expect(mapSpeechError('network')).toContain('Whisper');

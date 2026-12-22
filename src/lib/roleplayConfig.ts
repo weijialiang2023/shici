@@ -16,6 +16,14 @@ export interface ApiProviderPreset {
 
 export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
   {
+    id: 'gemini',
+    label: 'Gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    defaultModel: 'gemini-3.8-flash',
+    modelHints: ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-flash-latest'],
+    keyPlaceholder: 'AIza...'
+  },
+  {
     id: 'deepseek',
     label: 'DeepSeek',
     baseUrl: 'https://api.deepseek.com/v1',
@@ -57,14 +65,6 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
     keyPlaceholder: 'sk-...'
   },
   {
-    id: 'gemini',
-    label: 'Gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    defaultModel: 'gemini-2.0-flash',
-    modelHints: ['gemini-2.0-flash', 'gemini-2.5-flash'],
-    keyPlaceholder: 'AIza...'
-  },
-  {
     id: 'groq',
     label: 'Groq',
     baseUrl: 'https://api.groq.com/openai/v1',
@@ -77,8 +77,8 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
     id: 'openrouter',
     label: 'OpenRouter',
     baseUrl: 'https://openrouter.ai/api/v1',
-    defaultModel: 'openai/gpt-4o-mini',
-    modelHints: ['openai/gpt-4o-mini', 'google/gemini-2.0-flash-001', 'anthropic/claude-3.5-haiku'],
+    defaultModel: 'google/gemini-3.1-flash-lite',
+    modelHints: ['google/gemini-3.1-flash-lite', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-haiku'],
     keyPlaceholder: 'sk-or-...'
   },
   {
@@ -92,10 +92,10 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
 ];
 
 export const DEFAULT_ROLEPLAY_API_CONFIG: RoleplayApiConfig = {
-  providerId: 'deepseek',
-  baseUrl: 'https://api.deepseek.com/v1',
+  providerId: 'gemini',
+  baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
   apiKey: '',
-  model: 'deepseek-chat',
+  model: 'gemini-3.8-flash',
   speechRate: 0.94,
   autoSpeak: true,
   handsFree: true,
@@ -142,11 +142,28 @@ export function loadRoleplayApiConfig(): RoleplayApiConfig {
     const raw = window.localStorage.getItem(ROLEPLAY_API_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_ROLEPLAY_API_CONFIG };
     const parsed = JSON.parse(raw) as Partial<RoleplayApiConfig>;
-    return {
+    const merged: RoleplayApiConfig = {
       ...DEFAULT_ROLEPLAY_API_CONFIG,
       ...parsed,
       speechRate: Math.max(0.7, Math.min(1.25, Number(parsed.speechRate) || 0.94))
     };
+
+    // Upgrade previous unconfigured default to Gemini 3.8 Flash
+    if (!merged.apiKey.trim() && parsed.providerId === 'deepseek') {
+      merged.providerId = 'gemini';
+      merged.baseUrl = DEFAULT_ROLEPLAY_API_CONFIG.baseUrl;
+      merged.model = DEFAULT_ROLEPLAY_API_CONFIG.model;
+    }
+
+    // Upgrade retired/deprecated Gemini model strings automatically
+    if (
+      merged.providerId === 'gemini' &&
+      (merged.model === 'gemini-2.0-flash' || merged.model === 'gemini-2.5-flash')
+    ) {
+      merged.model = 'gemini-3.8-flash';
+    }
+
+    return merged;
   } catch {
     return { ...DEFAULT_ROLEPLAY_API_CONFIG };
   }

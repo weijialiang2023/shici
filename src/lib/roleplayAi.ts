@@ -62,7 +62,13 @@ export function formatApiError(status: number | null, rawBody = ''): string {
 async function callChatCompletions(
   config: RoleplayApiConfig,
   messages: ChatMessagePayload[],
-  options: { temperature?: number; maxTokens?: number; timeoutMs?: number; expectJson?: boolean } = {}
+  options: {
+    temperature?: number;
+    maxTokens?: number;
+    timeoutMs?: number;
+    expectJson?: boolean;
+    reasoningEffort?: 'low' | 'medium' | 'high';
+  } = {}
 ): Promise<string> {
   if (!isApiConfigReady(config)) {
     throw new Error('请先配置有效的 API Base URL、Key 和模型名称。');
@@ -71,17 +77,25 @@ async function callChatCompletions(
   const url = buildEndpointUrl(config.baseUrl, '/chat/completions');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 28_000);
+  const isGemini =
+    config.providerId === 'gemini' ||
+    /generativelanguage\.googleapis\.com/i.test(config.baseUrl);
 
   try {
+    const requestedTokens = options.maxTokens ?? 600;
     const body: Record<string, unknown> = {
       model: config.model.trim(),
       messages,
       temperature: options.temperature ?? 0.7,
-      max_tokens: options.maxTokens ?? 600
+      max_tokens: isGemini ? Math.max(requestedTokens, 1200) : requestedTokens
     };
+    if (isGemini) {
+      // 'low' works across Gemini 3.8 Flash / 3.1 Flash-Lite and minimizes voice turn latency
+      body.reasoning_effort = options.reasoningEffort ?? 'low';
+    }
     if (options.expectJson) {
-      // Only attach response_format for providers known to accept json_object cleanly
-      if (['openai', 'deepseek', 'groq', 'moonshot', 'siliconflow'].includes(config.providerId)) {
+      // Attach response_format for providers known to accept json_object cleanly
+      if (['gemini', 'openai', 'deepseek', 'groq', 'moonshot', 'siliconflow'].includes(config.providerId)) {
         body.response_format = { type: 'json_object' };
       }
     }
@@ -101,9 +115,10 @@ async function callChatCompletions(
       throw new Error(formatApiError(null));
     }
 
-    // Retry once without response_format if a custom/provider endpoint rejects json_object
-    if (!res.ok && res.status === 400 && body.response_format) {
+    // Retry once without response_format / reasoning_effort if a custom or proxy endpoint rejects them
+    if (!res.ok && res.status === 400 && (body.response_format || body.reasoning_effort)) {
       delete body.response_format;
+      delete body.reasoning_effort;
       res = await fetch(url, {
         method: 'POST',
         headers: buildAuthHeaders(config),
