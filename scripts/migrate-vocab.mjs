@@ -193,6 +193,15 @@ function normalizeWord(raw, bookDef) {
 
   if (bookDef.subject === 'wenyan') {
     entry.grammarTags = extractWenyanGrammarTags(entry);
+    if (Array.isArray(raw.senseExamples) && raw.senseExamples.length > 0) {
+      entry.senseExamples = raw.senseExamples
+        .filter((se) => se && typeof se === 'object' && cleanString(se.meaning))
+        .map((se) => ({
+          meaning: cleanString(se.meaning),
+          example: cleanString(se.example),
+          ...(cleanString(se.source) ? { source: cleanString(se.source) } : {})
+        }));
+    }
   }
   return entry;
 }

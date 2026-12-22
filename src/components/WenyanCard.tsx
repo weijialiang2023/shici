@@ -157,17 +157,33 @@ export function WenyanCard({
             <div className="text-xs font-medium text-[var(--muted)]">
               {isExpression ? '名句释义' : '一词多义'}
             </div>
-            <ol className="mt-2 space-y-1.5">
-              {word.meanings.map((meaning, idx) => (
-                <li key={idx} className="flex items-baseline gap-2 text-[15px] leading-relaxed text-[var(--ink)]">
-                  {!isExpression && (
-                    <span className="shrink-0 text-xs font-medium text-[var(--accent)]">
-                      {CIRCLED_NUMS[idx] ?? `${idx + 1}.`}
-                    </span>
-                  )}
-                  <span>{meaning}</span>
-                </li>
-              ))}
+            <ol className="mt-2 space-y-2.5">
+              {word.meanings.map((meaning, idx) => {
+                const senseEx = !isExpression ? word.senseExamples?.[idx] : undefined;
+                const hasVerifiedExample = Boolean(senseEx?.example && senseEx.source !== '待人工核对');
+                return (
+                  <li key={idx} className="space-y-1 text-[15px] leading-relaxed text-[var(--ink)]">
+                    <div className="flex items-baseline gap-2">
+                      {!isExpression && (
+                        <span className="shrink-0 text-xs font-medium text-[var(--accent)]">
+                          {CIRCLED_NUMS[idx] ?? `${idx + 1}.`}
+                        </span>
+                      )}
+                      <span>{meaning}</span>
+                    </div>
+                    {hasVerifiedExample && senseEx && (
+                      <p className="pl-5 text-xs leading-relaxed text-[var(--ink-soft)]">
+                        <span className="font-serif-display text-[13px] text-[var(--ink)]">
+                          {highlightWordInText(senseEx.example, word.word)}
+                        </span>
+                        {senseEx.source && (
+                          <span className="ml-1.5 text-[var(--muted)]">{senseEx.source}</span>
+                        )}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           </div>
 

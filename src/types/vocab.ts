@@ -2,6 +2,12 @@ export type Subject = 'english' | 'wenyan';
 export type BookTier = 'core' | 'extension';
 export type BookStage = 'junior' | 'senior' | 'cambridge' | 'university';
 
+export interface WenyanSenseExample {
+  meaning: string;
+  example: string;
+  source?: string;
+}
+
 export interface VocabWord {
   id: string;
   word: string;
@@ -20,6 +26,7 @@ export interface VocabWord {
   level: number;
   category: string;
   grammarTags?: string[];
+  senseExamples?: WenyanSenseExample[];
 }
 
 export interface UnitMeta {

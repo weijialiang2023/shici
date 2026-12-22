@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "migrate:vocab": "node scripts/migrate-vocab.mjs",
+    "audit:vocab": "node scripts/audit-vocab.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },

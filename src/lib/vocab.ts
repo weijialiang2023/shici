@@ -2,8 +2,12 @@ import { db, type ShiciDatabase } from '../db/database';
 import type { BookMeta, SearchTuple, UnitShard, VocabManifest, VocabWord } from '../types/vocab';
 
 let manifestPromise: Promise<VocabManifest> | null = null;
+let cacheSyncPromise: Promise<void> | null = null;
 const shardMemCache = new Map<string, UnitShard>();
 const searchMemCache = new Map<string, SearchTuple[]>();
+
+const CACHE_VERSION_KEY = 'vocabCacheVersion';
+const CACHED_MANIFEST_KEY = 'cachedManifestV2';
 
 function assetUrl(relPath: string): string {
   const base = import.meta.env.BASE_URL || './';
@@ -12,15 +16,51 @@ function assetUrl(relPath: string): string {
   return `${normalizedBase}${cleanRel}`;
 }
 
-export async function loadManifest(): Promise<VocabManifest> {
+export function clearVocabMemoryCaches(): void {
+  shardMemCache.clear();
+  searchMemCache.clear();
+}
+
+async function syncReadOnlyShardVersion(version: string, database: ShiciDatabase = db): Promise<void> {
+  if (!version) return;
+  try {
+    const row = await database.appMeta.get(CACHE_VERSION_KEY);
+    if (row?.value === version) return;
+    // Clear ONLY read-only static shard/dictionary caches; never touch wordProgress, vocabBook, studyLogs, or word_media
+    await database.bookShards.clear();
+    await database.appMeta.bulkDelete(['wenyanEtymologyCache', 'gaokaoSecondaryMeaningsCache']);
+    await database.appMeta.put({ key: CACHE_VERSION_KEY, value: version });
+    clearVocabMemoryCaches();
+  } catch {
+    // Non-fatal if IndexedDB is unavailable
+  }
+}
+
+export async function loadManifest(database: ShiciDatabase = db): Promise<VocabManifest> {
   if (!manifestPromise) {
     manifestPromise = fetch(assetUrl('data/manifest.json'))
-      .then((res) => {
+      .then(async (res) => {
         if (!res.ok) throw new Error(`Manifest load failed: ${res.status}`);
-        return res.json() as Promise<VocabManifest>;
+        const manifest = (await res.json()) as VocabManifest;
+        cacheSyncPromise = syncReadOnlyShardVersion(manifest.generatedAt || manifest.version, database);
+        await cacheSyncPromise;
+        try {
+          await database.appMeta.put({ key: CACHED_MANIFEST_KEY, value: manifest });
+        } catch {
+          // non-fatal
+        }
+        return manifest;
       })
-      .catch((err) => {
+      .catch(async (err) => {
         manifestPromise = null;
+        try {
+          const fallback = await database.appMeta.get(CACHED_MANIFEST_KEY);
+          if (fallback?.value && typeof fallback.value === 'object') {
+            return fallback.value as VocabManifest;
+          }
+        } catch {
+          // ignore
+        }
         throw err;
       });
   }
@@ -32,6 +72,7 @@ export async function loadUnitShard(
   unitId: number,
   database: ShiciDatabase = db
 ): Promise<UnitShard> {
+  if (cacheSyncPromise) await cacheSyncPromise;
   const key = `${book.id}:${unitId}`;
   const mem = shardMemCache.get(key);
   if (mem) return mem;
