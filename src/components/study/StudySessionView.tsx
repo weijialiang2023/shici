@@ -14,11 +14,11 @@ import { WenyanCard } from '../WenyanCard';
 import { QaStudyCard } from '../QaStudyCard';
 import { AdaptiveRecallCard } from '../AdaptiveRecallCard';
 
-const RATING_META: { grade: ReviewRating; label: string; key: string; tone: string }[] = [
-  { grade: 1, label: '不认识', key: '1', tone: 'hover:border-[var(--warn)]' },
-  { grade: 2, label: '模糊', key: '2', tone: 'hover:border-[var(--amber)]' },
-  { grade: 3, label: '认识', key: '3', tone: 'hover:border-[var(--accent)]' },
-  { grade: 4, label: '很熟', key: '4', tone: 'border-[var(--accent)]/60 hover:border-[var(--accent)]' }
+const RATING_META: { grade: ReviewRating; label: string; key: string; stripe: string; tone: string }[] = [
+  { grade: 1, label: '不认识', key: '1', stripe: 'bg-[var(--warn)]', tone: 'hover:border-[var(--warn)]' },
+  { grade: 2, label: '模糊', key: '2', stripe: 'bg-[var(--amber)]', tone: 'hover:border-[var(--amber)]' },
+  { grade: 3, label: '认识', key: '3', stripe: 'bg-[var(--accent)]', tone: 'hover:border-[var(--accent)]' },
+  { grade: 4, label: '很熟', key: '4', stripe: 'bg-[var(--ok)]', tone: 'hover:border-[var(--ok)]' }
 ];
 
 interface StudySessionViewProps {
@@ -107,24 +107,43 @@ export function StudySessionView({
   const currentItem = !sessionDone ? sessionQueue[index] ?? null : null;
 
   if (sessionDone) {
+    const uniqueWordsCount = new Set(sessionQueue.map((q) => q.word.id)).size || completedCount;
+    const mistakeCount = sessionMistakes.length;
+    const firstPassCount = Math.max(0, uniqueWordsCount - mistakeCount);
+
     return (
       <div className="mx-auto max-w-2xl space-y-5">
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-10">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
           <div className="text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--ok)]" aria-hidden="true" />
-            <h2 className="mt-3 text-xl font-semibold text-[var(--ink)]">本轮完成</h2>
-            <p className="mt-1.5 text-sm text-[var(--muted)]">
-              已完成 <strong className="text-[var(--ink)] tabular-nums">{completedCount}</strong> 次记忆提取
-              {sessionMistakes.length > 0
-                ? ` · 错词 ${sessionMistakes.length} 个`
-                : ' · 全部过关'}
+            <h2 className="mt-2.5 text-xl font-semibold text-[var(--ink)]">本轮完成</h2>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              {mistakeCount > 0 ? '趁热打铁再巩固一遍错词效果最好' : '本轮词汇全部一次过关'}
             </p>
           </div>
 
-          {sessionMistakes.length > 0 && (
-            <div className="mt-6 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
+          {/* 3-Column Equal Summary Stats */}
+          <div className="mt-5 grid grid-cols-3 gap-2.5">
+            <div className="rounded-xl bg-[var(--bg)] px-3 py-3 text-center">
+              <div className="text-2xl font-semibold text-[var(--ink)] tabular-nums">{uniqueWordsCount}</div>
+              <div className="mt-0.5 text-xs text-[var(--muted)]">本轮词数</div>
+            </div>
+            <div className="rounded-xl bg-[var(--bg)] px-3 py-3 text-center">
+              <div className="text-2xl font-semibold text-[var(--ok)] tabular-nums">{firstPassCount}</div>
+              <div className="mt-0.5 text-xs text-[var(--muted)]">一次记住</div>
+            </div>
+            <div className="rounded-xl bg-[var(--bg)] px-3 py-3 text-center">
+              <div className={`text-2xl font-semibold tabular-nums ${mistakeCount > 0 ? 'text-[var(--warn)]' : 'text-[var(--ink)]'}`}>
+                {mistakeCount}
+              </div>
+              <div className="mt-0.5 text-xs text-[var(--muted)]">需巩固</div>
+            </div>
+          </div>
+
+          {mistakeCount > 0 ? (
+            <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <div className="text-xs font-medium text-[var(--muted)]">本轮错词清单</div>
-              <ul className="mt-2.5 divide-y divide-[var(--line)]">
+              <ul className="mt-2 divide-y divide-[var(--line)]">
                 {sessionMistakes.map((w) => (
                   <li key={w.id} className="flex items-baseline justify-between gap-3 py-2 text-sm">
                     <span className="font-serif-display font-semibold text-[var(--ink)]">{w.word}</span>
@@ -135,47 +154,67 @@ export function StudySessionView({
                 ))}
               </ul>
             </div>
+          ) : (
+            <div className="mt-5 rounded-xl bg-[var(--ok)]/10 px-4 py-3 text-center text-xs font-medium text-[var(--ok)]">
+              全部过关，本轮零错词
+            </div>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={onExit}
-              className="min-h-[44px] rounded-xl border border-[var(--line-strong)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
-            >
-              返回首页
-            </button>
-
-            {sessionMistakes.length > 0 && (
-              <button
-                type="button"
-                onClick={onPracticeMistakes}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-ink)] hover:opacity-90"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                再练错词（{sessionMistakes.length}）
-              </button>
+          {/* Single Full-Width Primary CTA + Symmetric Secondary Row */}
+          <div className="mt-6 space-y-2.5">
+            {mistakeCount > 0 ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onPracticeMistakes}
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-base font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  再练错词（{mistakeCount} 词）
+                </button>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={onRestartNextSet}
+                    className="min-h-[44px] rounded-xl border border-[var(--line-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+                  >
+                    再学一组
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onExit}
+                    className="min-h-[44px] rounded-xl border border-[var(--line-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+                  >
+                    返回首页
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={onRestartNextSet}
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-base font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
+                >
+                  再学一组
+                </button>
+                <button
+                  type="button"
+                  onClick={onExit}
+                  className="min-h-[44px] w-full rounded-xl border border-[var(--line-strong)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+                >
+                  返回首页
+                </button>
+              </>
             )}
-
-            <button
-              type="button"
-              onClick={onRestartNextSet}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-medium ${
-                sessionMistakes.length === 0
-                  ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)] hover:opacity-90'
-                  : 'border border-[var(--line-strong)] text-[var(--ink)] hover:bg-[var(--raised)]'
-              }`}
-            >
-              再学一组
-            </button>
           </div>
 
           {activeBook.subject === 'english' && onOpenRoleplay && (
-            <div className="mt-6 border-t border-[var(--line)] pt-5 text-center">
+            <div className="mt-5 border-t border-[var(--line)] pt-4 text-center">
               <button
                 type="button"
                 onClick={onOpenRoleplay}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-2 text-xs font-medium text-[var(--accent)] hover:opacity-90"
+                className="inline-flex min-h-[44px] items-center gap-1.5 px-3 text-xs font-medium text-[var(--accent)] hover:underline"
               >
                 <Mic className="h-3.5 w-3.5" aria-hidden="true" />
                 用刚背的词练一段情景对话（可选）
@@ -319,7 +358,7 @@ export function StudySessionView({
                 type="button"
                 onClick={onReveal}
                 aria-keyshortcuts="Space"
-                className="min-h-[48px] w-full rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] md:hidden"
+                className="min-h-[52px] w-full rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-base font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] md:hidden"
               >
                 显示释义
               </button>
@@ -330,11 +369,12 @@ export function StudySessionView({
                     key={item.grade}
                     type="button"
                     onClick={() => onGrade(item.grade)}
-                    className={`flex min-h-[52px] flex-col items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-2.5 text-center transition-[transform,border-color,background-color] duration-150 ease-out hover:bg-[var(--raised)] active:scale-[0.97] ${item.tone}`}
+                    className={`relative flex min-h-[58px] flex-col items-center justify-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-2.5 text-center transition-[transform,border-color,background-color] duration-150 ease-out hover:bg-[var(--raised)] active:scale-[0.97] ${item.tone}`}
                   >
+                    <span className={`absolute inset-x-3 top-0 h-[2.5px] rounded-b-full ${item.stripe}`} aria-hidden="true" />
                     <span className="text-sm font-medium text-[var(--ink)]">{item.label}</span>
                     {intervals && (
-                      <span className="mt-0.5 text-[11px] text-[var(--muted)] tabular-nums">
+                      <span className="mt-0.5 text-xs text-[var(--muted)] tabular-nums">
                         {intervals[item.grade]}
                       </span>
                     )}

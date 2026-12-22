@@ -16,26 +16,26 @@ export function WenyanEtymologyGraph({ entry, expanded, onToggle }: WenyanEtymol
   return (
     <section
       aria-label="字源与词义引申脉络"
-      className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/60 p-3.5 sm:p-4"
+      className="rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 px-3.5 py-1 sm:px-4"
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
+      >
+        <span className="inline-flex items-center gap-1.5">
           <GitFork className="h-3.5 w-3.5 text-[var(--amber)]" aria-hidden="true" />
           字源与词义引申脉络
         </span>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={expanded}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink-soft)] transition-[transform,background-color,color] duration-150 ease-out hover:bg-[var(--raised)] hover:text-[var(--ink)] active:scale-95"
-        >
+        <span className="inline-flex items-center gap-1.5 text-[var(--muted)]">
           <span>{expanded ? '收起' : '展开'}</span>
           <kbd className="hidden rounded border border-[var(--line-strong)] bg-[var(--raised)] px-1 font-mono text-[10px] text-[var(--muted)] sm:inline-block">
             M
           </kbd>
-          {expanded ? <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />}
-        </button>
-      </div>
+          {expanded ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+        </span>
+      </button>
 
       {expanded && (
         <div className="animate-card-reveal mt-3.5">

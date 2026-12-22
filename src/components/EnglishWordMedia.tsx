@@ -177,24 +177,23 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
       />
 
       {!expanded ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setExpanded(true)}
-            aria-expanded={false}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--raised)]/60 px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
-          >
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          aria-expanded={false}
+          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 px-3.5 text-xs font-medium text-[var(--ink-soft)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
+        >
+          <span className="inline-flex items-center gap-1.5">
             <ImagePlus className="h-3.5 w-3.5 text-[var(--accent)]" />
             <span>看图助记</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-[var(--muted)]">
             <kbd className="hidden rounded border border-[var(--line-strong)] bg-[var(--surface)] px-1 font-mono text-[10px] text-[var(--muted)] sm:inline-block">
               I
             </kbd>
-            <ChevronDown className="h-3.5 w-3.5 text-[var(--muted)]" />
-          </button>
-          <span className="hidden text-[11px] text-[var(--muted)] sm:inline">
-            支持按 I 展开或 Cmd+V 贴图
+            <ChevronDown className="h-4 w-4" />
           </span>
-        </div>
+        </button>
       ) : (
         <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-3.5">
           <div className="flex items-center justify-between gap-2">
@@ -207,7 +206,7 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
               type="button"
               onClick={() => setExpanded(false)}
               aria-expanded={true}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
             >
               <span>收起</span>
               <kbd className="hidden rounded border border-[var(--line-strong)] bg-[var(--raised)] px-1 font-mono text-[10px] text-[var(--muted)] sm:inline-block">

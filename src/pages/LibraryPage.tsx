@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Bookmark, BookOpen, ClipboardCheck, Loader2, Search, Star } from 'lucide-react';
+import { AlertCircle, ArrowRight, Bookmark, BookOpen, ClipboardCheck, Loader2, Search, Star } from 'lucide-react';
 import type {
   BookMeta,
   BookStage,
@@ -26,6 +26,7 @@ interface LibraryPageProps {
   progressMap: Map<string, WordProgress>;
   vocabBookMap: Map<string, VocabBookEntry>;
   onSwitchBook: (bookId: string) => void;
+  onGoToToday?: () => void;
   onToggleFavorite: (wordId: string) => Promise<void>;
   onOpenWord: (word: VocabWord) => void;
   onStartQuiz: (words: VocabWord[], title: string) => void;
@@ -37,6 +38,7 @@ export function LibraryPage({
   progressMap,
   vocabBookMap,
   onSwitchBook,
+  onGoToToday,
   onToggleFavorite,
   onOpenWord,
   onStartQuiz
@@ -185,12 +187,35 @@ export function LibraryPage({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div>
+    <div className="mx-auto max-w-4xl space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">词书与生词本</h1>
+        {onGoToToday && (
+          <button
+            type="button"
+            onClick={onGoToToday}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+          >
+            去背「{activeBook.shortTitle}」
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      {/* Stage Filter Tabs + Balanced Book Grid */}
+      {/* Prominent Top Search Box (Freshman UX #7) */}
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="搜索单词、汉字或释义…"
+          className="min-h-[44px] w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-base text-[var(--ink)] placeholder:text-[var(--muted)] sm:text-sm"
+        />
+      </div>
+
+      {/* Stage Filter Tabs + Balanced Book Grid (hidden while typing search query) */}
+      {!query.trim() && (
       <section className="space-y-3">
         <div className="flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="词书学段分类">
           {STAGE_TABS.map((st) => {
@@ -249,20 +274,10 @@ export function LibraryPage({
           })}
         </div>
       </section>
+      )}
 
-      {/* Search & Sub-tabs */}
+      {/* Sub-tabs */}
       <section className="space-y-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`在「${activeBook.shortTitle}」中搜索单词、汉字或释义…`}
-            className="w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-base text-[var(--ink)] placeholder:text-[var(--muted)] sm:text-sm"
-          />
-        </div>
-
         {!query.trim() && (
           <div className="flex flex-wrap items-center gap-2">
             <button

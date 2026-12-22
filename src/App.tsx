@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { BarChart3, BookOpen, Layers, Loader2, Mic, WifiOff } from 'lucide-react';
 import {
   DEFAULT_SETTINGS,
+  clearUserStateTables,
   db,
   getSettings,
   migrateLegacyV1IfNeeded,
@@ -27,7 +28,7 @@ import type { QaDistractorEntry } from './lib/qaStudy';
 import { clearAllSavedSessions, clearSavedSession } from './lib/studySession';
 import { getSupabase, hasStoredSupabaseSession, isSupabaseConfigured } from './lib/supabase';
 import { formatAuthError } from './lib/auth';
-import { markGuestDataForMerge, syncWithSupabase, type SyncResult } from './lib/sync';
+import { prepareLocalStoreForUser, syncWithSupabase, type SyncResult } from './lib/sync';
 import { speakWord } from './lib/tts';
 import type {
   BookMeta,
@@ -119,6 +120,7 @@ export function App() {
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
   const syncTimerRef = useRef<number | null>(null);
   const syncingRef = useRef(false);
+  const pendingSyncUidRef = useRef<string | null>(null);
 
   const progressMap = useMemo(() => {
     const m = new Map<string, WordProgress>();
@@ -174,7 +176,11 @@ export function App() {
 
   const triggerSync = useCallback(
     async (uid: string | null = userId) => {
-      if (!isSupabaseConfigured || !uid || syncingRef.current) return;
+      if (!isSupabaseConfigured || !uid) return;
+      if (syncingRef.current) {
+        pendingSyncUidRef.current = uid;
+        return;
+      }
       const client = await getSupabase();
       if (!client) return;
       syncingRef.current = true;
@@ -188,6 +194,11 @@ export function App() {
       } finally {
         syncingRef.current = false;
         setSyncing(false);
+        const queuedUid = pendingSyncUidRef.current;
+        if (queuedUid) {
+          pendingSyncUidRef.current = null;
+          void triggerSync(queuedUid);
+        }
       }
     },
     [refreshLocalState, userId]
@@ -225,9 +236,14 @@ export function App() {
     };
   }, [bootApp]);
 
-  // Track online/offline connectivity for crisp offline banner
+  // Track online/offline connectivity and automatically resume sync on reconnect (SEC-05)
   useEffect(() => {
-    const onOnline = () => setIsOnline(true);
+    const onOnline = () => {
+      setIsOnline(true);
+      if (isSupabaseConfigured && userId) {
+        scheduleBackgroundSync();
+      }
+    };
     const onOffline = () => setIsOnline(false);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
@@ -235,7 +251,12 @@ export function App() {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
     };
-  }, []);
+  }, [scheduleBackgroundSync, userId]);
+
+  // Always reset scroll position when switching top-level tabs (Freshman UX #9)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [tab]);
 
   // Listen to system theme changes when preference is 'system'
   useEffect(() => {
@@ -284,7 +305,10 @@ export function App() {
         if (user) {
           setUserId(user.id);
           setUserEmail(user.email ?? null);
-          void markGuestDataForMerge().then(() => triggerSync(user.id));
+          void prepareLocalStoreForUser(user.id).then(async (action) => {
+            if (action === 'switched_account') await refreshLocalState();
+            await triggerSync(user.id);
+          });
         }
       });
       const { data: sub } = client.auth.onAuthStateChange((event, session) => {
@@ -292,7 +316,10 @@ export function App() {
         setUserId(user?.id ?? null);
         setUserEmail(user?.email ?? null);
         if (event === 'SIGNED_IN' && user) {
-          void markGuestDataForMerge().then(() => triggerSync(user.id));
+          void prepareLocalStoreForUser(user.id).then(async (action) => {
+            if (action === 'switched_account') await refreshLocalState();
+            await triggerSync(user.id);
+          });
         }
       });
       unsubscribe = () => sub.subscription.unsubscribe();
@@ -696,18 +723,52 @@ export function App() {
     const uid = data.user?.id ?? null;
     setUserId(uid);
     setUserEmail(data.user?.email ?? null);
-    // Merge guest local progress into cloud account losslessly
-    await markGuestDataForMerge();
+    if (!uid) return;
+    // Account isolation guard (SEC-01): merge ONLY genuine guest rows; wipe if switching accounts
+    const action = await prepareLocalStoreForUser(uid);
+    if (action === 'switched_account') {
+      clearAllSavedSessions();
+      await refreshLocalState();
+    }
     await triggerSync(uid);
   }
 
   async function handleSignOut() {
     const client = await getSupabase();
     if (!client) return;
+    // Flush any remaining dirty changes before signing out if online
+    if (userId && isOnline) {
+      try {
+        await syncWithSupabase(client, userId);
+      } catch {
+        // Proceed with sign-out even if flush fails
+      }
+    }
     await client.auth.signOut();
+    // Wipe user-owned local tables & secrets to prevent cross-account leakage on shared devices (SEC-01 & SEC-03)
+    await clearUserStateTables();
+    clearAllSavedSessions();
+    try {
+      const { clearRoleplayApiConfig } = await import('./lib/roleplayConfig');
+      clearRoleplayApiConfig();
+    } catch {
+      // ignore
+    }
     setUserId(null);
     setUserEmail(null);
     setSyncResult(null);
+    const latest = await refreshLocalState();
+    if (activeBook) {
+      await buildTodayQueue(
+        activeBook,
+        latest.p,
+        latest.s.dailyGoal,
+        latest.s.dailyReviewCap,
+        latest.s.activeExamMode ?? 'all',
+        false,
+        latest.s.gradeLevel ?? 'all'
+      );
+    }
   }
 
   function handleStudySingle(word: VocabWord) {
@@ -781,6 +842,19 @@ export function App() {
     }
     return picked;
   }, [progressList, queue, roleplaySeedWords, vocabBookMap]);
+
+  const daysSinceLastStudy = useMemo(() => {
+    const todayKey = toDateKey(new Date());
+    const pastKeys = logs
+      .filter((l) => l.dateKey < todayKey && l.learnedCount + l.reviewedCount > 0)
+      .map((l) => l.dateKey)
+      .sort();
+    const lastKey = pastKeys[pastKeys.length - 1];
+    if (!lastKey) return null;
+    const diffMs = Date.parse(`${todayKey}T00:00:00Z`) - Date.parse(`${lastKey}T00:00:00Z`);
+    const days = Math.floor(diffMs / (24 * 60 * 60 * 1000));
+    return days >= 2 ? days : null;
+  }, [logs]);
 
   const navItems: { id: NavTab; label: string; mobileLabel: string; icon: typeof Layers }[] = [
     { id: 'today', label: '今日背词', mobileLabel: '背词', icon: Layers },
@@ -939,6 +1013,7 @@ export function App() {
                 senseProgressList={senseProgressList}
                 deferredDueCount={deferredDueCount}
                 newCountThrottled={newCountThrottled}
+                daysSinceLastStudy={daysSinceLastStudy}
                 todayDone={todayDone}
                 favoriteIds={favoriteIds}
                 loading={loadingQueue}
@@ -1004,6 +1079,7 @@ export function App() {
                 progressMap={progressMap}
                 vocabBookMap={vocabBookMap}
                 onSwitchBook={(id) => void handleSwitchBook(id)}
+                onGoToToday={() => setTab('today')}
                 onToggleFavorite={handleToggleFavorite}
                 onOpenWord={setDetailWord}
                 onStartQuiz={(words, title) => void handleStartQuizFromWords(words, title)}

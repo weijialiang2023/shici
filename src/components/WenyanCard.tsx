@@ -36,13 +36,13 @@ export function WenyanCard({
 }: WenyanCardProps) {
   const [showTranslation, setShowTranslation] = useState(false);
   const [etymology, setEtymology] = useState<WenyanEtymologyEntry | null>(null);
-  const [showEtymology, setShowEtymology] = useState(true);
+  const [showEtymology, setShowEtymology] = useState(false);
   const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];
   const isExpression = word.category === 'expression';
 
   useEffect(() => {
     setShowTranslation(false);
-    setShowEtymology(true);
+    setShowEtymology(false);
     setEtymology(null);
   }, [word.id]);
 
@@ -75,7 +75,7 @@ export function WenyanCard({
   }, [etymology, revealed]);
 
   return (
-    <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+    <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-medium text-[var(--muted)]">
           {bookLabel || '文言实词'}
@@ -87,7 +87,7 @@ export function WenyanCard({
             onClick={onSpeak}
             aria-label="朗读字词"
             title="朗读 (R)"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink-soft)] transition-[transform,background-color,color] duration-150 ease-out hover:bg-[var(--raised)] hover:text-[var(--ink)] active:scale-95"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink-soft)] transition-[transform,background-color,color] duration-150 ease-out hover:bg-[var(--raised)] hover:text-[var(--ink)] active:scale-95"
           >
             <Volume2 className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -97,7 +97,7 @@ export function WenyanCard({
             aria-label={isFavorite ? '取消收藏' : '收藏'}
             aria-pressed={isFavorite}
             title="收藏 (S)"
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-95 ${
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-95 ${
               isFavorite
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
@@ -109,11 +109,11 @@ export function WenyanCard({
       </div>
 
       {/* Classical Character Hero */}
-      <div className={`transition-[padding] duration-150 ease-out ${revealed ? 'py-5' : 'py-10 sm:py-12'}`}>
+      <div className={`transition-[padding] duration-150 ease-out ${revealed ? 'py-4' : 'py-10 sm:py-12'}`}>
         <div className="flex flex-wrap items-baseline gap-4">
           <h2
             className={`font-serif-display text-balance break-words font-semibold text-[var(--ink)] ${
-              isExpression ? 'text-2xl leading-relaxed sm:text-3xl' : 'text-5xl sm:text-6xl'
+              isExpression ? 'text-2xl leading-relaxed sm:text-3xl' : 'text-[56px] leading-none sm:text-6xl'
             }`}
           >
             {word.word}
@@ -218,7 +218,7 @@ export function WenyanCard({
                   <button
                     type="button"
                     onClick={() => setShowTranslation((v) => !v)}
-                    className="inline-flex items-center gap-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                    className="-my-2 inline-flex min-h-[44px] items-center gap-1 px-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
                   >
                     {showTranslation ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     {showTranslation ? '隐藏说明' : '显示说明'}

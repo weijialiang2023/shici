@@ -49,6 +49,7 @@ interface TodayPageProps {
   senseProgressList: SenseProgressRecord[];
   deferredDueCount: number;
   newCountThrottled: boolean;
+  daysSinceLastStudy?: number | null;
   todayDone: number;
   favoriteIds: Set<string>;
   loading: boolean;
@@ -93,6 +94,7 @@ export function TodayPage({
   senseProgressList,
   deferredDueCount,
   newCountThrottled,
+  daysSinceLastStudy,
   todayDone,
   favoriteIds,
   loading,
@@ -694,6 +696,7 @@ export function TodayPage({
       totalQueue={queue.length}
       deferredDueCount={deferredDueCount}
       newCountThrottled={newCountThrottled}
+      daysSinceLastStudy={daysSinceLastStudy}
       todayDone={todayDone}
       loading={loading}
       savedSession={savedSession}

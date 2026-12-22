@@ -1,6 +1,7 @@
-import { ArrowRight, BookOpen, GraduationCap, Loader2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, GraduationCap, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { BookMeta, ExamModeDefinition, GradeLevel, StudyMode, UserSettings } from '../../types/vocab';
-import { GRADE_OPTIONS } from '../../lib/gradeOrder';
+import { getGradeOption, GRADE_OPTIONS } from '../../lib/gradeOrder';
 import type { SavedStudySession } from '../../lib/studySession';
 
 interface TodayHomeProps {
@@ -15,6 +16,7 @@ interface TodayHomeProps {
   totalQueue: number;
   deferredDueCount: number;
   newCountThrottled: boolean;
+  daysSinceLastStudy?: number | null;
   todayDone: number;
   loading: boolean;
   savedSession: SavedStudySession | null;
@@ -40,6 +42,7 @@ export function TodayHome({
   totalQueue,
   deferredDueCount,
   newCountThrottled,
+  daysSinceLastStudy = null,
   todayDone,
   loading,
   savedSession,
@@ -52,52 +55,68 @@ export function TodayHome({
   onLoadMoreNew,
   onStartQuiz
 }: TodayHomeProps) {
+  const [toolsExpanded, setToolsExpanded] = useState(false);
+
   const activeGrade: GradeLevel = settings.gradeLevel ?? 'all';
+  const activeGradeOption = getGradeOption(activeGrade);
   const isExpressionMode = activeExamMode.kind === 'expression';
   const progressPct = Math.min(100, Math.round((todayDone / Math.max(1, settings.dailyGoal)) * 100));
+  const showWelcomeBack = !loading && typeof daysSinceLastStudy === 'number' && daysSinceLastStudy >= 2 && dueInQueue > 0;
+  const hasActiveFilter = activeExamMode.id !== 'all';
+
+  const primaryCtaLabel = savedSession
+    ? isExpressionMode
+      ? '继续背词组句型'
+      : savedSession.sprintMode
+        ? `继续速刷（第 ${savedSession.index + 1}/${savedSession.items.length} 词）`
+        : `继续背词（第 ${savedSession.index + 1}/${savedSession.items.length} 词）`
+    : isExpressionMode
+      ? '开始背词组句型'
+      : '开始背词';
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
-          今日背词
-        </h1>
-
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="快捷切换词书">
-          {quickBooks.map((book) => {
-            const active = book.id === activeBook.id;
-            return (
-              <button
-                key={book.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onSwitchBook(book.id)}
-                className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs transition-colors ${
-                  active
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
-                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {book.shortTitle}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={onOpenLibrary}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
-          >
-            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            换词书
-          </button>
-        </div>
+    <div className="mx-auto max-w-2xl space-y-4">
+      {/* Single-Row Horizontally Scrollable Book Capsule Bar */}
+      <div
+        className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 no-scrollbar"
+        role="group"
+        aria-label="快捷切换词书"
+      >
+        {quickBooks.map((book) => {
+          const active = book.id === activeBook.id;
+          return (
+            <button
+              key={book.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSwitchBook(book.id)}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs transition-colors ${
+                active
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
+                  : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
+              }`}
+            >
+              {book.shortTitle}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={onOpenLibrary}
+          className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+        >
+          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+          换词书
+        </button>
       </div>
 
-      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif-display text-2xl font-semibold text-[var(--ink)] sm:text-3xl">
+      {/* Main Study Card */}
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
+        {/* Book Title & Grade Selector */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <h1 className="font-serif-display text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-[28px]">
             {activeBook.title}
-          </h2>
+          </h1>
 
           {!isExpressionMode && (
             <label
@@ -134,24 +153,45 @@ export function TodayHome({
           )}
         </div>
 
-        {/* Highlighted Primary Numbers: 待复习数 / 新词数 */}
+        {!isExpressionMode && activeGrade !== 'all' && (
+          <p className="mt-1.5 text-xs text-[var(--accent)]">
+            已开启「{activeGradeOption.shortLabel}」优先编排（本学期词与词书 1:1 穿插）
+          </p>
+        )}
+
+        {/* Skeleton Loading State */}
         {loading ? (
-          <div className="mt-6 flex items-center gap-2.5 text-sm text-[var(--ink-soft)]">
-            <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
-            <span>正在加载词书…</span>
+          <div className="mt-5 space-y-4" aria-label="正在加载词书" role="status">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="h-[82px] animate-pulse rounded-xl bg-[var(--raised)]" />
+              <div className="h-[82px] animate-pulse rounded-xl bg-[var(--raised)]" />
+            </div>
+            <div className="h-[52px] animate-pulse rounded-xl bg-[var(--raised)]" />
+            <p className="text-xs text-[var(--muted)]">正在准备今日词单…</p>
           </div>
         ) : (
           <>
+            {/* Multi-day Gap Welcome-Back Prompt (Freshman UX #4) */}
+            {showWelcomeBack && (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)]/70 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink)]">
+                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                <span>
+                  欢迎回来（距上次学习已过 {daysSinceLastStudy} 天）。可先点下方「题型筛选与专项练习 → 速刷 10 词」轻松找回手感。
+                </span>
+              </div>
+            )}
+
+            {/* Clean 2-Col Numbers: 待复习 / 今日新词 */}
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5">
+              <div className="rounded-xl bg-[var(--bg)] px-4 py-3.5">
                 <div className="text-xs text-[var(--muted)]">待复习</div>
-                <div className="mt-1 text-2xl font-semibold text-[var(--ink)] tabular-nums sm:text-3xl">
+                <div className="mt-1 text-3xl font-semibold text-[var(--ink)] tabular-nums">
                   {dueInQueue} <span className="text-xs font-normal text-[var(--muted)]">词</span>
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3.5">
+              <div className="rounded-xl bg-[var(--bg)] px-4 py-3.5">
                 <div className="text-xs text-[var(--muted)]">今日新词</div>
-                <div className="mt-1 text-2xl font-semibold text-[var(--accent)] tabular-nums sm:text-3xl">
+                <div className="mt-1 text-3xl font-semibold text-[var(--accent)] tabular-nums">
                   {newInQueue} <span className="text-xs font-normal text-[var(--muted)]">词</span>
                 </div>
               </div>
@@ -165,122 +205,161 @@ export function TodayHome({
               </p>
             )}
 
-            {/* Primary CTA + Compact Study Mode Toggle */}
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            {/* Single Full-Width Primary CTA (52px height) */}
+            <div className="mt-5 space-y-3">
               {totalQueue > 0 || savedSession ? (
                 <>
                   <button
                     type="button"
                     onClick={() => onStartSession(false)}
-                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-base font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] sm:flex-initial"
+                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-base font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
                   >
-                    {savedSession
-                      ? isExpressionMode
-                        ? '继续背词组句型'
-                        : `继续背词（第 ${savedSession.index + 1}/${savedSession.items.length} 词）`
-                      : isExpressionMode
-                        ? '开始背词组句型'
-                        : '开始背词'}
+                    {primaryCtaLabel}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
 
-                  <div
-                    role="group"
-                    aria-label="背词方式"
-                    className="inline-flex min-h-[48px] items-center rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] p-1 text-xs"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={studyMode === 'flashcard'}
-                      onClick={() => onSwitchStudyMode('flashcard')}
-                      className={`min-h-[38px] rounded-lg px-3 py-1.5 font-medium transition-colors ${
-                        studyMode === 'flashcard'
-                          ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                          : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                      }`}
+                  {/* Quiet Study Mode Switcher */}
+                  <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <span className="text-xs text-[var(--muted)]">背词方式</span>
+                    <div
+                      role="group"
+                      aria-label="背词方式"
+                      className="inline-flex rounded-xl border border-[var(--line)] bg-[var(--bg)] p-1 text-xs"
                     >
-                      翻卡
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={studyMode === 'qa'}
-                      onClick={() => onSwitchStudyMode('qa')}
-                      className={`min-h-[38px] rounded-lg px-3 py-1.5 font-medium transition-colors ${
-                        studyMode === 'qa'
-                          ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                          : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      渐进测练
-                    </button>
+                      <button
+                        type="button"
+                        aria-pressed={studyMode === 'flashcard'}
+                        onClick={() => onSwitchStudyMode('flashcard')}
+                        className={`min-h-[38px] rounded-lg px-3.5 py-1.5 font-medium transition-colors ${
+                          studyMode === 'flashcard'
+                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
+                            : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                        }`}
+                      >
+                        翻卡
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={studyMode === 'qa'}
+                        onClick={() => onSwitchStudyMode('qa')}
+                        className={`min-h-[38px] rounded-lg px-3.5 py-1.5 font-medium transition-colors ${
+                          studyMode === 'qa'
+                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
+                            : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                        }`}
+                      >
+                        渐进测练
+                      </button>
+                    </div>
                   </div>
                 </>
               ) : (
-                <button
-                  type="button"
-                  onClick={onLoadMoreNew}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-base font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
-                >
-                  追加一组新词
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <div className="space-y-3 rounded-xl bg-[var(--bg)] p-4 text-center">
+                  <CheckCircle2 className="mx-auto h-7 w-7 text-[var(--ok)]" aria-hidden="true" />
+                  <div>
+                    <div className="text-sm font-medium text-[var(--ink)]">今日词单已清空</div>
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">休息一下，或再追加一组新词巩固手感</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onLoadMoreNew}
+                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-6 py-3 text-base font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
+                  >
+                    追加一组新词
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
               )}
             </div>
 
-            {/* Compact secondary filters & quick tools */}
-            {examModes.length > 1 && (
-              <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="常考题型分类">
-                {examModes.map((mode) => {
-                  const active = mode.id === activeExamMode.id;
-                  return (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => onSwitchExamMode(mode.id)}
-                      className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs transition-colors ${
-                        active
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
-                          : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      {mode.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            {/* Collapsible 44px Disclosure: Exam Mode Filters & Quick Tools */}
+            {(examModes.length > 1 || totalQueue > 0) && (
+              <div className="mt-4 border-t border-[var(--line)] pt-3">
+                <button
+                  type="button"
+                  aria-expanded={toolsExpanded}
+                  onClick={() => setToolsExpanded((v) => !v)}
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-1 text-xs font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                    题型筛选与专项练习
+                    {hasActiveFilter && (
+                      <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] text-[var(--accent)]">
+                        {activeExamMode.label}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-[var(--muted)] transition-transform ${
+                      toolsExpanded ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
 
-            {totalQueue > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {totalQueue > 10 && (
-                  <button
-                    type="button"
-                    onClick={() => onStartSession(true)}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2 text-xs font-medium text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
-                  >
-                    速刷 10 词
-                  </button>
-                )}
-                {!isExpressionMode && (
-                  <button
-                    type="button"
-                    onClick={onStartQuiz}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2 text-xs font-medium text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
-                  >
-                    {activeBook.subject === 'wenyan' ? '专项语境测验' : '专项拼写测验'}
-                  </button>
+                {toolsExpanded && (
+                  <div className="animate-card-reveal mt-2 space-y-3 rounded-xl bg-[var(--bg)] p-3.5">
+                    {examModes.length > 1 && (
+                      <div>
+                        <div className="mb-2 text-xs text-[var(--muted)]">常考题型优先</div>
+                        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="常考题型分类">
+                          {examModes.map((mode) => {
+                            const active = mode.id === activeExamMode.id;
+                            return (
+                              <button
+                                key={mode.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={active}
+                                onClick={() => onSwitchExamMode(mode.id)}
+                                className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs transition-colors ${
+                                  active
+                                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
+                                }`}
+                              >
+                                {mode.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {totalQueue > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {totalQueue > 10 && (
+                          <button
+                            type="button"
+                            onClick={() => onStartSession(true)}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+                          >
+                            速刷 10 词
+                          </button>
+                        )}
+                        {!isExpressionMode && (
+                          <button
+                            type="button"
+                            onClick={onStartQuiz}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+                          >
+                            {activeBook.subject === 'wenyan' ? '专项语境测验' : '专项拼写测验'}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             )}
           </>
         )}
 
-        {/* Quiet progress bar footer */}
-        <div className="mt-6 border-t border-[var(--line)] pt-4">
+        {/* Quiet Progress Bar Footer */}
+        <div className="mt-4 border-t border-[var(--line)] pt-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-[var(--muted)]">今日已完成</span>
+            <span className="text-[var(--muted)]">今日进度</span>
             <span className="font-medium text-[var(--ink)] tabular-nums">
               {todayDone} / {settings.dailyGoal} 词
             </span>

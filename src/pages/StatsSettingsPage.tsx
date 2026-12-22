@@ -206,15 +206,32 @@ export function StatsSettingsPage({
       {/* Heatmap & Memory Distribution */}
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[var(--ink)]">近 12 周学习热力图</h2>
-            <span className="text-xs text-[var(--muted)]">每日背词量</span>
+            <div className="flex items-center gap-1 text-[11px] text-[var(--muted)]" aria-label="图例：由少到多">
+              <span>少</span>
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--raised)]" />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--accent)]/25" />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--accent)]/55" />
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[var(--accent)]" />
+              <span>多</span>
+            </div>
           </div>
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 flex items-start gap-2 overflow-x-auto pb-1">
+            <div className="flex shrink-0 flex-col gap-1 text-[10px] leading-[14px] text-[var(--muted)]" aria-hidden="true">
+              <span>日</span>
+              <span>一</span>
+              <span>二</span>
+              <span>三</span>
+              <span>四</span>
+              <span>五</span>
+              <span>六</span>
+            </div>
             <div className="inline-flex gap-1">
               {heatmapWeeks.map((week, wi) => (
                 <div key={wi} className="flex flex-col gap-1">
                   {week.map((cell) => {
+                    const isTodayCell = cell.dateKey === toDateKey(new Date());
                     const bg = cell.future
                       ? 'bg-transparent border border-[var(--line)]'
                       : cell.level === 0
@@ -229,8 +246,8 @@ export function StatsSettingsPage({
                     return (
                       <span
                         key={cell.dateKey}
-                        title={`${cell.dateKey} · ${cell.count} 词`}
-                        className={`h-3.5 w-3.5 rounded-[3px] ${bg}`}
+                        title={`${cell.dateKey}${isTodayCell ? '（今天）' : ''} · ${cell.count} 词`}
+                        className={`h-3.5 w-3.5 rounded-[3px] ${bg} ${isTodayCell ? 'ring-1 ring-[var(--ink)] ring-offset-1 ring-offset-[var(--surface)]' : ''}`}
                       />
                     );
                   })}
@@ -238,6 +255,7 @@ export function StatsSettingsPage({
               ))}
             </div>
           </div>
+          <p className="mt-2 text-[11px] text-[var(--muted)]">带外框方格为今天，悬停可查看当日背词量</p>
         </section>
 
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
@@ -486,7 +504,7 @@ export function StatsSettingsPage({
               <button
                 type="button"
                 onClick={() => speakWord('achievement', { gender: settings.voiceGender, rate: settings.voiceRate })}
-                className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
+                className="-my-2 inline-flex min-h-[44px] items-center gap-1 px-1 text-[var(--accent)] hover:underline"
               >
                 <Volume2 className="h-3.5 w-3.5" />
                 试听
@@ -519,7 +537,7 @@ export function StatsSettingsPage({
             </label>
           </div>
 
-          <div className="border-t border-[var(--line)] pt-3">
+          <div className="hidden border-t border-[var(--line)] pt-3 md:block">
             <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
               <Keyboard className="h-3.5 w-3.5" />
               桌面端快捷键
