@@ -31,10 +31,18 @@ import {
   formatApiError,
   parseAiTurnPayload,
   requestRescueHint,
+  sendRoleplayAudioTurn,
   sendRoleplayTurn,
   testApiConnection
 } from '../roleplayAi';
-import { mapSpeechError } from '../voiceEngine';
+import {
+  canUseDirectAudioInput,
+  canUseNeuralTts,
+  encodeFloat32SamplesToWav,
+  encodePcm16ToWav,
+  mapSpeechError,
+  pickScenarioVoiceName
+} from '../voiceEngine';
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -102,7 +110,7 @@ describe('slimmed vocab-driven roleplay modules', () => {
     });
     const loaded = loadRoleplayApiConfig();
     expect(loaded.apiKey).toBe('AIza-saved-key');
-    expect(loaded.model).toBe('gemini-2.5-flash');
+    expect(loaded.model).toBe('gemini-3.5-flash-lite');
 
     // Maps legacy removed preset cleanly to 'custom' without dropping baseUrl or key
     window.localStorage.setItem(
@@ -212,7 +220,7 @@ describe('slimmed vocab-driven roleplay modules', () => {
     expect(fencedJson.ok).toBe(true);
     if (fencedJson.ok) {
       expect(fencedJson.config.providerId).toBe('gemini');
-      expect(fencedJson.config.model).toBe('gemini-2.5-flash');
+      expect(fencedJson.config.model).toBe('gemini-3.5-flash-lite');
       expect(fencedJson.config.baseUrl).toBe('https://generativelanguage.googleapis.com/v1beta/openai');
       expect(fencedJson.config.apiKey).toBe('AIzaSyRealKey123456789012');
     }
@@ -236,12 +244,21 @@ describe('slimmed vocab-driven roleplay modules', () => {
       expect(sfEnv.config.model).toBe('Qwen/Qwen2.5-7B-Instruct');
     }
 
-    // 4. Bare Google AI Studio key
+    // 4. Bare Google AI Studio keys (`AIza...` and newer `AQ....`)
     const bareGemini = parseAgentConfigSnippet('Here is your key: AIzaSyBareTestKey9876543210ABC');
     expect(bareGemini.ok).toBe(true);
     if (bareGemini.ok) {
       expect(bareGemini.config.providerId).toBe('gemini');
       expect(bareGemini.config.apiKey).toBe('AIzaSyBareTestKey9876543210ABC');
+      expect(bareGemini.config.useApiTts).toBe(true);
+    }
+
+    const bareAqKey = parseAgentConfigSnippet('AQ.TestFakeGoogleKey9876543210ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    expect(bareAqKey.ok).toBe(true);
+    if (bareAqKey.ok) {
+      expect(bareAqKey.config.providerId).toBe('gemini');
+      expect(bareAqKey.config.model).toBe('gemini-3.5-flash-lite');
+      expect(bareAqKey.config.apiKey).toBe('AQ.TestFakeGoogleKey9876543210ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     }
 
     // 5. Local Ollama via OLLAMA_HOST needs no key and appends /v1
@@ -399,5 +416,119 @@ describe('slimmed vocab-driven roleplay modules', () => {
     expect(summary.dimensions.clarity).toBe(5);
     expect(summary.goalsStatus.filter((g) => g.achieved)).toHaveLength(3);
     expect(summary.takeawayPhrases).toHaveLength(1);
+  });
+
+  it('encodes WAV audio, selects human persona voices, and handles direct multimodal audio turns with 503 failover', async () => {
+    // 1. PCM -> RIFF WAV encoding and 48kHz -> 16kHz downsampling
+    const pcm = new Uint8Array([0, 0, 127, 0, 0, 128, 255, 127]);
+    const wav = encodePcm16ToWav(pcm, 24000, 1);
+    expect(wav.byteLength).toBe(44 + pcm.byteLength);
+    expect(String.fromCharCode(wav[0], wav[1], wav[2], wav[3])).toBe('RIFF');
+    expect(String.fromCharCode(wav[8], wav[9], wav[10], wav[11])).toBe('WAVE');
+
+    const samples48k = new Float32Array(480); // 10ms at 48kHz -> 160 samples at 16kHz
+    samples48k.fill(0.25);
+    const downsampledWav = encodeFloat32SamplesToWav(samples48k, 48000, 16000);
+    expect(downsampledWav.byteLength).toBe(44 + 160 * 2);
+
+    // 2. Persona voice mapping + capability checks
+    expect(pickScenarioVoiceName('airport_customs', 'auto')).toBe('Charon');
+    expect(pickScenarioVoiceName('cafe_order', 'auto')).toBe('Aoede');
+    expect(pickScenarioVoiceName('airport_customs', 'Leda')).toBe('Leda');
+
+    const geminiCfg = { ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-test-voice' };
+    expect(canUseNeuralTts(geminiCfg)).toBe(true);
+    expect(canUseNeuralTts({ ...geminiCfg, useApiTts: false })).toBe(false);
+    expect(canUseDirectAudioInput(geminiCfg)).toBe(true);
+    expect(
+      canUseDirectAudioInput({
+        ...DEFAULT_ROLEPLAY_API_CONFIG,
+        providerId: 'deepseek',
+        baseUrl: 'https://api.deepseek.com/v1',
+        apiKey: 'sk-ds'
+      })
+    ).toBe(false);
+
+    // 3. Direct audio payload parsing (noSpeech + pronunciationNote)
+    const silentRes = parseAiTurnPayload('{"noSpeech":true,"userTranscript":"","reply":""}');
+    expect(silentRes.noSpeech).toBe(true);
+    expect(silentRes.reply).toBe('');
+
+    const spokenRes = parseAiTurnPayload(
+      JSON.stringify({
+        userTranscript: 'I am here for a summer program.',
+        noSpeech: false,
+        reply: 'Welcome! How long will you be staying?',
+        translation: '欢迎！您打算停留多久？',
+        goalsAchieved: [0],
+        twistTriggered: false,
+        coaching: {
+          score: 5,
+          feedback: '回答自然清楚',
+          pronunciationNote: 'summer 重音准确，句尾语调自然。',
+          betterWay: 'I am visiting for a two-week summer camp.'
+        }
+      }),
+      3
+    );
+    expect(spokenRes.userTranscript).toBe('I am here for a summer program.');
+    expect(spokenRes.coaching?.pronunciationNote).toContain('重音准确');
+
+    // 4. sendRoleplayAudioTurn sends inlineData + x-goog-api-key header (NOT query string) and fails over from 503 to gemini-3.1-flash-lite
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        text: async () => '{"error":{"message":"high demand"}}'
+      } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      userTranscript: 'I will stay for two weeks.',
+                      noSpeech: false,
+                      reply: 'Got it. Where will you be staying?',
+                      translation: '明白。您住在哪里？',
+                      goalsAchieved: [0, 1],
+                      twistTriggered: false,
+                      coaching: {
+                        score: 5,
+                        feedback: '信息明确',
+                        pronunciationNote: 'two weeks 连读清晰。',
+                        betterWay: "I'll be staying for two weeks."
+                      }
+                    })
+                  }
+                ]
+              }
+            }
+          ]
+        })
+      } as Response);
+    globalThis.fetch = fetchMock;
+
+    const audioTurn = await sendRoleplayAudioTurn({
+      config: geminiCfg,
+      scenario: BUILTIN_SCENARIOS[0],
+      history: [],
+      utterance: { base64: 'UklGRigAAABXQVZF', mimeType: 'audio/wav', durationMs: 1400 }
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [firstUrl, firstInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [secondUrl] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(firstUrl).toContain('gemini-3.5-flash-lite:generateContent');
+    expect(firstUrl).not.toContain('key=');
+    expect((firstInit.headers as Record<string, string>)['x-goog-api-key']).toBe('AIza-test-voice');
+    expect(secondUrl).toContain('gemini-3.1-flash-lite:generateContent');
+    expect(audioTurn.userTranscript).toBe('I will stay for two weeks.');
+    expect(audioTurn.coaching?.pronunciationNote).toBe('two weeks 连读清晰。');
+    expect(audioTurn.goalsAchieved).toEqual([0, 1]);
   });
 });

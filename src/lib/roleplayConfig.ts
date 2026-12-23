@@ -14,9 +14,9 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
     id: 'gemini',
     label: 'Gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    defaultModel: 'gemini-2.5-flash',
-    modelHints: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'],
-    keyPlaceholder: 'AIza...'
+    defaultModel: 'gemini-3.5-flash-lite',
+    modelHints: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'],
+    keyPlaceholder: 'AQ... 或 AIza...'
   },
   {
     id: 'deepseek',
@@ -72,8 +72,12 @@ export const DEFAULT_ROLEPLAY_API_CONFIG: RoleplayApiConfig = {
   providerId: 'gemini',
   baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
   apiKey: '',
-  model: 'gemini-2.5-flash',
-  autoSpeak: true
+  model: 'gemini-3.5-flash-lite',
+  autoSpeak: true,
+  useApiTts: true,
+  ttsModel: 'gemini-3.8-flash-lite-tts',
+  ttsVoice: 'auto',
+  handsFree: true
 };
 
 export const ROLEPLAY_API_STORAGE_KEY = 'shici_roleplay_api_v1';
@@ -81,8 +85,8 @@ export const ROLEPLAY_API_SESSION_KEY = 'shici_roleplay_api_session_v1';
 export type ApiKeyStorageScope = 'session' | 'local';
 
 export const AGENT_CONFIG_PROMPT = `请帮我配置「拾词」英语情景口语的 AI 接口。
-请优先使用我已有的低延迟对话模型配置（如 Gemini 2.5 Flash、DeepSeek、OpenAI、硅基流动、智谱 GLM、Kimi 或本地 Ollama），只输出一段可直接粘贴的 JSON（不要多余解释）：
-{"providerId":"gemini","baseUrl":"https://generativelanguage.googleapis.com/v1beta/openai","model":"gemini-2.5-flash","apiKey":"填入我的API Key"}`;
+请优先使用我已有的低延迟对话模型配置（推荐 Gemini 3.5 Flash Lite / Gemini 3.1 Flash Lite 支持原生真人语音通话，或 DeepSeek、OpenAI、硅基流动、智谱 GLM、Kimi、本地 Ollama），只输出一段可直接粘贴的 JSON（不要多余解释）：
+{"providerId":"gemini","baseUrl":"https://generativelanguage.googleapis.com/v1beta/openai","model":"gemini-3.5-flash-lite","apiKey":"填入我的API Key"}`;
 
 export function getProviderPreset(id: ApiProviderPresetId): ApiProviderPreset {
   return API_PROVIDER_PRESETS.find((p) => p.id === id) ?? API_PROVIDER_PRESETS[0];
@@ -248,9 +252,9 @@ export function parseAgentConfigSnippet(
     }
   }
 
-  // 3. Fallback: bare Google AI Studio key (`AIza...`) or bare localhost Ollama URL
+  // 3. Fallback: bare Google AI Studio key (`AIza...` or `AQ....`) or bare localhost Ollama URL
   if (!apiKey && !baseUrl) {
-    const bareGemini = raw.match(/\b(AIza[0-9A-Za-z_-]{20,})\b/);
+    const bareGemini = raw.match(/\b((?:AIza[0-9A-Za-z_-]{20,})|(?:AQ\.[0-9A-Za-z._-]{25,}))\b/);
     if (bareGemini) {
       providerRaw = 'gemini';
       apiKey = bareGemini[1];
@@ -298,7 +302,11 @@ export function parseAgentConfigSnippet(
     baseUrl: resolvedBaseUrl,
     apiKey: apiKey.trim(),
     model: resolvedModel,
-    autoSpeak
+    autoSpeak,
+    useApiTts: fallback.useApiTts ?? true,
+    ttsModel: fallback.ttsModel ?? DEFAULT_ROLEPLAY_API_CONFIG.ttsModel,
+    ttsVoice: fallback.ttsVoice ?? DEFAULT_ROLEPLAY_API_CONFIG.ttsVoice,
+    handsFree: fallback.handsFree ?? true
   };
 
   return {

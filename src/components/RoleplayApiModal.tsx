@@ -28,6 +28,7 @@ import {
   parseAgentConfigSnippet,
   type ApiKeyStorageScope
 } from '../lib/roleplayConfig';
+import { GEMINI_NEURAL_VOICES, isGeminiApiConfig } from '../lib/voiceEngine';
 import { testApiConnection, type ApiTestResult } from '../lib/roleplayAi';
 
 export type ApiModalTab = 'manual' | 'agent';
@@ -344,6 +345,40 @@ export function RoleplayApiModal({
                       className="h-4 w-4 accent-[var(--accent)]"
                     />
                   </label>
+
+                  {(isGeminiApiConfig(draft) || draft.providerId === 'openai') && (
+                    <>
+                      <label className="flex min-h-[40px] items-center justify-between text-xs text-[var(--ink-soft)]">
+                        <span>启用真人神经语音（更像真人说话）</span>
+                        <input
+                          type="checkbox"
+                          checked={draft.useApiTts !== false}
+                          onChange={(e) => setDraft((p) => ({ ...p, useApiTts: e.target.checked }))}
+                          className="h-4 w-4 accent-[var(--accent)]"
+                        />
+                      </label>
+
+                      {isGeminiApiConfig(draft) && draft.useApiTts !== false && (
+                        <div>
+                          <label htmlFor="rp-tts-voice" className="block text-xs font-medium text-[var(--muted)]">
+                            AI 真人声线
+                          </label>
+                          <select
+                            id="rp-tts-voice"
+                            value={draft.ttsVoice || 'auto'}
+                            onChange={(e) => setDraft((p) => ({ ...p, ttsVoice: e.target.value }))}
+                            className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                          >
+                            {GEMINI_NEURAL_VOICES.map((v) => (
+                              <option key={v.id} value={v.id}>
+                                {v.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               )}
             </div>

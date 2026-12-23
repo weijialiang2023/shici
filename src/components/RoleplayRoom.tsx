@@ -9,14 +9,17 @@ import {
   Eye,
   Flag,
   Gauge,
+  Keyboard,
   KeyRound,
   Languages,
   LifeBuoy,
   Loader2,
   Mic,
-  MicOff,
+  Phone,
+  PhoneOff,
   RotateCcw,
   Send,
+  Sparkles,
   Target,
   Volume2,
   X,
@@ -37,14 +40,19 @@ import {
   evaluateRoleplaySession,
   findUsedChallengeWords,
   requestRescueHint,
+  sendRoleplayAudioTurn,
   sendRoleplayTurn
 } from '../lib/roleplayAi';
 import {
-  isBrowserSpeechRecognitionSupported,
+  canUseDirectAudioInput,
+  canUseNeuralTts,
+  createHandsFreeAudioSession,
+  isDirectAudioRecordingSupported,
   speakRoleplayLine,
-  startBrowserSpeechRecognition,
   stopRoleplayVoice,
-  type BrowserSpeechSession
+  unlockRoleplayAudio,
+  type CapturedVoiceUtterance,
+  type HandsFreeAudioSession
 } from '../lib/voiceEngine';
 
 interface RoleplayRoomProps {
@@ -58,6 +66,8 @@ interface RoleplayRoomProps {
   onExitToScenarios: () => void;
   onExitToStudy?: () => void;
 }
+
+type VoiceCallPhase = 'idle' | 'ai_speaking' | 'waiting_speech' | 'user_speaking' | 'ai_thinking';
 
 const RATE_CYCLE: RoleplaySpeechRate[] = [0.8, 0.95, 1.1];
 
@@ -81,8 +91,14 @@ export function RoleplayRoom({
       timestamp: Date.now()
     }
   ]);
+  const [inputMode, setInputMode] = useState<'voice' | 'text'>('voice');
+  const [callActive, setCallActive] = useState(false);
+  const [callPhase, setCallPhase] = useState<VoiceCallPhase>('idle');
+  const [micLevel, setMicLevel] = useState(0);
+  const [voiceEngineUsed, setVoiceEngineUsed] = useState<'neural' | 'browser' | null>(null);
+  const [quietNotice, setQuietNotice] = useState<string | null>(null);
+
   const [draftInput, setDraftInput] = useState('');
-  const [listening, setListening] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [showTranslations, setShowTranslations] = useState(false);
@@ -96,11 +112,22 @@ export function RoleplayRoom({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [summary, setSummary] = useState<RoleplaySessionSummary | null>(null);
 
-  const speechRef = useRef<BrowserSpeechSession | null>(null);
+  const handsFreeRef = useRef<HandsFreeAudioSession | null>(null);
+  const callActiveRef = useRef(false);
+  const messagesRef = useRef(messages);
+  const twistRef = useRef(twistTriggered);
+  const thinkingRef = useRef(thinking);
+  const autoResumeTimerRef = useRef<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
+  messagesRef.current = messages;
+  twistRef.current = twistTriggered;
+  thinkingRef.current = thinking;
+  callActiveRef.current = callActive;
+
   const apiReady = isApiConfigReady(config);
-  const speechSupported = isBrowserSpeechRecognitionSupported();
+  const neuralTtsEnabled = canUseNeuralTts(config);
+  const directAudioSupported = isDirectAudioRecordingSupported() && canUseDirectAudioInput(config);
   const accentLang = scenario.accentLang ?? 'en-US';
   const userTurns = useMemo(() => messages.filter((m) => m.role === 'user').length, [messages]);
   const usedWords = useMemo(
@@ -112,15 +139,65 @@ export function RoleplayRoom({
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages.length, thinking, rescueHint]);
 
-  useEffect(() => {
-    if (config.autoSpeak) {
-      void speakRoleplayLine(scenario.openingLine, training.speechRate, undefined, accentLang);
+  const clearAutoResumeTimer = useCallback(() => {
+    if (autoResumeTimerRef.current !== null) {
+      window.clearTimeout(autoResumeTimerRef.current);
+      autoResumeTimerRef.current = null;
     }
+  }, []);
+
+  const scheduleAutoListen = useCallback(
+    (delayMs = 280) => {
+      clearAutoResumeTimer();
+      autoResumeTimerRef.current = window.setTimeout(() => {
+        autoResumeTimerRef.current = null;
+        if (callActiveRef.current && handsFreeRef.current && !thinkingRef.current) {
+          handsFreeRef.current.startListening();
+        }
+      }, delayMs);
+    },
+    [clearAutoResumeTimer]
+  );
+
+  const speakLine = useCallback(
+    async (text: string, autoListenAfter = false) => {
+      clearAutoResumeTimer();
+      handsFreeRef.current?.pauseListening();
+      if (callActiveRef.current) setCallPhase('ai_speaking');
+
+      const engine = await speakRoleplayLine(text, {
+        rate: training.speechRate,
+        lang: accentLang,
+        config,
+        scenarioId: scenario.id,
+        onStart: () => {
+          if (callActiveRef.current) setCallPhase('ai_speaking');
+        }
+      });
+
+      if (engine === 'neural' || engine === 'browser') {
+        setVoiceEngineUsed(engine);
+      }
+
+      if (engine !== 'cancelled' && autoListenAfter && callActiveRef.current) {
+        scheduleAutoListen(280);
+      } else if (engine !== 'cancelled' && !callActiveRef.current) {
+        setCallPhase('idle');
+      }
+    },
+    [accentLang, clearAutoResumeTimer, config, scenario.id, scheduleAutoListen, training.speechRate]
+  );
+
+  // Clean up mic & audio on unmount
+  useEffect(() => {
     return () => {
-      speechRef.current?.abort();
+      clearAutoResumeTimer();
+      callActiveRef.current = false;
+      handsFreeRef.current?.destroy();
+      handsFreeRef.current = null;
       stopRoleplayVoice();
     };
-  }, [accentLang, config.autoSpeak, scenario.openingLine, training.speechRate]);
+  }, [clearAutoResumeTimer]);
 
   function cycleRate() {
     const idx = RATE_CYCLE.indexOf(training.speechRate);
@@ -128,28 +205,209 @@ export function RoleplayRoom({
     onUpdateTraining({ speechRate: next });
   }
 
+  const endVoiceCall = useCallback(() => {
+    clearAutoResumeTimer();
+    callActiveRef.current = false;
+    setCallActive(false);
+    setCallPhase('idle');
+    setMicLevel(0);
+    handsFreeRef.current?.destroy();
+    handsFreeRef.current = null;
+    stopRoleplayVoice();
+  }, [clearAutoResumeTimer]);
+
+  const handleCapturedAudio = useCallback(
+    async (utterance: CapturedVoiceUtterance) => {
+      if (thinkingRef.current) return;
+      if (!apiReady) {
+        endVoiceCall();
+        setErrorMsg('请先配置有效的 API Key 后再开启真人语音通话。');
+        onOpenApiModal();
+        return;
+      }
+
+      setErrorMsg(null);
+      setQuietNotice(null);
+      setRescueHint(null);
+      setThinking(true);
+      thinkingRef.current = true;
+      setCallPhase('ai_thinking');
+
+      const snapshotHistory = [...messagesRef.current];
+
+      try {
+        const res = await sendRoleplayAudioTurn({
+          config,
+          scenario,
+          history: snapshotHistory,
+          utterance,
+          challengeWords,
+          difficulty: training.difficulty,
+          enableTwist: training.enableTwist,
+          twistAlreadyTriggered: twistRef.current
+        });
+
+        // Background noise / silence detected by Gemini -> smoothly reopen mic without polluting transcript
+        if (res.noSpeech || !res.reply) {
+          setQuietNotice('刚才没听到清晰声音，请直接继续说');
+          setThinking(false);
+          thinkingRef.current = false;
+          if (callActiveRef.current) scheduleAutoListen(220);
+          return;
+        }
+
+        const firedTwist = Boolean(res.twistTriggered && !twistRef.current);
+        if (firedTwist) {
+          twistRef.current = true;
+          setTwistTriggered(true);
+        }
+
+        if (res.goalsAchieved && res.goalsAchieved.length > 0) {
+          setCompletedGoals((prev) =>
+            Array.from(new Set([...prev, ...res.goalsAchieved!])).sort((a, b) => a - b)
+          );
+        }
+
+        const nowTs = Date.now();
+        const userMsg: RoleplayMessage = {
+          id: `u_${nowTs}`,
+          role: 'user',
+          content: res.userTranscript || '（语音回复）',
+          coaching: res.coaching,
+          viaVoice: true,
+          timestamp: nowTs
+        };
+        const aiMsg: RoleplayMessage = {
+          id: `a_${nowTs + 1}`,
+          role: 'assistant',
+          content: res.reply,
+          translation: res.translation,
+          isTwist: firedTwist,
+          timestamp: nowTs + 1
+        };
+
+        setMessages((prev) => [...prev, userMsg, aiMsg]);
+        setThinking(false);
+        thinkingRef.current = false;
+
+        // Speak AI reply with human neural voice -> automatically re-open mic when done!
+        await speakLine(res.reply, true);
+      } catch (err) {
+        setThinking(false);
+        thinkingRef.current = false;
+        setErrorMsg(err instanceof Error ? err.message : '语音处理失败，请重试。');
+        if (callActiveRef.current) {
+          scheduleAutoListen(900);
+        }
+      }
+    },
+    [
+      apiReady,
+      challengeWords,
+      config,
+      endVoiceCall,
+      onOpenApiModal,
+      scenario,
+      scheduleAutoListen,
+      speakLine,
+      training.difficulty,
+      training.enableTwist
+    ]
+  );
+
+  const startVoiceCall = useCallback(async () => {
+    setErrorMsg(null);
+    setQuietNotice(null);
+
+    if (!apiReady) {
+      setErrorMsg('请先点击右上角「API」填写密钥（或让智能体一键配置）后再开启语音通话。');
+      onOpenApiModal();
+      return;
+    }
+
+    if (!canUseDirectAudioInput(config)) {
+      setErrorMsg('当前配置的接口暂不支持直接音频检测，请切到 Gemini（推荐）或 OpenAI，或使用下方打字模式。');
+      return;
+    }
+
+    // Unlock persistent HTMLAudioElement synchronously inside the click gesture for iOS / macOS Safari
+    unlockRoleplayAudio();
+
+    const session = await createHandsFreeAudioSession({
+      onListeningState: (st) => {
+        if (!callActiveRef.current) return;
+        if (st === 'waiting_speech') setCallPhase('waiting_speech');
+        else if (st === 'speaking') setCallPhase('user_speaking');
+      },
+      onLevel: (lvl) => setMicLevel(lvl),
+      onUtterance: (u) => {
+        void handleCapturedAudio(u);
+      },
+      onEmptyCapture: () => {
+        if (!callActiveRef.current || thinkingRef.current) return;
+        setQuietNotice('刚才没听到清晰声音，请直接继续说');
+        scheduleAutoListen(220);
+      },
+      onError: (msg) => {
+        setErrorMsg(msg);
+        endVoiceCall();
+      }
+    });
+
+    if (!session) return;
+
+    handsFreeRef.current = session;
+    callActiveRef.current = true;
+    setCallActive(true);
+    setInputMode('voice');
+
+    // Speak the latest AI line with human neural voice, then auto-open the user's mic!
+    const lastAssistant = [...messagesRef.current].reverse().find((m) => m.role === 'assistant');
+    if (lastAssistant?.content) {
+      await speakLine(lastAssistant.content, true);
+    } else {
+      scheduleAutoListen(150);
+    }
+  }, [apiReady, config, endVoiceCall, handleCapturedAudio, onOpenApiModal, scheduleAutoListen, speakLine]);
+
+  const handleBargeIn = useCallback(() => {
+    clearAutoResumeTimer();
+    stopRoleplayVoice();
+    if (callActiveRef.current && handsFreeRef.current && !thinkingRef.current) {
+      handsFreeRef.current.startListening();
+    }
+  }, [clearAutoResumeTimer]);
+
   const sendText = useCallback(
     async (rawText: string) => {
       const text = rawText.trim();
-      if (!text || thinking) return;
+      if (!text || thinkingRef.current) return;
       if (!apiReady) {
         setErrorMsg('请先点击右上角「API」配置密钥（或让智能体一键配置）后再开始实战对话。');
         onOpenApiModal();
         return;
       }
 
+      clearAutoResumeTimer();
+      handsFreeRef.current?.pauseListening();
+      stopRoleplayVoice();
+
       setErrorMsg(null);
+      setQuietNotice(null);
       setRescueHint(null);
       setDraftInput('');
+
       const userMsg: RoleplayMessage = {
         id: `u_${Date.now()}`,
         role: 'user',
         content: text,
         timestamp: Date.now()
       };
-      const snapshotHistory = [...messages];
+      const snapshotHistory = [...messagesRef.current];
       setMessages((prev) => [...prev, userMsg]);
       setThinking(true);
+      thinkingRef.current = true;
+      if (callActiveRef.current) setCallPhase('ai_thinking');
 
       try {
         const res = await sendRoleplayTurn({
@@ -160,14 +418,19 @@ export function RoleplayRoom({
           challengeWords,
           difficulty: training.difficulty,
           enableTwist: training.enableTwist,
-          twistAlreadyTriggered: twistTriggered
+          twistAlreadyTriggered: twistRef.current
         });
 
-        const firedTwist = Boolean(res.twistTriggered && !twistTriggered);
-        if (firedTwist) setTwistTriggered(true);
+        const firedTwist = Boolean(res.twistTriggered && !twistRef.current);
+        if (firedTwist) {
+          twistRef.current = true;
+          setTwistTriggered(true);
+        }
 
         if (res.goalsAchieved && res.goalsAchieved.length > 0) {
-          setCompletedGoals((prev) => Array.from(new Set([...prev, ...res.goalsAchieved!])).sort((a, b) => a - b));
+          setCompletedGoals((prev) =>
+            Array.from(new Set([...prev, ...res.goalsAchieved!])).sort((a, b) => a - b)
+          );
         }
 
         const aiMsg: RoleplayMessage = {
@@ -184,56 +447,32 @@ export function RoleplayRoom({
             .map((m) => (m.id === userMsg.id && res.coaching ? { ...m, coaching: res.coaching } : m))
             .concat(aiMsg)
         );
+        setThinking(false);
+        thinkingRef.current = false;
 
-        if (config.autoSpeak) {
-          void speakRoleplayLine(res.reply, training.speechRate, undefined, accentLang);
+        if (config.autoSpeak || callActiveRef.current) {
+          await speakLine(res.reply, callActiveRef.current);
         }
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : '发送失败，请重试。');
-      } finally {
         setThinking(false);
+        thinkingRef.current = false;
+        setErrorMsg(err instanceof Error ? err.message : '发送失败，请重试。');
+        if (callActiveRef.current) scheduleAutoListen(800);
       }
     },
     [
-      accentLang,
       apiReady,
       challengeWords,
+      clearAutoResumeTimer,
       config,
-      messages,
       onOpenApiModal,
       scenario,
-      thinking,
+      scheduleAutoListen,
+      speakLine,
       training.difficulty,
-      training.enableTwist,
-      training.speechRate,
-      twistTriggered
+      training.enableTwist
     ]
   );
-
-  function toggleMic() {
-    if (listening) {
-      speechRef.current?.stop();
-      setListening(false);
-      return;
-    }
-    setErrorMsg(null);
-    const session = startBrowserSpeechRecognition({
-      onInterim: (txt) => setDraftInput(txt),
-      onFinal: (txt) => {
-        setListening(false);
-        void sendText(txt);
-      },
-      onError: (msg) => {
-        setListening(false);
-        setErrorMsg(msg);
-      },
-      onEnd: () => setListening(false)
-    });
-    if (session) {
-      speechRef.current = session;
-      setListening(true);
-    }
-  }
 
   async function handleRequestRescue() {
     if (rescueLoading) return;
@@ -261,8 +500,7 @@ export function RoleplayRoom({
 
   async function handleFinishAndEvaluate() {
     if (userTurns === 0 || reviewing) return;
-    speechRef.current?.abort();
-    stopRoleplayVoice();
+    endVoiceCall();
     setReviewing(true);
     setErrorMsg(null);
     try {
@@ -310,13 +548,14 @@ export function RoleplayRoom({
   }
 
   function handleRestart() {
-    speechRef.current?.abort();
-    stopRoleplayVoice();
+    endVoiceCall();
     setSummary(null);
     setErrorMsg(null);
+    setQuietNotice(null);
     setRescueHint(null);
     setCompletedGoals([]);
     setTwistTriggered(false);
+    twistRef.current = false;
     setRevealedIds({});
     setMessages([
       {
@@ -364,7 +603,6 @@ export function RoleplayRoom({
             </div>
           </div>
 
-          {/* 3 Coping Dimensions */}
           <div className="mt-5 grid grid-cols-3 gap-2.5">
             {dimItems.map((d) => (
               <div key={d.label} className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
@@ -382,7 +620,6 @@ export function RoleplayRoom({
             ))}
           </div>
 
-          {/* Scenario Goals Achievement */}
           {summary.goalsStatus.length > 0 && (
             <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
               <div className="text-xs font-medium text-[var(--muted)]">场景沟通目标达成</div>
@@ -407,7 +644,6 @@ export function RoleplayRoom({
             </div>
           )}
 
-          {/* Sentence Upgrades */}
           {summary.upgrades.length > 0 && (
             <div className="mt-5 space-y-2.5">
               <div className="text-xs font-medium text-[var(--muted)]">地道表达升级</div>
@@ -418,7 +654,7 @@ export function RoleplayRoom({
                     <span className="text-sm font-medium text-[var(--ink)]">{u.upgraded}</span>
                     <button
                       type="button"
-                      onClick={() => void speakRoleplayLine(u.upgraded, training.speechRate, undefined, accentLang)}
+                      onClick={() => void speakLine(u.upgraded, false)}
                       aria-label="朗读表达"
                       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)]"
                     >
@@ -431,7 +667,6 @@ export function RoleplayRoom({
             </div>
           )}
 
-          {/* Takeaway Survival Phrases */}
           {summary.takeawayPhrases.length > 0 && (
             <div className="mt-5 space-y-2">
               <div className="text-xs font-medium text-[var(--muted)]">本场景必带生存句（点击跟读）</div>
@@ -446,7 +681,7 @@ export function RoleplayRoom({
                   </div>
                   <button
                     type="button"
-                    onClick={() => void speakRoleplayLine(p.en, training.speechRate, undefined, accentLang)}
+                    onClick={() => void speakLine(p.en, false)}
                     aria-label="朗读生存句"
                     className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)]"
                   >
@@ -457,7 +692,6 @@ export function RoleplayRoom({
             </div>
           )}
 
-          {/* Optional Vocab Bonus Breakdown */}
           {challengeWords.length > 0 && (
             <div className="mt-5 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-3 text-xs">
               <span className="text-[var(--muted)]">顺带词汇命中：</span>
@@ -517,7 +751,10 @@ export function RoleplayRoom({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
-          onClick={onExitToScenarios}
+          onClick={() => {
+            endVoiceCall();
+            onExitToScenarios();
+          }}
           className="min-h-[44px] text-sm text-[var(--ink-soft)] hover:text-[var(--ink)]"
         >
           ← 场景列表
@@ -658,20 +895,28 @@ export function RoleplayRoom({
         </div>
       )}
 
-      {/* Dialogue Stream */}
+      {/* Dialogue Stream + Hands-Free Voice Console */}
       <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-2.5 text-xs text-[var(--muted)]">
           <span className="truncate">
             {scenario.title} · 对方：{scenario.aiRoleZh}
           </span>
-          {scenario.accentLabel && (
-            <span className="shrink-0 rounded-md bg-[var(--bg)] px-2 py-0.5 text-[11px]">
-              {scenario.accentLabel}
-            </span>
-          )}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {(neuralTtsEnabled || voiceEngineUsed === 'neural') && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                真人声线
+              </span>
+            )}
+            {scenario.accentLabel && (
+              <span className="rounded-md bg-[var(--bg)] px-2 py-0.5 text-[11px]">
+                {scenario.accentLabel}
+              </span>
+            )}
+          </div>
         </div>
 
-        <div className="max-h-[46vh] space-y-3 overflow-y-auto pr-1">
+        <div className="max-h-[42vh] space-y-3 overflow-y-auto pr-1">
           {messages.map((m) => {
             const isHiddenByBlind =
               m.role === 'assistant' && training.blindListening && !revealedIds[m.id];
@@ -695,9 +940,7 @@ export function RoleplayRoom({
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        onClick={() =>
-                          void speakRoleplayLine(m.content, training.speechRate, undefined, accentLang)
-                        }
+                        onClick={() => void speakLine(m.content, false)}
                         className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)]"
                       >
                         <Volume2 className="h-3.5 w-3.5" />
@@ -718,9 +961,7 @@ export function RoleplayRoom({
                       {m.role === 'assistant' && (
                         <button
                           type="button"
-                          onClick={() =>
-                            void speakRoleplayLine(m.content, training.speechRate, undefined, accentLang)
-                          }
+                          onClick={() => void speakLine(m.content, false)}
                           aria-label="朗读"
                           className="mt-0.5 shrink-0 text-[var(--muted)] hover:text-[var(--ink)]"
                         >
@@ -737,22 +978,18 @@ export function RoleplayRoom({
                   )}
                 </div>
 
-                {m.role === 'user' && m.coaching?.feedback && (
+                {m.role === 'user' && m.coaching && (m.coaching.feedback || m.coaching.pronunciationNote) && (
                   <div className="mt-1 max-w-[90%] space-y-0.5 px-1 text-[11px] text-[var(--muted)]">
-                    <div>{m.coaching.feedback}</div>
+                    {m.coaching.pronunciationNote && (
+                      <div className="text-[var(--accent)]">语音语调：{m.coaching.pronunciationNote}</div>
+                    )}
+                    {m.coaching.feedback && <div>{m.coaching.feedback}</div>}
                     {m.coaching.betterWay && (
                       <div className="flex items-center gap-1.5 text-[var(--ink-soft)]">
                         <span>地道参考：{m.coaching.betterWay}</span>
                         <button
                           type="button"
-                          onClick={() =>
-                            void speakRoleplayLine(
-                              m.coaching!.betterWay,
-                              training.speechRate,
-                              undefined,
-                              accentLang
-                            )
-                          }
+                          onClick={() => void speakLine(m.coaching!.betterWay, false)}
                           aria-label="朗读地道参考"
                           className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--accent)] hover:bg-[var(--raised)]"
                         >
@@ -768,17 +1005,17 @@ export function RoleplayRoom({
           {thinking && (
             <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              <span>{scenario.aiRoleZh}正在回复…</span>
+              <span>{scenario.aiRoleZh}正在听你的语音并思考回复…</span>
             </div>
           )}
           <div ref={chatEndRef} />
         </div>
 
-        {/* AI Rescue Hint Card (when learner clicked 卡壳求助) */}
+        {/* AI Rescue Hint Card */}
         {rescueHint && (
           <div className="rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 p-3 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-[var(--accent)]">临场救场建议</span>
+              <span className="font-semibold text-[var(--accent)]">临场救场建议（可直接照着念出来）</span>
               <button
                 type="button"
                 onClick={() => setRescueHint(null)}
@@ -807,22 +1044,24 @@ export function RoleplayRoom({
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => void speakRoleplayLine(opt.text, training.speechRate, undefined, accentLang)}
+                      onClick={() => void speakLine(opt.text, false)}
                       aria-label={`朗读${opt.label}`}
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-soft)] hover:bg-[var(--raised)]"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDraftInput(opt.text);
-                        setRescueHint(null);
-                      }}
-                      className="min-h-[32px] rounded-lg border border-[var(--line-strong)] px-2 text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
-                    >
-                      填入
-                    </button>
+                    {inputMode === 'text' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftInput(opt.text);
+                          setRescueHint(null);
+                        }}
+                        className="min-h-[32px] rounded-lg border border-[var(--line-strong)] px-2 text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+                      >
+                        填入
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -857,22 +1096,24 @@ export function RoleplayRoom({
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => void speakRoleplayLine(p.en, training.speechRate, undefined, accentLang)}
+                      onClick={() => void speakLine(p.en, false)}
                       aria-label="朗读急救句"
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-soft)] hover:bg-[var(--raised)]"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDraftInput(p.en);
-                        setShowPhraseDrawer(false);
-                      }}
-                      className="min-h-[32px] rounded-lg border border-[var(--line-strong)] px-2 text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
-                    >
-                      填入
-                    </button>
+                    {inputMode === 'text' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftInput(p.en);
+                          setShowPhraseDrawer(false);
+                        }}
+                        className="min-h-[32px] rounded-lg border border-[var(--line-strong)] px-2 text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+                      >
+                        填入
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -923,46 +1164,199 @@ export function RoleplayRoom({
           </button>
         </div>
 
-        {/* Input Composer */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void sendText(draftInput);
-          }}
-          className="flex items-center gap-2 pt-1"
-        >
-          {speechSupported && (
-            <button
-              type="button"
-              onClick={toggleMic}
-              aria-label={listening ? '停止语音输入' : '语音输入'}
-              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                listening
-                  ? 'border-[var(--warn)] bg-[var(--warn)]/15 text-[var(--warn)]'
-                  : 'border-[var(--line)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
-              }`}
+        {/* PRIMARY: Automatic Hands-Free Direct-Voice Call Console (vs quiet Text fallback) */}
+        {inputMode === 'voice' ? (
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            {!callActive ? (
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => void startVoiceCall()}
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  开始真人语音通话（自动接麦）
+                </button>
+                <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
+                  <span>
+                    {directAudioSupported
+                      ? '对方说完自动开麦 · 直接听你的原声与发音，无需手动按键'
+                      : '当前配置需 Gemini / OpenAI 才支持直传原声，可点右侧切到打字'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setInputMode('text')}
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-[var(--accent)] hover:underline"
+                  >
+                    <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
+                    改用打字
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {/* Live Voice Call State Strip with Real Audio Amplitude Bars */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+                        callPhase === 'user_speaking'
+                          ? 'bg-[var(--ok)] text-white'
+                          : callPhase === 'waiting_speech'
+                            ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                            : callPhase === 'ai_speaking'
+                              ? 'bg-[var(--amber)]/20 text-[var(--amber)]'
+                              : 'bg-[var(--raised)] text-[var(--ink-soft)]'
+                      }`}
+                    >
+                      {(callPhase === 'waiting_speech' || callPhase === 'user_speaking') && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-full border-2 border-current opacity-35 transition-transform duration-75"
+                          style={{ transform: `scale(${1 + micLevel * 0.45})` }}
+                        />
+                      )}
+                      {callPhase === 'ai_thinking' ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : callPhase === 'ai_speaking' ? (
+                        <Volume2 className="h-4 w-4" />
+                      ) : (
+                        <Mic className="h-4 w-4" />
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-[var(--ink)]">
+                        {callPhase === 'ai_speaking'
+                          ? `${scenario.aiRoleZh} 正在说话…`
+                          : callPhase === 'ai_thinking'
+                            ? '正在听你的语音并回复…'
+                            : callPhase === 'user_speaking'
+                              ? '正在收听你说话…'
+                              : '麦克风已自动打开 · 请直接说英语'}
+                      </div>
+                      <div className="text-xs text-[var(--muted)]">
+                        {quietNotice ||
+                          (callPhase === 'ai_speaking'
+                            ? '说完会自动为你打开麦克风，也可随时打断'
+                            : callPhase === 'user_speaking'
+                              ? '说完停顿 1.5 秒自动发送，AI 直接听原声'
+                              : callPhase === 'ai_thinking'
+                                ? '直接分析你的语音内容、语调与目标达成'
+                                : '无需点击按钮，像真实打电话一样开口即可')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Audio Waveform Meter when Mic is Open */}
+                {(callPhase === 'waiting_speech' || callPhase === 'user_speaking') && (
+                  <div className="flex h-5 items-center justify-center gap-1" aria-hidden="true">
+                    {[0.35, 0.65, 0.9, 1, 0.85, 0.6, 0.4].map((weight, idx) => (
+                      <span
+                        key={idx}
+                        className={`w-1.5 rounded-full transition-all duration-75 ${
+                          callPhase === 'user_speaking' ? 'bg-[var(--ok)]' : 'bg-[var(--accent)]/60'
+                        }`}
+                        style={{
+                          height: `${Math.max(4, Math.min(20, Math.round(4 + micLevel * weight * 20)))}px`
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Call Action Buttons */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    {callPhase === 'ai_speaking' && (
+                      <button
+                        type="button"
+                        onClick={handleBargeIn}
+                        className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
+                      >
+                        <Mic className="h-3.5 w-3.5 shrink-0" />
+                        打断说话
+                      </button>
+                    )}
+                    {(callPhase === 'user_speaking' || callPhase === 'waiting_speech') && (
+                      <button
+                        type="button"
+                        onClick={() => handsFreeRef.current?.commitNow()}
+                        className={`inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                          callPhase === 'user_speaking'
+                            ? 'bg-[var(--ok)] text-white'
+                            : 'border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-90'
+                        }`}
+                      >
+                        <Send className="h-3.5 w-3.5 shrink-0" />
+                        立即发送
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        endVoiceCall();
+                        setInputMode('text');
+                      }}
+                      className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                    >
+                      <Keyboard className="h-3.5 w-3.5 shrink-0" />
+                      打字
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={endVoiceCall}
+                    className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--warn)]/40 bg-[var(--warn)]/10 px-3 py-1.5 text-xs font-medium text-[var(--warn)] hover:bg-[var(--warn)]/20"
+                  >
+                    <PhoneOff className="h-3.5 w-3.5 shrink-0" />
+                    暂停通话
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Quiet Text Mode Fallback (when user is in a silent place like library/bus) */
+          <div className="space-y-2 pt-1">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void sendText(draftInput);
+              }}
+              className="flex items-center gap-2"
             >
-              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-            </button>
-          )}
+              <input
+                type="text"
+                value={draftInput}
+                onChange={(e) => setDraftInput(e.target.value)}
+                placeholder="用英文打字应对当前状况…"
+                className="min-h-[44px] flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 py-2 text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-sm"
+              />
 
-          <input
-            type="text"
-            value={draftInput}
-            onChange={(e) => setDraftInput(e.target.value)}
-            placeholder={listening ? '正在听写英语…' : '用英文直接应对当前状况…'}
-            className="min-h-[44px] flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 py-2 text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-sm"
-          />
-
-          <button
-            type="submit"
-            disabled={!draftInput.trim() || thinking}
-            aria-label="发送"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--cta-bg)] text-[var(--cta-ink)] disabled:opacity-40"
-          >
-            <Send className="h-4 w-4" />
-          </button>
-        </form>
+              <button
+                type="submit"
+                disabled={!draftInput.trim() || thinking}
+                aria-label="发送"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--cta-bg)] text-[var(--cta-ink)] disabled:opacity-40"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setInputMode('voice')}
+                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
+              >
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                切回真人语音通话
+              </button>
+            </div>
+          </div>
+        )}
 
         {userTurns >= 1 && (
           <div className="flex justify-end">

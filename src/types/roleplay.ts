@@ -66,6 +66,7 @@ export interface TurnCoaching {
   score: number; // 1..5
   feedback: string;
   betterWay: string;
+  pronunciationNote?: string;
 }
 
 export interface RescueHint {
@@ -81,6 +82,7 @@ export interface RoleplayMessage {
   translation?: string;
   coaching?: TurnCoaching;
   isTwist?: boolean;
+  viaVoice?: boolean;
   timestamp: number;
 }
 

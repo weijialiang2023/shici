@@ -10,10 +10,13 @@ import type {
   TurnCoaching
 } from '../types/roleplay';
 import { buildEndpointUrl, isApiConfigReady } from './roleplayConfig';
+import { base64ToUint8Array, isGeminiApiConfig, type CapturedVoiceUtterance } from './voiceEngine';
 
 export interface AiTurnResult {
   reply: string;
   translation?: string;
+  userTranscript?: string;
+  noSpeech?: boolean;
   coaching?: TurnCoaching;
   goalsAchieved?: number[];
   twistTriggered?: boolean;
@@ -36,7 +39,10 @@ export interface RoleplayPromptOptions {
   turnNumber?: number;
   twistAlreadyTriggered?: boolean;
   challengeWords?: string[];
+  directAudioInput?: boolean;
 }
+
+const GEMINI_FALLBACK_CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 
 function buildAuthHeaders(config: RoleplayApiConfig): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -74,67 +80,86 @@ async function callChatCompletions(
   }
 
   const url = buildEndpointUrl(config.baseUrl, '/chat/completions');
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 26_000);
-  const isGemini =
-    config.providerId === 'gemini' || /generativelanguage\.googleapis\.com/i.test(config.baseUrl);
+  const isGemini = isGeminiApiConfig(config);
+  const modelsToTry = isGemini
+    ? Array.from(new Set([config.model.trim(), ...GEMINI_FALLBACK_CHAT_MODELS]))
+    : [config.model.trim()];
 
-  try {
-    const requestedTokens = options.maxTokens ?? 480;
-    const body: Record<string, unknown> = {
-      model: config.model.trim(),
-      messages,
-      temperature: options.temperature ?? 0.7,
-      max_tokens: isGemini ? Math.max(requestedTokens, 1000) : requestedTokens
-    };
-    if (isGemini) body.reasoning_effort = 'low';
-    if (
-      options.expectJson &&
-      ['gemini', 'openai', 'deepseek', 'moonshot', 'siliconflow'].includes(config.providerId)
-    ) {
-      body.response_format = { type: 'json_object' };
-    }
+  let lastError: Error | null = null;
 
-    let res: Response;
+  for (let mIdx = 0; mIdx < modelsToTry.length; mIdx += 1) {
+    const targetModel = modelsToTry[mIdx];
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 26_000);
+
     try {
-      res = await fetch(url, {
-        method: 'POST',
-        headers: buildAuthHeaders(config),
-        body: JSON.stringify(body),
-        signal: controller.signal
-      });
-    } catch (err) {
-      if ((err as Error)?.name === 'AbortError') {
-        throw new Error('AI 响应超时，请稍后再试。');
+      const requestedTokens = options.maxTokens ?? 480;
+      const body: Record<string, unknown> = {
+        model: targetModel,
+        messages,
+        temperature: options.temperature ?? 0.7,
+        max_tokens: isGemini ? Math.max(requestedTokens, 1000) : requestedTokens
+      };
+      if (isGemini) body.reasoning_effort = 'low';
+      if (
+        options.expectJson &&
+        ['gemini', 'openai', 'deepseek', 'moonshot', 'siliconflow'].includes(config.providerId)
+      ) {
+        body.response_format = { type: 'json_object' };
       }
-      throw new Error(formatApiError(null));
-    }
 
-    if (!res.ok && res.status === 400 && (body.response_format || body.reasoning_effort)) {
-      delete body.response_format;
-      delete body.reasoning_effort;
-      res = await fetch(url, {
-        method: 'POST',
-        headers: buildAuthHeaders(config),
-        body: JSON.stringify(body),
-        signal: controller.signal
-      });
-    }
+      let res: Response;
+      try {
+        res = await fetch(url, {
+          method: 'POST',
+          headers: buildAuthHeaders(config),
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+      } catch (err) {
+        if ((err as Error)?.name === 'AbortError') {
+          lastError = new Error('AI 响应超时，请稍后再试。');
+          continue;
+        }
+        throw new Error(formatApiError(null));
+      }
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw new Error(formatApiError(res.status, errText));
-    }
+      if (!res.ok && res.status === 400 && (body.response_format || body.reasoning_effort)) {
+        delete body.response_format;
+        delete body.reasoning_effort;
+        res = await fetch(url, {
+          method: 'POST',
+          headers: buildAuthHeaders(config),
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+      }
 
-    const data = (await res.json()) as {
-      choices?: { message?: { content?: string } }[];
-    };
-    const content = data.choices?.[0]?.message?.content;
-    if (!content) throw new Error('模型返回内容为空。');
-    return content;
-  } finally {
-    clearTimeout(timeout);
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        const shouldFailover =
+          isGemini &&
+          mIdx + 1 < modelsToTry.length &&
+          (res.status === 404 || res.status === 503 || res.status === 429);
+        if (shouldFailover) {
+          lastError = new Error(formatApiError(res.status, errText));
+          continue;
+        }
+        throw new Error(formatApiError(res.status, errText));
+      }
+
+      const data = (await res.json()) as {
+        choices?: { message?: { content?: string } }[];
+      };
+      const content = data.choices?.[0]?.message?.content;
+      if (!content) throw new Error('模型返回内容为空。');
+      return content;
+    } finally {
+      clearTimeout(timeout);
+    }
   }
+
+  throw lastError ?? new Error('请求失败，请检查 API 配置。');
 }
 
 export function extractJsonBlock(raw: string): Record<string, unknown> | null {
@@ -159,34 +184,53 @@ export function extractJsonBlock(raw: string): Record<string, unknown> | null {
 
 export function parseAiTurnPayload(raw: string, maxGoalCount = 3): AiTurnResult {
   const obj = extractJsonBlock(raw);
-  if (obj && typeof obj.reply === 'string' && obj.reply.trim()) {
-    const rawCoach = obj.coaching as Record<string, unknown> | undefined;
-    const coaching: TurnCoaching | undefined =
-      rawCoach && typeof rawCoach === 'object'
-        ? {
-            score: Math.max(1, Math.min(5, Math.round(Number(rawCoach.score) || 4))),
-            feedback: typeof rawCoach.feedback === 'string' ? rawCoach.feedback.trim() : '',
-            betterWay: typeof rawCoach.betterWay === 'string' ? rawCoach.betterWay.trim() : ''
-          }
+  if (obj && typeof obj === 'object') {
+    const noSpeech = Boolean(obj.noSpeech);
+    const userTranscript = typeof obj.userTranscript === 'string' ? obj.userTranscript.trim() : undefined;
+
+    if (noSpeech) {
+      return {
+        reply: '',
+        noSpeech: true,
+        userTranscript: ''
+      };
+    }
+
+    if (typeof obj.reply === 'string' && obj.reply.trim()) {
+      const rawCoach = obj.coaching as Record<string, unknown> | undefined;
+      const coaching: TurnCoaching | undefined =
+        rawCoach && typeof rawCoach === 'object'
+          ? {
+              score: Math.max(1, Math.min(5, Math.round(Number(rawCoach.score) || 4))),
+              feedback: typeof rawCoach.feedback === 'string' ? rawCoach.feedback.trim() : '',
+              betterWay: typeof rawCoach.betterWay === 'string' ? rawCoach.betterWay.trim() : '',
+              pronunciationNote:
+                typeof rawCoach.pronunciationNote === 'string' && rawCoach.pronunciationNote.trim()
+                  ? rawCoach.pronunciationNote.trim()
+                  : undefined
+            }
+          : undefined;
+
+      const goalsAchieved = Array.isArray(obj.goalsAchieved)
+        ? Array.from(
+            new Set(
+              obj.goalsAchieved
+                .map((n) => Math.round(Number(n)))
+                .filter((n) => Number.isInteger(n) && n >= 0 && n < maxGoalCount)
+            )
+          ).sort((a, b) => a - b)
         : undefined;
 
-    const goalsAchieved = Array.isArray(obj.goalsAchieved)
-      ? Array.from(
-          new Set(
-            obj.goalsAchieved
-              .map((n) => Math.round(Number(n)))
-              .filter((n) => Number.isInteger(n) && n >= 0 && n < maxGoalCount)
-          )
-        ).sort((a, b) => a - b)
-      : undefined;
-
-    return {
-      reply: obj.reply.trim(),
-      translation: typeof obj.translation === 'string' ? obj.translation.trim() : undefined,
-      coaching,
-      goalsAchieved,
-      twistTriggered: typeof obj.twistTriggered === 'boolean' ? obj.twistTriggered : undefined
-    };
+      return {
+        reply: obj.reply.trim(),
+        translation: typeof obj.translation === 'string' ? obj.translation.trim() : undefined,
+        userTranscript,
+        noSpeech: false,
+        coaching,
+        goalsAchieved,
+        twistTriggered: typeof obj.twistTriggered === 'boolean' ? obj.twistTriggered : undefined
+      };
+    }
   }
 
   return { reply: raw.replace(/```[\s\S]*?```/g, '').trim() || 'Could you say a bit more about that?' };
@@ -237,6 +281,7 @@ export function buildRoleplaySystemPrompt(
   const turnNumber = opts.turnNumber ?? 1;
   const twistAlreadyTriggered = opts.twistAlreadyTriggered ?? false;
   const challengeWords = opts.challengeWords ?? [];
+  const directAudioInput = Boolean(opts.directAudioInput);
 
   const goalsBlock =
     scenario.goals.length > 0
@@ -262,6 +307,19 @@ export function buildRoleplaySystemPrompt(
       ? `Optional bonus vocabulary the user recently studied (encourage naturally, never force): ${challengeWords.join(', ')}.`
       : '';
 
+  const audioRules = directAudioInput
+    ? [
+        `AUDIO LISTENING MODE: The user's latest turn is a RAW SPOKEN AUDIO clip. Listen directly to their voice.`,
+        `- Put the exact words you heard in "userTranscript" (keep natural spoken English or Chinese if they spoke Chinese).`,
+        `- If the clip contains ONLY silence, coughing, or background noise with no meaningful speech, set "noSpeech": true, "userTranscript": "", and "reply": "".`,
+        `- Put one concise Chinese observation on their actual pronunciation, stress, intonation, or fluency in "coaching.pronunciationNote".`
+      ].join('\n')
+    : '';
+
+  const jsonExample = directAudioInput
+    ? `{"userTranscript":"exact words heard","noSpeech":false,"reply":"string","translation":"自然中文译文","goalsAchieved":[0],"twistTriggered":false,"coaching":{"score":4,"feedback":"简短中文点评","pronunciationNote":"针对发音/语调/连读的一句简短点评","betterWay":"More natural spoken English version"}}`
+    : `{"reply":"string","translation":"自然中文译文","goalsAchieved":[0],"twistTriggered":false,"coaching":{"score":4,"feedback":"简短中文点评","betterWay":"More natural spoken English version"}}`;
+
   return [
     `You are "${scenario.aiRole}" in an immersive real-world English environment simulation with a Chinese learner ("${scenario.userRole}").`,
     `Language level: ${describeDifficultyLevel(difficulty)}`,
@@ -269,13 +327,14 @@ export function buildRoleplaySystemPrompt(
     goalsBlock,
     twistInstruction,
     vocabNote,
+    audioRules,
     `Rules:`,
-    `1. Stay 100% in character. Keep "reply" concise natural spoken English (1-3 sentences) that moves the real-world situation forward.`,
+    `1. Stay 100% in character. Keep "reply" concise natural spoken English (1-2 sentences, conversational, human-sounding—avoid robotic lists or markdown) that moves the real-world situation forward.`,
     `2. If the learner asks you to slow down, repeat, spell, or clarify (communication repair), respond naturally like a helpful real person AND praise that repair habit in "coaching.feedback".`,
     `3. Check which goals (0-based indices) the learner has genuinely accomplished across the conversation so far, and include all achieved indices in "goalsAchieved".`,
     `4. In "coaching", give brief practical Chinese feedback focused on real-world clarity/politeness/effectiveness, plus a more natural native phrasing in "betterWay".`,
     `5. Respond ONLY with valid JSON:`,
-    `{"reply":"string","translation":"自然中文译文","goalsAchieved":[0],"twistTriggered":false,"coaching":{"score":4,"feedback":"简短中文点评","betterWay":"More natural spoken English version"}}`
+    jsonExample
   ]
     .filter(Boolean)
     .join('\n');
@@ -342,6 +401,174 @@ export async function sendRoleplayTurn(params: {
     expectJson: true
   });
   return parseAiTurnPayload(raw, Math.max(1, scenario.goals.length));
+}
+
+/**
+ * Send the user's RAW SPOKEN AUDIO directly to the AI (no browser Web Speech dictation!):
+ * - Gemini: uses native `generateContent` multimodal `inlineData` audio input (hears accent, intonation & pauses directly!)
+ * - OpenAI: transcribes audio via `/audio/transcriptions` then runs the turn seamlessly.
+ */
+export async function sendRoleplayAudioTurn(params: {
+  config: RoleplayApiConfig;
+  scenario: RoleplayScenario;
+  history: RoleplayMessage[];
+  utterance: CapturedVoiceUtterance;
+  challengeWords?: string[];
+  difficulty?: RoleplayDifficulty;
+  enableTwist?: boolean;
+  twistAlreadyTriggered?: boolean;
+}): Promise<AiTurnResult> {
+  const {
+    config,
+    scenario,
+    history,
+    utterance,
+    challengeWords = [],
+    difficulty = scenario.difficulty,
+    enableTwist = true,
+    twistAlreadyTriggered = false
+  } = params;
+
+  if (!isApiConfigReady(config)) {
+    throw new Error('请先配置有效的 API Key 与接口信息。');
+  }
+
+  const turnNumber = history.filter((m) => m.role === 'user').length + 1;
+
+  // Path 1: Gemini Native Multimodal Direct Audio Input (best quality + pronunciation coaching!)
+  if (isGeminiApiConfig(config)) {
+    const systemText = buildRoleplaySystemPrompt(scenario, {
+      difficulty,
+      enableTwist,
+      turnNumber,
+      twistAlreadyTriggered,
+      challengeWords,
+      directAudioInput: true
+    });
+
+    const contents: { role: 'user' | 'model'; parts: Record<string, unknown>[] }[] = [];
+    for (const msg of history.slice(-10)) {
+      contents.push({
+        role: msg.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: msg.content }]
+      });
+    }
+    contents.push({
+      role: 'user',
+      parts: [
+        {
+          inlineData: {
+            mimeType: utterance.mimeType || 'audio/wav',
+            data: utterance.base64
+          }
+        },
+        {
+          text: 'Listen directly to my spoken voice above and respond strictly in the required JSON format.'
+        }
+      ]
+    });
+
+    const modelsToTry = Array.from(new Set([config.model.trim(), ...GEMINI_FALLBACK_CHAT_MODELS]));
+    let lastError: Error | null = null;
+
+    for (let i = 0; i < modelsToTry.length; i += 1) {
+      const model = modelsToTry[i];
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 24_000);
+      try {
+        let res: Response;
+        try {
+          res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': config.apiKey.trim()
+              },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemText }] },
+                contents,
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  temperature: 0.7,
+                  maxOutputTokens: 650
+                }
+              }),
+              signal: controller.signal
+            }
+          );
+        } catch (err) {
+          if ((err as Error)?.name === 'AbortError') {
+            lastError = new Error('语音识别与回复超时，请再说一次。');
+            continue;
+          }
+          throw new Error(formatApiError(null));
+        }
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          const shouldFailover =
+            i + 1 < modelsToTry.length &&
+            (res.status === 404 || res.status === 503 || res.status === 429);
+          if (shouldFailover) {
+            lastError = new Error(formatApiError(res.status, errText));
+            continue;
+          }
+          throw new Error(formatApiError(res.status, errText));
+        }
+
+        const json = (await res.json()) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+        };
+        const rawText = json.candidates?.[0]?.content?.parts?.find((p) => typeof p.text === 'string')?.text;
+        if (!rawText) throw new Error('模型未返回有效语音理解结果。');
+        return parseAiTurnPayload(rawText, Math.max(1, scenario.goals.length));
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    throw lastError ?? new Error('语音发送失败，请重试。');
+  }
+
+  // Path 2: OpenAI Audio Transcriptions + Turn
+  if (config.providerId === 'openai') {
+    const audioBytes = base64ToUint8Array(utterance.base64);
+    const ext = utterance.mimeType.includes('wav') ? 'wav' : 'webm';
+    const form = new FormData();
+    form.append('file', new Blob([audioBytes.buffer as ArrayBuffer], { type: utterance.mimeType }), `speech.${ext}`);
+    form.append('model', config.sttModel || 'whisper-1');
+    form.append('language', 'en');
+
+    const sttRes = await fetch(buildEndpointUrl(config.baseUrl, '/audio/transcriptions'), {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.apiKey.trim()}` },
+      body: form
+    });
+    if (!sttRes.ok) {
+      const errText = await sttRes.text().catch(() => '');
+      throw new Error(formatApiError(sttRes.status, errText));
+    }
+    const sttJson = (await sttRes.json()) as { text?: string };
+    const transcript = (sttJson.text || '').trim();
+    if (!transcript) {
+      return { reply: '', noSpeech: true, userTranscript: '' };
+    }
+    const turn = await sendRoleplayTurn({
+      config,
+      scenario,
+      history,
+      userText: transcript,
+      challengeWords,
+      difficulty,
+      enableTwist,
+      twistAlreadyTriggered
+    });
+    return { ...turn, userTranscript: transcript, noSpeech: false };
+  }
+
+  throw new Error('当前服务商暂不支持直接语音音频检测，请切换为 Gemini（推荐）或 OpenAI，或切到打字模式。');
 }
 
 export async function requestRescueHint(params: {

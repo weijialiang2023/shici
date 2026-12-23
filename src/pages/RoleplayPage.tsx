@@ -218,8 +218,8 @@ export function RoleplayPage({
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
           <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
             <strong className="font-medium text-[var(--ink)]">只需 1 步即可开聊：</strong>
-            已默认填好 Gemini（<code className="font-mono text-[var(--ink)]">gemini-2.5-flash</code>
-            ），贴入你的 API Key 并保存即可语音实战；也可以直接让你的智能体代为配置。
+            已默认填好 Gemini（<code className="font-mono text-[var(--ink)]">gemini-3.5-flash-lite</code>
+            ，支持原生语音直听与真人声线），贴入你的 API Key 并保存即可自动语音通话；也可让你的智能体代为配置。
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
