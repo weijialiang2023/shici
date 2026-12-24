@@ -393,4 +393,37 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
 
     assertCleanRuntime(monitor);
   });
+
+  test('6. 情景口语防剧透、国内百炼预设与切换打字延迟显露开场白', async ({ context, page }) => {
+    const monitor = await attachTestGuards(context, page);
+    await page.goto('./', { waitUntil: 'networkidle' });
+
+    // Open 情景口语 tab and enter first scenario (机场入境与盘问应对)
+    await goToMobileTab(page, '口语');
+    await expect(page.getByRole('heading', { name: '情景口语' })).toBeVisible();
+    await page.locator('button:has-text("开始实战")').first().click();
+
+    // 1. Before starting call: pre-call card shows, opening line MUST NOT be spoiled, coping buttons disabled
+    await expect(page.getByText('边检官员已就位，准备开始对话')).toBeVisible();
+    await expect(page.getByText('Good afternoon. Passport, please.')).toBeHidden();
+    await expect(page.locator('button:has-text("请放慢")')).toBeDisabled();
+    await expect(page.locator('button:has-text("卡壳求助")')).toBeDisabled();
+
+    // 2. Open API modal: verify domestic Bailian preset is default & switching to OpenAI resets ttsModel cleanly
+    await page.locator('button:has-text("API")').first().click();
+    await expect(page.getByRole('dialog', { name: '配置口语对话 API' })).toBeVisible();
+    await expect(page.getByText('国内低延迟实时语音')).toBeVisible();
+    await page.locator('button:has-text("OpenAI")').click();
+    await page.locator('button:has-text("高级设置")').click();
+    await expect(page.locator('#rp-tts-model')).toHaveValue('tts-1');
+    await page.locator('button[aria-label="关闭"]').click();
+
+    // 3. Switching to text mode explicitly reveals opening line and unlocks coping actions
+    await page.locator('button:has-text("改用打字")').click();
+    await expect(page.getByText(/Good afternoon\. Passport, please\./)).toBeVisible();
+    await expect(page.locator('button:has-text("请放慢")')).toBeEnabled();
+    await expect(page.locator('button:has-text("卡壳求助")')).toBeEnabled();
+
+    assertCleanRuntime(monitor);
+  });
 });

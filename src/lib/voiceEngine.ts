@@ -1,5 +1,5 @@
 import type { RoleplayApiConfig } from '../types/roleplay';
-import { buildEndpointUrl } from './roleplayConfig';
+import { buildEndpointUrl, normalizeBaseUrl } from './roleplayConfig';
 import { speakUtterance, stopSpeaking } from './tts';
 
 export type AccentLang = 'en-US' | 'en-GB' | 'en-AU';
@@ -16,8 +16,10 @@ export interface SpeakRoleplayOptions {
   config?: RoleplayApiConfig;
   scenarioId?: string;
   voiceName?: string;
+  onSynthesizing?: () => void;
   onStart?: () => void;
   onEnd?: () => void;
+  onFallback?: (reason: string) => void;
 }
 
 export const GEMINI_NEURAL_VOICES: { id: string; label: string; desc: string }[] = [
@@ -26,8 +28,18 @@ export const GEMINI_NEURAL_VOICES: { id: string; label: string; desc: string }[]
   { id: 'Kore', label: 'Kore（清晰女声）', desc: '干练清晰，适合出行与职场' },
   { id: 'Puck', label: 'Puck（活力男声）', desc: '轻松口语感，适合同学/街头场景' },
   { id: 'Charon', label: 'Charon（沉稳男声）', desc: '低沉稳重，适合边检/面试官' },
+  { id: 'Fenrir', label: 'Fenrir（温和教授男声）', desc: '理性沉稳，适合教授/导师场景' },
   { id: 'Zephyr', label: 'Zephyr（清爽青年）', desc: '语调明快自然' },
   { id: 'Leda', label: 'Leda（柔和女声）', desc: '耐心细致，适合药店/咨询' }
+];
+
+export const BAILIAN_REALTIME_VOICES: { id: string; label: string; desc: string }[] = [
+  { id: 'auto', label: '按场景角色自动配音', desc: '不同场景自动匹配自然男/女声' },
+  { id: 'Tina', label: 'Tina（自然温和女声）', desc: '英语口语自然流畅，百炼实时默认声线' },
+  { id: 'Cherry', label: 'Cherry（明快亲和女声）', desc: '语调轻快自然，适合咖啡馆/日常场景' },
+  { id: 'Serena', label: 'Serena（沉稳专业女声）', desc: '清晰干练，适合前台/航司/药店' },
+  { id: 'Ethan', label: 'Ethan（阳光标准男声）', desc: '自然清晰，适合边检/面试官/教授/同学' },
+  { id: 'Chelsie', label: 'Chelsie（活力青年女声）', desc: '生动活泼，适合校园与生活闲聊' }
 ];
 
 const SCENARIO_DEFAULT_VOICES: Record<string, string> = {
@@ -44,6 +56,31 @@ const SCENARIO_DEFAULT_VOICES: Record<string, string> = {
   job_interview: 'Charon'
 };
 
+const SCENARIO_BAILIAN_VOICES: Record<string, string> = {
+  airport_customs: 'Ethan',
+  flight_rebook: 'Serena',
+  hotel_checkin: 'Serena',
+  transit_lost: 'Ethan',
+  cafe_order: 'Cherry',
+  restaurant_dining: 'Tina',
+  clinic_pharmacy: 'Serena',
+  lost_passport_card: 'Ethan',
+  campus_chat: 'Ethan',
+  professor_office_hour: 'Ethan',
+  job_interview: 'Ethan'
+};
+
+const MALE_SCENARIOS = new Set([
+  'airport_customs',
+  'transit_lost',
+  'lost_passport_card',
+  'campus_chat',
+  'professor_office_hour',
+  'job_interview'
+]);
+
+const MALE_VOICES = new Set(['Puck', 'Charon', 'Fenrir', 'Zephyr', 'Ethan', 'onyx', 'echo', 'ash']);
+
 export const DEFAULT_GEMINI_TTS_MODEL = 'gemini-3.8-flash-lite-tts';
 const GEMINI_TTS_FALLBACK_MODELS = [
   'gemini-3.8-flash-lite-tts',
@@ -51,12 +88,19 @@ const GEMINI_TTS_FALLBACK_MODELS = [
   'gemini-2.5-flash-preview-tts'
 ];
 
+// Per-model quick fail timeout (4.5s) so users never sit in 16s silence before fallback
+const TTS_PER_MODEL_TIMEOUT_MS = 4_500;
+const OPENAI_TTS_TIMEOUT_MS = 6_000;
+
 // Shared persistent HTMLAudioElement (unlocked once on user tap for Safari/iOS hands-free playback)
 let sharedAudioEl: HTMLAudioElement | null = null;
+let sharedDecodeCtx: AudioContext | null = null;
 let activeAudioUrl: string | null = null;
 let activeAudioCancel: (() => void) | null = null;
 let activeTtsAbort: AbortController | null = null;
 let playbackSeq = 0;
+let audioUnlocked = false;
+let isPlayingRealAudio = false;
 
 // 44-byte silent WAV (1 sample at 8kHz mono) used to unlock Safari autoplay during user tap
 const SILENT_WAV_DATA_URI =
@@ -71,13 +115,26 @@ function getSharedAudioElement(): HTMLAudioElement | null {
   return sharedAudioEl;
 }
 
+function getSharedDecodeContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const AudioCtx =
+    window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!sharedDecodeCtx || sharedDecodeCtx.state === 'closed') {
+    sharedDecodeCtx = new AudioCtx();
+  }
+  return sharedDecodeCtx;
+}
+
 /**
  * Call synchronously inside a user tap/click handler (e.g. "开始真人语音通话")
  * so iOS / macOS Safari permits subsequent hands-free neural TTS playback after async fetches.
+ * Race-safe: never pauses a real playback that starts immediately after unlock.
  */
 export function unlockRoleplayAudio(): void {
   const el = getSharedAudioElement();
-  if (!el) return;
+  if (!el || audioUnlocked || isPlayingRealAudio) return;
+  const unlockSeq = playbackSeq;
   try {
     el.muted = true;
     el.src = SILENT_WAV_DATA_URI;
@@ -85,13 +142,19 @@ export function unlockRoleplayAudio(): void {
     if (p && typeof p.then === 'function') {
       void p
         .then(() => {
-          el.pause();
-          el.muted = false;
+          audioUnlocked = true;
+          if (playbackSeq === unlockSeq && !isPlayingRealAudio) {
+            el.pause();
+            el.muted = false;
+          }
         })
         .catch(() => {
-          el.muted = false;
+          if (playbackSeq === unlockSeq && !isPlayingRealAudio) {
+            el.muted = false;
+          }
         });
     } else {
+      audioUnlocked = true;
       el.muted = false;
     }
   } catch {
@@ -99,9 +162,16 @@ export function unlockRoleplayAudio(): void {
   }
 }
 
-// In-memory LRU blob cache (replay is instantaneous with zero extra API calls)
+// In-memory LRU blob cache (replay & prefetched opening line play instantaneously with zero extra API calls)
 const neuralAudioCache = new Map<string, Blob>();
+const inFlightSyntheses = new Map<string, Promise<SynthAttemptResult>>();
+let activePrefetchAbort: AbortController | null = null;
 const MAX_AUDIO_CACHE = 40;
+
+interface SynthAttemptResult {
+  blob: Blob | null;
+  reason?: string;
+}
 
 function cacheAudioBlob(key: string, blob: Blob) {
   if (neuralAudioCache.size >= MAX_AUDIO_CACHE) {
@@ -117,6 +187,33 @@ export function isGeminiApiConfig(config?: RoleplayApiConfig): boolean {
     config.providerId === 'gemini' ||
     /generativelanguage\.googleapis\.com/i.test(config.baseUrl || '')
   );
+}
+
+export function isBailianApiConfig(config?: RoleplayApiConfig): boolean {
+  if (!config) return false;
+  return (
+    config.providerId === 'bailian' ||
+    /dashscope\.aliyuncs\.com|maas\.aliyuncs\.com/i.test(config.baseUrl || '')
+  );
+}
+
+/**
+ * Resolve the native Gemini REST base URL while respecting user-configured reverse proxies.
+ * Example:
+ * - "https://generativelanguage.googleapis.com/v1beta/openai" -> "https://generativelanguage.googleapis.com/v1beta"
+ * - "https://my-proxy.example.com/v1beta/openai" -> "https://my-proxy.example.com/v1beta"
+ * - "https://my-proxy.example.com" -> "https://my-proxy.example.com/v1beta"
+ */
+export function resolveGeminiNativeBaseUrl(baseUrl?: string): string {
+  const clean = normalizeBaseUrl(baseUrl || '');
+  if (!clean || /generativelanguage\.googleapis\.com/i.test(clean)) {
+    return 'https://generativelanguage.googleapis.com/v1beta';
+  }
+  const withoutOpenAi = clean.replace(/\/openai$/i, '').replace(/\/+$/, '');
+  if (/\/v1(?:beta|alpha)?$/i.test(withoutOpenAi)) {
+    return withoutOpenAi;
+  }
+  return `${withoutOpenAi}/v1beta`;
 }
 
 export function canUseNeuralTts(config?: RoleplayApiConfig): boolean {
@@ -135,6 +232,20 @@ export function pickScenarioVoiceName(scenarioId?: string, overrideVoice?: strin
     return SCENARIO_DEFAULT_VOICES[scenarioId];
   }
   return 'Aoede';
+}
+
+export function pickBailianScenarioVoice(scenarioId?: string, overrideVoice?: string): string {
+  if (overrideVoice && overrideVoice !== 'auto') return overrideVoice;
+  if (scenarioId && SCENARIO_BAILIAN_VOICES[scenarioId]) {
+    return SCENARIO_BAILIAN_VOICES[scenarioId];
+  }
+  return 'Tina';
+}
+
+export function pickScenarioGender(scenarioId?: string, voiceName?: string): 'male' | 'female' {
+  if (voiceName && voiceName !== 'auto' && MALE_VOICES.has(voiceName)) return 'male';
+  if (scenarioId && MALE_SCENARIOS.has(scenarioId)) return 'male';
+  return 'female';
 }
 
 export function base64ToUint8Array(base64: string): Uint8Array {
@@ -193,7 +304,11 @@ export function encodePcm16ToWav(pcmBytes: Uint8Array, sampleRate = 24000, chann
 /**
  * Convert Float32 mono audio samples in [-1, 1] into a compact 16kHz mono WAV byte array.
  */
-export function encodeFloat32SamplesToWav(samples: Float32Array, inputSampleRate: number, targetSampleRate = 16000): Uint8Array {
+export function encodeFloat32SamplesToWav(
+  samples: Float32Array,
+  inputSampleRate: number,
+  targetSampleRate = 16000
+): Uint8Array {
   let resampled = samples;
   let rate = inputSampleRate;
   if (inputSampleRate > targetSampleRate) {
@@ -223,6 +338,29 @@ export function encodeFloat32SamplesToWav(samples: Float32Array, inputSampleRate
   return encodePcm16ToWav(pcm, rate, 1);
 }
 
+/**
+ * Split longer spoken replies into up to 3 natural sentences for pipelined TTS playback
+ * (chunk 0 starts speaking while chunk 1 synthesizes in parallel).
+ */
+export function splitSpeakableSentences(text: string): string[] {
+  const clean = text.trim().replace(/\s+/g, ' ');
+  if (clean.length <= 85) return clean ? [clean] : [];
+  const rawParts = clean.match(/[^.!?]+(?:[.!?]+["”']?|$)/g) || [clean];
+  const merged: string[] = [];
+  for (const part of rawParts) {
+    const piece = part.trim();
+    if (!piece) continue;
+    if (merged.length > 0 && merged[merged.length - 1].length < 28) {
+      merged[merged.length - 1] = `${merged[merged.length - 1]} ${piece}`;
+    } else if (merged.length >= 3) {
+      merged[merged.length - 1] = `${merged[merged.length - 1]} ${piece}`;
+    } else {
+      merged.push(piece);
+    }
+  }
+  return merged.length > 0 ? merged : [clean];
+}
+
 function parsePcmSampleRate(mimeType: string): number {
   const m = mimeType.match(/rate=(\d+)/i);
   const parsed = m ? Number(m[1]) : 24000;
@@ -235,21 +373,60 @@ function accentHintText(lang: AccentLang): string {
   return 'natural American English';
 }
 
+function describeHttpTtsError(status: number): string {
+  if (status === 401 || status === 403) return `API Key 无效或无语音权限（HTTP ${status}）`;
+  if (status === 404) return '语音模型不存在（HTTP 404）';
+  if (status === 429) return '语音接口触发限流或额度不足（HTTP 429）';
+  if (status >= 500) return `语音服务繁忙（HTTP ${status}）`;
+  return `语音参数或请求失败（HTTP ${status}）`;
+}
+
+function createAttemptSignal(
+  outerSignal: AbortSignal | undefined,
+  timeoutMs: number
+): { signal: AbortSignal; didTimeout: () => boolean; cleanup: () => void } {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, timeoutMs);
+  const onOuterAbort = () => ctrl.abort();
+  if (outerSignal) {
+    if (outerSignal.aborted) ctrl.abort();
+    else outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+  }
+  return {
+    signal: ctrl.signal,
+    didTimeout: () => timedOut,
+    cleanup: () => {
+      clearTimeout(timer);
+      if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+    }
+  };
+}
+
 async function synthesizeGeminiNeuralAudio(
   text: string,
   config: RoleplayApiConfig,
   voiceName: string,
   lang: AccentLang,
-  signal: AbortSignal
-): Promise<Blob | null> {
-  const preferredModel = (config.ttsModel || DEFAULT_GEMINI_TTS_MODEL).trim();
-  const candidates = Array.from(new Set([preferredModel, ...GEMINI_TTS_FALLBACK_MODELS]));
+  outerSignal?: AbortSignal
+): Promise<SynthAttemptResult> {
+  const configuredModel = (config.ttsModel || '').trim();
+  const preferredModel =
+    configuredModel && /gemini/i.test(configuredModel) ? configuredModel : DEFAULT_GEMINI_TTS_MODEL;
+  // Cap failover to 2 models so total worst-case wait stays <= ~9s instead of 16s+
+  const candidates = Array.from(new Set([preferredModel, ...GEMINI_TTS_FALLBACK_MODELS])).slice(0, 2);
+  const nativeBase = resolveGeminiNativeBaseUrl(config.baseUrl);
+  let lastReason = '神经语音连接超时';
 
   for (const model of candidates) {
-    if (signal.aborted) return null;
+    if (outerSignal?.aborted) return { blob: null };
+    const attempt = createAttemptSignal(outerSignal, TTS_PER_MODEL_TIMEOUT_MS);
     try {
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        `${nativeBase}/models/${encodeURIComponent(model)}:generateContent`,
         {
           method: 'POST',
           headers: {
@@ -275,15 +452,16 @@ async function synthesizeGeminiNeuralAudio(
               }
             }
           }),
-          signal
+          signal: attempt.signal
         }
       );
 
       if (!res.ok) {
+        lastReason = describeHttpTtsError(res.status);
         if (res.status === 404 || res.status === 503 || res.status === 429) {
           continue;
         }
-        return null;
+        return { blob: null, reason: lastReason };
       }
 
       const json = (await res.json()) as {
@@ -294,7 +472,10 @@ async function synthesizeGeminiNeuralAudio(
         }[];
       };
       const inline = json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
-      if (!inline?.data) continue;
+      if (!inline?.data) {
+        lastReason = '语音接口未返回音频数据';
+        continue;
+      }
 
       const rawBytes = base64ToUint8Array(inline.data);
       const mime = (inline.mimeType || 'audio/wav').toLowerCase();
@@ -302,24 +483,37 @@ async function synthesizeGeminiNeuralAudio(
       if (mime.includes('l16') || mime.includes('pcm')) {
         const sr = parsePcmSampleRate(mime);
         const wavBytes = encodePcm16ToWav(rawBytes, sr, 1);
-        return new Blob([wavBytes.buffer as ArrayBuffer], { type: 'audio/wav' });
+        return { blob: new Blob([wavBytes.buffer as ArrayBuffer], { type: 'audio/wav' }) };
       }
-      return new Blob([rawBytes.buffer as ArrayBuffer], { type: inline.mimeType || 'audio/wav' });
+      return { blob: new Blob([rawBytes.buffer as ArrayBuffer], { type: inline.mimeType || 'audio/wav' }) };
     } catch {
-      if (signal.aborted) return null;
+      if (outerSignal?.aborted) return { blob: null };
+      lastReason = attempt.didTimeout()
+        ? `语音合成超时（>${Math.round(TTS_PER_MODEL_TIMEOUT_MS / 1000)}s，跨境网络较慢）`
+        : '语音网络请求失败（可能受跨境网络或跨域影响）';
       continue;
+    } finally {
+      attempt.cleanup();
     }
   }
-  return null;
+  return { blob: null, reason: lastReason };
 }
 
 async function synthesizeOpenAiNeuralAudio(
   text: string,
   config: RoleplayApiConfig,
-  signal: AbortSignal
-): Promise<Blob | null> {
+  outerSignal?: AbortSignal
+): Promise<SynthAttemptResult> {
+  const attempt = createAttemptSignal(outerSignal, OPENAI_TTS_TIMEOUT_MS);
   try {
     const url = buildEndpointUrl(config.baseUrl, '/audio/speech');
+    // Guard against stale Gemini ttsModel left over from provider switch
+    const rawTtsModel = (config.ttsModel || '').trim();
+    const safeModel = !rawTtsModel || /gemini/i.test(rawTtsModel) ? 'tts-1' : rawTtsModel;
+    const rawVoice = (config.ttsVoice || '').trim();
+    const validOpenAiVoices = new Set(['alloy', 'ash', 'coral', 'echo', 'fable', 'onyx', 'nova', 'sage', 'shimmer']);
+    const safeVoice = validOpenAiVoices.has(rawVoice.toLowerCase()) ? rawVoice.toLowerCase() : 'nova';
+
     const res = await fetch(url, {
       method: 'POST',
       headers: {
@@ -327,17 +521,99 @@ async function synthesizeOpenAiNeuralAudio(
         Authorization: `Bearer ${config.apiKey.trim()}`
       },
       body: JSON.stringify({
-        model: config.ttsModel || 'tts-1',
-        voice: config.ttsVoice && config.ttsVoice !== 'auto' ? config.ttsVoice : 'nova',
+        model: safeModel,
+        voice: safeVoice,
         input: text,
         response_format: 'mp3'
       }),
-      signal
+      signal: attempt.signal
     });
-    if (!res.ok) return null;
-    return await res.blob();
+    if (!res.ok) {
+      return { blob: null, reason: describeHttpTtsError(res.status) };
+    }
+    return { blob: await res.blob() };
   } catch {
-    return null;
+    if (outerSignal?.aborted) return { blob: null };
+    return {
+      blob: null,
+      reason: attempt.didTimeout() ? '语音合成超时（>6s）' : '语音网络连接失败'
+    };
+  } finally {
+    attempt.cleanup();
+  }
+}
+
+function buildCacheKey(config: RoleplayApiConfig, voiceName: string, lang: AccentLang, text: string): string {
+  const baseTag = normalizeBaseUrl(config.baseUrl || '');
+  return `${config.providerId}:${baseTag}:${voiceName}:${lang}:${text}`;
+}
+
+function fetchOrReuseNeuralAudio(
+  text: string,
+  config: RoleplayApiConfig,
+  voiceName: string,
+  lang: AccentLang,
+  signal?: AbortSignal
+): Promise<SynthAttemptResult> {
+  const cacheKey = buildCacheKey(config, voiceName, lang, text);
+  const cached = neuralAudioCache.get(cacheKey);
+  if (cached) return Promise.resolve({ blob: cached });
+
+  const existing = inFlightSyntheses.get(cacheKey);
+  if (existing) return existing;
+
+  const task = (
+    isGeminiApiConfig(config)
+      ? synthesizeGeminiNeuralAudio(text, config, voiceName, lang, signal)
+      : synthesizeOpenAiNeuralAudio(text, config, signal)
+  )
+    .then((result) => {
+      if (result.blob) cacheAudioBlob(cacheKey, result.blob);
+      return result;
+    })
+    .finally(() => {
+      if (inFlightSyntheses.get(cacheKey) === task) {
+        inFlightSyntheses.delete(cacheKey);
+      }
+    });
+
+  inFlightSyntheses.set(cacheKey, task);
+  return task;
+}
+
+/**
+ * Quietly pre-synthesize a line (e.g., scenario opening line upon entering the room)
+ * so tapping "开始真人语音通话" plays instantaneously with zero wait.
+ */
+export function prefetchRoleplayLine(
+  text: string,
+  options: { config?: RoleplayApiConfig; scenarioId?: string; lang?: AccentLang; voiceName?: string }
+): void {
+  const clean = text.trim();
+  const config = options.config;
+  if (!clean || !config || !canUseNeuralTts(config)) return;
+
+  cancelPrefetchRoleplayLine();
+  const lang: AccentLang = options.lang ?? 'en-US';
+  const voiceName = pickScenarioVoiceName(options.scenarioId, options.voiceName || config.ttsVoice);
+  const sentences = splitSpeakableSentences(clean);
+  const firstChunk = sentences[0] || clean;
+  const cacheKey = buildCacheKey(config, voiceName, lang, firstChunk);
+  if (neuralAudioCache.has(cacheKey) || inFlightSyntheses.has(cacheKey)) return;
+
+  const controller = new AbortController();
+  activePrefetchAbort = controller;
+  void fetchOrReuseNeuralAudio(firstChunk, config, voiceName, lang, controller.signal).then(() => {
+    if (controller.signal.aborted || sentences.length <= 1) return;
+    // Also warm chunk 1 if opening line was split
+    void fetchOrReuseNeuralAudio(sentences[1], config, voiceName, lang, controller.signal);
+  });
+}
+
+export function cancelPrefetchRoleplayLine(): void {
+  if (activePrefetchAbort) {
+    activePrefetchAbort.abort();
+    activePrefetchAbort = null;
   }
 }
 
@@ -355,6 +631,7 @@ function playAudioBlob(
     }
 
     const url = URL.createObjectURL(blob);
+    isPlayingRealAudio = true;
     audio.pause();
     audio.muted = false;
     audio.src = url;
@@ -372,6 +649,7 @@ function playAudioBlob(
     const finish = (ok: boolean) => {
       if (settled) return;
       settled = true;
+      isPlayingRealAudio = false;
       audio.onplay = null;
       audio.onended = null;
       audio.onerror = null;
@@ -388,8 +666,8 @@ function playAudioBlob(
     const cancel = () => {
       try {
         audio.pause();
-        audio.removeAttribute('src');
-        audio.load();
+        // Keep unlocked state intact on iOS Safari (avoid removeAttribute('src') + load())
+        audio.currentTime = 0;
       } catch {
         // ignore
       }
@@ -413,6 +691,7 @@ function playAudioBlob(
 
 export function stopRoleplayVoice(): void {
   playbackSeq += 1;
+  isPlayingRealAudio = false;
   if (activeTtsAbort) {
     activeTtsAbort.abort();
     activeTtsAbort = null;
@@ -435,7 +714,7 @@ export function stopRoleplayVoice(): void {
 
 /**
  * Speak an AI roleplay line using human-like Neural TTS (Gemini / OpenAI) whenever configured,
- * falling back seamlessly to browser TTS only when neural audio is unavailable.
+ * with sentence-level pipelining, fast per-model timeout, and transparent fallback notification.
  */
 export async function speakRoleplayLine(
   text: string,
@@ -459,57 +738,110 @@ export async function speakRoleplayLine(
   const rate = opts.rate ?? 0.95;
   const lang: AccentLang = opts.lang ?? 'en-US';
   const config = opts.config;
+  const voiceName = pickScenarioVoiceName(opts.scenarioId, opts.voiceName || config?.ttsVoice);
+  const fallbackGender = pickScenarioGender(opts.scenarioId, voiceName);
+
+  let fallbackReason: string | undefined;
 
   if (canUseNeuralTts(config) && config) {
-    const voiceName = pickScenarioVoiceName(opts.scenarioId, opts.voiceName || config.ttsVoice);
-    const cacheKey = `${config.providerId}:${voiceName}:${lang}:${clean}`;
-    let blob = neuralAudioCache.get(cacheKey) ?? null;
+    const sentences = splitSpeakableSentences(clean);
+    const controller = new AbortController();
+    activeTtsAbort = controller;
 
-    if (!blob) {
-      const controller = new AbortController();
-      activeTtsAbort = controller;
-      const timer = setTimeout(() => controller.abort(), 16_000);
-      try {
-        blob = isGeminiApiConfig(config)
-          ? await synthesizeGeminiNeuralAudio(clean, config, voiceName, lang, controller.signal)
-          : await synthesizeOpenAiNeuralAudio(clean, config, controller.signal);
-        if (blob) cacheAudioBlob(cacheKey, blob);
-      } finally {
-        clearTimeout(timer);
-        if (activeTtsAbort === controller) activeTtsAbort = null;
+    // Kick off all sentence syntheses immediately in parallel so chunk 1 is ready before chunk 0 finishes!
+    const firstCached = neuralAudioCache.has(buildCacheKey(config, voiceName, lang, sentences[0]));
+    if (!firstCached) opts.onSynthesizing?.();
+
+    const chunkPromises = sentences.map((sentence) =>
+      fetchOrReuseNeuralAudio(sentence, config, voiceName, lang, controller.signal)
+    );
+
+    let startedAny = false;
+    let failedAtIndex = -1;
+
+    try {
+      for (let idx = 0; idx < chunkPromises.length; idx += 1) {
+        const result = await chunkPromises[idx];
+        if (seq !== playbackSeq) return 'cancelled';
+
+        if (!result.blob) {
+          fallbackReason = result.reason || '神经语音合成失败';
+          failedAtIndex = idx;
+          break;
+        }
+
+        const played = await playAudioBlob(
+          result.blob,
+          rate,
+          seq,
+          !startedAny
+            ? () => {
+                startedAny = true;
+                opts.onStart?.();
+              }
+            : undefined
+        );
+        if (seq !== playbackSeq) return 'cancelled';
+        if (!played) {
+          fallbackReason = '浏览器音频播放被拦截，请检查静音或点击页面后重试';
+          failedAtIndex = idx;
+          break;
+        }
+        startedAny = true;
       }
+    } finally {
+      if (activeTtsAbort === controller) activeTtsAbort = null;
     }
 
     if (seq !== playbackSeq) return 'cancelled';
 
-    if (blob) {
-      const played = await playAudioBlob(blob, rate, seq, opts.onStart);
-      if (seq !== playbackSeq) return 'cancelled';
-      if (played) {
-        opts.onEnd?.();
-        return 'neural';
+    if (failedAtIndex === -1) {
+      opts.onEnd?.();
+      return 'neural';
+    }
+
+    // If chunk 0 already played and only a trailing chunk failed, speak ONLY the remaining text via browser fallback
+    if (failedAtIndex > 0) {
+      const remaining = sentences.slice(failedAtIndex).join(' ').trim();
+      if (remaining) {
+        opts.onFallback?.(fallbackReason || '部分语音合成超时');
+        await speakUtterance(remaining, {
+          gender: fallbackGender,
+          rate,
+          lang,
+          onEnd: () => {
+            if (seq === playbackSeq) opts.onEnd?.();
+          }
+        });
+        return seq === playbackSeq ? 'browser' : 'cancelled';
       }
+      opts.onEnd?.();
+      return 'neural';
     }
   }
 
   if (seq !== playbackSeq) return 'cancelled';
 
+  if (fallbackReason) {
+    opts.onFallback?.(fallbackReason);
+  }
+
   opts.onStart?.();
   await speakUtterance(clean, {
-    gender: 'female',
+    gender: fallbackGender,
     rate,
     lang,
     onEnd: () => {
       if (seq === playbackSeq) opts.onEnd?.();
     }
   });
-  return 'browser';
+  return seq === playbackSeq ? 'browser' : 'cancelled';
 }
 
 /* --------------------------------------------------------------------------
- * Real Direct Audio Recording + Automatic VAD (Voice Activity Detection)
- * Captures the user's actual microphone audio (NOT Web Speech dictation)
- * and auto-commits when the user finishes speaking.
+ * Real Direct Audio Recording + Adaptive VAD (Voice Activity Detection)
+ * Captures the user's actual microphone audio, trims leading silence,
+ * uploads compact compressed audio when possible, and commits cleanly.
  * ------------------------------------------------------------------------ */
 
 export function isDirectAudioRecordingSupported(): boolean {
@@ -533,25 +865,45 @@ function pickSupportedRecorderMime(): string {
   return '';
 }
 
-async function blobToDirectAudioPayload(blob: Blob, durationMs: number): Promise<CapturedVoiceUtterance> {
+const COMPACT_DIRECT_MIMES = new Set(['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav']);
+
+async function blobToDirectAudioPayload(
+  blob: Blob,
+  durationMs: number,
+  leadingSilenceMs = 0
+): Promise<CapturedVoiceUtterance> {
   const arrayBuffer = await blob.arrayBuffer();
+  const baseMime = (blob.type || 'audio/webm').split(';')[0].trim().toLowerCase() || 'audio/webm';
 
-  // Prefer decoding & downsampling to universal 16kHz mono WAV for rock-solid Safari/Chrome compatibility
-  const AudioCtx =
-    typeof window !== 'undefined'
-      ? window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-      : undefined;
+  // Fast path: if leading silence is short (<2.4s) and format is natively compressed & widely supported,
+  // upload directly (~10x smaller than uncompressed 16kHz WAV and saves decode CPU!)
+  if (leadingSilenceMs < 2400 && COMPACT_DIRECT_MIMES.has(baseMime) && arrayBuffer.byteLength < 1_500_000) {
+    return {
+      base64: uint8ArrayToBase64(new Uint8Array(arrayBuffer)),
+      mimeType: baseMime,
+      durationMs
+    };
+  }
 
-  if (AudioCtx) {
-    let ctx: AudioContext | null = null;
+  // Long leading silence (user thought for several seconds before speaking) or exotic format:
+  // decode, slice off excess leading silence (keeping 450ms pre-roll), and encode compact 16kHz WAV.
+  const ctx = getSharedDecodeContext();
+  if (ctx) {
     try {
-      ctx = new AudioCtx();
       const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
-      const mono = new Float32Array(decoded.length);
+      const trimStartSec = Math.max(0, (leadingSilenceMs - 450) / 1000);
+      const startSample = Math.min(
+        Math.max(0, decoded.length - Math.floor(decoded.sampleRate * 0.4)),
+        Math.floor(trimStartSec * decoded.sampleRate)
+      );
+      const trimmedLen = Math.max(1, decoded.length - startSample);
+      const mono = new Float32Array(trimmedLen);
       const chCount = decoded.numberOfChannels;
       for (let c = 0; c < chCount; c += 1) {
         const ch = decoded.getChannelData(c);
-        for (let i = 0; i < decoded.length; i += 1) mono[i] += ch[i] / chCount;
+        for (let i = 0; i < trimmedLen; i += 1) {
+          mono[i] += ch[startSample + i] / chCount;
+        }
       }
       const wavBytes = encodeFloat32SamplesToWav(mono, decoded.sampleRate, 16000);
       return {
@@ -561,15 +913,12 @@ async function blobToDirectAudioPayload(blob: Blob, durationMs: number): Promise
       };
     } catch {
       // Fall back directly to original MediaRecorder compressed audio
-    } finally {
-      if (ctx) void ctx.close().catch(() => {});
     }
   }
 
-  const rawMime = (blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
   return {
     base64: uint8ArrayToBase64(new Uint8Array(arrayBuffer)),
-    mimeType: rawMime,
+    mimeType: baseMime,
     durationMs
   };
 }
@@ -589,16 +938,18 @@ export interface HandsFreeAudioCallbacks {
   onError: (message: string) => void;
 }
 
-const VAD_TICK_MS = 60;
-const VAD_SPEECH_RMS_THRESHOLD = 0.016;
-const VAD_MIN_SPEECH_HOLD_MS = 180;
-const VAD_SILENCE_COMMIT_MS = 1450;
+const VAD_TICK_MS = 50;
+const VAD_MIN_START_THRESHOLD = 0.012;
+const VAD_MAX_START_THRESHOLD = 0.048;
+const VAD_MIN_SPEECH_HOLD_MS = 160;
+const VAD_SILENCE_COMMIT_MS = 1050;
 const VAD_MAX_UTTERANCE_MS = 28_000;
+const VAD_SILENT_ROTATE_MS = 12_000;
 
 /**
- * Opens the microphone stream ONCE and runs an automatic Voice Activity Detection loop.
- * Call `startListening()` after AI finishes speaking -> automatically records when the user
- * speaks -> automatically stops and emits raw audio when the user pauses for ~1.45s!
+ * Opens the microphone stream ONCE and runs an adaptive Voice Activity Detection loop
+ * with ambient noise-floor tracking, hysteresis thresholds, leading-silence trimming,
+ * and epoch-guarded commit safety.
  */
 export async function createHandsFreeAudioSession(
   callbacks: HandsFreeAudioCallbacks
@@ -639,16 +990,26 @@ export async function createHandsFreeAudioSession(
   const timeDomain = new Uint8Array(analyser.fftSize);
 
   const recorderMime = pickSupportedRecorderMime();
-  let activeRecorder: { instance: MediaRecorder; discard: boolean } | null = null;
+  let activeRecorder: { instance: MediaRecorder; discard: boolean; epoch: number } | null = null;
   let vadTimer: number | null = null;
   let active = false;
   let destroyed = false;
+  let sessionEpoch = 0;
 
   let listeningStartedAt = 0;
   let speechDetectedAt = 0;
   let speechAccumMs = 0;
   let lastLoudAt = 0;
+  let lastTickAt = 0;
   let hasSpoken = false;
+  let noiseFloor = 0.005;
+  let calibrationFrames = 0;
+
+  function nowMs(): number {
+    return typeof performance !== 'undefined' && typeof performance.now === 'function'
+      ? performance.now()
+      : Date.now();
+  }
 
   function stopVadTimer() {
     if (vadTimer !== null) {
@@ -657,9 +1018,10 @@ export async function createHandsFreeAudioSession(
     }
   }
 
-  function stopRecorderInternal(discard: boolean) {
+  function stopRecorderInternal(discard: boolean, bumpEpoch = discard) {
     stopVadTimer();
     active = false;
+    if (bumpEpoch) sessionEpoch += 1;
     callbacks.onLevel(0);
     callbacks.onListeningState('idle');
     const current = activeRecorder;
@@ -683,12 +1045,18 @@ export async function createHandsFreeAudioSession(
     }
     if (active) return;
 
+    sessionEpoch += 1;
+    const myEpoch = sessionEpoch;
     const recordedChunks: Blob[] = [];
+    const now = nowMs();
     hasSpoken = false;
     speechAccumMs = 0;
-    listeningStartedAt = Date.now();
+    listeningStartedAt = now;
     speechDetectedAt = 0;
     lastLoudAt = 0;
+    lastTickAt = now;
+    noiseFloor = 0.005;
+    calibrationFrames = 0;
     active = true;
 
     let instance: MediaRecorder;
@@ -697,7 +1065,7 @@ export async function createHandsFreeAudioSession(
     } catch {
       instance = new MediaRecorder(stream);
     }
-    const handle = { instance, discard: false };
+    const handle = { instance, discard: false, epoch: myEpoch };
     activeRecorder = handle;
 
     instance.ondataavailable = (ev) => {
@@ -705,11 +1073,13 @@ export async function createHandsFreeAudioSession(
     };
 
     instance.onstop = () => {
+      const stopNow = nowMs();
       const spokenStart = speechDetectedAt || listeningStartedAt;
-      const durationMs = Math.max(0, Date.now() - spokenStart);
+      const durationMs = Math.max(0, Math.round(stopNow - spokenStart));
+      const leadingSilenceMs = speechDetectedAt > listeningStartedAt ? Math.round(speechDetectedAt - listeningStartedAt) : 0;
       if (activeRecorder === handle) activeRecorder = null;
 
-      if (destroyed || handle.discard) return;
+      if (destroyed || handle.discard || handle.epoch !== sessionEpoch) return;
       if (recordedChunks.length === 0) {
         callbacks.onEmptyCapture?.();
         return;
@@ -721,12 +1091,16 @@ export async function createHandsFreeAudioSession(
         return;
       }
 
-      void blobToDirectAudioPayload(blob, durationMs)
+      void blobToDirectAudioPayload(blob, durationMs, leadingSilenceMs)
         .then((payload) => {
-          if (!destroyed) callbacks.onUtterance(payload);
+          if (!destroyed && handle.epoch === sessionEpoch) {
+            callbacks.onUtterance(payload);
+          }
         })
         .catch(() => {
-          if (!destroyed) callbacks.onError('语音音频编码失败，请再说一次。');
+          if (!destroyed && handle.epoch === sessionEpoch) {
+            callbacks.onError('语音音频编码失败，请再说一次。');
+          }
         });
     };
 
@@ -753,52 +1127,79 @@ export async function createHandsFreeAudioSession(
       const level = Math.min(1, rms * 6.5);
       callbacks.onLevel(level);
 
-      const now = Date.now();
-      if (rms >= VAD_SPEECH_RMS_THRESHOLD) {
-        lastLoudAt = now;
-        speechAccumMs += VAD_TICK_MS;
-        if (!hasSpoken && speechAccumMs >= VAD_MIN_SPEECH_HOLD_MS) {
-          hasSpoken = true;
-          speechDetectedAt = now;
-          callbacks.onListeningState('speaking');
+      const tickNow = nowMs();
+      const dt = Math.max(10, Math.min(250, tickNow - lastTickAt));
+      lastTickAt = tickNow;
+
+      // Calibrate ambient noise floor over the initial ~250ms and gently track quiet background
+      if (!hasSpoken) {
+        if (calibrationFrames < 5) {
+          noiseFloor = calibrationFrames === 0 ? rms : noiseFloor * 0.6 + rms * 0.4;
+          calibrationFrames += 1;
+        } else if (rms < noiseFloor * 2.2) {
+          noiseFloor = noiseFloor * 0.92 + rms * 0.08;
         }
-      } else if (!hasSpoken) {
-        speechAccumMs = Math.max(0, speechAccumMs - VAD_TICK_MS);
+      }
+
+      const startThreshold = Math.max(
+        VAD_MIN_START_THRESHOLD,
+        Math.min(VAD_MAX_START_THRESHOLD, noiseFloor * 2.8 + 0.004)
+      );
+      const keepThreshold = Math.max(0.008, startThreshold * 0.65);
+
+      if (!hasSpoken) {
+        if (rms >= startThreshold) {
+          lastLoudAt = tickNow;
+          speechAccumMs += dt;
+          if (speechAccumMs >= VAD_MIN_SPEECH_HOLD_MS) {
+            hasSpoken = true;
+            speechDetectedAt = Math.max(listeningStartedAt, tickNow - speechAccumMs);
+            callbacks.onListeningState('speaking');
+          }
+        } else {
+          speechAccumMs = Math.max(0, speechAccumMs - dt * 1.2);
+        }
+      } else if (rms >= keepThreshold) {
+        lastLoudAt = tickNow;
       }
 
       if (hasSpoken) {
-        const silentFor = now - lastLoudAt;
-        const speakingFor = now - speechDetectedAt;
+        const silentFor = tickNow - lastLoudAt;
+        const speakingFor = tickNow - speechDetectedAt;
         if (silentFor >= VAD_SILENCE_COMMIT_MS || speakingFor >= VAD_MAX_UTTERANCE_MS) {
-          stopRecorderInternal(false);
+          stopRecorderInternal(false, false);
         }
-      } else if (now - listeningStartedAt > 45_000) {
-        // Keep audio buffer small during long silence by rotating silently
-        stopRecorderInternal(true);
-        window.setTimeout(() => {
-          if (!destroyed) startListening();
-        }, 120);
+      } else if (tickNow - listeningStartedAt > VAD_SILENT_ROTATE_MS && speechAccumMs === 0) {
+        // Rotate buffer silently ONLY when completely quiet (never mid-onset) to keep memory/upload small
+        stopRecorderInternal(true, true);
+        if (!destroyed) startListening();
       }
     }, VAD_TICK_MS);
   }
 
   function pauseListening() {
     if (!active && (!activeRecorder || activeRecorder.instance.state === 'inactive')) {
+      sessionEpoch += 1;
       callbacks.onLevel(0);
       callbacks.onListeningState('idle');
       return;
     }
-    stopRecorderInternal(true);
+    stopRecorderInternal(true, true);
   }
 
   function commitNow() {
     if (!active) return;
-    stopRecorderInternal(false);
+    if (!hasSpoken) {
+      stopRecorderInternal(true, true);
+      callbacks.onEmptyCapture?.();
+      return;
+    }
+    stopRecorderInternal(false, false);
   }
 
   function destroy() {
     destroyed = true;
-    stopRecorderInternal(true);
+    stopRecorderInternal(true, true);
     for (const track of stream.getTracks()) {
       try {
         track.stop();

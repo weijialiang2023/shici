@@ -41,6 +41,7 @@ import {
   saveRoleplayApiConfig,
   type ApiKeyStorageScope
 } from '../lib/roleplayConfig';
+import { hasStoredSupabaseSession } from '../lib/supabase';
 import { RoleplayApiModal, type ApiModalTab } from '../components/RoleplayApiModal';
 import { CustomScenarioModal } from '../components/CustomScenarioModal';
 import { RoleplayRoom } from '../components/RoleplayRoom';
@@ -108,7 +109,8 @@ export function RoleplayPage({
     [allScenarios, history]
   );
 
-  const apiReady = isApiConfigReady(apiConfig);
+  const hasSupabaseSession = hasStoredSupabaseSession();
+  const apiReady = isApiConfigReady(apiConfig, hasSupabaseSession);
   const providerLabel = getProviderPreset(apiConfig.providerId).label;
   const activeChallengeWords = training.includeVocabBonus ? challengeWords : [];
 
@@ -161,6 +163,7 @@ export function RoleplayPage({
           config={apiConfig}
           training={training}
           challengeWords={activeChallengeWords}
+          hasSupabaseSession={hasSupabaseSession}
           onUpdateTraining={updateTraining}
           onOpenApiModal={() => openApiModal('manual')}
           onCompleteSession={handleSessionComplete}
@@ -171,6 +174,7 @@ export function RoleplayPage({
           open={apiModalOpen}
           initialTab={apiModalTab}
           config={apiConfig}
+          hasSupabaseSession={hasSupabaseSession}
           onClose={() => setApiModalOpen(false)}
           onSave={handleSaveConfig}
           onClear={handleClearConfig}
@@ -218,8 +222,7 @@ export function RoleplayPage({
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
           <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
             <strong className="font-medium text-[var(--ink)]">只需 1 步即可开聊：</strong>
-            已默认填好 Gemini（<code className="font-mono text-[var(--ink)]">gemini-3.5-flash-lite</code>
-            ，支持原生语音直听与真人声线），贴入你的 API Key 并保存即可自动语音通话；也可让你的智能体代为配置。
+            国内推荐默认 <code className="font-mono text-[var(--ink)]">阿里云百炼</code>（WebRTC 端到端低延迟真人实时语音），也支持 Gemini、OpenAI、DeepSeek 等接口；贴入 API Key 并保存（或让智能体代配）即可开始实时语音通话。
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -467,6 +470,7 @@ export function RoleplayPage({
         open={apiModalOpen}
         initialTab={apiModalTab}
         config={apiConfig}
+        hasSupabaseSession={hasSupabaseSession}
         onClose={() => setApiModalOpen(false)}
         onSave={handleSaveConfig}
         onClear={handleClearConfig}

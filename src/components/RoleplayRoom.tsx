@@ -17,6 +17,7 @@ import {
   Mic,
   Phone,
   PhoneOff,
+  Radio,
   RotateCcw,
   Send,
   Sparkles,
@@ -34,20 +35,34 @@ import type {
   RoleplaySpeechRate,
   RoleplayTrainingSettings
 } from '../types/roleplay';
-import { isApiConfigReady } from '../lib/roleplayConfig';
+import {
+  canUseBailianRealtime,
+  isApiConfigReady,
+  resolveRtcProxyUrl
+} from '../lib/roleplayConfig';
 import { UNIVERSAL_REPAIR_PHRASES } from '../lib/roleplayScenarios';
 import {
+  buildRealtimeVoiceInstructions,
   evaluateRoleplaySession,
+  evaluateTurnCoachingAsync,
   findUsedChallengeWords,
   requestRescueHint,
   sendRoleplayAudioTurn,
   sendRoleplayTurn
 } from '../lib/roleplayAi';
+import { getSupabase } from '../lib/supabase';
 import {
+  createBailianWebRtcSession,
+  isWebRtcRealtimeSupported,
+  type RealtimeVoiceSession
+} from '../lib/realtimeVoiceSession';
+import {
+  cancelPrefetchRoleplayLine,
   canUseDirectAudioInput,
   canUseNeuralTts,
   createHandsFreeAudioSession,
   isDirectAudioRecordingSupported,
+  prefetchRoleplayLine,
   speakRoleplayLine,
   stopRoleplayVoice,
   unlockRoleplayAudio,
@@ -60,6 +75,7 @@ interface RoleplayRoomProps {
   config: RoleplayApiConfig;
   training: RoleplayTrainingSettings;
   challengeWords: string[];
+  hasSupabaseSession?: boolean;
   onUpdateTraining: (patch: Partial<RoleplayTrainingSettings>) => void;
   onOpenApiModal: () => void;
   onCompleteSession?: (scenarioId: string, score: number, goalsCompleted: number, totalGoals: number) => void;
@@ -67,35 +83,48 @@ interface RoleplayRoomProps {
   onExitToStudy?: () => void;
 }
 
-type VoiceCallPhase = 'idle' | 'ai_speaking' | 'waiting_speech' | 'user_speaking' | 'ai_thinking';
+type VoiceCallPhase =
+  | 'idle'
+  | 'connecting'
+  | 'ai_synthesizing'
+  | 'ai_speaking'
+  | 'waiting_speech'
+  | 'user_speaking'
+  | 'ai_thinking';
 
 const RATE_CYCLE: RoleplaySpeechRate[] = [0.8, 0.95, 1.1];
+
+function createOpeningMessage(scenario: RoleplayScenario): RoleplayMessage {
+  return {
+    id: `init_${Date.now()}`,
+    role: 'assistant',
+    content: scenario.openingLine,
+    translation: scenario.openingTranslation,
+    timestamp: Date.now()
+  };
+}
 
 export function RoleplayRoom({
   scenario,
   config,
   training,
   challengeWords,
+  hasSupabaseSession = false,
   onUpdateTraining,
   onOpenApiModal,
   onCompleteSession,
   onExitToScenarios,
   onExitToStudy
 }: RoleplayRoomProps) {
-  const [messages, setMessages] = useState<RoleplayMessage[]>(() => [
-    {
-      id: `init_${Date.now()}`,
-      role: 'assistant',
-      content: scenario.openingLine,
-      translation: scenario.openingTranslation,
-      timestamp: Date.now()
-    }
-  ]);
+  // Do NOT pre-populate scenario.openingLine before the call starts (prevents pre-call spoiler!)
+  const [messages, setMessages] = useState<RoleplayMessage[]>([]);
+  const [streamingAssistant, setStreamingAssistant] = useState<{ id: string; text: string } | null>(null);
   const [inputMode, setInputMode] = useState<'voice' | 'text'>('voice');
   const [callActive, setCallActive] = useState(false);
   const [callPhase, setCallPhase] = useState<VoiceCallPhase>('idle');
   const [micLevel, setMicLevel] = useState(0);
-  const [voiceEngineUsed, setVoiceEngineUsed] = useState<'neural' | 'browser' | null>(null);
+  const [voiceEngineUsed, setVoiceEngineUsed] = useState<'realtime' | 'neural' | 'browser' | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const [quietNotice, setQuietNotice] = useState<string | null>(null);
 
   const [draftInput, setDraftInput] = useState('');
@@ -113,23 +142,35 @@ export function RoleplayRoom({
   const [summary, setSummary] = useState<RoleplaySessionSummary | null>(null);
 
   const handsFreeRef = useRef<HandsFreeAudioSession | null>(null);
+  const realtimeRef = useRef<RealtimeVoiceSession | null>(null);
   const callActiveRef = useRef(false);
+  const connectingRef = useRef(false);
+  const callGenerationRef = useRef(0);
+  const turnAbortRef = useRef<AbortController | null>(null);
   const messagesRef = useRef(messages);
   const twistRef = useRef(twistTriggered);
   const thinkingRef = useRef(thinking);
   const autoResumeTimerRef = useRef<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const lastRealtimeUserMsgIdRef = useRef<string | null>(null);
+  const lastRealtimeUserTextRef = useRef<string>('');
+  const realtimeOpeningDoneRef = useRef(false);
+  const handleCapturedAudioRef = useRef<(u: CapturedVoiceUtterance) => void>(() => {});
 
   messagesRef.current = messages;
   twistRef.current = twistTriggered;
   thinkingRef.current = thinking;
   callActiveRef.current = callActive;
 
-  const apiReady = isApiConfigReady(config);
+  const apiReady = isApiConfigReady(config, hasSupabaseSession);
+  const bailianRealtimeReady =
+    isWebRtcRealtimeSupported() && canUseBailianRealtime(config, hasSupabaseSession);
   const neuralTtsEnabled = canUseNeuralTts(config);
   const directAudioSupported = isDirectAudioRecordingSupported() && canUseDirectAudioInput(config);
+  const anyVoiceCallSupported = bailianRealtimeReady || directAudioSupported;
   const accentLang = scenario.accentLang ?? 'en-US';
   const userTurns = useMemo(() => messages.filter((m) => m.role === 'user').length, [messages]);
+  const hasConversationStarted = messages.length > 0 || Boolean(streamingAssistant);
   const usedWords = useMemo(
     () => findUsedChallengeWords(messages, challengeWords),
     [challengeWords, messages]
@@ -137,7 +178,21 @@ export function RoleplayRoom({
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, thinking, rescueHint]);
+  }, [messages.length, streamingAssistant?.text, thinking, rescueHint]);
+
+  // Quietly pre-synthesize the opening line while user scans scenario goals (zero wait on tap!)
+  useEffect(() => {
+    if (apiReady && neuralTtsEnabled && !bailianRealtimeReady) {
+      prefetchRoleplayLine(scenario.openingLine, {
+        config,
+        scenarioId: scenario.id,
+        lang: accentLang
+      });
+    }
+    return () => {
+      cancelPrefetchRoleplayLine();
+    };
+  }, [accentLang, apiReady, bailianRealtimeReady, config, neuralTtsEnabled, scenario.id, scenario.openingLine]);
 
   const clearAutoResumeTimer = useCallback(() => {
     if (autoResumeTimerRef.current !== null) {
@@ -146,12 +201,25 @@ export function RoleplayRoom({
     }
   }, []);
 
+  const abortPendingTurn = useCallback(() => {
+    if (turnAbortRef.current) {
+      turnAbortRef.current.abort();
+      turnAbortRef.current = null;
+    }
+  }, []);
+
   const scheduleAutoListen = useCallback(
-    (delayMs = 280) => {
+    (delayMs = 380) => {
       clearAutoResumeTimer();
+      const gen = callGenerationRef.current;
       autoResumeTimerRef.current = window.setTimeout(() => {
         autoResumeTimerRef.current = null;
-        if (callActiveRef.current && handsFreeRef.current && !thinkingRef.current) {
+        if (
+          gen === callGenerationRef.current &&
+          callActiveRef.current &&
+          handsFreeRef.current &&
+          !thinkingRef.current
+        ) {
           handsFreeRef.current.startListening();
         }
       }, delayMs);
@@ -159,28 +227,58 @@ export function RoleplayRoom({
     [clearAutoResumeTimer]
   );
 
+  const ensureOpeningMessageInserted = useCallback(() => {
+    if (messagesRef.current.length === 0) {
+      const opening = createOpeningMessage(scenario);
+      messagesRef.current = [opening];
+      setMessages([opening]);
+    }
+  }, [scenario]);
+
   const speakLine = useCallback(
-    async (text: string, autoListenAfter = false) => {
+    async (
+      text: string,
+      autoListenAfter = false,
+      extra?: { onActuallyStarted?: () => void }
+    ) => {
+      const gen = callGenerationRef.current;
       clearAutoResumeTimer();
       handsFreeRef.current?.pauseListening();
-      if (callActiveRef.current) setCallPhase('ai_speaking');
 
       const engine = await speakRoleplayLine(text, {
         rate: training.speechRate,
         lang: accentLang,
         config,
         scenarioId: scenario.id,
+        onSynthesizing: () => {
+          if (gen === callGenerationRef.current && callActiveRef.current) {
+            setCallPhase('ai_synthesizing');
+          }
+        },
         onStart: () => {
+          if (gen !== callGenerationRef.current) return;
+          extra?.onActuallyStarted?.();
           if (callActiveRef.current) setCallPhase('ai_speaking');
+        },
+        onFallback: (reason) => {
+          if (gen !== callGenerationRef.current) return;
+          setFallbackNotice(`神经语音暂不可用（${reason}），本句已切换为本机语音。`);
         }
       });
 
-      if (engine === 'neural' || engine === 'browser') {
-        setVoiceEngineUsed(engine);
+      if (gen !== callGenerationRef.current) return;
+
+      if (engine === 'neural') {
+        setVoiceEngineUsed('neural');
+        setFallbackNotice(null);
+      } else if (engine === 'browser') {
+        setVoiceEngineUsed('browser');
       }
 
       if (engine !== 'cancelled' && autoListenAfter && callActiveRef.current) {
-        scheduleAutoListen(280);
+        // Browser speechSynthesis bypasses browser AEC on speakers, so use a wider echo guard window
+        const echoGuardMs = engine === 'browser' ? 550 : 380;
+        scheduleAutoListen(echoGuardMs);
       } else if (engine !== 'cancelled' && !callActiveRef.current) {
         setCallPhase('idle');
       }
@@ -188,43 +286,74 @@ export function RoleplayRoom({
     [accentLang, clearAutoResumeTimer, config, scenario.id, scheduleAutoListen, training.speechRate]
   );
 
-  // Clean up mic & audio on unmount
+  // Clean up mic, WebRTC, timers, prefetch & audio on unmount
   useEffect(() => {
     return () => {
+      callGenerationRef.current += 1;
       clearAutoResumeTimer();
+      abortPendingTurn();
+      cancelPrefetchRoleplayLine();
       callActiveRef.current = false;
+      connectingRef.current = false;
       handsFreeRef.current?.destroy();
       handsFreeRef.current = null;
+      realtimeRef.current?.destroy();
+      realtimeRef.current = null;
       stopRoleplayVoice();
     };
-  }, [clearAutoResumeTimer]);
+  }, [abortPendingTurn, clearAutoResumeTimer]);
 
   function cycleRate() {
     const idx = RATE_CYCLE.indexOf(training.speechRate);
     const next = RATE_CYCLE[(idx + 1) % RATE_CYCLE.length];
     onUpdateTraining({ speechRate: next });
+    // Live-update speaking pace instructions during an active WebRTC call
+    if (realtimeRef.current) {
+      realtimeRef.current.updateInstructions(
+        buildRealtimeVoiceInstructions(scenario, {
+          difficulty: training.difficulty,
+          enableTwist: training.enableTwist,
+          twistActive: twistRef.current,
+          challengeWords,
+          speechRate: next
+        })
+      );
+    }
   }
 
   const endVoiceCall = useCallback(() => {
+    callGenerationRef.current += 1;
     clearAutoResumeTimer();
+    abortPendingTurn();
+    connectingRef.current = false;
     callActiveRef.current = false;
     setCallActive(false);
     setCallPhase('idle');
+    setThinking(false);
+    thinkingRef.current = false;
     setMicLevel(0);
+    setStreamingAssistant(null);
     handsFreeRef.current?.destroy();
     handsFreeRef.current = null;
+    realtimeRef.current?.destroy();
+    realtimeRef.current = null;
     stopRoleplayVoice();
-  }, [clearAutoResumeTimer]);
+  }, [abortPendingTurn, clearAutoResumeTimer]);
 
   const handleCapturedAudio = useCallback(
     async (utterance: CapturedVoiceUtterance) => {
-      if (thinkingRef.current) return;
+      if (thinkingRef.current || !callActiveRef.current) return;
       if (!apiReady) {
         endVoiceCall();
         setErrorMsg('请先配置有效的 API Key 后再开启真人语音通话。');
         onOpenApiModal();
         return;
       }
+
+      const gen = callGenerationRef.current;
+      abortPendingTurn();
+      const controller = new AbortController();
+      turnAbortRef.current = controller;
 
       setErrorMsg(null);
       setQuietNotice(null);
@@ -244,15 +373,19 @@ export function RoleplayRoom({
           challengeWords,
           difficulty: training.difficulty,
           enableTwist: training.enableTwist,
-          twistAlreadyTriggered: twistRef.current
+          twistAlreadyTriggered: twistRef.current,
+          signal: controller.signal
         });
 
-        // Background noise / silence detected by Gemini -> smoothly reopen mic without polluting transcript
+        // Guard against hangup / restart while request was in flight
+        if (gen !== callGenerationRef.current || controller.signal.aborted) return;
+
+        // Background noise / silence detected by model -> smoothly reopen mic without polluting transcript
         if (res.noSpeech || !res.reply) {
           setQuietNotice('刚才没听到清晰声音，请直接继续说');
           setThinking(false);
           thinkingRef.current = false;
-          if (callActiveRef.current) scheduleAutoListen(220);
+          if (callActiveRef.current) scheduleAutoListen(260);
           return;
         }
 
@@ -291,17 +424,23 @@ export function RoleplayRoom({
         thinkingRef.current = false;
 
         // Speak AI reply with human neural voice -> automatically re-open mic when done!
-        await speakLine(res.reply, true);
+        if (callActiveRef.current && gen === callGenerationRef.current) {
+          await speakLine(res.reply, true);
+        }
       } catch (err) {
+        if (gen !== callGenerationRef.current || (err as Error)?.name === 'AbortError') return;
         setThinking(false);
         thinkingRef.current = false;
         setErrorMsg(err instanceof Error ? err.message : '语音处理失败，请重试。');
         if (callActiveRef.current) {
           scheduleAutoListen(900);
         }
+      } finally {
+        if (turnAbortRef.current === controller) turnAbortRef.current = null;
       }
     },
     [
+      abortPendingTurn,
       apiReady,
       challengeWords,
       config,
@@ -315,68 +454,301 @@ export function RoleplayRoom({
     ]
   );
 
+  handleCapturedAudioRef.current = (u) => {
+    void handleCapturedAudio(u);
+  };
+
+  const runSidecarCoaching = useCallback(
+    (userMsgId: string | null, aiMsgId: string, userText: string, aiReply: string, gen: number) => {
+      if (!userText.trim() || !aiReply.trim()) return;
+      void evaluateTurnCoachingAsync({
+        config,
+        scenario,
+        history: messagesRef.current,
+        userText,
+        assistantReply: aiReply
+      }).then((sidecar) => {
+        if (!sidecar || gen !== callGenerationRef.current) return;
+        if (sidecar.goalsAchieved && sidecar.goalsAchieved.length > 0) {
+          setCompletedGoals((prev) =>
+            Array.from(new Set([...prev, ...sidecar.goalsAchieved!])).sort((a, b) => a - b)
+          );
+        }
+        if (sidecar.twistTriggered && !twistRef.current) {
+          twistRef.current = true;
+          setTwistTriggered(true);
+        }
+        setMessages((prev) =>
+          prev.map((m) => {
+            if (userMsgId && m.id === userMsgId && sidecar.coaching) {
+              return { ...m, coaching: sidecar.coaching };
+            }
+            if (m.id === aiMsgId) {
+              return {
+                ...m,
+                translation: sidecar.translation || m.translation,
+                isTwist: m.isTwist || Boolean(sidecar.twistTriggered)
+              };
+            }
+            return m;
+          })
+        );
+      });
+    },
+    [config, scenario]
+  );
+
   const startVoiceCall = useCallback(async () => {
+    if (connectingRef.current || callActiveRef.current) return;
+
     setErrorMsg(null);
     setQuietNotice(null);
+    setFallbackNotice(null);
 
     if (!apiReady) {
-      setErrorMsg('请先点击右上角「API」填写密钥（或让智能体一键配置）后再开启语音通话。');
+      setErrorMsg('请先点击右上角「API」配置阿里云百炼（国内推荐）或 Gemini 密钥后再开启实时通话。');
       onOpenApiModal();
       return;
     }
 
-    if (!canUseDirectAudioInput(config)) {
-      setErrorMsg('当前配置的接口暂不支持直接音频检测，请切到 Gemini（推荐）或 OpenAI，或使用下方打字模式。');
+    if (!anyVoiceCallSupported) {
+      if (config.providerId === 'bailian' && !resolveRtcProxyUrl(config)) {
+        setErrorMsg(
+          '阿里云百炼 WebRTC 需配置 SDP 握手函数（部署 Supabase Edge Function `roleplay-rtc-session` 或在高级设置填写中转 URL），当前可先改用下方打字模式。'
+        );
+      } else {
+        setErrorMsg('当前配置的接口仅支持文字模式；如需真人语音通话，请切到阿里云百炼（国内推荐）、Gemini 或 OpenAI。');
+      }
       return;
     }
 
     // Unlock persistent HTMLAudioElement synchronously inside the click gesture for iOS / macOS Safari
     unlockRoleplayAudio();
 
-    const session = await createHandsFreeAudioSession({
-      onListeningState: (st) => {
-        if (!callActiveRef.current) return;
-        if (st === 'waiting_speech') setCallPhase('waiting_speech');
-        else if (st === 'speaking') setCallPhase('user_speaking');
-      },
-      onLevel: (lvl) => setMicLevel(lvl),
-      onUtterance: (u) => {
-        void handleCapturedAudio(u);
-      },
-      onEmptyCapture: () => {
-        if (!callActiveRef.current || thinkingRef.current) return;
-        setQuietNotice('刚才没听到清晰声音，请直接继续说');
-        scheduleAutoListen(220);
-      },
-      onError: (msg) => {
-        setErrorMsg(msg);
-        endVoiceCall();
-      }
-    });
-
-    if (!session) return;
-
-    handsFreeRef.current = session;
-    callActiveRef.current = true;
-    setCallActive(true);
+    connectingRef.current = true;
+    const gen = callGenerationRef.current + 1;
+    callGenerationRef.current = gen;
+    setCallPhase('connecting');
     setInputMode('voice');
 
-    // Speak the latest AI line with human neural voice, then auto-open the user's mic!
-    const lastAssistant = [...messagesRef.current].reverse().find((m) => m.role === 'assistant');
-    if (lastAssistant?.content) {
-      await speakLine(lastAssistant.content, true);
-    } else {
-      scheduleAutoListen(150);
+    try {
+      // Path A: Domestic Low-Latency End-to-End WebRTC (Aliyun Bailian Qwen3-Omni-Realtime)
+      if (bailianRealtimeReady) {
+        realtimeOpeningDoneRef.current = messagesRef.current.length > 0;
+        lastRealtimeUserMsgIdRef.current = null;
+        lastRealtimeUserTextRef.current = '';
+
+        let supabaseAccessToken: string | null = null;
+        if (!config.apiKey.trim() && config.useHostedRealtime) {
+          const sb = await getSupabase();
+          const { data } = (await sb?.auth.getSession()) ?? { data: { session: null } };
+          supabaseAccessToken = data.session?.access_token ?? null;
+        }
+
+        if (gen !== callGenerationRef.current) return;
+
+        const rtSession = await createBailianWebRtcSession({
+          config,
+          scenario,
+          training,
+          challengeWords,
+          supabaseAccessToken,
+          onPhaseChange: (phase) => {
+            if (gen !== callGenerationRef.current || !callActiveRef.current) return;
+            setCallPhase(phase);
+          },
+          onLevel: (lvl) => {
+            if (gen === callGenerationRef.current) setMicLevel(lvl);
+          },
+          onUserTranscript: (text) => {
+            if (gen !== callGenerationRef.current) return;
+            const id = `u_${Date.now()}`;
+            const userMsg: RoleplayMessage = {
+              id,
+              role: 'user',
+              content: text,
+              viaVoice: true,
+              timestamp: Date.now()
+            };
+            lastRealtimeUserMsgIdRef.current = id;
+            lastRealtimeUserTextRef.current = text;
+            const nextUserTurns = messagesRef.current.filter((m) => m.role === 'user').length + 1;
+            setMessages((prev) => [...prev, userMsg]);
+
+            // Inject mid-conversation Twist smoothly on Turn 2 over DataChannel!
+            if (training.enableTwist && scenario.twist && !twistRef.current && nextUserTurns >= 2) {
+              twistRef.current = true;
+              setTwistTriggered(true);
+              realtimeRef.current?.updateInstructions(
+                buildRealtimeVoiceInstructions(scenario, {
+                  difficulty: training.difficulty,
+                  enableTwist: true,
+                  twistActive: true,
+                  challengeWords,
+                  speechRate: training.speechRate
+                })
+              );
+            }
+          },
+          onAssistantDelta: (responseId, delta) => {
+            if (gen !== callGenerationRef.current) return;
+            setStreamingAssistant((prev) =>
+              prev && prev.id === responseId
+                ? { id: responseId, text: prev.text + delta }
+                : { id: responseId, text: delta }
+            );
+          },
+          onAssistantDone: (_responseId, fullText) => {
+            if (gen !== callGenerationRef.current) return;
+            setStreamingAssistant(null);
+            const clean = fullText.trim();
+            if (!clean) return;
+            const isOpening = !realtimeOpeningDoneRef.current && messagesRef.current.length === 0;
+            realtimeOpeningDoneRef.current = true;
+            const aiId = `a_${Date.now()}`;
+            const aiMsg: RoleplayMessage = {
+              id: aiId,
+              role: 'assistant',
+              content: clean,
+              translation: isOpening ? scenario.openingTranslation : undefined,
+              timestamp: Date.now()
+            };
+            setMessages((prev) => [...prev, aiMsg]);
+
+            if (!isOpening && lastRealtimeUserTextRef.current) {
+              runSidecarCoaching(
+                lastRealtimeUserMsgIdRef.current,
+                aiId,
+                lastRealtimeUserTextRef.current,
+                clean,
+                gen
+              );
+              lastRealtimeUserMsgIdRef.current = null;
+              lastRealtimeUserTextRef.current = '';
+            }
+          },
+          onError: (msg) => {
+            if (gen !== callGenerationRef.current) return;
+            setErrorMsg(msg);
+            endVoiceCall();
+          },
+          onDisconnected: () => {
+            if (gen !== callGenerationRef.current) return;
+            if (callActiveRef.current) {
+              setErrorMsg('实时语音连接已断开，可点击重新接通。');
+              endVoiceCall();
+            }
+          }
+        });
+
+        if (!rtSession || gen !== callGenerationRef.current) {
+          rtSession?.destroy();
+          if (gen === callGenerationRef.current) setCallPhase('idle');
+          return;
+        }
+
+        realtimeRef.current = rtSession;
+        callActiveRef.current = true;
+        setCallActive(true);
+        setVoiceEngineUsed('realtime');
+        return;
+      }
+
+      // Path B: Direct-Audio Recording + Hardened Neural TTS (Gemini / OpenAI)
+      // Start opening TTS prefetch in PARALLEL with getUserMedia so first word plays immediately!
+      const lastAssistant = [...messagesRef.current].reverse().find((m) => m.role === 'assistant');
+      const lineToSpeak = lastAssistant?.content || scenario.openingLine;
+      const isInitialOpening = messagesRef.current.length === 0;
+
+      if (neuralTtsEnabled) {
+        prefetchRoleplayLine(lineToSpeak, {
+          config,
+          scenarioId: scenario.id,
+          lang: accentLang
+        });
+      }
+
+      const session = await createHandsFreeAudioSession({
+        onListeningState: (st) => {
+          if (gen !== callGenerationRef.current || !callActiveRef.current) return;
+          if (st === 'waiting_speech') setCallPhase('waiting_speech');
+          else if (st === 'speaking') setCallPhase('user_speaking');
+        },
+        onLevel: (lvl) => {
+          if (gen === callGenerationRef.current) setMicLevel(lvl);
+        },
+        onUtterance: (u) => {
+          if (gen === callGenerationRef.current) {
+            handleCapturedAudioRef.current(u);
+          }
+        },
+        onEmptyCapture: () => {
+          if (gen !== callGenerationRef.current || !callActiveRef.current || thinkingRef.current) return;
+          setQuietNotice('刚才没听到清晰声音，请直接继续说');
+          scheduleAutoListen(260);
+        },
+        onError: (msg) => {
+          if (gen !== callGenerationRef.current) return;
+          setErrorMsg(msg);
+          endVoiceCall();
+        }
+      });
+
+      if (!session || gen !== callGenerationRef.current) {
+        session?.destroy();
+        if (gen === callGenerationRef.current) setCallPhase('idle');
+        return;
+      }
+
+      handsFreeRef.current = session;
+      callActiveRef.current = true;
+      setCallActive(true);
+
+      // Reveal opening line synchronized with audio playback start (zero pre-call spoiler!)
+      await speakLine(lineToSpeak, true, {
+        onActuallyStarted: isInitialOpening ? ensureOpeningMessageInserted : undefined
+      });
+      if (isInitialOpening && gen === callGenerationRef.current && messagesRef.current.length === 0) {
+        ensureOpeningMessageInserted();
+      }
+    } finally {
+      connectingRef.current = false;
     }
-  }, [apiReady, config, endVoiceCall, handleCapturedAudio, onOpenApiModal, scheduleAutoListen, speakLine]);
+  }, [
+    accentLang,
+    anyVoiceCallSupported,
+    apiReady,
+    bailianRealtimeReady,
+    challengeWords,
+    config,
+    endVoiceCall,
+    ensureOpeningMessageInserted,
+    neuralTtsEnabled,
+    onOpenApiModal,
+    runSidecarCoaching,
+    scenario,
+    scheduleAutoListen,
+    speakLine,
+    training
+  ]);
 
   const handleBargeIn = useCallback(() => {
+    if (realtimeRef.current) {
+      realtimeRef.current.interrupt();
+      return;
+    }
     clearAutoResumeTimer();
     stopRoleplayVoice();
     if (callActiveRef.current && handsFreeRef.current && !thinkingRef.current) {
       handsFreeRef.current.startListening();
     }
   }, [clearAutoResumeTimer]);
+
+  const switchToTextMode = useCallback(() => {
+    endVoiceCall();
+    ensureOpeningMessageInserted();
+    setInputMode('text');
+  }, [endVoiceCall, ensureOpeningMessageInserted]);
 
   const sendText = useCallback(
     async (rawText: string) => {
@@ -388,9 +760,30 @@ export function RoleplayRoom({
         return;
       }
 
+      // If in an active WebRTC realtime call, send quick-action text directly through DataChannel!
+      if (realtimeRef.current && callActiveRef.current) {
+        setErrorMsg(null);
+        setRescueHint(null);
+        const id = `u_${Date.now()}`;
+        lastRealtimeUserMsgIdRef.current = id;
+        lastRealtimeUserTextRef.current = text;
+        setMessages((prev) => [
+          ...prev,
+          { id, role: 'user', content: text, timestamp: Date.now() }
+        ]);
+        realtimeRef.current.sendUserText(text);
+        return;
+      }
+
+      ensureOpeningMessageInserted();
       clearAutoResumeTimer();
       handsFreeRef.current?.pauseListening();
       stopRoleplayVoice();
+      abortPendingTurn();
+
+      const gen = callGenerationRef.current;
+      const controller = new AbortController();
+      turnAbortRef.current = controller;
 
       setErrorMsg(null);
       setQuietNotice(null);
@@ -418,8 +811,11 @@ export function RoleplayRoom({
           challengeWords,
           difficulty: training.difficulty,
           enableTwist: training.enableTwist,
-          twistAlreadyTriggered: twistRef.current
+          twistAlreadyTriggered: twistRef.current,
+          signal: controller.signal
         });
+
+        if (gen !== callGenerationRef.current || controller.signal.aborted) return;
 
         const firedTwist = Boolean(res.twistTriggered && !twistRef.current);
         if (firedTwist) {
@@ -454,17 +850,22 @@ export function RoleplayRoom({
           await speakLine(res.reply, callActiveRef.current);
         }
       } catch (err) {
+        if (gen !== callGenerationRef.current || (err as Error)?.name === 'AbortError') return;
         setThinking(false);
         thinkingRef.current = false;
         setErrorMsg(err instanceof Error ? err.message : '发送失败，请重试。');
         if (callActiveRef.current) scheduleAutoListen(800);
+      } finally {
+        if (turnAbortRef.current === controller) turnAbortRef.current = null;
       }
     },
     [
+      abortPendingTurn,
       apiReady,
       challengeWords,
       clearAutoResumeTimer,
       config,
+      ensureOpeningMessageInserted,
       onOpenApiModal,
       scenario,
       scheduleAutoListen,
@@ -475,8 +876,8 @@ export function RoleplayRoom({
   );
 
   async function handleRequestRescue() {
-    if (rescueLoading) return;
-    if (!apiReady) {
+    if (rescueLoading || !hasConversationStarted) return;
+    if (!apiReady || !config.apiKey.trim()) {
       setShowPhraseDrawer(true);
       return;
     }
@@ -551,22 +952,32 @@ export function RoleplayRoom({
     endVoiceCall();
     setSummary(null);
     setErrorMsg(null);
+    setFallbackNotice(null);
     setQuietNotice(null);
     setRescueHint(null);
+    setVoiceEngineUsed(null);
     setCompletedGoals([]);
     setTwistTriggered(false);
     twistRef.current = false;
+    realtimeOpeningDoneRef.current = false;
     setRevealedIds({});
-    setMessages([
-      {
-        id: `init_${Date.now()}`,
-        role: 'assistant',
-        content: scenario.openingLine,
-        translation: scenario.openingTranslation,
-        timestamp: Date.now()
-      }
-    ]);
+    setStreamingAssistant(null);
+    // Keep empty in voice mode (no spoiler before starting the new call); show opening only if already in text mode
+    setMessages(inputMode === 'text' ? [createOpeningMessage(scenario)] : []);
   }
+
+  // Clicking any inline speaker replay button during an active direct-audio call must resume auto-listening after playback!
+  const replayLine = useCallback(
+    (text: string) => {
+      if (realtimeRef.current && callActiveRef.current) {
+        // Avoid overlapping with live WebRTC audio track
+        realtimeRef.current.interrupt();
+      }
+      const resumeMicAfter = Boolean(callActiveRef.current && handsFreeRef.current);
+      void speakLine(text, resumeMicAfter);
+    },
+    [speakLine]
+  );
 
   if (summary) {
     const dimItems = [
@@ -745,6 +1156,16 @@ export function RoleplayRoom({
     );
   }
 
+  // Honest voice engine badge (never claims "真人声线" after falling back to browser TTS!)
+  const engineBadge =
+    voiceEngineUsed === 'realtime' || (!voiceEngineUsed && bailianRealtimeReady)
+      ? { label: '实时真人语音', tone: 'ok' as const }
+      : voiceEngineUsed === 'browser'
+        ? { label: '本机语音（降级）', tone: 'warn' as const }
+        : voiceEngineUsed === 'neural' || (!voiceEngineUsed && neuralTtsEnabled)
+          ? { label: '真人声线', tone: 'accent' as const }
+          : null;
+
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-3 pb-4">
       {/* Header Controls */}
@@ -891,7 +1312,39 @@ export function RoleplayRoom({
       {errorMsg && (
         <div className="flex items-start gap-2 rounded-xl border border-[var(--warn)]/35 bg-[var(--warn)]/10 px-3.5 py-2.5 text-xs text-[var(--warn)]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{errorMsg}</span>
+          <span className="flex-1">{errorMsg}</span>
+          <button
+            type="button"
+            onClick={() => setErrorMsg(null)}
+            aria-label="关闭提示"
+            className="shrink-0 opacity-70 hover:opacity-100"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {fallbackNotice && (
+        <div className="flex items-start gap-2 rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-3.5 py-2.5 text-xs text-[var(--amber)]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="flex-1">
+            <span>{fallbackNotice}</span>
+            <button
+              type="button"
+              onClick={onOpenApiModal}
+              className="ml-2 font-medium underline hover:opacity-80"
+            >
+              切换国内实时语音
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFallbackNotice(null)}
+            aria-label="关闭降级提示"
+            className="shrink-0 opacity-70 hover:opacity-100"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
@@ -902,10 +1355,22 @@ export function RoleplayRoom({
             {scenario.title} · 对方：{scenario.aiRoleZh}
           </span>
           <div className="flex shrink-0 items-center gap-1.5">
-            {(neuralTtsEnabled || voiceEngineUsed === 'neural') && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent)]">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                真人声线
+            {engineBadge && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                  engineBadge.tone === 'ok'
+                    ? 'bg-[var(--ok)]/15 text-[var(--ok)]'
+                    : engineBadge.tone === 'warn'
+                      ? 'bg-[var(--amber)]/15 text-[var(--amber)]'
+                      : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                }`}
+              >
+                {engineBadge.tone === 'ok' ? (
+                  <Radio className="h-3 w-3" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                )}
+                {engineBadge.label}
               </span>
             )}
             {scenario.accentLabel && (
@@ -917,91 +1382,127 @@ export function RoleplayRoom({
         </div>
 
         <div className="max-h-[42vh] space-y-3 overflow-y-auto pr-1">
-          {messages.map((m) => {
-            const isHiddenByBlind =
-              m.role === 'assistant' && training.blindListening && !revealedIds[m.id];
-            return (
-              <div key={m.id} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-                <div
-                  className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                    m.role === 'user'
-                      ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)]'
-                      : 'border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)]'
-                  }`}
-                >
-                  {m.isTwist && (
-                    <div className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-[var(--amber)]/15 px-2 py-0.5 text-[11px] font-medium text-[var(--amber)]">
-                      <Zap className="h-3 w-3" />
-                      突发状况
-                    </div>
-                  )}
+          {!hasConversationStarted ? (
+            <div className="rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--bg)] px-4 py-6 text-center">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                <Phone className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <p className="mt-3 text-sm font-medium text-[var(--ink)]">
+                {scenario.aiRoleZh}已就位，准备开始对话
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
+                {scenario.setting}
+              </p>
+              <p className="mt-2 text-[11px] text-[var(--accent)]">
+                点击下方「开始真人语音通话」后，对方将率先开口向你打招呼（接通前不提前剧透台词）
+              </p>
+            </div>
+          ) : (
+            <>
+              {messages.map((m) => {
+                const isHiddenByBlind =
+                  m.role === 'assistant' && training.blindListening && !revealedIds[m.id];
+                return (
+                  <div key={m.id} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+                    <div
+                      className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                        m.role === 'user'
+                          ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)]'
+                          : 'border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)]'
+                      }`}
+                    >
+                      {m.isTwist && (
+                        <div className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-[var(--amber)]/15 px-2 py-0.5 text-[11px] font-medium text-[var(--amber)]">
+                          <Zap className="h-3 w-3" />
+                          突发状况
+                        </div>
+                      )}
 
-                  {isHiddenByBlind ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void speakLine(m.content, false)}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)]"
-                      >
-                        <Volume2 className="h-3.5 w-3.5" />
-                        再听一遍原声
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRevealedIds((prev) => ({ ...prev, [m.id]: true }))}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        查看原文
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex items-start gap-2">
-                      <span className="flex-1">{m.content}</span>
-                      {m.role === 'assistant' && (
-                        <button
-                          type="button"
-                          onClick={() => void speakLine(m.content, false)}
-                          aria-label="朗读"
-                          className="mt-0.5 shrink-0 text-[var(--muted)] hover:text-[var(--ink)]"
-                        >
-                          <Volume2 className="h-4 w-4" />
-                        </button>
+                      {isHiddenByBlind ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => replayLine(m.content)}
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)]"
+                          >
+                            <Volume2 className="h-3.5 w-3.5" />
+                            再听一遍原声
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRevealedIds((prev) => ({ ...prev, [m.id]: true }))}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            查看原文
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-start gap-2">
+                          <span className="flex-1">{m.content}</span>
+                          {m.role === 'assistant' && (
+                            <button
+                              type="button"
+                              onClick={() => replayLine(m.content)}
+                              aria-label="朗读"
+                              className="mt-0.5 shrink-0 text-[var(--muted)] hover:text-[var(--ink)]"
+                            >
+                              <Volume2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {m.role === 'assistant' && showTranslations && m.translation && !isHiddenByBlind && (
+                        <p className="mt-1.5 border-t border-[var(--line)] pt-1.5 text-xs text-[var(--ink-soft)]">
+                          {m.translation}
+                        </p>
                       )}
                     </div>
-                  )}
 
-                  {m.role === 'assistant' && showTranslations && m.translation && !isHiddenByBlind && (
-                    <p className="mt-1.5 border-t border-[var(--line)] pt-1.5 text-xs text-[var(--ink-soft)]">
-                      {m.translation}
-                    </p>
-                  )}
-                </div>
-
-                {m.role === 'user' && m.coaching && (m.coaching.feedback || m.coaching.pronunciationNote) && (
-                  <div className="mt-1 max-w-[90%] space-y-0.5 px-1 text-[11px] text-[var(--muted)]">
-                    {m.coaching.pronunciationNote && (
-                      <div className="text-[var(--accent)]">语音语调：{m.coaching.pronunciationNote}</div>
-                    )}
-                    {m.coaching.feedback && <div>{m.coaching.feedback}</div>}
-                    {m.coaching.betterWay && (
-                      <div className="flex items-center gap-1.5 text-[var(--ink-soft)]">
-                        <span>地道参考：{m.coaching.betterWay}</span>
-                        <button
-                          type="button"
-                          onClick={() => void speakLine(m.coaching!.betterWay, false)}
-                          aria-label="朗读地道参考"
-                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--accent)] hover:bg-[var(--raised)]"
-                        >
-                          <Volume2 className="h-3 w-3" />
-                        </button>
+                    {m.role === 'user' && m.coaching && (m.coaching.feedback || m.coaching.pronunciationNote) && (
+                      <div className="mt-1 max-w-[90%] space-y-0.5 px-1 text-[11px] text-[var(--muted)]">
+                        {m.coaching.pronunciationNote && (
+                          <div className="text-[var(--accent)]">语音语调：{m.coaching.pronunciationNote}</div>
+                        )}
+                        {m.coaching.feedback && <div>{m.coaching.feedback}</div>}
+                        {m.coaching.betterWay && (
+                          <div className="flex items-center gap-1.5 text-[var(--ink-soft)]">
+                            <span>地道参考：{m.coaching.betterWay}</span>
+                            <button
+                              type="button"
+                              onClick={() => replayLine(m.coaching!.betterWay)}
+                              aria-label="朗读地道参考"
+                              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--accent)] hover:bg-[var(--raised)]"
+                            >
+                              <Volume2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                );
+              })}
+
+              {/* Live streaming AI caption during WebRTC Realtime speech */}
+              {streamingAssistant && (
+                <div className="flex flex-col items-start">
+                  <div className="max-w-[90%] rounded-2xl border border-[var(--accent)]/35 bg-[var(--bg)] px-4 py-2.5 text-sm leading-relaxed text-[var(--ink)]">
+                    {training.blindListening ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-[var(--accent)]">
+                        <Volume2 className="h-3.5 w-3.5 animate-pulse" />
+                        {scenario.aiRoleZh}正在说话（盲听模式隐藏字幕）…
+                      </span>
+                    ) : (
+                      <span>{streamingAssistant.text}</span>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
           {thinking && (
             <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1044,7 +1545,7 @@ export function RoleplayRoom({
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => void speakLine(opt.text, false)}
+                      onClick={() => replayLine(opt.text)}
                       aria-label={`朗读${opt.label}`}
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-soft)] hover:bg-[var(--raised)]"
                     >
@@ -1096,7 +1597,7 @@ export function RoleplayRoom({
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => void speakLine(p.en, false)}
+                      onClick={() => replayLine(p.en)}
                       aria-label="朗读急救句"
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-soft)] hover:bg-[var(--raised)]"
                     >
@@ -1125,7 +1626,7 @@ export function RoleplayRoom({
         <div className="grid grid-cols-3 gap-1.5 border-t border-[var(--line)] pt-2.5">
           <button
             type="button"
-            disabled={thinking}
+            disabled={thinking || !hasConversationStarted}
             onClick={() =>
               void sendText("Sorry, I didn't quite catch that. Could you say it a bit slower?")
             }
@@ -1137,7 +1638,7 @@ export function RoleplayRoom({
 
           <button
             type="button"
-            disabled={rescueLoading || thinking}
+            disabled={rescueLoading || thinking || !hasConversationStarted}
             onClick={() => void handleRequestRescue()}
             className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 text-xs font-medium text-[var(--accent)] hover:opacity-90 disabled:opacity-45"
           >
@@ -1164,28 +1665,42 @@ export function RoleplayRoom({
           </button>
         </div>
 
-        {/* PRIMARY: Automatic Hands-Free Direct-Voice Call Console (vs quiet Text fallback) */}
+        {/* PRIMARY: Automatic Hands-Free Direct-Voice / Realtime WebRTC Call Console */}
         {inputMode === 'voice' ? (
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
             {!callActive ? (
               <div className="space-y-2.5">
                 <button
                   type="button"
+                  disabled={callPhase === 'connecting'}
                   onClick={() => void startVoiceCall()}
-                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985]"
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] disabled:opacity-60"
                 >
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                  开始真人语音通话（自动接麦）
+                  {callPhase === 'connecting' ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      正在接通语音通话…
+                    </>
+                  ) : (
+                    <>
+                      <Phone className="h-4 w-4" aria-hidden="true" />
+                      {bailianRealtimeReady
+                        ? '开始国内低延迟实时通话（支持随时插话）'
+                        : '开始真人语音通话（自动接麦）'}
+                    </>
+                  )}
                 </button>
                 <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
                   <span>
-                    {directAudioSupported
-                      ? '对方说完自动开麦 · 直接听你的原声与发音，无需手动按键'
-                      : '当前配置需 Gemini / OpenAI 才支持直传原声，可点右侧切到打字'}
+                    {bailianRealtimeReady
+                      ? 'WebRTC 端到端直连阿里云北京节点 · 真人声线 + 硬件消回声 + 随时打断'
+                      : directAudioSupported
+                        ? '对方说完自动开麦 · 开场白已预加载，支持原声识别与自然停顿提交'
+                        : '当前配置为打字模式；如需真人语音通话请在右上角 API 切换阿里云百炼或 Gemini'}
                   </span>
                   <button
                     type="button"
-                    onClick={() => setInputMode('text')}
+                    onClick={switchToTextMode}
                     className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-[var(--accent)] hover:underline"
                   >
                     <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1216,7 +1731,9 @@ export function RoleplayRoom({
                           style={{ transform: `scale(${1 + micLevel * 0.45})` }}
                         />
                       )}
-                      {callPhase === 'ai_thinking' ? (
+                      {callPhase === 'ai_thinking' ||
+                      callPhase === 'connecting' ||
+                      callPhase === 'ai_synthesizing' ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : callPhase === 'ai_speaking' ? (
                         <Volume2 className="h-4 w-4" />
@@ -1227,23 +1744,35 @@ export function RoleplayRoom({
 
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-[var(--ink)]">
-                        {callPhase === 'ai_speaking'
-                          ? `${scenario.aiRoleZh} 正在说话…`
-                          : callPhase === 'ai_thinking'
-                            ? '正在听你的语音并回复…'
-                            : callPhase === 'user_speaking'
-                              ? '正在收听你说话…'
-                              : '麦克风已自动打开 · 请直接说英语'}
+                        {callPhase === 'connecting'
+                          ? '正在接通语音通话…'
+                          : callPhase === 'ai_synthesizing'
+                            ? `${scenario.aiRoleZh} 正在准备语音…`
+                            : callPhase === 'ai_speaking'
+                              ? `${scenario.aiRoleZh} 正在说话…`
+                              : callPhase === 'ai_thinking'
+                                ? '正在听你的语音并回复…'
+                                : callPhase === 'user_speaking'
+                                  ? '正在收听你说话…'
+                                  : '麦克风已自动打开 · 请直接说英语'}
                       </div>
                       <div className="text-xs text-[var(--muted)]">
                         {quietNotice ||
-                          (callPhase === 'ai_speaking'
-                            ? '说完会自动为你打开麦克风，也可随时打断'
-                            : callPhase === 'user_speaking'
-                              ? '说完停顿 1.5 秒自动发送，AI 直接听原声'
-                              : callPhase === 'ai_thinking'
-                                ? '直接分析你的语音内容、语调与目标达成'
-                                : '无需点击按钮，像真实打电话一样开口即可')}
+                          (callPhase === 'connecting'
+                            ? '正在初始化麦克风与低延迟语音通道'
+                            : callPhase === 'ai_synthesizing'
+                              ? '正在拉取真人语音音频，马上开口'
+                              : callPhase === 'ai_speaking'
+                                ? realtimeRef.current
+                                  ? '全双工实时通话中，可直接开口插话打断'
+                                  : '说完会自动为你打开麦克风，也可点下方打断'
+                                : callPhase === 'user_speaking'
+                                  ? realtimeRef.current
+                                    ? '说完自然停顿约 0.8 秒对方立刻回应'
+                                    : '说完停顿约 1 秒自动发送，也可点立即发送'
+                                  : callPhase === 'ai_thinking'
+                                    ? '直接分析你的语音内容、语调与目标达成'
+                                    : '无需点击按钮，像真实打电话一样开口即可')}
                       </div>
                     </div>
                   </div>
@@ -1269,7 +1798,7 @@ export function RoleplayRoom({
                 {/* Call Action Buttons */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    {callPhase === 'ai_speaking' && (
+                    {(callPhase === 'ai_speaking' || callPhase === 'ai_synthesizing') && (
                       <button
                         type="button"
                         onClick={handleBargeIn}
@@ -1279,15 +1808,14 @@ export function RoleplayRoom({
                         打断说话
                       </button>
                     )}
-                    {(callPhase === 'user_speaking' || callPhase === 'waiting_speech') && (
+                    {callPhase === 'user_speaking' && (
                       <button
                         type="button"
-                        onClick={() => handsFreeRef.current?.commitNow()}
-                        className={`inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
-                          callPhase === 'user_speaking'
-                            ? 'bg-[var(--ok)] text-white'
-                            : 'border border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-90'
-                        }`}
+                        onClick={() => {
+                          if (realtimeRef.current) realtimeRef.current.commitTurn();
+                          else handsFreeRef.current?.commitNow();
+                        }}
+                        className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl bg-[var(--ok)] px-3 py-1.5 text-xs font-medium text-white transition-colors"
                       >
                         <Send className="h-3.5 w-3.5 shrink-0" />
                         立即发送
@@ -1295,10 +1823,7 @@ export function RoleplayRoom({
                     )}
                     <button
                       type="button"
-                      onClick={() => {
-                        endVoiceCall();
-                        setInputMode('text');
-                      }}
+                      onClick={switchToTextMode}
                       className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
                     >
                       <Keyboard className="h-3.5 w-3.5 shrink-0" />

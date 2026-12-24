@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AGENT_CONFIG_PROMPT,
   buildEndpointUrl,
+  canUseBailianRealtime,
   clearRoleplayApiConfig,
   DEFAULT_ROLEPLAY_API_CONFIG,
+  getProviderPreset,
   getRoleplayApiStorageScope,
   isApiConfigReady,
   isSecureEndpointUrl,
@@ -24,6 +26,7 @@ import {
   saveTrainingSettings
 } from '../roleplayScenarios';
 import {
+  buildRealtimeVoiceInstructions,
   buildRoleplaySystemPrompt,
   evaluateRoleplaySession,
   extractJsonBlock,
@@ -35,13 +38,18 @@ import {
   sendRoleplayTurn,
   testApiConnection
 } from '../roleplayAi';
+import { parseRealtimeServerEvent } from '../realtimeVoiceSession';
 import {
   canUseDirectAudioInput,
   canUseNeuralTts,
   encodeFloat32SamplesToWav,
   encodePcm16ToWav,
   mapSpeechError,
-  pickScenarioVoiceName
+  pickBailianScenarioVoice,
+  pickScenarioGender,
+  pickScenarioVoiceName,
+  resolveGeminiNativeBaseUrl,
+  splitSpeakableSentences
 } from '../voiceEngine';
 
 function createMemoryStorage(): Storage {
@@ -211,7 +219,17 @@ describe('slimmed vocab-driven roleplay modules', () => {
   });
 
   it('parses AI-agent generated JSON, .env, bare keys, and local Ollama safely', () => {
-    expect(AGENT_CONFIG_PROMPT).toContain('"providerId":"gemini"');
+    expect(AGENT_CONFIG_PROMPT).toContain('"providerId":"bailian"');
+
+    // 0. Bailian .env and JSON snippet parsing
+    const bailianEnv = parseAgentConfigSnippet('export DASHSCOPE_API_KEY="sk-bailian-1234567890"');
+    expect(bailianEnv.ok).toBe(true);
+    if (bailianEnv.ok) {
+      expect(bailianEnv.config.providerId).toBe('bailian');
+      expect(bailianEnv.config.baseUrl).toBe('https://dashscope.aliyuncs.com/compatible-mode/v1');
+      expect(bailianEnv.config.model).toBe('qwen-flash');
+      expect(bailianEnv.config.realtimeModel).toBe('qwen3-omni-flash-realtime');
+    }
 
     // 1. Fenced JSON inside prose + legacy gemini-3.8-flash upgrade
     const fencedJson = parseAgentConfigSnippet(
@@ -436,7 +454,15 @@ describe('slimmed vocab-driven roleplay modules', () => {
     expect(pickScenarioVoiceName('cafe_order', 'auto')).toBe('Aoede');
     expect(pickScenarioVoiceName('airport_customs', 'Leda')).toBe('Leda');
 
-    const geminiCfg = { ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-test-voice' };
+    const geminiPreset = getProviderPreset('gemini');
+    const geminiCfg = {
+      ...DEFAULT_ROLEPLAY_API_CONFIG,
+      providerId: 'gemini' as const,
+      baseUrl: geminiPreset.baseUrl,
+      model: geminiPreset.defaultModel,
+      ttsModel: geminiPreset.defaultTtsModel,
+      apiKey: 'AIza-test-voice'
+    };
     expect(canUseNeuralTts(geminiCfg)).toBe(true);
     expect(canUseNeuralTts({ ...geminiCfg, useApiTts: false })).toBe(false);
     expect(canUseDirectAudioInput(geminiCfg)).toBe(true);
@@ -530,5 +556,103 @@ describe('slimmed vocab-driven roleplay modules', () => {
     expect(audioTurn.userTranscript).toBe('I will stay for two weeks.');
     expect(audioTurn.coaching?.pronunciationNote).toBe('two weeks 连读清晰。');
     expect(audioTurn.goalsAchieved).toEqual([0, 1]);
+  });
+
+  it('fixes Phase 1/2 voice behaviors: custom Gemini baseUrl, sentence chunking, Bailian realtime, and DataChannel events', async () => {
+    // 1. Custom reverse-proxy baseUrl for Gemini native endpoints
+    expect(resolveGeminiNativeBaseUrl('https://generativelanguage.googleapis.com/v1beta/openai')).toBe(
+      'https://generativelanguage.googleapis.com/v1beta'
+    );
+    expect(resolveGeminiNativeBaseUrl('https://gemini-proxy.example.com/v1beta/openai')).toBe(
+      'https://gemini-proxy.example.com/v1beta'
+    );
+    expect(resolveGeminiNativeBaseUrl('https://gemini-proxy.example.com')).toBe(
+      'https://gemini-proxy.example.com/v1beta'
+    );
+
+    // 2. Repairs stale Gemini ttsModel on stored OpenAI config
+    window.localStorage.setItem(
+      'shici_roleplay_api_v1',
+      JSON.stringify({
+        providerId: 'openai',
+        baseUrl: 'https://api.openai.com/v1',
+        apiKey: 'sk-openai-123',
+        model: 'gpt-4o-mini',
+        ttsModel: 'gemini-3.8-flash-lite-tts'
+      })
+    );
+    const repairedOpenAi = loadRoleplayApiConfig();
+    expect(repairedOpenAi.ttsModel).toBe('tts-1');
+
+    // 3. Sentence pipelining splits long replies cleanly while keeping short lines intact
+    expect(splitSpeakableSentences('Hello! How are you?')).toEqual(['Hello! How are you?']);
+    const chunks = splitSpeakableSentences(
+      'Welcome to Grand Harbor Hotel! How can I help you today—checking in, or is there an issue with your room right now?'
+    );
+    expect(chunks.length).toBe(2);
+
+    // 4. Scenario voice & gender helpers for Bailian & browser fallback
+    expect(pickBailianScenarioVoice('airport_customs', 'auto')).toBe('Ethan');
+    expect(pickBailianScenarioVoice('cafe_order', 'auto')).toBe('Cherry');
+    expect(pickScenarioGender('airport_customs', 'Charon')).toBe('male');
+    expect(pickScenarioGender('cafe_order', 'Aoede')).toBe('female');
+
+    // 5. Bailian WebRTC readiness (BYOK + Hosted Supabase session modes)
+    const bailianHosted = {
+      ...DEFAULT_ROLEPLAY_API_CONFIG,
+      providerId: 'bailian' as const,
+      apiKey: '',
+      useHostedRealtime: true,
+      rtcProxyUrl: 'https://demo.supabase.co/functions/v1/roleplay-rtc-session'
+    };
+    expect(canUseBailianRealtime(bailianHosted, false)).toBe(false);
+    expect(canUseBailianRealtime(bailianHosted, true)).toBe(true);
+    expect(canUseBailianRealtime({ ...bailianHosted, apiKey: 'sk-dashscope-live', useHostedRealtime: false }, false)).toBe(
+      true
+    );
+
+    // 6. Realtime voice prompt omits JSON & supports live twist injection
+    const rtPrompt = buildRealtimeVoiceInstructions(BUILTIN_SCENARIOS[0], {
+      difficulty: 'B2',
+      enableTwist: true,
+      twistActive: true
+    });
+    expect(rtPrompt).toContain('NEVER output JSON');
+    expect(rtPrompt).toContain('MID-CONVERSATION TWIST ACTIVE NOW');
+
+    // 7. DataChannel event parser handles speech, transcripts, deltas, and errors
+    expect(parseRealtimeServerEvent(JSON.stringify({ type: 'input_audio_buffer.speech_started' }))).toEqual({
+      kind: 'user_speech_started'
+    });
+    expect(
+      parseRealtimeServerEvent(
+        JSON.stringify({
+          type: 'response.audio_transcript.delta',
+          response_id: 'r1',
+          delta: 'Good afternoon.'
+        })
+      )
+    ).toEqual({
+      kind: 'assistant_transcript_delta',
+      responseId: 'r1',
+      delta: 'Good afternoon.'
+    });
+    expect(
+      parseRealtimeServerEvent(
+        JSON.stringify({
+          type: 'conversation.item.input_audio_transcription.completed',
+          transcript: 'I am here for a summer camp.'
+        })
+      )
+    ).toEqual({
+      kind: 'user_transcript',
+      text: 'I am here for a summer camp.'
+    });
+    expect(
+      parseRealtimeServerEvent(JSON.stringify({ type: 'error', error: { message: 'quota exceeded' } }))
+    ).toEqual({
+      kind: 'error',
+      message: 'quota exceeded'
+    });
   });
 });

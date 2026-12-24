@@ -12,6 +12,7 @@ import {
   KeyRound,
   Loader2,
   ShieldCheck,
+  Sparkles,
   Trash2,
   X
 } from 'lucide-react';
@@ -19,6 +20,8 @@ import type { ApiProviderPresetId, RoleplayApiConfig } from '../types/roleplay';
 import {
   AGENT_CONFIG_PROMPT,
   API_PROVIDER_PRESETS,
+  DEFAULT_BAILIAN_REALTIME_MODEL,
+  getDefaultRtcProxyUrl,
   getProviderPreset,
   getRoleplayApiStorageScope,
   isApiConfigReady,
@@ -28,7 +31,7 @@ import {
   parseAgentConfigSnippet,
   type ApiKeyStorageScope
 } from '../lib/roleplayConfig';
-import { GEMINI_NEURAL_VOICES, isGeminiApiConfig } from '../lib/voiceEngine';
+import { BAILIAN_REALTIME_VOICES, GEMINI_NEURAL_VOICES, isGeminiApiConfig } from '../lib/voiceEngine';
 import { testApiConnection, type ApiTestResult } from '../lib/roleplayAi';
 
 export type ApiModalTab = 'manual' | 'agent';
@@ -37,6 +40,7 @@ interface RoleplayApiModalProps {
   open: boolean;
   initialTab?: ApiModalTab;
   config: RoleplayApiConfig;
+  hasSupabaseSession?: boolean;
   onClose: () => void;
   onSave: (next: RoleplayApiConfig, scope: ApiKeyStorageScope) => void;
   onClear?: () => void;
@@ -46,6 +50,7 @@ export function RoleplayApiModal({
   open,
   initialTab = 'manual',
   config,
+  hasSupabaseSession = false,
   onClose,
   onSave,
   onClear
@@ -87,14 +92,20 @@ export function RoleplayApiModal({
   if (!open) return null;
 
   const activePreset = getProviderPreset(draft.providerId);
-  const hasSavedConfig = isApiConfigReady(config) || Boolean(config.apiKey.trim());
+  const defaultRtcProxyUrl = getDefaultRtcProxyUrl();
+  const hasSavedConfig =
+    isApiConfigReady(config, hasSupabaseSession) || Boolean(config.apiKey.trim());
   const endpointInsecure = Boolean(draft.baseUrl.trim()) && !isSecureEndpointUrl(draft.baseUrl);
+  const rtcProxyInsecure =
+    Boolean(draft.rtcProxyUrl?.trim()) && !isSecureEndpointUrl(draft.rtcProxyUrl || '');
   const isCustomRemoteEndpoint =
     draft.providerId === 'custom' &&
     Boolean(draft.baseUrl.trim()) &&
     isSecureEndpointUrl(draft.baseUrl) &&
     !isLocalEndpoint(draft.baseUrl);
-  const ready = isApiConfigReady(draft);
+  const isBailian = draft.providerId === 'bailian';
+  const isHostedOnlyBailian = isBailian && Boolean(draft.useHostedRealtime) && !draft.apiKey.trim();
+  const ready = !rtcProxyInsecure && isApiConfigReady(draft, hasSupabaseSession);
 
   function selectProvider(id: ApiProviderPresetId) {
     const preset = getProviderPreset(id);
@@ -104,7 +115,13 @@ export function RoleplayApiModal({
       ...prev,
       providerId: id,
       baseUrl: id === 'custom' ? prev.baseUrl : preset.baseUrl,
-      model: id === 'custom' ? prev.model : preset.defaultModel
+      model: id === 'custom' ? prev.model : preset.defaultModel,
+      // Always reset provider-specific TTS / realtime fields to prevent cross-provider model mismatch
+      ttsModel: preset.defaultTtsModel ?? '',
+      ttsVoice: 'auto',
+      realtimeModel: preset.defaultRealtimeModel ?? prev.realtimeModel ?? DEFAULT_BAILIAN_REALTIME_MODEL,
+      realtimeVoice: 'auto',
+      useHostedRealtime: id === 'bailian' ? prev.useHostedRealtime : false
     }));
   }
 
@@ -221,20 +238,39 @@ export function RoleplayApiModal({
 
         <p className="mt-3 flex items-center gap-1.5 text-xs leading-relaxed text-[var(--muted)]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--ok)]" aria-hidden="true" />
-          <span>密钥仅存在本机浏览器，直连所选 HTTPS 模型接口，不会上传拾词服务器。</span>
+          <span>
+            {isBailian
+              ? '自带 Key 仅存本机浏览器；WebRTC 建连时仅无状态透传一次 SDP 握手（不落盘、不记录日志），通话音频直连阿里云北京节点。'
+              : '密钥仅存在本机浏览器，直连所选 HTTPS 模型接口，不会上传拾词服务器。'}
+          </span>
         </p>
 
         {tab === 'manual' ? (
           <>
             {/* Concise 1-Step Hint */}
             <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink-soft)]">
-              <strong className="font-medium text-[var(--ink)]">1 步即可开聊：</strong>
-              接口地址与推荐模型（默认 <code className="font-mono text-[var(--ink)]">{activePreset.defaultModel || '自定义'}</code>）已自动填好，贴入 API Key → 测试连接 → 保存即可。
+              <strong className="font-medium text-[var(--ink)]">
+                {activePreset.voiceCapability === 'realtime'
+                  ? '国内低延迟推荐：'
+                  : activePreset.voiceCapability === 'direct_audio'
+                    ? '海外语音对话：'
+                    : '文字实战模式：'}
+              </strong>
+              {activePreset.voiceCapability === 'realtime'
+                ? `默认使用 ${activePreset.defaultRealtimeModel}（WebRTC 端到端实时语音，延迟约 0.4–0.7s），并自动搭配 ${activePreset.defaultModel} 生成课后复盘与表达点评。`
+                : activePreset.voiceCapability === 'direct_audio'
+                  ? `接口地址与推荐模型（${activePreset.defaultModel}）已自动填好，贴入 API Key → 测试连接 → 保存即可。`
+                  : `支持打字实战与 AI 复盘（默认 ${activePreset.defaultModel || '自定义'}）；如需真人实时语音通话，请选择阿里云百炼或 Gemini。`}
             </div>
 
             {/* Provider Presets */}
             <div className="mt-4">
-              <div className="text-xs font-medium text-[var(--muted)]">选择服务商</div>
+              <div className="flex items-center justify-between text-xs font-medium text-[var(--muted)]">
+                <span>选择服务商</span>
+                <span className="text-[11px] font-normal text-[var(--accent)]">
+                  {activePreset.capabilityBadge}
+                </span>
+              </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {API_PROVIDER_PRESETS.map((preset) => {
                   const active = draft.providerId === preset.id;
@@ -243,12 +279,15 @@ export function RoleplayApiModal({
                       key={preset.id}
                       type="button"
                       onClick={() => selectProvider(preset.id)}
-                      className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
                         active
                           ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                           : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
                       }`}
                     >
+                      {preset.voiceCapability === 'realtime' && (
+                        <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      )}
                       {preset.label}
                     </button>
                   );
@@ -256,10 +295,32 @@ export function RoleplayApiModal({
               </div>
             </div>
 
+            {/* Hosted Bailian Option when Supabase SDP Relay is available */}
+            {isBailian && defaultRtcProxyUrl && (
+              <label className="mt-3.5 flex min-h-[40px] cursor-pointer items-start gap-2 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent-soft)]/40 px-3 py-2.5 text-xs text-[var(--ink-soft)]">
+                <input
+                  type="checkbox"
+                  checked={Boolean(draft.useHostedRealtime)}
+                  onChange={(e) => setDraft((p) => ({ ...p, useHostedRealtime: e.target.checked }))}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                />
+                <span>
+                  <span className="font-medium text-[var(--ink)]">
+                    使用拾词登录账号免密钥体验国内实时语音
+                  </span>
+                  <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+                    {hasSupabaseSession
+                      ? '已检测到登录会话：勾选后可不填 API Key 直接发起百炼 WebRTC 实时通话（受服务端每日额度限制）。'
+                      : '需先在「统计/设置」页登录拾词账号后才可免 Key 体验；未登录时请填写下方个人百炼 Key。'}
+                  </span>
+                </span>
+              </label>
+            )}
+
             {/* API Key */}
             <div className="mt-4">
               <label htmlFor="rp-api-key" className="block text-xs font-medium text-[var(--muted)]">
-                API Key
+                API Key{isHostedOnlyBailian ? '（可选，填个人 Key 不受托管额度限制）' : ''}
               </label>
               <div className="relative mt-1.5">
                 <input
@@ -293,21 +354,92 @@ export function RoleplayApiModal({
                   className={`h-3.5 w-3.5 transition-transform ${showAdvanced ? 'rotate-180' : ''}`}
                   aria-hidden="true"
                 />
-                {showAdvanced ? '收起高级设置' : '高级设置（接口地址 / 模型 / 自动朗读）'}
+                {showAdvanced ? '收起高级设置' : '高级设置（声线 / 实时模型 / 接口地址）'}
               </button>
 
               {showAdvanced && (
                 <div className="mt-2 space-y-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+                  {isBailian && (
+                    <>
+                      <div>
+                        <label htmlFor="rp-rt-model" className="block text-xs font-medium text-[var(--muted)]">
+                          实时语音模型（WebRTC）
+                        </label>
+                        <input
+                          id="rp-rt-model"
+                          type="text"
+                          value={draft.realtimeModel || DEFAULT_BAILIAN_REALTIME_MODEL}
+                          onChange={(e) => setDraft((p) => ({ ...p, realtimeModel: e.target.value }))}
+                          placeholder="qwen3-omni-flash-realtime"
+                          className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="rp-rt-voice" className="block text-xs font-medium text-[var(--muted)]">
+                          百炼实时声线
+                        </label>
+                        <select
+                          id="rp-rt-voice"
+                          value={draft.realtimeVoice || 'auto'}
+                          onChange={(e) => setDraft((p) => ({ ...p, realtimeVoice: e.target.value }))}
+                          className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                        >
+                          {BAILIAN_REALTIME_VOICES.map((v) => (
+                            <option key={v.id} value={v.id}>
+                              {v.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label htmlFor="rp-workspace-id" className="block text-xs font-medium text-[var(--muted)]">
+                          百炼业务空间 ID（Workspace ID，可选）
+                        </label>
+                        <input
+                          id="rp-workspace-id"
+                          type="text"
+                          value={draft.workspaceId || ''}
+                          onChange={(e) => setDraft((p) => ({ ...p, workspaceId: e.target.value }))}
+                          placeholder="如 llm-xxxx（留空则走默认或服务端配置）"
+                          className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="rp-rtc-proxy" className="block text-xs font-medium text-[var(--muted)]">
+                          WebRTC SDP 握手地址（可选，留空自动复用 Supabase 函数）
+                        </label>
+                        <input
+                          id="rp-rtc-proxy"
+                          type="url"
+                          value={draft.rtcProxyUrl || ''}
+                          onChange={(e) => setDraft((p) => ({ ...p, rtcProxyUrl: e.target.value }))}
+                          placeholder={
+                            defaultRtcProxyUrl || 'https://<project>.supabase.co/functions/v1/roleplay-rtc-session'
+                          }
+                          className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                        />
+                        {rtcProxyInsecure && (
+                          <p className="mt-1 text-xs text-[var(--warn)]">
+                            中转地址必须使用 https://（或本机 localhost）。
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
+
                   <div>
                     <label htmlFor="rp-base-url" className="block text-xs font-medium text-[var(--muted)]">
-                      Base URL
+                      {isBailian ? '文本点评/复盘 Base URL' : 'Base URL'}
                     </label>
                     <input
                       id="rp-base-url"
                       type="url"
                       value={draft.baseUrl}
                       onChange={(e) => setDraft((p) => ({ ...p, baseUrl: e.target.value }))}
-                      placeholder="https://api.openai.com/v1"
+                      placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1"
                       className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
                     />
                     {endpointInsecure && (
@@ -324,14 +456,14 @@ export function RoleplayApiModal({
 
                   <div>
                     <label htmlFor="rp-model" className="block text-xs font-medium text-[var(--muted)]">
-                      模型名称
+                      {isBailian ? '文本点评/复盘模型' : '模型名称'}
                     </label>
                     <input
                       id="rp-model"
                       type="text"
                       value={draft.model}
                       onChange={(e) => setDraft((p) => ({ ...p, model: e.target.value }))}
-                      placeholder="如 gemini-2.5-flash / deepseek-chat"
+                      placeholder="如 qwen-flash / gemini-3.5-flash-lite / deepseek-chat"
                       className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
                     />
                   </div>
@@ -357,6 +489,22 @@ export function RoleplayApiModal({
                           className="h-4 w-4 accent-[var(--accent)]"
                         />
                       </label>
+
+                      {draft.useApiTts !== false && (
+                        <div>
+                          <label htmlFor="rp-tts-model" className="block text-xs font-medium text-[var(--muted)]">
+                            语音合成模型（TTS Model）
+                          </label>
+                          <input
+                            id="rp-tts-model"
+                            type="text"
+                            value={draft.ttsModel || ''}
+                            onChange={(e) => setDraft((p) => ({ ...p, ttsModel: e.target.value }))}
+                            placeholder={isGeminiApiConfig(draft) ? 'gemini-3.8-flash-lite-tts' : 'tts-1'}
+                            className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-2 font-mono text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
+                          />
+                        </div>
+                      )}
 
                       {isGeminiApiConfig(draft) && draft.useApiTts !== false && (
                         <div>
@@ -417,15 +565,17 @@ export function RoleplayApiModal({
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!ready || testing}
-                  onClick={() => void runConnectionTest(draft)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-45"
-                >
-                  {testing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {testing ? '测试中…' : '测试连接'}
-                </button>
+                {!isHostedOnlyBailian && (
+                  <button
+                    type="button"
+                    disabled={!ready || testing}
+                    onClick={() => void runConnectionTest(draft)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-45"
+                  >
+                    {testing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    {testing ? '测试中…' : '测试连接'}
+                  </button>
+                )}
                 {hasSavedConfig && onClear && (
                   <button
                     type="button"
@@ -499,7 +649,7 @@ export function RoleplayApiModal({
                   setAgentText(e.target.value);
                   setClipboardErr(null);
                 }}
-                placeholder="粘贴 JSON、.env（如 GEMINI_API_KEY=...）或 AIza... 密钥"
+                placeholder="粘贴 JSON、.env（如 DASHSCOPE_API_KEY=... 或 GEMINI_API_KEY=...）或密钥"
                 className="mt-2 w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] p-2.5 font-mono text-base leading-snug text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-xs"
               />
               {clipboardErr && <p className="mt-1.5 text-xs text-[var(--warn)]">{clipboardErr}</p>}

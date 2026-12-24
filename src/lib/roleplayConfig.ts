@@ -1,30 +1,50 @@
 import type { ApiProviderPresetId, RoleplayApiConfig } from '../types/roleplay';
 
+export type ProviderVoiceCapability = 'realtime' | 'direct_audio' | 'text_only';
+
 export interface ApiProviderPreset {
   id: ApiProviderPresetId;
   label: string;
   baseUrl: string;
   defaultModel: string;
   modelHints: string[];
+  defaultRealtimeModel?: string;
+  realtimeModelHints?: string[];
+  defaultTtsModel?: string;
+  voiceCapability: ProviderVoiceCapability;
+  capabilityBadge: string;
   keyPlaceholder: string;
 }
 
+export const DEFAULT_BAILIAN_REALTIME_MODEL = 'qwen3-omni-flash-realtime';
+
 export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
+  {
+    id: 'bailian',
+    label: '阿里云百炼（国内推荐）',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    defaultModel: 'qwen-flash',
+    modelHints: ['qwen-flash', 'qwen-plus', 'qwen-turbo'],
+    defaultRealtimeModel: DEFAULT_BAILIAN_REALTIME_MODEL,
+    realtimeModelHints: [
+      'qwen3-omni-flash-realtime',
+      'qwen3.8-omni-flash-realtime',
+      'qwen-omni-turbo-realtime'
+    ],
+    voiceCapability: 'realtime',
+    capabilityBadge: '国内低延迟实时语音',
+    keyPlaceholder: 'sk-...'
+  },
   {
     id: 'gemini',
     label: 'Gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
     defaultModel: 'gemini-3.5-flash-lite',
     modelHints: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'],
+    defaultTtsModel: 'gemini-3.8-flash-lite-tts',
+    voiceCapability: 'direct_audio',
+    capabilityBadge: '海外原生语音',
     keyPlaceholder: 'AQ... 或 AIza...'
-  },
-  {
-    id: 'deepseek',
-    label: 'DeepSeek',
-    baseUrl: 'https://api.deepseek.com/v1',
-    defaultModel: 'deepseek-chat',
-    modelHints: ['deepseek-chat'],
-    keyPlaceholder: 'sk-...'
   },
   {
     id: 'openai',
@@ -32,7 +52,20 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
     baseUrl: 'https://api.openai.com/v1',
     defaultModel: 'gpt-4o-mini',
     modelHints: ['gpt-4o-mini', 'gpt-4.1-mini'],
+    defaultTtsModel: 'tts-1',
+    voiceCapability: 'direct_audio',
+    capabilityBadge: '海外语音对话',
     keyPlaceholder: 'sk-proj-...'
+  },
+  {
+    id: 'deepseek',
+    label: 'DeepSeek',
+    baseUrl: 'https://api.deepseek.com/v1',
+    defaultModel: 'deepseek-chat',
+    modelHints: ['deepseek-chat'],
+    voiceCapability: 'text_only',
+    capabilityBadge: '仅打字模式',
+    keyPlaceholder: 'sk-...'
   },
   {
     id: 'siliconflow',
@@ -40,6 +73,8 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
     baseUrl: 'https://api.siliconflow.cn/v1',
     defaultModel: 'Qwen/Qwen2.5-7B-Instruct',
     modelHints: ['Qwen/Qwen2.5-7B-Instruct', 'deepseek-ai/DeepSeek-V3'],
+    voiceCapability: 'text_only',
+    capabilityBadge: '仅打字模式',
     keyPlaceholder: 'sk-...'
   },
   {
@@ -48,6 +83,8 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
     baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
     defaultModel: 'glm-4-flash',
     modelHints: ['glm-4-flash'],
+    voiceCapability: 'text_only',
+    capabilityBadge: '仅打字模式',
     keyPlaceholder: '输入智谱 API Key'
   },
   {
@@ -56,6 +93,8 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
     baseUrl: 'https://api.moonshot.cn/v1',
     defaultModel: 'moonshot-v1-8k',
     modelHints: ['moonshot-v1-8k'],
+    voiceCapability: 'text_only',
+    capabilityBadge: '仅打字模式',
     keyPlaceholder: 'sk-...'
   },
   {
@@ -64,18 +103,25 @@ export const API_PROVIDER_PRESETS: ApiProviderPreset[] = [
     baseUrl: '',
     defaultModel: '',
     modelHints: [],
+    voiceCapability: 'text_only',
+    capabilityBadge: '自定义',
     keyPlaceholder: 'sk-...（本地 Ollama 可留空）'
   }
 ];
 
 export const DEFAULT_ROLEPLAY_API_CONFIG: RoleplayApiConfig = {
-  providerId: 'gemini',
-  baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+  providerId: 'bailian',
+  baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
   apiKey: '',
-  model: 'gemini-3.5-flash-lite',
+  model: 'qwen-flash',
   autoSpeak: true,
+  realtimeModel: DEFAULT_BAILIAN_REALTIME_MODEL,
+  realtimeVoice: 'auto',
+  workspaceId: '',
+  rtcProxyUrl: '',
+  useHostedRealtime: false,
   useApiTts: true,
-  ttsModel: 'gemini-3.8-flash-lite-tts',
+  ttsModel: '',
   ttsVoice: 'auto',
   handsFree: true
 };
@@ -85,11 +131,15 @@ export const ROLEPLAY_API_SESSION_KEY = 'shici_roleplay_api_session_v1';
 export type ApiKeyStorageScope = 'session' | 'local';
 
 export const AGENT_CONFIG_PROMPT = `请帮我配置「拾词」英语情景口语的 AI 接口。
-请优先使用我已有的低延迟对话模型配置（推荐 Gemini 3.5 Flash Lite / Gemini 3.1 Flash Lite 支持原生真人语音通话，或 DeepSeek、OpenAI、硅基流动、智谱 GLM、Kimi、本地 Ollama），只输出一段可直接粘贴的 JSON（不要多余解释）：
-{"providerId":"gemini","baseUrl":"https://generativelanguage.googleapis.com/v1beta/openai","model":"gemini-3.5-flash-lite","apiKey":"填入我的API Key"}`;
+国内用户优先推荐阿里云百炼（支持端到端低延迟 WebRTC 真人实时语音，模型 qwen-flash + qwen3-omni-flash-realtime），也支持 Gemini（原生音频直听）、OpenAI、DeepSeek、硅基流动、智谱 GLM、Kimi 或本地 Ollama。只输出一段可直接粘贴的 JSON（不要多余解释）：
+{"providerId":"bailian","baseUrl":"https://dashscope.aliyuncs.com/compatible-mode/v1","model":"qwen-flash","realtimeModel":"qwen3-omni-flash-realtime","apiKey":"填入我的API Key"}`;
 
 export function getProviderPreset(id: ApiProviderPresetId): ApiProviderPreset {
   return API_PROVIDER_PRESETS.find((p) => p.id === id) ?? API_PROVIDER_PRESETS[0];
+}
+
+export function getDefaultTtsModelForProvider(id: ApiProviderPresetId): string {
+  return getProviderPreset(id).defaultTtsModel ?? '';
 }
 
 export function normalizeBaseUrl(raw: string): string {
@@ -115,7 +165,38 @@ export function isSecureEndpointUrl(baseUrl: string): boolean {
   return isLocalEndpoint(clean);
 }
 
-export function isApiConfigReady(config: RoleplayApiConfig): boolean {
+/**
+ * Default stateless SDP exchange proxy URL (derived from configured Supabase project or explicit env override).
+ */
+export function getDefaultRtcProxyUrl(): string {
+  const explicit = normalizeBaseUrl((import.meta.env.VITE_ROLEPLAY_RTC_PROXY_URL || '').trim());
+  if (explicit && isSecureEndpointUrl(explicit)) return explicit;
+  const supabaseUrl = normalizeBaseUrl((import.meta.env.VITE_SUPABASE_URL || '').trim());
+  if (supabaseUrl && isSecureEndpointUrl(supabaseUrl)) {
+    return `${supabaseUrl}/functions/v1/roleplay-rtc-session`;
+  }
+  return '';
+}
+
+export function resolveRtcProxyUrl(config?: RoleplayApiConfig): string {
+  const custom = normalizeBaseUrl(config?.rtcProxyUrl || '');
+  if (custom && isSecureEndpointUrl(custom)) return custom;
+  return getDefaultRtcProxyUrl();
+}
+
+export function canUseBailianRealtime(
+  config?: RoleplayApiConfig,
+  hasSupabaseSession = false
+): boolean {
+  if (!config || config.providerId !== 'bailian') return false;
+  const proxyUrl = resolveRtcProxyUrl(config);
+  if (!proxyUrl) return false;
+  if (config.apiKey.trim()) return true;
+  return Boolean(config.useHostedRealtime) && hasSupabaseSession;
+}
+
+export function isApiConfigReady(config: RoleplayApiConfig, hasSupabaseSession = false): boolean {
+  if (canUseBailianRealtime(config, hasSupabaseSession)) return true;
   const base = normalizeBaseUrl(config.baseUrl);
   const model = config.model.trim();
   if (!base || !isSecureEndpointUrl(base) || !model) return false;
@@ -131,6 +212,7 @@ export function maskApiKey(rawKey: string): string {
 
 function inferProviderByUrl(baseUrl: string): ApiProviderPresetId | null {
   const lower = baseUrl.toLowerCase();
+  if (lower.includes('dashscope.aliyuncs.com') || lower.includes('maas.aliyuncs.com')) return 'bailian';
   if (lower.includes('generativelanguage.googleapis.com')) return 'gemini';
   if (lower.includes('api.deepseek.com')) return 'deepseek';
   if (lower.includes('api.openai.com')) return 'openai';
@@ -142,6 +224,17 @@ function inferProviderByUrl(baseUrl: string): ApiProviderPresetId | null {
 
 function normalizeProviderId(raw: string | undefined, baseUrl: string): ApiProviderPresetId {
   const lower = (raw || '').trim().toLowerCase();
+  if (
+    lower === 'bailian' ||
+    lower === 'dashscope' ||
+    lower === 'aliyun' ||
+    lower === 'qwen' ||
+    lower === '百炼' ||
+    lower === '阿里云' ||
+    lower === '阿里云百炼'
+  ) {
+    return 'bailian';
+  }
   if (lower === 'google' || lower === 'google-ai' || lower === 'gemini') return 'gemini';
   if (lower === 'deepseek') return 'deepseek';
   if (lower === 'openai' || lower === 'chatgpt') return 'openai';
@@ -151,7 +244,7 @@ function normalizeProviderId(raw: string | undefined, baseUrl: string): ApiProvi
   if (lower === 'custom' || lower === 'ollama') return 'custom';
   const inferred = inferProviderByUrl(baseUrl);
   if (inferred) return inferred;
-  return baseUrl ? 'custom' : 'gemini';
+  return baseUrl ? 'custom' : 'bailian';
 }
 
 export type AgentConfigParseResult =
@@ -175,6 +268,9 @@ export function parseAgentConfigSnippet(
   let providerRaw: string | undefined;
   let baseUrl = '';
   let model = '';
+  let realtimeModel = '';
+  let workspaceId = '';
+  let rtcProxyUrl = '';
   let apiKey = '';
   let autoSpeak = fallback.autoSpeak;
 
@@ -196,6 +292,9 @@ export function parseAgentConfigSnippet(
       providerRaw = pickStr('providerId', 'provider', 'vendor');
       baseUrl = pickStr('baseUrl', 'base_url', 'endpoint', 'apiBase', 'url');
       model = pickStr('model', 'modelName', 'model_name');
+      realtimeModel = pickStr('realtimeModel', 'realtime_model');
+      workspaceId = pickStr('workspaceId', 'workspace_id');
+      rtcProxyUrl = pickStr('rtcProxyUrl', 'rtc_proxy_url');
       apiKey = pickStr('apiKey', 'api_key', 'key', 'token');
       if (typeof obj.autoSpeak === 'boolean') autoSpeak = obj.autoSpeak;
     } catch {
@@ -227,8 +326,13 @@ export function parseAgentConfigSnippet(
       envMap.get('BASE_URL') ||
       ollamaUrl;
     model = envMap.get('OPENAI_MODEL') || envMap.get('MODEL') || envMap.get('GEMINI_MODEL') || '';
+    realtimeModel = envMap.get('DASHSCOPE_REALTIME_MODEL') || envMap.get('REALTIME_MODEL') || '';
+    workspaceId = envMap.get('DASHSCOPE_WORKSPACE_ID') || envMap.get('WORKSPACE_ID') || '';
+    rtcProxyUrl = envMap.get('ROLEPLAY_RTC_PROXY_URL') || envMap.get('RTC_PROXY_URL') || '';
 
     const envKeyProviders: [string, ApiProviderPresetId][] = [
+      ['DASHSCOPE_API_KEY', 'bailian'],
+      ['BAILIAN_API_KEY', 'bailian'],
       ['GEMINI_API_KEY', 'gemini'],
       ['GOOGLE_API_KEY', 'gemini'],
       ['DEEPSEEK_API_KEY', 'deepseek'],
@@ -281,7 +385,7 @@ export function parseAgentConfigSnippet(
   const resolvedBaseUrl = normalizeBaseUrl(baseUrl || preset.baseUrl);
   let resolvedModel = (model || preset.defaultModel || (isLocalEndpoint(resolvedBaseUrl) ? 'llama3.2' : '')).trim();
   if (providerId === 'gemini' && resolvedModel === 'gemini-3.8-flash') {
-    resolvedModel = DEFAULT_ROLEPLAY_API_CONFIG.model;
+    resolvedModel = getProviderPreset('gemini').defaultModel;
   }
 
   if (!resolvedBaseUrl) {
@@ -289,6 +393,9 @@ export function parseAgentConfigSnippet(
   }
   if (!isSecureEndpointUrl(resolvedBaseUrl)) {
     return { ok: false, error: '出于安全原因，非本机接口必须使用 https:// 地址，拒绝明文 http:// 传输密钥。' };
+  }
+  if (rtcProxyUrl && !isSecureEndpointUrl(rtcProxyUrl)) {
+    return { ok: false, error: '实时语音中转地址必须使用 https://（或本机 localhost）。' };
   }
   if (!isLocalEndpoint(resolvedBaseUrl) && !apiKey) {
     return { ok: false, error: '未检测到 API Key，请确认智能体返回中已包含有效的 apiKey。' };
@@ -303,16 +410,21 @@ export function parseAgentConfigSnippet(
     apiKey: apiKey.trim(),
     model: resolvedModel,
     autoSpeak,
+    realtimeModel: realtimeModel || preset.defaultRealtimeModel || fallback.realtimeModel,
+    realtimeVoice: fallback.realtimeVoice ?? 'auto',
+    workspaceId: workspaceId || fallback.workspaceId || '',
+    rtcProxyUrl: rtcProxyUrl ? normalizeBaseUrl(rtcProxyUrl) : fallback.rtcProxyUrl || '',
+    useHostedRealtime: false,
     useApiTts: fallback.useApiTts ?? true,
-    ttsModel: fallback.ttsModel ?? DEFAULT_ROLEPLAY_API_CONFIG.ttsModel,
-    ttsVoice: fallback.ttsVoice ?? DEFAULT_ROLEPLAY_API_CONFIG.ttsVoice,
+    ttsModel: preset.defaultTtsModel ?? '',
+    ttsVoice: 'auto',
     handsFree: fallback.handsFree ?? true
   };
 
   return {
     ok: true,
     config,
-    summary: `${preset.label} · ${resolvedModel}`
+    summary: `${preset.label} · ${providerId === 'bailian' ? config.realtimeModel || resolvedModel : resolvedModel}`
   };
 }
 
@@ -322,6 +434,7 @@ function parseStoredRoleplayConfig(raw: string): RoleplayApiConfig {
   const providerId: ApiProviderPresetId = known
     ? (parsed.providerId as ApiProviderPresetId)
     : 'custom';
+  const preset = getProviderPreset(providerId);
 
   const merged: RoleplayApiConfig = {
     ...DEFAULT_ROLEPLAY_API_CONFIG,
@@ -329,8 +442,14 @@ function parseStoredRoleplayConfig(raw: string): RoleplayApiConfig {
     providerId
   };
 
+  // Migrate legacy retired Gemini model without clobbering user's apiKey
   if (merged.providerId === 'gemini' && merged.model === 'gemini-3.8-flash') {
-    merged.model = DEFAULT_ROLEPLAY_API_CONFIG.model;
+    merged.model = getProviderPreset('gemini').defaultModel;
+  }
+
+  // Repair stale Gemini ttsModel left on non-Gemini presets from older UI bug
+  if (merged.providerId === 'openai' && merged.ttsModel && /gemini/i.test(merged.ttsModel)) {
+    merged.ttsModel = preset.defaultTtsModel ?? 'tts-1';
   }
 
   return merged;
@@ -368,7 +487,10 @@ export function saveRoleplayApiConfig(
     ...config,
     baseUrl: normalizeBaseUrl(config.baseUrl),
     apiKey: config.apiKey.trim(),
-    model: config.model.trim()
+    model: config.model.trim(),
+    realtimeModel: config.realtimeModel?.trim() || undefined,
+    workspaceId: config.workspaceId?.trim() || '',
+    rtcProxyUrl: config.rtcProxyUrl ? normalizeBaseUrl(config.rtcProxyUrl) : ''
   };
   const serialized = JSON.stringify(cleaned);
   try {

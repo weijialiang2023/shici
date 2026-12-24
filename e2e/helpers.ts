@@ -191,8 +191,11 @@ export async function revealAndRate(
   return wordText;
 }
 
-/** Open the mobile bottom tab bar item (`背词`, `词书`, `统计`). */
-export async function goToMobileTab(page: Page, tabLabel: '背词' | '词书' | '统计'): Promise<void> {
+/** Open the mobile bottom tab bar item (`背词`, `口语`, `词书`, `统计`). */
+export async function goToMobileTab(
+  page: Page,
+  tabLabel: '背词' | '口语' | '词书' | '统计'
+): Promise<void> {
   const navBtn = page.locator(`nav[aria-label="移动端导航"] button:has-text("${tabLabel}")`);
   await expect(navBtn).toBeVisible();
   await navBtn.click();

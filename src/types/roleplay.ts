@@ -5,6 +5,7 @@ export type RoleplayDifficulty = 'A2' | 'B1' | 'B2';
 export type RoleplaySpeechRate = 0.8 | 0.95 | 1.1;
 
 export type ApiProviderPresetId =
+  | 'bailian'
   | 'gemini'
   | 'deepseek'
   | 'openai'
@@ -19,7 +20,13 @@ export interface RoleplayApiConfig {
   apiKey: string;
   model: string;
   autoSpeak: boolean;
-  // Legacy optional fields preserved in localStorage for backward compatibility
+  // Domestic end-to-end realtime voice (Aliyun Bailian WebRTC)
+  realtimeModel?: string;
+  realtimeVoice?: string;
+  workspaceId?: string;
+  rtcProxyUrl?: string;
+  useHostedRealtime?: boolean;
+  // Legacy / direct-audio optional fields preserved in localStorage for backward compatibility
   speechRate?: number;
   handsFree?: boolean;
   useApiStt?: boolean;

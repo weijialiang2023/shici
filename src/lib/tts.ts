@@ -1,8 +1,12 @@
-const FEMALE_US = [
-  'samantha', 'ava', 'allison', 'susan', 'victoria', 'aria', 'jenny', 'zira', 'google us english'
+const FEMALE_EN = [
+  'samantha', 'ava', 'allison', 'susan', 'victoria', 'aria', 'jenny', 'zira',
+  'serena', 'martha', 'kate', 'karen', 'catherine', 'fiona',
+  'google us english', 'google uk english female'
 ];
-const MALE_US = [
-  'alex', 'fred', 'tom', 'aaron', 'evan', 'nathan', 'david', 'mark', 'ryan', 'guy'
+const MALE_EN = [
+  'alex', 'fred', 'tom', 'aaron', 'evan', 'nathan', 'david', 'mark', 'ryan', 'guy',
+  'daniel', 'arthur', 'oliver', 'george', 'gordon', 'james',
+  'google uk english male'
 ];
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
@@ -77,12 +81,16 @@ export function speakUtterance(
           voices.find((v) => /^zh-CN/i.test(v.lang)) || voices.find((v) => /^zh/i.test(v.lang));
         if (zh) utterance.voice = zh;
       } else {
-        const enUs = voices.filter((v) => /^en-US$/i.test(v.lang.replace('_', '-')));
-        const preferredNames = gender === 'male' ? MALE_US : FEMALE_US;
+        const targetLang = utterance.lang.replace('_', '-').toLowerCase();
+        const exactLocale = voices.filter((v) => v.lang.replace('_', '-').toLowerCase() === targetLang);
+        const enUs = voices.filter((v) => /^en-us$/i.test(v.lang.replace('_', '-')));
+        const anyEn = voices.filter((v) => /^en(-|$)/i.test(v.lang.replace('_', '-')));
+        const pool = exactLocale.length > 0 ? exactLocale : enUs.length > 0 ? enUs : anyEn;
+        const preferredNames = gender === 'male' ? MALE_EN : FEMALE_EN;
         const pick =
-          enUs.find((v) => preferredNames.some((n) => v.name.toLowerCase().includes(n))) ||
-          enUs.find((v) => v.localService) ||
-          enUs[0];
+          pool.find((v) => preferredNames.some((n) => v.name.toLowerCase().includes(n))) ||
+          pool.find((v) => v.localService) ||
+          pool[0];
         if (pick) utterance.voice = pick;
       }
 

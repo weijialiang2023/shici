@@ -10,7 +10,12 @@ import type {
   TurnCoaching
 } from '../types/roleplay';
 import { buildEndpointUrl, isApiConfigReady } from './roleplayConfig';
-import { base64ToUint8Array, isGeminiApiConfig, type CapturedVoiceUtterance } from './voiceEngine';
+import {
+  base64ToUint8Array,
+  isGeminiApiConfig,
+  resolveGeminiNativeBaseUrl,
+  type CapturedVoiceUtterance
+} from './voiceEngine';
 
 export interface AiTurnResult {
   reply: string;
@@ -70,10 +75,41 @@ export function formatApiError(status: number | null, rawBody = ''): string {
   return `请求失败（HTTP ${status}），请检查 API 配置。`;
 }
 
+function createTimeoutLinkedSignal(
+  outerSignal: AbortSignal | undefined,
+  timeoutMs: number
+): { signal: AbortSignal; didTimeout: () => boolean; cleanup: () => void } {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  const onOuterAbort = () => controller.abort();
+  if (outerSignal) {
+    if (outerSignal.aborted) controller.abort();
+    else outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+  }
+  return {
+    signal: controller.signal,
+    didTimeout: () => timedOut,
+    cleanup: () => {
+      clearTimeout(timer);
+      if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+    }
+  };
+}
+
 async function callChatCompletions(
   config: RoleplayApiConfig,
   messages: ChatMessagePayload[],
-  options: { temperature?: number; maxTokens?: number; timeoutMs?: number; expectJson?: boolean } = {}
+  options: {
+    temperature?: number;
+    maxTokens?: number;
+    timeoutMs?: number;
+    expectJson?: boolean;
+    signal?: AbortSignal;
+  } = {}
 ): Promise<string> {
   if (!isApiConfigReady(config)) {
     throw new Error('请先配置有效的 API Key 与接口信息。');
@@ -82,15 +118,17 @@ async function callChatCompletions(
   const url = buildEndpointUrl(config.baseUrl, '/chat/completions');
   const isGemini = isGeminiApiConfig(config);
   const modelsToTry = isGemini
-    ? Array.from(new Set([config.model.trim(), ...GEMINI_FALLBACK_CHAT_MODELS]))
+    ? Array.from(new Set([config.model.trim(), ...GEMINI_FALLBACK_CHAT_MODELS])).slice(0, 2)
     : [config.model.trim()];
 
   let lastError: Error | null = null;
 
   for (let mIdx = 0; mIdx < modelsToTry.length; mIdx += 1) {
+    if (options.signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
     const targetModel = modelsToTry[mIdx];
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 26_000);
+    const linked = createTimeoutLinkedSignal(options.signal, options.timeoutMs ?? 20_000);
 
     try {
       const requestedTokens = options.maxTokens ?? 480;
@@ -103,7 +141,7 @@ async function callChatCompletions(
       if (isGemini) body.reasoning_effort = 'low';
       if (
         options.expectJson &&
-        ['gemini', 'openai', 'deepseek', 'moonshot', 'siliconflow'].includes(config.providerId)
+        ['bailian', 'gemini', 'openai', 'deepseek', 'moonshot', 'siliconflow'].includes(config.providerId)
       ) {
         body.response_format = { type: 'json_object' };
       }
@@ -114,10 +152,13 @@ async function callChatCompletions(
           method: 'POST',
           headers: buildAuthHeaders(config),
           body: JSON.stringify(body),
-          signal: controller.signal
+          signal: linked.signal
         });
       } catch (err) {
-        if ((err as Error)?.name === 'AbortError') {
+        if (options.signal?.aborted) {
+          throw new DOMException('Aborted', 'AbortError');
+        }
+        if ((err as Error)?.name === 'AbortError' || linked.didTimeout()) {
           lastError = new Error('AI 响应超时，请稍后再试。');
           continue;
         }
@@ -131,7 +172,7 @@ async function callChatCompletions(
           method: 'POST',
           headers: buildAuthHeaders(config),
           body: JSON.stringify(body),
-          signal: controller.signal
+          signal: linked.signal
         });
       }
 
@@ -155,7 +196,7 @@ async function callChatCompletions(
       if (!content) throw new Error('模型返回内容为空。');
       return content;
     } finally {
-      clearTimeout(timeout);
+      linked.cleanup();
     }
   }
 
@@ -365,6 +406,7 @@ export async function sendRoleplayTurn(params: {
   difficulty?: RoleplayDifficulty;
   enableTwist?: boolean;
   twistAlreadyTriggered?: boolean;
+  signal?: AbortSignal;
 }): Promise<AiTurnResult> {
   const {
     config,
@@ -374,7 +416,8 @@ export async function sendRoleplayTurn(params: {
     challengeWords = [],
     difficulty = scenario.difficulty,
     enableTwist = true,
-    twistAlreadyTriggered = false
+    twistAlreadyTriggered = false,
+    signal
   } = params;
 
   const turnNumber = history.filter((m) => m.role === 'user').length + 1;
@@ -398,15 +441,16 @@ export async function sendRoleplayTurn(params: {
   const raw = await callChatCompletions(config, messages, {
     temperature: 0.72,
     maxTokens: 460,
-    expectJson: true
+    expectJson: true,
+    signal
   });
   return parseAiTurnPayload(raw, Math.max(1, scenario.goals.length));
 }
 
 /**
  * Send the user's RAW SPOKEN AUDIO directly to the AI (no browser Web Speech dictation!):
- * - Gemini: uses native `generateContent` multimodal `inlineData` audio input (hears accent, intonation & pauses directly!)
- * - OpenAI: transcribes audio via `/audio/transcriptions` then runs the turn seamlessly.
+ * - Gemini: uses native `generateContent` multimodal `inlineData` audio input (respects custom baseUrl & disables excess thinking)
+ * - OpenAI: transcribes audio via `/audio/transcriptions` (with timeout + abort support) then runs the turn seamlessly.
  */
 export async function sendRoleplayAudioTurn(params: {
   config: RoleplayApiConfig;
@@ -417,6 +461,7 @@ export async function sendRoleplayAudioTurn(params: {
   difficulty?: RoleplayDifficulty;
   enableTwist?: boolean;
   twistAlreadyTriggered?: boolean;
+  signal?: AbortSignal;
 }): Promise<AiTurnResult> {
   const {
     config,
@@ -426,7 +471,8 @@ export async function sendRoleplayAudioTurn(params: {
     challengeWords = [],
     difficulty = scenario.difficulty,
     enableTwist = true,
-    twistAlreadyTriggered = false
+    twistAlreadyTriggered = false,
+    signal
   } = params;
 
   if (!isApiConfigReady(config)) {
@@ -468,42 +514,61 @@ export async function sendRoleplayAudioTurn(params: {
       ]
     });
 
-    const modelsToTry = Array.from(new Set([config.model.trim(), ...GEMINI_FALLBACK_CHAT_MODELS]));
+    const nativeBase = resolveGeminiNativeBaseUrl(config.baseUrl);
+    const modelsToTry = Array.from(new Set([config.model.trim(), ...GEMINI_FALLBACK_CHAT_MODELS])).slice(0, 2);
     let lastError: Error | null = null;
 
     for (let i = 0; i < modelsToTry.length; i += 1) {
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
       const model = modelsToTry[i];
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 24_000);
+      const linked = createTimeoutLinkedSignal(signal, 14_000);
       try {
+        const requestUrl = `${nativeBase}/models/${encodeURIComponent(model)}:generateContent`;
+        const genConfig: Record<string, unknown> = {
+          responseMimeType: 'application/json',
+          temperature: 0.7,
+          maxOutputTokens: 650,
+          thinkingConfig: { thinkingBudget: 0 }
+        };
+        const buildPayload = () =>
+          JSON.stringify({
+            systemInstruction: { parts: [{ text: systemText }] },
+            contents,
+            generationConfig: genConfig
+          });
+
         let res: Response;
         try {
-          res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': config.apiKey.trim()
-              },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{ text: systemText }] },
-                contents,
-                generationConfig: {
-                  responseMimeType: 'application/json',
-                  temperature: 0.7,
-                  maxOutputTokens: 650
-                }
-              }),
-              signal: controller.signal
-            }
-          );
+          res = await fetch(requestUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': config.apiKey.trim()
+            },
+            body: buildPayload(),
+            signal: linked.signal
+          });
         } catch (err) {
-          if ((err as Error)?.name === 'AbortError') {
+          if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+          if ((err as Error)?.name === 'AbortError' || linked.didTimeout()) {
             lastError = new Error('语音识别与回复超时，请再说一次。');
             continue;
           }
           throw new Error(formatApiError(null));
+        }
+
+        // Gracefully retry once without thinkingConfig if a legacy model rejects that field
+        if (!res.ok && res.status === 400 && genConfig.thinkingConfig) {
+          delete genConfig.thinkingConfig;
+          res = await fetch(requestUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': config.apiKey.trim()
+            },
+            body: buildPayload(),
+            signal: linked.signal
+          });
         }
 
         if (!res.ok) {
@@ -525,7 +590,7 @@ export async function sendRoleplayAudioTurn(params: {
         if (!rawText) throw new Error('模型未返回有效语音理解结果。');
         return parseAiTurnPayload(rawText, Math.max(1, scenario.goals.length));
       } finally {
-        clearTimeout(timeout);
+        linked.cleanup();
       }
     }
 
@@ -535,17 +600,36 @@ export async function sendRoleplayAudioTurn(params: {
   // Path 2: OpenAI Audio Transcriptions + Turn
   if (config.providerId === 'openai') {
     const audioBytes = base64ToUint8Array(utterance.base64);
-    const ext = utterance.mimeType.includes('wav') ? 'wav' : 'webm';
+    const ext = utterance.mimeType.includes('wav')
+      ? 'wav'
+      : utterance.mimeType.includes('mp4')
+        ? 'mp4'
+        : utterance.mimeType.includes('ogg')
+          ? 'ogg'
+          : 'webm';
     const form = new FormData();
     form.append('file', new Blob([audioBytes.buffer as ArrayBuffer], { type: utterance.mimeType }), `speech.${ext}`);
     form.append('model', config.sttModel || 'whisper-1');
     form.append('language', 'en');
 
-    const sttRes = await fetch(buildEndpointUrl(config.baseUrl, '/audio/transcriptions'), {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${config.apiKey.trim()}` },
-      body: form
-    });
+    const linked = createTimeoutLinkedSignal(signal, 14_000);
+    let sttRes: Response;
+    try {
+      sttRes = await fetch(buildEndpointUrl(config.baseUrl, '/audio/transcriptions'), {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${config.apiKey.trim()}` },
+        body: form,
+        signal: linked.signal
+      });
+    } catch (err) {
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+      if ((err as Error)?.name === 'AbortError' || linked.didTimeout()) {
+        throw new Error('语音转写超时，请再说一次。');
+      }
+      throw new Error(formatApiError(null));
+    } finally {
+      linked.cleanup();
+    }
     if (!sttRes.ok) {
       const errText = await sttRes.text().catch(() => '');
       throw new Error(formatApiError(sttRes.status, errText));
@@ -563,12 +647,156 @@ export async function sendRoleplayAudioTurn(params: {
       challengeWords,
       difficulty,
       enableTwist,
-      twistAlreadyTriggered
+      twistAlreadyTriggered,
+      signal
     });
     return { ...turn, userTranscript: transcript, noSpeech: false };
   }
 
-  throw new Error('当前服务商暂不支持直接语音音频检测，请切换为 Gemini（推荐）或 OpenAI，或切到打字模式。');
+  throw new Error('当前服务商暂不支持直接语音音频检测，请切换为阿里云百炼（国内实时语音）、Gemini 或 OpenAI，或切到打字模式。');
+}
+
+/**
+ * Pure spoken-dialogue system instructions for end-to-end Realtime Voice models (e.g. Aliyun Bailian Qwen3-Omni).
+ * Intentionally omits JSON formatting so the voice model speaks naturally at sub-second latency.
+ */
+export function buildRealtimeVoiceInstructions(
+  scenario: RoleplayScenario,
+  opts: {
+    difficulty?: RoleplayDifficulty;
+    enableTwist?: boolean;
+    twistActive?: boolean;
+    challengeWords?: string[];
+    speechRate?: number;
+  } = {}
+): string {
+  const difficulty = opts.difficulty ?? scenario.difficulty ?? 'B1';
+  const accentLabel =
+    scenario.accentLang === 'en-GB'
+      ? 'natural British English'
+      : scenario.accentLang === 'en-AU'
+        ? 'natural Australian English'
+        : 'natural American English';
+  const paceHint =
+    opts.speechRate && opts.speechRate <= 0.85
+      ? 'Speak clearly at a slightly slower, patient pace.'
+      : opts.speechRate && opts.speechRate >= 1.05
+        ? 'Speak at a realistic, brisk native conversational pace.'
+        : 'Speak at a natural, clear everyday pace.';
+  const goalsText =
+    scenario.goals.length > 0
+      ? `The learner is practicing these real-world goals (do NOT recite the list—respond naturally to guide the scene):\n${scenario.goals
+          .map((g, i) => `- (${i + 1}) ${g}`)
+          .join('\n')}`
+      : '';
+  const twistLine =
+    opts.enableTwist && scenario.twist
+      ? opts.twistActive
+        ? `MID-CONVERSATION TWIST ACTIVE NOW: Naturally introduce and maintain this complication in character: ${scenario.twist}`
+        : `Wait until the learner's second reply before introducing any complication; focus on a realistic opening first.`
+      : '';
+  const vocabLine =
+    opts.challengeWords && opts.challengeWords.length > 0
+      ? `Optional bonus vocabulary the learner knows (do not force): ${opts.challengeWords.join(', ')}.`
+      : '';
+
+  return [
+    `You are "${scenario.aiRole}" in a live spoken English roleplay phone/in-person conversation with a Chinese learner ("${scenario.userRole}").`,
+    `Scene: ${scenario.setting}`,
+    `Accent & Pace: Use ${accentLabel}. ${paceHint}`,
+    `Difficulty: ${describeDifficultyLevel(difficulty)}`,
+    goalsText,
+    twistLine,
+    vocabLine,
+    `Strict live-voice rules:`,
+    `1. Stay 100% in character. Speak ONLY natural conversational English (1–2 short sentences per turn, under ~30 words) so the conversation flows back and forth like a real call.`,
+    `2. NEVER output JSON, markdown, stage directions, or Chinese explanations aloud—just talk like a real human.`,
+    `3. If the learner asks you to slow down, repeat, or clarify, respond kindly and clearly in character.`
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+export interface SidecarCoachingResult {
+  translation?: string;
+  goalsAchieved?: number[];
+  twistTriggered?: boolean;
+  coaching?: TurnCoaching;
+}
+
+/**
+ * Dual-track non-blocking sidecar evaluator used during WebRTC realtime calls:
+ * enriches each completed turn with Chinese translation, goal tracking, and expression coaching
+ * without ever stalling live speech!
+ */
+export async function evaluateTurnCoachingAsync(params: {
+  config: RoleplayApiConfig;
+  scenario: RoleplayScenario;
+  history: RoleplayMessage[];
+  userText: string;
+  assistantReply: string;
+  signal?: AbortSignal;
+}): Promise<SidecarCoachingResult | null> {
+  const { config, scenario, history, userText, assistantReply, signal } = params;
+  // Requires a direct text-capable key (in hosted-only mode without user text key, gracefully skip sidecar)
+  if (!config.apiKey.trim() || !config.baseUrl.trim() || !config.model.trim()) {
+    return null;
+  }
+
+  const goalsBlock = scenario.goals.map((g, i) => `[${i}] ${g}`).join('\n');
+  const recentTranscript = history
+    .slice(-6)
+    .map((m) => `${m.role === 'assistant' ? scenario.aiRole : 'Learner'}: ${m.content}`)
+    .join('\n');
+
+  try {
+    const raw = await callChatCompletions(
+      config,
+      [
+        {
+          role: 'system',
+          content: `You are a concise English speaking coach analyzing one completed spoken turn. Reply ONLY with valid JSON: {"translation":"AI 回复的自然中文译文","goalsAchieved":[0],"twistTriggered":false,"coaching":{"score":4,"feedback":"简短中文点评","betterWay":"More natural spoken English version of learner's sentence"}}`
+        },
+        {
+          role: 'user',
+          content: `Scene: ${scenario.title}\nGoals (0-based):\n${goalsBlock}\nTwist scenario: ${scenario.twist}\nRecent context:\n${recentTranscript}\nLatest Learner line: "${userText}"\nLatest ${scenario.aiRole} reply: "${assistantReply}"`
+        }
+      ],
+      { temperature: 0.3, maxTokens: 280, timeoutMs: 10_000, expectJson: true, signal }
+    );
+
+    const obj = extractJsonBlock(raw);
+    if (!obj) return null;
+
+    const rawCoach = obj.coaching as Record<string, unknown> | undefined;
+    const coaching: TurnCoaching | undefined =
+      rawCoach && typeof rawCoach === 'object'
+        ? {
+            score: Math.max(1, Math.min(5, Math.round(Number(rawCoach.score) || 4))),
+            feedback: typeof rawCoach.feedback === 'string' ? rawCoach.feedback.trim() : '',
+            betterWay: typeof rawCoach.betterWay === 'string' ? rawCoach.betterWay.trim() : ''
+          }
+        : undefined;
+
+    const goalsAchieved = Array.isArray(obj.goalsAchieved)
+      ? Array.from(
+          new Set(
+            obj.goalsAchieved
+              .map((n) => Math.round(Number(n)))
+              .filter((n) => Number.isInteger(n) && n >= 0 && n < Math.max(1, scenario.goals.length))
+          )
+        ).sort((a, b) => a - b)
+      : undefined;
+
+    return {
+      translation: typeof obj.translation === 'string' ? obj.translation.trim() : undefined,
+      goalsAchieved,
+      twistTriggered: typeof obj.twistTriggered === 'boolean' ? obj.twistTriggered : undefined,
+      coaching
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function requestRescueHint(params: {
