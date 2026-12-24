@@ -35,13 +35,17 @@ import {
 } from '../lib/roleplayScenarios';
 import {
   clearRoleplayApiConfig,
+  deleteRoleplayApiConfigFromCloud,
   getProviderPreset,
   isApiConfigReady,
   loadRoleplayApiConfig,
+  pushRoleplayApiConfigToCloud,
+  ROLEPLAY_CONFIG_UPDATED_EVENT,
   saveRoleplayApiConfig,
+  syncRoleplayApiConfigFromCloud,
   type ApiKeyStorageScope
 } from '../lib/roleplayConfig';
-import { hasStoredSupabaseSession } from '../lib/supabase';
+import { getSupabase, hasStoredSupabaseSession } from '../lib/supabase';
 import { RoleplayApiModal, type ApiModalTab } from '../components/RoleplayApiModal';
 import { CustomScenarioModal } from '../components/CustomScenarioModal';
 import { RoleplayRoom } from '../components/RoleplayRoom';
@@ -83,6 +87,32 @@ export function RoleplayPage({
     return () => onActiveSessionChange?.(false);
   }, [onActiveSessionChange]);
 
+  // Keep RoleplayPage in sync when cloud login restores API config or another component updates it
+  useEffect(() => {
+    const onUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<RoleplayApiConfig>).detail;
+      if (detail) setApiConfig(detail);
+      else setApiConfig(loadRoleplayApiConfig());
+    };
+    window.addEventListener(ROLEPLAY_CONFIG_UPDATED_EVENT, onUpdated);
+
+    if (hasStoredSupabaseSession()) {
+      void getSupabase().then(async (client) => {
+        if (!client) return;
+        const { data } = await client.auth.getSession();
+        const uid = data.session?.user?.id;
+        if (uid) {
+          const synced = await syncRoleplayApiConfigFromCloud(client, uid);
+          if (synced) setApiConfig(synced);
+        }
+      });
+    }
+
+    return () => {
+      window.removeEventListener(ROLEPLAY_CONFIG_UPDATED_EVENT, onUpdated);
+    };
+  }, []);
+
   function openScenario(scenario: RoleplayScenario) {
     onActiveSessionChange?.(true);
     setActiveScenario(scenario);
@@ -119,12 +149,29 @@ export function RoleplayPage({
     setApiModalOpen(true);
   }
 
-  function handleSaveConfig(next: RoleplayApiConfig, scope: ApiKeyStorageScope = 'session') {
-    setApiConfig(saveRoleplayApiConfig(next, scope));
+  function handleSaveConfig(next: RoleplayApiConfig, scope: ApiKeyStorageScope = 'local') {
+    const saved = saveRoleplayApiConfig(next, scope);
+    setApiConfig(saved);
+    if (hasStoredSupabaseSession()) {
+      void getSupabase().then(async (client) => {
+        if (!client) return;
+        const { data } = await client.auth.getSession();
+        const uid = data.session?.user?.id;
+        if (uid) await pushRoleplayApiConfigToCloud(client, uid, saved);
+      });
+    }
   }
 
   function handleClearConfig() {
     setApiConfig(clearRoleplayApiConfig());
+    if (hasStoredSupabaseSession()) {
+      void getSupabase().then(async (client) => {
+        if (!client) return;
+        const { data } = await client.auth.getSession();
+        const uid = data.session?.user?.id;
+        if (uid) await deleteRoleplayApiConfigFromCloud(client, uid);
+      });
+    }
   }
 
   function updateTraining(patch: Partial<RoleplayTrainingSettings>) {

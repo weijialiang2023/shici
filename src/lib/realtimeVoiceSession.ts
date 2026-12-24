@@ -197,6 +197,7 @@ export async function createBailianWebRtcSession(
 
   let destroyed = false;
   let meterTimer: number | null = null;
+  let openingFallbackTimer: number | null = null;
   let meterCtx: AudioContext | null = null;
 
   const cleanup = () => {
@@ -205,6 +206,10 @@ export async function createBailianWebRtcSession(
     if (meterTimer !== null) {
       window.clearInterval(meterTimer);
       meterTimer = null;
+    }
+    if (openingFallbackTimer !== null) {
+      window.clearTimeout(openingFallbackTimer);
+      openingFallbackTimer = null;
     }
     opts.onLevel(0);
     try {
@@ -287,6 +292,23 @@ export async function createBailianWebRtcSession(
     }
   };
 
+  const triggerOpeningOnce = () => {
+    if (destroyed || openingTriggered) return;
+    openingTriggered = true;
+    if (openingFallbackTimer !== null) {
+      window.clearTimeout(openingFallbackTimer);
+      openingFallbackTimer = null;
+    }
+    opts.onPhaseChange('ai_speaking');
+    sendEvent({
+      type: 'response.create',
+      response: {
+        modalities: ['text', 'audio'],
+        instructions: `Say ONLY this exact opening line verbatim right now with zero preamble or extra words: ${opts.scenario.openingLine}`
+      }
+    });
+  };
+
   dc.onopen = () => {
     if (destroyed) return;
     const voice = pickBailianScenarioVoice(opts.scenario.id, opts.config.realtimeVoice);
@@ -313,23 +335,17 @@ export async function createBailianWebRtcSession(
       }
     });
 
-    if (!openingTriggered) {
-      openingTriggered = true;
-      opts.onPhaseChange('ai_speaking');
-      sendEvent({
-        type: 'response.create',
-        response: {
-          modalities: ['text', 'audio'],
-          instructions: `Start the roleplay conversation right now by naturally saying this opening line in character (no preamble, speak only the line): "${opts.scenario.openingLine}"`
-        }
-      });
-    }
+    // Wait briefly for `session.updated` so instructions take effect before speaking (fallback at 300ms)
+    openingFallbackTimer = window.setTimeout(triggerOpeningOnce, 300);
   };
 
   dc.onmessage = (ev) => {
     if (destroyed || typeof ev.data !== 'string') return;
     const parsed = parseRealtimeServerEvent(ev.data);
     switch (parsed.kind) {
+      case 'session_ready':
+        triggerOpeningOnce();
+        break;
       case 'user_speech_started':
         opts.onPhaseChange('user_speaking');
         break;

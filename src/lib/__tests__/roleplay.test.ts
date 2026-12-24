@@ -13,7 +13,8 @@ import {
   maskApiKey,
   normalizeBaseUrl,
   parseAgentConfigSnippet,
-  saveRoleplayApiConfig
+  saveRoleplayApiConfig,
+  syncRoleplayApiConfigFromCloud
 } from '../roleplayConfig';
 import {
   BUILTIN_SCENARIOS,
@@ -203,6 +204,9 @@ describe('slimmed vocab-driven roleplay modules', () => {
     expect(maskApiKey('')).toBe('（本机免密钥）');
     expect(maskApiKey('short')).toBe('sh••••');
     expect(maskApiKey('AIzaSyTestFakeKey1234567890')).toBe('AIza••••••7890');
+
+    // Default storage scope is 'local' so users don't lose their API key when closing tabs
+    expect(getRoleplayApiStorageScope()).toBe('local');
 
     saveRoleplayApiConfig({ ...DEFAULT_ROLEPLAY_API_CONFIG, apiKey: 'AIza-session-only' }, 'session');
     expect(getRoleplayApiStorageScope()).toBe('session');
@@ -654,5 +658,29 @@ describe('slimmed vocab-driven roleplay modules', () => {
       kind: 'error',
       message: 'quota exceeded'
     });
+
+    // 8. Cloud API config sync restores saved user API key upon login
+    const cloudRow = {
+      providerId: 'bailian',
+      baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+      apiKey: 'sk-cloud-restored-key-999',
+      model: 'qwen-flash',
+      realtimeModel: 'qwen3-omni-flash-realtime',
+      autoSpeak: true
+    };
+    const fakeSupabase = {
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({ data: { config: cloudRow }, error: null })
+          })
+        })
+      })
+    } as unknown as Parameters<typeof syncRoleplayApiConfigFromCloud>[0];
+
+    clearRoleplayApiConfig();
+    const restored = await syncRoleplayApiConfigFromCloud(fakeSupabase, 'user-123');
+    expect(restored?.apiKey).toBe('sk-cloud-restored-key-999');
+    expect(loadRoleplayApiConfig().apiKey).toBe('sk-cloud-restored-key-999');
   });
 });

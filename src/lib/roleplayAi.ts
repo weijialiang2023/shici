@@ -710,7 +710,7 @@ export function buildRealtimeVoiceInstructions(
     vocabLine,
     `Strict live-voice rules:`,
     `1. Stay 100% in character. Speak ONLY natural conversational English (1–2 short sentences per turn, under ~30 words) so the conversation flows back and forth like a real call.`,
-    `2. NEVER output JSON, markdown, stage directions, or Chinese explanations aloud—just talk like a real human.`,
+    `2. NEVER output JSON, markdown, stage directions, Chinese explanations, or meta-commentary like "Sure", "Okay", "Let's start", or "I will play..."—speak ONLY the character's direct words.`,
     `3. If the learner asks you to slow down, repeat, or clarify, respond kindly and clearly in character.`
   ]
     .filter(Boolean)

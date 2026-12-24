@@ -239,9 +239,11 @@ export function RoleplayApiModal({
         <p className="mt-3 flex items-center gap-1.5 text-xs leading-relaxed text-[var(--muted)]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--ok)]" aria-hidden="true" />
           <span>
-            {isBailian
-              ? '自带 Key 仅存本机浏览器；WebRTC 建连时仅无状态透传一次 SDP 握手（不落盘、不记录日志），通话音频直连阿里云北京节点。'
-              : '密钥仅存在本机浏览器，直连所选 HTTPS 模型接口，不会上传拾词服务器。'}
+            {hasSupabaseSession
+              ? '已登录拾词账号：保存后自动持久化并云同步至你的个人账号（仅本人可见），下次登录或换设备无需重新填写。'
+              : isBailian
+                ? '密钥默认持久保存在本机浏览器，下次打开无需重填；WebRTC 建连仅无状态透传一次 SDP 握手，音频直连阿里云北京节点。'
+                : '密钥默认持久保存在本机浏览器，直连所选 HTTPS 接口，下次打开无需重新填写。'}
           </span>
         </p>
 

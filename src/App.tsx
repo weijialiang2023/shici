@@ -308,6 +308,8 @@ export function App() {
           void prepareLocalStoreForUser(user.id).then(async (action) => {
             if (action === 'switched_account') await refreshLocalState();
             await triggerSync(user.id);
+            const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
+            await syncRoleplayApiConfigFromCloud(client, user.id);
           });
         }
       });
@@ -319,6 +321,8 @@ export function App() {
           void prepareLocalStoreForUser(user.id).then(async (action) => {
             if (action === 'switched_account') await refreshLocalState();
             await triggerSync(user.id);
+            const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
+            await syncRoleplayApiConfigFromCloud(client, user.id);
           });
         }
       });
@@ -728,20 +732,38 @@ export function App() {
     const action = await prepareLocalStoreForUser(uid);
     if (action === 'switched_account') {
       clearAllSavedSessions();
+      try {
+        const { clearRoleplayApiConfig } = await import('./lib/roleplayConfig');
+        clearRoleplayApiConfig();
+      } catch {
+        // ignore
+      }
       await refreshLocalState();
     }
     await triggerSync(uid);
+    try {
+      const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
+      await syncRoleplayApiConfigFromCloud(client, uid);
+    } catch {
+      // ignore
+    }
   }
 
   async function handleSignOut() {
     const client = await getSupabase();
     if (!client) return;
-    // Flush any remaining dirty changes before signing out if online
+    // Flush any remaining dirty changes & roleplay API config before signing out if online
     if (userId && isOnline) {
       try {
         await syncWithSupabase(client, userId);
       } catch {
         // Proceed with sign-out even if flush fails
+      }
+      try {
+        const { loadRoleplayApiConfig, pushRoleplayApiConfigToCloud } = await import('./lib/roleplayConfig');
+        await pushRoleplayApiConfigToCloud(client, userId, loadRoleplayApiConfig());
+      } catch {
+        // ignore
       }
     }
     await client.auth.signOut();

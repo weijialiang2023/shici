@@ -409,10 +409,12 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     await expect(page.locator('button:has-text("请放慢")')).toBeDisabled();
     await expect(page.locator('button:has-text("卡壳求助")')).toBeDisabled();
 
-    // 2. Open API modal: verify domestic Bailian preset is default & switching to OpenAI resets ttsModel cleanly
+    // 2. Open API modal: verify domestic Bailian preset is default, local persistence is checked by default,
+    //    and switching to OpenAI resets ttsModel cleanly
     await page.locator('button:has-text("API")').first().click();
     await expect(page.getByRole('dialog', { name: '配置口语对话 API' })).toBeVisible();
     await expect(page.getByText('国内低延迟实时语音')).toBeVisible();
+    await expect(page.getByLabel(/持久保存在本设备/)).toBeChecked();
     await page.locator('button:has-text("OpenAI")').click();
     await page.locator('button:has-text("高级设置")').click();
     await expect(page.locator('#rp-tts-model')).toHaveValue('tts-1');

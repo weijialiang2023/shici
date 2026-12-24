@@ -121,6 +121,7 @@ end $$;
 create or replace function public.touch_server_synced_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.server_synced_at := now();
@@ -200,4 +201,39 @@ create policy "logs_update_own" on public.user_study_logs
 
 drop policy if exists "logs_delete_own" on public.user_study_logs;
 create policy "logs_delete_own" on public.user_study_logs
+  for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- 7. 情景口语用户 API 配置表（登录后跨设备/重登自动恢复，严格仅本人可读写）
+create table if not exists public.user_roleplay_configs (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  config jsonb not null,
+  updated_at timestamptz not null default now(),
+  server_synced_at timestamptz not null default now(),
+  constraint chk_roleplay_config_size check (pg_column_size(config) <= 16384)
+);
+
+drop trigger if exists trg_roleplay_config_server_synced_at on public.user_roleplay_configs;
+create trigger trg_roleplay_config_server_synced_at
+  before insert or update on public.user_roleplay_configs
+  for each row execute function public.touch_server_synced_at();
+
+revoke all on public.user_roleplay_configs from anon;
+grant select, insert, update, delete on public.user_roleplay_configs to authenticated;
+
+alter table public.user_roleplay_configs enable row level security;
+
+drop policy if exists "roleplay_config_select_own" on public.user_roleplay_configs;
+create policy "roleplay_config_select_own" on public.user_roleplay_configs
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "roleplay_config_insert_own" on public.user_roleplay_configs;
+create policy "roleplay_config_insert_own" on public.user_roleplay_configs
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+
+drop policy if exists "roleplay_config_update_own" on public.user_roleplay_configs;
+create policy "roleplay_config_update_own" on public.user_roleplay_configs
+  for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+drop policy if exists "roleplay_config_delete_own" on public.user_roleplay_configs;
+create policy "roleplay_config_delete_own" on public.user_roleplay_configs
   for delete to authenticated using ((select auth.uid()) = user_id);

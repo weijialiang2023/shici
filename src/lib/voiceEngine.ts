@@ -367,12 +367,6 @@ function parsePcmSampleRate(mimeType: string): number {
   return Number.isFinite(parsed) && parsed >= 8000 && parsed <= 96000 ? parsed : 24000;
 }
 
-function accentHintText(lang: AccentLang): string {
-  if (lang === 'en-GB') return 'natural British English';
-  if (lang === 'en-AU') return 'natural Australian English';
-  return 'natural American English';
-}
-
 function describeHttpTtsError(status: number): string {
   if (status === 401 || status === 403) return `API Key 无效或无语音权限（HTTP ${status}）`;
   if (status === 404) return '语音模型不存在（HTTP 404）';
@@ -410,7 +404,7 @@ async function synthesizeGeminiNeuralAudio(
   text: string,
   config: RoleplayApiConfig,
   voiceName: string,
-  lang: AccentLang,
+  _lang: AccentLang,
   outerSignal?: AbortSignal
 ): Promise<SynthAttemptResult> {
   const configuredModel = (config.ttsModel || '').trim();
@@ -434,13 +428,11 @@ async function synthesizeGeminiNeuralAudio(
             'x-goog-api-key': config.apiKey.trim()
           },
           body: JSON.stringify({
+            // IMPORTANT: Gemini TTS models treat `contents` as a verbatim script to read aloud.
+            // Pass ONLY the exact spoken line here so instructions are never spoken out loud!
             contents: [
               {
-                parts: [
-                  {
-                    text: `Speak the following line aloud naturally like a real person in ${accentHintText(lang)}, with authentic conversational intonation and brief human pauses. Read ONLY the spoken line itself:\n${text}`
-                  }
-                ]
+                parts: [{ text }]
               }
             ],
             generationConfig: {

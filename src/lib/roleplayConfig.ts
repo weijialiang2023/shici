@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ApiProviderPresetId, RoleplayApiConfig } from '../types/roleplay';
 
 export type ProviderVoiceCapability = 'realtime' | 'direct_audio' | 'text_only';
@@ -128,6 +129,7 @@ export const DEFAULT_ROLEPLAY_API_CONFIG: RoleplayApiConfig = {
 
 export const ROLEPLAY_API_STORAGE_KEY = 'shici_roleplay_api_v1';
 export const ROLEPLAY_API_SESSION_KEY = 'shici_roleplay_api_session_v1';
+export const ROLEPLAY_CONFIG_UPDATED_EVENT = 'shici:roleplay-config-updated';
 export type ApiKeyStorageScope = 'session' | 'local';
 
 export const AGENT_CONFIG_PROMPT = `请帮我配置「拾词」英语情景口语的 AI 接口。
@@ -455,24 +457,40 @@ function parseStoredRoleplayConfig(raw: string): RoleplayApiConfig {
   return merged;
 }
 
+function emitRoleplayConfigUpdated(config: RoleplayApiConfig): void {
+  try {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent<RoleplayApiConfig>(ROLEPLAY_CONFIG_UPDATED_EVENT, { detail: config }));
+    }
+  } catch {
+    // ignore in non-DOM test environments
+  }
+}
+
 export function getRoleplayApiStorageScope(): ApiKeyStorageScope {
   try {
-    if (typeof window !== 'undefined' && window.localStorage?.getItem(ROLEPLAY_API_STORAGE_KEY)) {
-      return 'local';
+    if (typeof window !== 'undefined') {
+      if (window.localStorage?.getItem(ROLEPLAY_API_STORAGE_KEY)) {
+        return 'local';
+      }
+      if (window.sessionStorage?.getItem(ROLEPLAY_API_SESSION_KEY)) {
+        return 'session';
+      }
     }
   } catch {
     // ignore
   }
-  return 'session';
+  // Default to persistent local storage so users never have to re-enter their API key on reload/reopen
+  return 'local';
 }
 
 export function loadRoleplayApiConfig(): RoleplayApiConfig {
   try {
     if (typeof window === 'undefined') return { ...DEFAULT_ROLEPLAY_API_CONFIG };
-    const sessionRaw = window.sessionStorage?.getItem(ROLEPLAY_API_SESSION_KEY);
-    if (sessionRaw) return parseStoredRoleplayConfig(sessionRaw);
     const localRaw = window.localStorage?.getItem(ROLEPLAY_API_STORAGE_KEY);
     if (localRaw) return parseStoredRoleplayConfig(localRaw);
+    const sessionRaw = window.sessionStorage?.getItem(ROLEPLAY_API_SESSION_KEY);
+    if (sessionRaw) return parseStoredRoleplayConfig(sessionRaw);
     return { ...DEFAULT_ROLEPLAY_API_CONFIG };
   } catch {
     return { ...DEFAULT_ROLEPLAY_API_CONFIG };
@@ -506,6 +524,7 @@ export function saveRoleplayApiConfig(
   } catch {
     // ignore storage errors
   }
+  emitRoleplayConfigUpdated(cleaned);
   return cleaned;
 }
 
@@ -518,5 +537,89 @@ export function clearRoleplayApiConfig(): RoleplayApiConfig {
   } catch {
     // ignore storage errors
   }
-  return { ...DEFAULT_ROLEPLAY_API_CONFIG };
+  const reset = { ...DEFAULT_ROLEPLAY_API_CONFIG };
+  emitRoleplayConfigUpdated(reset);
+  return reset;
+}
+
+function hasMeaningfulConfig(config: RoleplayApiConfig): boolean {
+  return Boolean(
+    config.apiKey.trim() ||
+      config.useHostedRealtime ||
+      (config.baseUrl && isLocalEndpoint(config.baseUrl))
+  );
+}
+
+/** Persist the authenticated user's roleplay API config to Supabase (owner-only RLS). */
+export async function pushRoleplayApiConfigToCloud(
+  client: SupabaseClient,
+  userId: string,
+  config: RoleplayApiConfig
+): Promise<boolean> {
+  if (!userId || !hasMeaningfulConfig(config)) return false;
+  try {
+    const { error } = await client.from('user_roleplay_configs').upsert(
+      {
+        user_id: userId,
+        config,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: 'user_id' }
+    );
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/** Delete the authenticated user's saved cloud roleplay API config when user explicitly clears it. */
+export async function deleteRoleplayApiConfigFromCloud(
+  client: SupabaseClient,
+  userId: string
+): Promise<boolean> {
+  if (!userId) return false;
+  try {
+    const { error } = await client.from('user_roleplay_configs').delete().eq('user_id', userId);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Restore the authenticated user's saved roleplay API config from Supabase upon sign-in,
+ * or back up their existing local config if cloud is still empty.
+ */
+export async function syncRoleplayApiConfigFromCloud(
+  client: SupabaseClient,
+  userId: string
+): Promise<RoleplayApiConfig | null> {
+  if (!userId) return null;
+  const local = loadRoleplayApiConfig();
+  try {
+    const { data, error } = await client
+      .from('user_roleplay_configs')
+      .select('config')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) return null;
+
+    const rawCloud = (data as { config?: unknown } | null)?.config;
+    if (rawCloud && typeof rawCloud === 'object') {
+      const parsed = parseStoredRoleplayConfig(JSON.stringify(rawCloud));
+      if (hasMeaningfulConfig(parsed)) {
+        return saveRoleplayApiConfig(parsed, 'local');
+      }
+    }
+
+    // Cloud has no config yet: if the user already configured an API key locally before logging in, back it up!
+    if (hasMeaningfulConfig(local)) {
+      await pushRoleplayApiConfigToCloud(client, userId, local);
+      return local;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
