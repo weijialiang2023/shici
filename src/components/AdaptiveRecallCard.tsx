@@ -5,7 +5,8 @@ import type { AdaptivePromptType } from '../lib/studyProgression';
 import {
   buildRecallWordOptions,
   buildWenyanContextQuestion,
-  promptTypeLabel
+  promptTypeLabel,
+  shouldSuppressAudioForPrompt
 } from '../lib/studyProgression';
 import type { QaDistractorInput } from '../lib/qaStudy';
 import { computeSpellingDiff, maskWordInExample, normalizeSpelling } from '../lib/quiz';
@@ -118,6 +119,7 @@ export function AdaptiveRecallCard({
   }
 
   const isWenyan = word.subject === 'wenyan';
+  const showSpeakButton = !shouldSuppressAudioForPrompt(promptType);
 
   return (
     <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
@@ -139,15 +141,17 @@ export function AdaptiveRecallCard({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onSpeak}
-            aria-label={isWenyan ? '朗读字词' : '朗读单词'}
-            title="朗读 (R)"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
-          >
-            <Volume2 className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {showSpeakButton && (
+            <button
+              type="button"
+              onClick={onSpeak}
+              aria-label={isWenyan ? '朗读字词' : '朗读单词'}
+              title="朗读 (R)"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] text-[var(--ink-soft)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+            >
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleFavorite}

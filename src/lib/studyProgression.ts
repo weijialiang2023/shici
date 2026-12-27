@@ -215,3 +215,19 @@ export function gradeForAdaptiveOutcome(passed: boolean, promptType: AdaptivePro
   if (promptType === 'en-spelling' && seconds <= 7) return 4;
   return 3;
 }
+
+export function shouldSuppressAudioForPrompt(promptType: AdaptivePromptType): boolean {
+  return promptType === 'en-recall-word' || promptType === 'en-spelling';
+}
+
+export function shouldAutoSpeakStudyCard(params: {
+  autoSpeak: boolean;
+  subject: VocabWord['subject'];
+  studyMode: 'flashcard' | 'qa';
+  promptType: AdaptivePromptType;
+}): boolean {
+  if (!params.autoSpeak) return false;
+  if (params.subject !== 'english') return false;
+  if (params.studyMode === 'qa' && shouldSuppressAudioForPrompt(params.promptType)) return false;
+  return true;
+}

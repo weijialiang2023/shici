@@ -3,7 +3,9 @@ import {
   buildRecallWordOptions,
   buildWenyanContextQuestion,
   insertRequeueWithGap,
-  resolveAdaptivePromptType
+  resolveAdaptivePromptType,
+  shouldAutoSpeakStudyCard,
+  shouldSuppressAudioForPrompt
 } from '../studyProgression';
 import { pickTargetSenseIndex } from '../../db/database';
 import type { SenseProgressRecord, VocabWord, WordProgress } from '../../types/vocab';
@@ -128,5 +130,62 @@ describe('adaptive study progression & spaced requeue', () => {
       { key: 'wy_安#1', wordId: 'wy_安', senseIndex: 1, meaning: '怎么，哪里', reps: 2, lapses: 0, lastResult: 'ok', updatedAt: '' }
     ];
     expect(pickTargetSenseIndex(sampleWy, core0Relapsed)).toBe(0);
+  });
+
+  it('suppresses auto-speak and speaker controls on hidden-word recall/spelling cards', () => {
+    expect(shouldSuppressAudioForPrompt('en-spelling')).toBe(true);
+    expect(shouldSuppressAudioForPrompt('en-recall-word')).toBe(true);
+    expect(shouldSuppressAudioForPrompt('en-meaning')).toBe(false);
+    expect(shouldSuppressAudioForPrompt('wenyan-context')).toBe(false);
+
+    expect(
+      shouldAutoSpeakStudyCard({
+        autoSpeak: true,
+        subject: 'english',
+        studyMode: 'qa',
+        promptType: 'en-spelling'
+      })
+    ).toBe(false);
+    expect(
+      shouldAutoSpeakStudyCard({
+        autoSpeak: true,
+        subject: 'english',
+        studyMode: 'qa',
+        promptType: 'en-recall-word'
+      })
+    ).toBe(false);
+    expect(
+      shouldAutoSpeakStudyCard({
+        autoSpeak: true,
+        subject: 'wenyan',
+        studyMode: 'flashcard',
+        promptType: 'wenyan-context'
+      })
+    ).toBe(false);
+    expect(
+      shouldAutoSpeakStudyCard({
+        autoSpeak: false,
+        subject: 'english',
+        studyMode: 'flashcard',
+        promptType: 'en-meaning'
+      })
+    ).toBe(false);
+
+    expect(
+      shouldAutoSpeakStudyCard({
+        autoSpeak: true,
+        subject: 'english',
+        studyMode: 'flashcard',
+        promptType: 'en-meaning'
+      })
+    ).toBe(true);
+    expect(
+      shouldAutoSpeakStudyCard({
+        autoSpeak: true,
+        subject: 'english',
+        studyMode: 'qa',
+        promptType: 'en-meaning'
+      })
+    ).toBe(true);
   });
 });

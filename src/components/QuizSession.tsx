@@ -9,7 +9,7 @@ import {
   normalizeSpelling
 } from '../lib/quiz';
 import { highlightWordInText } from '../lib/highlight';
-import { speakWord } from '../lib/tts';
+import { speakWord, stopSpeaking } from '../lib/tts';
 import { EnglishCard } from './EnglishCard';
 import { WenyanCard } from './WenyanCard';
 
@@ -88,14 +88,21 @@ export function QuizSession({
     }
   }, [index, word?.id, word?.subject]);
 
-  // Auto-speak English prompt on question entry if enabled
+  // Auto-speak English prompt only for listening-dictation items (no cloze example); suppress on cloze spelling
   useEffect(() => {
-    if (!word || word.subject !== 'english' || !settings.autoSpeak || done) return;
+    if (!word || word.subject !== 'english' || !settings.autoSpeak || done || maskedExample.found) {
+      stopSpeaking();
+      return;
+    }
     const key = `quiz:${index}:${word.id}`;
     if (spokenKeyRef.current === key) return;
     spokenKeyRef.current = key;
     speakWord(word.word, { gender: settings.voiceGender, rate: settings.voiceRate });
-  }, [done, index, settings.autoSpeak, settings.voiceGender, settings.voiceRate, word]);
+  }, [done, index, maskedExample.found, settings.autoSpeak, settings.voiceGender, settings.voiceRate, word]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
 
   const recordOutcome = useCallback(
     async (passed: boolean) => {
@@ -166,6 +173,9 @@ export function QuizSession({
 
       const lower = e.key.toLowerCase();
       if (lower === 'r') {
+        if (word!.subject === 'english' && maskedExample.found && !submitted) {
+          return;
+        }
         e.preventDefault();
         speakWord(word!.word, { gender: settings.voiceGender, rate: settings.voiceRate });
         return;
@@ -184,7 +194,7 @@ export function QuizSession({
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [done, handleNext, handleSelectOption, settings.voiceGender, settings.voiceRate, submitted, word]);
+  }, [done, handleNext, handleSelectOption, maskedExample.found, settings.voiceGender, settings.voiceRate, submitted, word]);
 
   if (items.length === 0) {
     return (
@@ -277,14 +287,16 @@ export function QuizSession({
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                 {maskedExample.found ? '例句挖空拼写' : '看释义与听音拼写'}
               </span>
-              <button
-                type="button"
-                onClick={() => speakWord(word.word, { gender: settings.voiceGender, rate: settings.voiceRate })}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
-              >
-                <Volume2 className="h-3.5 w-3.5" />
-                朗读 (R)
-              </button>
+              {(!maskedExample.found || submitted) && (
+                <button
+                  type="button"
+                  onClick={() => speakWord(word.word, { gender: settings.voiceGender, rate: settings.voiceRate })}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-1.5 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+                >
+                  <Volume2 className="h-3.5 w-3.5" />
+                  朗读 (R)
+                </button>
+              )}
             </div>
 
             <div>

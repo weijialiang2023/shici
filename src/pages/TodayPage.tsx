@@ -24,10 +24,12 @@ import {
 import {
   gradeForAdaptiveOutcome,
   insertRequeueWithGap,
-  resolveAdaptivePromptType
+  resolveAdaptivePromptType,
+  shouldAutoSpeakStudyCard,
+  shouldSuppressAudioForPrompt
 } from '../lib/studyProgression';
 import { pickTargetSenseIndex } from '../db/database';
-import { speakWord } from '../lib/tts';
+import { speakWord, stopSpeaking } from '../lib/tts';
 import { TodayHome } from '../components/study/TodayHome';
 import { StudySessionView } from '../components/study/StudySessionView';
 
@@ -227,10 +229,23 @@ export function TodayPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adaptivePromptType, currentItem?.word.id, index, qaMeaningPool, studyMode]);
 
-  // Auto-pronounce when a new card appears (skip for recall-word/spelling before answer? Keep audio helpful except recall-word!)
+  // Auto-pronounce when a new visible English card appears; suppress audio completely on hidden-word recall/spelling cards
   useEffect(() => {
-    if (!currentItem || !settings.autoSpeak) return;
-    if (studyMode === 'qa' && adaptivePromptType === 'en-recall-word' && !qaAnswered) return;
+    if (!currentItem) {
+      stopSpeaking();
+      return;
+    }
+    if (
+      !shouldAutoSpeakStudyCard({
+        autoSpeak: settings.autoSpeak,
+        subject: currentItem.word.subject,
+        studyMode,
+        promptType: adaptivePromptType
+      })
+    ) {
+      stopSpeaking();
+      return;
+    }
     const key = `${index}:${currentItem.word.id}`;
     if (spokenKeyRef.current === key) return;
     spokenKeyRef.current = key;
@@ -239,12 +254,15 @@ export function TodayPage({
     adaptivePromptType,
     currentItem,
     index,
-    qaAnswered,
     settings.autoSpeak,
     settings.voiceGender,
     settings.voiceRate,
     studyMode
   ]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
 
   const startSessionWithItems = useCallback((items: QueueItem[], sprint = false) => {
     setSprintMode(sprint);
@@ -542,6 +560,9 @@ export function TodayPage({
       }
 
       if (lower === 'r') {
+        if (studyMode === 'qa' && shouldSuppressAudioForPrompt(adaptivePromptType)) {
+          return;
+        }
         e.preventDefault();
         speakWord(currentItem!.word.word, { gender: settings.voiceGender, rate: settings.voiceRate });
         return;
