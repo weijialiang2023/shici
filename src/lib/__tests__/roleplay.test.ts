@@ -27,12 +27,16 @@ import {
   saveTrainingSettings
 } from '../roleplayScenarios';
 import {
+  buildDialoguePairs,
+  buildLocalFallbackSummary,
   buildRealtimeVoiceInstructions,
   buildRoleplaySystemPrompt,
   evaluateRoleplaySession,
+  evaluateTurnPacing,
   extractJsonBlock,
   findUsedChallengeWords,
   formatApiError,
+  getScenarioPacing,
   parseAiTurnPayload,
   requestRescueHint,
   sendRoleplayAudioTurn,
@@ -682,5 +686,230 @@ describe('slimmed vocab-driven roleplay modules', () => {
     const restored = await syncRoleplayApiConfigFromCloud(fakeSupabase, 'user-123');
     expect(restored?.apiKey).toBe('sk-cloud-restored-key-999');
     expect(loadRoleplayApiConfig().apiKey).toBe('sk-cloud-restored-key-999');
+  });
+
+  it('ships 20 balanced 5-minute scenarios with auto-end pacing, voice mappings, and rich contextual reports', async () => {
+    // 1. 20 scenarios, 4 per category, all ~5 min (6-7 turns, 300s), with valid Gemini & Bailian persona voices
+    expect(BUILTIN_SCENARIOS).toHaveLength(20);
+    expect(BUILTIN_SCENARIOS[0].id).toBe('airport_customs');
+    const counts: Record<string, number> = {};
+    for (const sc of BUILTIN_SCENARIOS) {
+      counts[sc.category] = (counts[sc.category] ?? 0) + 1;
+      const pacing = getScenarioPacing(sc);
+      expect(pacing.targetDurationSec).toBe(300);
+      expect(pacing.targetTurns).toBeGreaterThanOrEqual(6);
+      expect(pacing.targetTurns).toBeLessThanOrEqual(7);
+      expect(sc.goals.length).toBeGreaterThanOrEqual(3);
+      expect(sc.twist.length).toBeGreaterThan(10);
+      expect(sc.survivalPhrases.length).toBeGreaterThanOrEqual(3);
+      expect(pickScenarioVoiceName(sc.id, 'auto')).toBeTruthy();
+      expect(pickBailianScenarioVoice(sc.id, 'auto')).toBeTruthy();
+    }
+    expect(counts).toEqual({
+      travel: 4,
+      daily: 4,
+      campus: 4,
+      emergency: 4,
+      work: 4
+    });
+
+    // 2. Pacing logic avoids premature end and triggers on turn_limit, time_limit, or goals_completed
+    expect(
+      evaluateTurnPacing({
+        turnNumber: 2,
+        targetTurns: 6,
+        elapsedSec: 45,
+        targetDurationSec: 300,
+        completedGoalsCount: 3,
+        totalGoalsCount: 3,
+        enableTwist: true,
+        twistAlreadyTriggered: true
+      }).mustWrapUpNow
+    ).toBe(false);
+
+    expect(
+      evaluateTurnPacing({
+        turnNumber: 4,
+        targetTurns: 6,
+        elapsedSec: 120,
+        targetDurationSec: 300,
+        completedGoalsCount: 3,
+        totalGoalsCount: 3,
+        enableTwist: true,
+        twistAlreadyTriggered: true
+      })
+    ).toEqual({ isWrappingUp: true, mustWrapUpNow: true, reason: 'goals_completed' });
+
+    expect(
+      evaluateTurnPacing({
+        turnNumber: 6,
+        targetTurns: 6,
+        elapsedSec: 180,
+        targetDurationSec: 300,
+        completedGoalsCount: 1,
+        totalGoalsCount: 3,
+        enableTwist: true,
+        twistAlreadyTriggered: true
+      })
+    ).toEqual({ isWrappingUp: true, mustWrapUpNow: true, reason: 'turn_limit' });
+
+    expect(
+      evaluateTurnPacing({
+        turnNumber: 3,
+        targetTurns: 7,
+        elapsedSec: 280,
+        targetDurationSec: 300,
+        completedGoalsCount: 1,
+        totalGoalsCount: 3,
+        enableTwist: true,
+        twistAlreadyTriggered: false
+      })
+    ).toEqual({ isWrappingUp: true, mustWrapUpNow: true, reason: 'time_limit' });
+
+    // 3. Final wrap-up system prompt & conversationEnded parsing
+    const scenario = BUILTIN_SCENARIOS[0];
+    const finalPrompt = buildRoleplaySystemPrompt(scenario, {
+      turnNumber: 7,
+      targetTurns: 7,
+      elapsedSec: 240,
+      targetDurationSec: 300,
+      completedGoalsCount: 3,
+      enableTwist: true,
+      twistAlreadyTriggered: true
+    });
+    expect(finalPrompt).toContain('FINAL WRAP-UP TURN');
+    expect(finalPrompt).toContain('"conversationEnded": true');
+
+    const endTurn = parseAiTurnPayload(
+      '{"reply":"Welcome to the US, enjoy your program!","translation":"欢迎来到美国，祝项目顺利！","goalsAchieved":[0,1,2],"conversationEnded":true}'
+    );
+    expect(endTurn.conversationEnded).toBe(true);
+
+    // 4. buildDialoguePairs & buildLocalFallbackSummary preserve full AI↔User context & closing line
+    const sampleMessages = [
+      { id: 'a0', role: 'assistant' as const, content: scenario.openingLine, translation: scenario.openingTranslation, timestamp: 1 },
+      {
+        id: 'u1',
+        role: 'user' as const,
+        content: 'I come for study two weeks.',
+        coaching: { score: 3, feedback: '时态可更自然', betterWay: "I'm here for a two-week program.", pronunciationNote: '注意 weeks 尾音' },
+        timestamp: 2
+      },
+      { id: 'a1', role: 'assistant' as const, content: 'Where will you stay?', translation: '您住在哪里？', isTwist: true, timestamp: 3 },
+      { id: 'u2', role: 'user' as const, content: 'Hotel near downtown.', timestamp: 4 },
+      { id: 'a2', role: 'assistant' as const, content: 'All set, welcome!', translation: '好了，欢迎入境！', timestamp: 5 }
+    ];
+    const { pairs, closingAiLine } = buildDialoguePairs(sampleMessages, scenario);
+    expect(pairs).toHaveLength(2);
+    expect(pairs[0].aiSaid).toBe(scenario.openingLine);
+    expect(pairs[0].aiTranslation).toBe(scenario.openingTranslation);
+    expect(pairs[1].isTwist).toBe(true);
+    expect(closingAiLine?.content).toBe('All set, welcome!');
+
+    const fallback = buildLocalFallbackSummary({
+      scenario,
+      messages: sampleMessages,
+      challengeWords: [],
+      completedGoalIndices: [0, 1],
+      durationSec: 185,
+      endReason: 'turn_limit',
+      fallbackError: '超时'
+    });
+    expect(fallback.aiGenerated).toBe(false);
+    expect(fallback.dialogueReview).toHaveLength(2);
+    expect(fallback.closingAiLine?.content).toBe('All set, welcome!');
+    expect(fallback.improvements?.[0].betterWay).toBe("I'm here for a two-week program.");
+
+    // 5. evaluateRoleplaySession routes Gemini through native generateContent + 503 failover and merges full contextual report
+    const geminiPreset = getProviderPreset('gemini');
+    const geminiCfg = {
+      ...DEFAULT_ROLEPLAY_API_CONFIG,
+      providerId: 'gemini' as const,
+      baseUrl: geminiPreset.baseUrl,
+      model: geminiPreset.defaultModel,
+      apiKey: 'AIza-eval-test'
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 503, text: async () => 'busy' } as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      overallScore: 84,
+                      dimensions: { clarity: 4, adaptability: 5, naturalness: 4, grammar: 3 },
+                      goalsAchieved: [0, 1, 2],
+                      goalNotes: [{ index: 0, evidence: '第 1 轮说明了两周学习目的' }],
+                      twistReview: '面对住宿追问回答简洁有效。',
+                      fluencyNote: '整体沟通清晰，建议强化完整句子结构。',
+                      strengths: ['第 1 轮直接说清了停留两周'],
+                      improvements: [
+                        {
+                          category: '语法',
+                          title: '停留时间表达更自然',
+                          original: 'I come for study two weeks.',
+                          issue: '缺少介词和复合定语连字符',
+                          betterWay: "I'm here for a two-week summer program.",
+                          tip: '用 for a + 数量-单位 + 名词结构'
+                        }
+                      ],
+                      turnReviews: [
+                        {
+                          turnIndex: 1,
+                          aiTranslation: '下午好，请出示护照。您来访目的和停留时间是？',
+                          userTranslation: '我来学习两周。',
+                          score: 3,
+                          critique: '意思清楚但语法略简略。',
+                          betterWay: "I'm here for a two-week study program."
+                        },
+                        {
+                          turnIndex: 2,
+                          aiTranslation: '您住在哪里？',
+                          userTranslation: '市中心附近的酒店。',
+                          score: 4,
+                          critique: '简洁回应，可补全主谓宾。',
+                          betterWay: "I'm staying at a hotel near downtown."
+                        }
+                      ],
+                      takeawayPhrases: [{ en: "I'm staying at a hotel downtown.", zh: '我住在市中心酒店。' }],
+                      nextTip: '下次尽量用完整句子回答边检提问。'
+                    })
+                  }
+                ]
+              }
+            }
+          ]
+        })
+      } as Response);
+    globalThis.fetch = fetchMock;
+
+    const report = await evaluateRoleplaySession({
+      config: geminiCfg,
+      scenario,
+      messages: sampleMessages,
+      challengeWords: [],
+      completedGoalIndices: [0],
+      durationSec: 185,
+      endReason: 'goals_completed'
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [firstUrl, firstInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [secondUrl] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(firstUrl).toContain('gemini-3.5-flash-lite:generateContent');
+    expect((firstInit.headers as Record<string, string>)['x-goog-api-key']).toBe('AIza-eval-test');
+    expect(secondUrl).toContain('gemini-3.1-flash-lite:generateContent');
+    expect(report.aiGenerated).toBe(true);
+    expect(report.dimensions.grammar).toBe(3);
+    expect(report.endReason).toBe('goals_completed');
+    expect(report.improvements).toHaveLength(1);
+    expect(report.dialogueReview).toHaveLength(2);
+    expect(report.dialogueReview?.[0].aiTranslation).toContain('请出示护照');
+    expect(report.dialogueReview?.[1].userTranslation).toBe('市中心附近的酒店。');
+    expect(report.closingAiLine?.content).toBe('All set, welcome!');
   });
 });

@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Clock,
   Ear,
   Eye,
   Flag,
@@ -18,7 +19,6 @@ import {
   Phone,
   PhoneOff,
   Radio,
-  RotateCcw,
   Send,
   Sparkles,
   Target,
@@ -29,6 +29,7 @@ import {
 import type {
   RescueHint,
   RoleplayApiConfig,
+  RoleplayEndReason,
   RoleplayMessage,
   RoleplayScenario,
   RoleplaySessionSummary,
@@ -42,14 +43,18 @@ import {
 } from '../lib/roleplayConfig';
 import { UNIVERSAL_REPAIR_PHRASES } from '../lib/roleplayScenarios';
 import {
+  buildLocalFallbackSummary,
   buildRealtimeVoiceInstructions,
   evaluateRoleplaySession,
   evaluateTurnCoachingAsync,
+  evaluateTurnPacing,
   findUsedChallengeWords,
+  getScenarioPacing,
   requestRescueHint,
   sendRoleplayAudioTurn,
   sendRoleplayTurn
 } from '../lib/roleplayAi';
+import { RoleplayReportView } from './RoleplayReportView';
 import { getSupabase } from '../lib/supabase';
 import {
   createBailianWebRtcSession,
@@ -94,6 +99,13 @@ type VoiceCallPhase =
 
 const RATE_CYCLE: RoleplaySpeechRate[] = [0.8, 0.95, 1.1];
 
+function formatClock(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
 function createOpeningMessage(scenario: RoleplayScenario): RoleplayMessage {
   return {
     id: `init_${Date.now()}`,
@@ -130,6 +142,10 @@ export function RoleplayRoom({
   const [draftInput, setDraftInput] = useState('');
   const [thinking, setThinking] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  const [autoEnding, setAutoEnding] = useState(false);
+  const [autoEndReason, setAutoEndReason] = useState<RoleplayEndReason>('natural');
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [realtimeUserCount, setRealtimeUserCount] = useState(0);
   const [showTranslations, setShowTranslations] = useState(false);
   const [showGoals, setShowGoals] = useState(true);
   const [showPhraseDrawer, setShowPhraseDrawer] = useState(false);
@@ -147,21 +163,37 @@ export function RoleplayRoom({
   const connectingRef = useRef(false);
   const callGenerationRef = useRef(0);
   const turnAbortRef = useRef<AbortController | null>(null);
+  const evalAbortRef = useRef<AbortController | null>(null);
   const messagesRef = useRef(messages);
+  const completedGoalsRef = useRef(completedGoals);
   const twistRef = useRef(twistTriggered);
   const thinkingRef = useRef(thinking);
+  const reviewingRef = useRef(reviewing);
+  const autoEndingRef = useRef(autoEnding);
+  const elapsedSecRef = useRef(elapsedSec);
+  const sessionStartAtRef = useRef<number | null>(null);
   const autoResumeTimerRef = useRef<number | null>(null);
+  const autoFinishTimerRef = useRef<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const lastRealtimeUserMsgIdRef = useRef<string | null>(null);
   const lastRealtimeUserTextRef = useRef<string>('');
   const realtimeOpeningDoneRef = useRef(false);
+  const realtimeClosingTurnRef = useRef(false);
+  const realtimeUserSpeechCountRef = useRef(0);
+  const lastEvalReasonRef = useRef<RoleplayEndReason>('manual');
   const handleCapturedAudioRef = useRef<(u: CapturedVoiceUtterance) => void>(() => {});
+  const finishAndEvaluateRef = useRef<(reason?: RoleplayEndReason, isRetry?: boolean) => void>(() => {});
 
   messagesRef.current = messages;
+  completedGoalsRef.current = completedGoals;
   twistRef.current = twistTriggered;
   thinkingRef.current = thinking;
+  reviewingRef.current = reviewing;
+  autoEndingRef.current = autoEnding;
+  elapsedSecRef.current = elapsedSec;
   callActiveRef.current = callActive;
 
+  const pacing = useMemo(() => getScenarioPacing(scenario), [scenario]);
   const apiReady = isApiConfigReady(config, hasSupabaseSession);
   const bailianRealtimeReady =
     isWebRtcRealtimeSupported() && canUseBailianRealtime(config, hasSupabaseSession);
@@ -170,10 +202,34 @@ export function RoleplayRoom({
   const anyVoiceCallSupported = bailianRealtimeReady || directAudioSupported;
   const accentLang = scenario.accentLang ?? 'en-US';
   const userTurns = useMemo(() => messages.filter((m) => m.role === 'user').length, [messages]);
+  const effectiveUserTurns = Math.max(userTurns, realtimeUserCount);
   const hasConversationStarted = messages.length > 0 || Boolean(streamingAssistant);
   const usedWords = useMemo(
     () => findUsedChallengeWords(messages, challengeWords),
     [challengeWords, messages]
+  );
+  const livePacingState = useMemo(
+    () =>
+      evaluateTurnPacing({
+        turnNumber: userTurns,
+        targetTurns: pacing.targetTurns,
+        elapsedSec,
+        targetDurationSec: pacing.targetDurationSec,
+        completedGoalsCount: completedGoals.length,
+        totalGoalsCount: scenario.goals.length,
+        enableTwist: training.enableTwist,
+        twistAlreadyTriggered: twistTriggered
+      }),
+    [
+      completedGoals.length,
+      elapsedSec,
+      pacing.targetDurationSec,
+      pacing.targetTurns,
+      scenario.goals.length,
+      training.enableTwist,
+      twistTriggered,
+      userTurns
+    ]
   );
 
   useEffect(() => {
@@ -201,12 +257,59 @@ export function RoleplayRoom({
     }
   }, []);
 
+  const clearAutoFinishTimer = useCallback(() => {
+    if (autoFinishTimerRef.current !== null) {
+      window.clearTimeout(autoFinishTimerRef.current);
+      autoFinishTimerRef.current = null;
+    }
+  }, []);
+
   const abortPendingTurn = useCallback(() => {
     if (turnAbortRef.current) {
       turnAbortRef.current.abort();
       turnAbortRef.current = null;
     }
   }, []);
+
+  const abortPendingEval = useCallback(() => {
+    if (evalAbortRef.current) {
+      evalAbortRef.current.abort();
+      evalAbortRef.current = null;
+    }
+  }, []);
+
+  // Track elapsed session duration (1s interval) once conversation starts
+  useEffect(() => {
+    if (!hasConversationStarted || summary || reviewing || autoEnding) return;
+    if (sessionStartAtRef.current === null) {
+      sessionStartAtRef.current = Date.now() - elapsedSecRef.current * 1000;
+    }
+    const timer = window.setInterval(() => {
+      if (sessionStartAtRef.current === null) return;
+      const secs = Math.floor((Date.now() - sessionStartAtRef.current) / 1000);
+      elapsedSecRef.current = secs;
+      setElapsedSec(secs);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [autoEnding, hasConversationStarted, reviewing, summary]);
+
+  // Hard 5-minute safety watchdog: automatically wrap up and produce the report
+  useEffect(() => {
+    if (
+      elapsedSec >= pacing.targetDurationSec &&
+      effectiveUserTurns >= 1 &&
+      !autoEndingRef.current &&
+      !reviewingRef.current &&
+      !summary
+    ) {
+      autoEndingRef.current = true;
+      setAutoEnding(true);
+      setAutoEndReason('time_limit');
+      clearAutoResumeTimer();
+      handsFreeRef.current?.pauseListening();
+      finishAndEvaluateRef.current('time_limit', false);
+    }
+  }, [clearAutoResumeTimer, effectiveUserTurns, elapsedSec, pacing.targetDurationSec, summary]);
 
   const scheduleAutoListen = useCallback(
     (delayMs = 380) => {
@@ -291,7 +394,9 @@ export function RoleplayRoom({
     return () => {
       callGenerationRef.current += 1;
       clearAutoResumeTimer();
+      clearAutoFinishTimer();
       abortPendingTurn();
+      abortPendingEval();
       cancelPrefetchRoleplayLine();
       callActiveRef.current = false;
       connectingRef.current = false;
@@ -301,7 +406,7 @@ export function RoleplayRoom({
       realtimeRef.current = null;
       stopRoleplayVoice();
     };
-  }, [abortPendingTurn, clearAutoResumeTimer]);
+  }, [abortPendingEval, abortPendingTurn, clearAutoFinishTimer, clearAutoResumeTimer]);
 
   function cycleRate() {
     const idx = RATE_CYCLE.indexOf(training.speechRate);
@@ -324,6 +429,7 @@ export function RoleplayRoom({
   const endVoiceCall = useCallback(() => {
     callGenerationRef.current += 1;
     clearAutoResumeTimer();
+    clearAutoFinishTimer();
     abortPendingTurn();
     connectingRef.current = false;
     callActiveRef.current = false;
@@ -338,7 +444,26 @@ export function RoleplayRoom({
     realtimeRef.current?.destroy();
     realtimeRef.current = null;
     stopRoleplayVoice();
-  }, [abortPendingTurn, clearAutoResumeTimer]);
+  }, [abortPendingTurn, clearAutoFinishTimer, clearAutoResumeTimer]);
+
+  const scheduleAutoFinish = useCallback(
+    (reason: RoleplayEndReason, delayMs = 900) => {
+      clearAutoFinishTimer();
+      clearAutoResumeTimer();
+      handsFreeRef.current?.pauseListening();
+      autoEndingRef.current = true;
+      setAutoEnding(true);
+      setAutoEndReason(reason);
+      const gen = callGenerationRef.current;
+      autoFinishTimerRef.current = window.setTimeout(() => {
+        autoFinishTimerRef.current = null;
+        if (gen === callGenerationRef.current) {
+          finishAndEvaluateRef.current(reason, false);
+        }
+      }, delayMs);
+    },
+    [clearAutoFinishTimer, clearAutoResumeTimer]
+  );
 
   const handleCapturedAudio = useCallback(
     async (utterance: CapturedVoiceUtterance) => {
@@ -374,6 +499,8 @@ export function RoleplayRoom({
           difficulty: training.difficulty,
           enableTwist: training.enableTwist,
           twistAlreadyTriggered: twistRef.current,
+          elapsedSec: elapsedSecRef.current,
+          completedGoalsCount: completedGoalsRef.current.length,
           signal: controller.signal
         });
 
@@ -390,15 +517,19 @@ export function RoleplayRoom({
         }
 
         const firedTwist = Boolean(res.twistTriggered && !twistRef.current);
+        const nextTwistTriggered = twistRef.current || firedTwist;
         if (firedTwist) {
           twistRef.current = true;
           setTwistTriggered(true);
         }
 
-        if (res.goalsAchieved && res.goalsAchieved.length > 0) {
-          setCompletedGoals((prev) =>
-            Array.from(new Set([...prev, ...res.goalsAchieved!])).sort((a, b) => a - b)
-          );
+        const nextCompletedGoals =
+          res.goalsAchieved && res.goalsAchieved.length > 0
+            ? Array.from(new Set([...completedGoalsRef.current, ...res.goalsAchieved])).sort((a, b) => a - b)
+            : completedGoalsRef.current;
+        if (nextCompletedGoals !== completedGoalsRef.current) {
+          completedGoalsRef.current = nextCompletedGoals;
+          setCompletedGoals(nextCompletedGoals);
         }
 
         const nowTs = Date.now();
@@ -419,13 +550,39 @@ export function RoleplayRoom({
           timestamp: nowTs + 1
         };
 
-        setMessages((prev) => [...prev, userMsg, aiMsg]);
+        const nextMessages = [...messagesRef.current, userMsg, aiMsg];
+        messagesRef.current = nextMessages;
+        setMessages(nextMessages);
         setThinking(false);
         thinkingRef.current = false;
 
-        // Speak AI reply with human neural voice -> automatically re-open mic when done!
+        const nextUserTurns = nextMessages.filter((m) => m.role === 'user').length;
+        const pacingState = evaluateTurnPacing({
+          turnNumber: nextUserTurns,
+          targetTurns: pacing.targetTurns,
+          elapsedSec: elapsedSecRef.current,
+          targetDurationSec: pacing.targetDurationSec,
+          completedGoalsCount: nextCompletedGoals.length,
+          totalGoalsCount: scenario.goals.length,
+          enableTwist: training.enableTwist,
+          twistAlreadyTriggered: nextTwistTriggered
+        });
+        const shouldAutoEnd =
+          pacingState.mustWrapUpNow || (Boolean(res.conversationEnded) && nextUserTurns >= 3);
+        const endReason: RoleplayEndReason = pacingState.reason || 'natural';
+
+        if (shouldAutoEnd) {
+          autoEndingRef.current = true;
+          setAutoEnding(true);
+          setAutoEndReason(endReason);
+        }
+
+        // Speak AI reply with human neural voice -> auto-finish if wrapped up, else reopen mic!
         if (callActiveRef.current && gen === callGenerationRef.current) {
-          await speakLine(res.reply, true);
+          await speakLine(res.reply, !shouldAutoEnd);
+        }
+        if (shouldAutoEnd && gen === callGenerationRef.current) {
+          scheduleAutoFinish(endReason, 900);
         }
       } catch (err) {
         if (gen !== callGenerationRef.current || (err as Error)?.name === 'AbortError') return;
@@ -446,7 +603,10 @@ export function RoleplayRoom({
       config,
       endVoiceCall,
       onOpenApiModal,
+      pacing.targetDurationSec,
+      pacing.targetTurns,
       scenario,
+      scheduleAutoFinish,
       scheduleAutoListen,
       speakLine,
       training.difficulty,
@@ -470,9 +630,11 @@ export function RoleplayRoom({
       }).then((sidecar) => {
         if (!sidecar || gen !== callGenerationRef.current) return;
         if (sidecar.goalsAchieved && sidecar.goalsAchieved.length > 0) {
-          setCompletedGoals((prev) =>
-            Array.from(new Set([...prev, ...sidecar.goalsAchieved!])).sort((a, b) => a - b)
-          );
+          const merged = Array.from(
+            new Set([...completedGoalsRef.current, ...sidecar.goalsAchieved])
+          ).sort((a, b) => a - b);
+          completedGoalsRef.current = merged;
+          setCompletedGoals(merged);
         }
         if (sidecar.twistTriggered && !twistRef.current) {
           twistRef.current = true;
@@ -555,6 +717,10 @@ export function RoleplayRoom({
           supabaseAccessToken,
           onPhaseChange: (phase) => {
             if (gen !== callGenerationRef.current || !callActiveRef.current) return;
+            if (phase === 'ai_thinking') {
+              realtimeUserSpeechCountRef.current += 1;
+              setRealtimeUserCount(realtimeUserSpeechCountRef.current);
+            }
             setCallPhase(phase);
           },
           onLevel: (lvl) => {
@@ -572,8 +738,46 @@ export function RoleplayRoom({
             };
             lastRealtimeUserMsgIdRef.current = id;
             lastRealtimeUserTextRef.current = text;
-            const nextUserTurns = messagesRef.current.filter((m) => m.role === 'user').length + 1;
-            setMessages((prev) => [...prev, userMsg]);
+            const nextMessages = [...messagesRef.current, userMsg];
+            messagesRef.current = nextMessages;
+            const nextUserTurns = nextMessages.filter((m) => m.role === 'user').length;
+            realtimeUserSpeechCountRef.current = Math.max(
+              realtimeUserSpeechCountRef.current,
+              nextUserTurns
+            );
+            setRealtimeUserCount(realtimeUserSpeechCountRef.current);
+            setMessages(nextMessages);
+
+            const rtPacing = evaluateTurnPacing({
+              turnNumber: nextUserTurns,
+              targetTurns: pacing.targetTurns,
+              elapsedSec: elapsedSecRef.current,
+              targetDurationSec: pacing.targetDurationSec,
+              completedGoalsCount: completedGoalsRef.current.length,
+              totalGoalsCount: scenario.goals.length,
+              enableTwist: training.enableTwist,
+              twistAlreadyTriggered: twistRef.current
+            });
+
+            if (rtPacing.mustWrapUpNow || elapsedSecRef.current >= pacing.targetDurationSec - 15) {
+              realtimeClosingTurnRef.current = true;
+              const reason: RoleplayEndReason = rtPacing.reason || 'turn_limit';
+              lastEvalReasonRef.current = reason;
+              setAutoEndReason(reason);
+              realtimeRef.current?.updateInstructions(
+                buildRealtimeVoiceInstructions(scenario, {
+                  difficulty: training.difficulty,
+                  enableTwist: training.enableTwist,
+                  twistActive: twistRef.current,
+                  isFinalTurn: true,
+                  turnNumber: nextUserTurns,
+                  targetTurns: pacing.targetTurns,
+                  challengeWords,
+                  speechRate: training.speechRate
+                })
+              );
+              return;
+            }
 
             // Inject mid-conversation Twist smoothly on Turn 2 over DataChannel!
             if (training.enableTwist && scenario.twist && !twistRef.current && nextUserTurns >= 2) {
@@ -584,6 +788,24 @@ export function RoleplayRoom({
                   difficulty: training.difficulty,
                   enableTwist: true,
                   twistActive: true,
+                  turnNumber: nextUserTurns,
+                  targetTurns: pacing.targetTurns,
+                  challengeWords,
+                  speechRate: training.speechRate
+                })
+              );
+            } else if (
+              nextUserTurns >= pacing.targetTurns - 1 ||
+              elapsedSecRef.current >= pacing.targetDurationSec - 45
+            ) {
+              realtimeRef.current?.updateInstructions(
+                buildRealtimeVoiceInstructions(scenario, {
+                  difficulty: training.difficulty,
+                  enableTwist: training.enableTwist,
+                  twistActive: twistRef.current,
+                  isFinalTurn: true,
+                  turnNumber: nextUserTurns,
+                  targetTurns: pacing.targetTurns,
                   challengeWords,
                   speechRate: training.speechRate
                 })
@@ -613,7 +835,9 @@ export function RoleplayRoom({
               translation: isOpening ? scenario.openingTranslation : undefined,
               timestamp: Date.now()
             };
-            setMessages((prev) => [...prev, aiMsg]);
+            const nextMessages = [...messagesRef.current, aiMsg];
+            messagesRef.current = nextMessages;
+            setMessages(nextMessages);
 
             if (!isOpening && lastRealtimeUserTextRef.current) {
               runSidecarCoaching(
@@ -625,6 +849,14 @@ export function RoleplayRoom({
               );
               lastRealtimeUserMsgIdRef.current = null;
               lastRealtimeUserTextRef.current = '';
+            }
+
+            if (realtimeClosingTurnRef.current && !autoEndingRef.current) {
+              realtimeClosingTurnRef.current = false;
+              scheduleAutoFinish(
+                lastEvalReasonRef.current === 'manual' ? 'turn_limit' : lastEvalReasonRef.current,
+                1200
+              );
             }
           },
           onError: (msg) => {
@@ -725,8 +957,11 @@ export function RoleplayRoom({
     ensureOpeningMessageInserted,
     neuralTtsEnabled,
     onOpenApiModal,
+    pacing.targetDurationSec,
+    pacing.targetTurns,
     runSidecarCoaching,
     scenario,
+    scheduleAutoFinish,
     scheduleAutoListen,
     speakLine,
     training
@@ -812,21 +1047,27 @@ export function RoleplayRoom({
           difficulty: training.difficulty,
           enableTwist: training.enableTwist,
           twistAlreadyTriggered: twistRef.current,
+          elapsedSec: elapsedSecRef.current,
+          completedGoalsCount: completedGoalsRef.current.length,
           signal: controller.signal
         });
 
         if (gen !== callGenerationRef.current || controller.signal.aborted) return;
 
         const firedTwist = Boolean(res.twistTriggered && !twistRef.current);
+        const nextTwistTriggered = twistRef.current || firedTwist;
         if (firedTwist) {
           twistRef.current = true;
           setTwistTriggered(true);
         }
 
-        if (res.goalsAchieved && res.goalsAchieved.length > 0) {
-          setCompletedGoals((prev) =>
-            Array.from(new Set([...prev, ...res.goalsAchieved!])).sort((a, b) => a - b)
-          );
+        const nextCompletedGoals =
+          res.goalsAchieved && res.goalsAchieved.length > 0
+            ? Array.from(new Set([...completedGoalsRef.current, ...res.goalsAchieved])).sort((a, b) => a - b)
+            : completedGoalsRef.current;
+        if (nextCompletedGoals !== completedGoalsRef.current) {
+          completedGoalsRef.current = nextCompletedGoals;
+          setCompletedGoals(nextCompletedGoals);
         }
 
         const aiMsg: RoleplayMessage = {
@@ -838,16 +1079,40 @@ export function RoleplayRoom({
           timestamp: Date.now()
         };
 
-        setMessages((prev) =>
-          prev
-            .map((m) => (m.id === userMsg.id && res.coaching ? { ...m, coaching: res.coaching } : m))
-            .concat(aiMsg)
-        );
+        const updatedMessages = messagesRef.current
+          .map((m) => (m.id === userMsg.id && res.coaching ? { ...m, coaching: res.coaching } : m))
+          .concat(aiMsg);
+        messagesRef.current = updatedMessages;
+        setMessages(updatedMessages);
         setThinking(false);
         thinkingRef.current = false;
 
+        const nextUserTurns = updatedMessages.filter((m) => m.role === 'user').length;
+        const pacingState = evaluateTurnPacing({
+          turnNumber: nextUserTurns,
+          targetTurns: pacing.targetTurns,
+          elapsedSec: elapsedSecRef.current,
+          targetDurationSec: pacing.targetDurationSec,
+          completedGoalsCount: nextCompletedGoals.length,
+          totalGoalsCount: scenario.goals.length,
+          enableTwist: training.enableTwist,
+          twistAlreadyTriggered: nextTwistTriggered
+        });
+        const shouldAutoEnd =
+          pacingState.mustWrapUpNow || (Boolean(res.conversationEnded) && nextUserTurns >= 3);
+        const endReason: RoleplayEndReason = pacingState.reason || 'natural';
+
+        if (shouldAutoEnd) {
+          autoEndingRef.current = true;
+          setAutoEnding(true);
+          setAutoEndReason(endReason);
+        }
+
         if (config.autoSpeak || callActiveRef.current) {
-          await speakLine(res.reply, callActiveRef.current);
+          await speakLine(res.reply, callActiveRef.current && !shouldAutoEnd);
+        }
+        if (shouldAutoEnd && gen === callGenerationRef.current) {
+          scheduleAutoFinish(endReason, 900);
         }
       } catch (err) {
         if (gen !== callGenerationRef.current || (err as Error)?.name === 'AbortError') return;
@@ -867,7 +1132,10 @@ export function RoleplayRoom({
       config,
       ensureOpeningMessageInserted,
       onOpenApiModal,
+      pacing.targetDurationSec,
+      pacing.targetTurns,
       scenario,
+      scheduleAutoFinish,
       scheduleAutoListen,
       speakLine,
       training.difficulty,
@@ -899,63 +1167,136 @@ export function RoleplayRoom({
     }
   }
 
-  async function handleFinishAndEvaluate() {
-    if (userTurns === 0 || reviewing) return;
-    endVoiceCall();
-    setReviewing(true);
-    setErrorMsg(null);
-    try {
-      const res = await evaluateRoleplaySession({
-        config,
-        scenario,
-        messages,
-        challengeWords,
-        completedGoalIndices: completedGoals
-      });
-      setSummary(res);
-      onCompleteSession?.(
-        scenario.id,
-        res.overallScore,
-        res.goalsStatus.filter((g) => g.achieved).length,
-        res.goalsStatus.length
-      );
-    } catch (err) {
-      const missed = challengeWords.filter((w) => !usedWords.includes(w));
-      const goalsStatus = scenario.goals.map((goal, idx) => ({
-        goal,
-        achieved: completedGoals.includes(idx)
-      }));
-      const fallback: RoleplaySessionSummary = {
-        overallScore: 80,
-        dimensions: { clarity: 4, adaptability: 4, naturalness: 4 },
-        goalsStatus,
-        fluencyNote: `完成 ${userTurns} 轮外语实战对话，达成 ${goalsStatus.filter((g) => g.achieved).length}/${goalsStatus.length} 项沟通目标。`,
-        usedWords,
-        missedWords: missed,
-        upgrades: [],
-        takeawayPhrases: scenario.survivalPhrases.slice(0, 3),
-        nextTip: err instanceof Error ? `未能拉取 AI 详细复盘：${err.message}` : '可再次挑战盲听或 B2 难度。'
-      };
-      setSummary(fallback);
-      onCompleteSession?.(
-        scenario.id,
-        fallback.overallScore,
-        goalsStatus.filter((g) => g.achieved).length,
-        goalsStatus.length
-      );
-    } finally {
-      setReviewing(false);
-    }
+  const handleFinishAndEvaluate = useCallback(
+    async (endReason: RoleplayEndReason = 'manual', isRetry = false) => {
+      if (reviewingRef.current) return;
+      const snapshotMessages = messagesRef.current;
+      const snapshotGoals = completedGoalsRef.current;
+      const hasUserTurn =
+        snapshotMessages.some((m) => m.role === 'user') ||
+        realtimeUserSpeechCountRef.current >= 1 ||
+        snapshotMessages.length >= 2;
+      if (!hasUserTurn && !isRetry) {
+        setErrorMsg('请先和对方至少聊 1 句，再生成复盘报告。');
+        return;
+      }
+
+      lastEvalReasonRef.current = endReason;
+      clearAutoFinishTimer();
+      endVoiceCall();
+      abortPendingEval();
+
+      const controller = new AbortController();
+      evalAbortRef.current = controller;
+
+      autoEndingRef.current = false;
+      setAutoEnding(false);
+      reviewingRef.current = true;
+      setReviewing(true);
+      setErrorMsg(null);
+      if (!isRetry) {
+        setSummary(null);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const durationSec = Math.max(1, elapsedSecRef.current);
+
+      try {
+        const res = await evaluateRoleplaySession({
+          config,
+          scenario,
+          messages: snapshotMessages,
+          challengeWords,
+          completedGoalIndices: snapshotGoals,
+          durationSec,
+          endReason,
+          signal: controller.signal
+        });
+        if (controller.signal.aborted) return;
+        setSummary(res);
+        onCompleteSession?.(
+          scenario.id,
+          res.overallScore,
+          res.goalsStatus.filter((g) => g.achieved).length,
+          res.goalsStatus.length
+        );
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        const fallback = buildLocalFallbackSummary({
+          scenario,
+          messages: snapshotMessages,
+          challengeWords,
+          completedGoalIndices: snapshotGoals,
+          durationSec,
+          endReason,
+          fallbackError: err instanceof Error ? err.message : '网络波动导致 AI 深度分析暂不可用'
+        });
+        setSummary(fallback);
+        onCompleteSession?.(
+          scenario.id,
+          fallback.overallScore,
+          fallback.goalsStatus.filter((g) => g.achieved).length,
+          fallback.goalsStatus.length
+        );
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } finally {
+        if (evalAbortRef.current === controller) evalAbortRef.current = null;
+        reviewingRef.current = false;
+        setReviewing(false);
+      }
+    },
+    [abortPendingEval, challengeWords, clearAutoFinishTimer, config, endVoiceCall, onCompleteSession, scenario]
+  );
+
+  finishAndEvaluateRef.current = (reason = 'manual', isRetry = false) => {
+    void handleFinishAndEvaluate(reason, isRetry);
+  };
+
+  function handleSkipAiEvaluation() {
+    abortPendingEval();
+    reviewingRef.current = false;
+    setReviewing(false);
+    const fallback = buildLocalFallbackSummary({
+      scenario,
+      messages: messagesRef.current,
+      challengeWords,
+      completedGoalIndices: completedGoalsRef.current,
+      durationSec: Math.max(1, elapsedSecRef.current),
+      endReason: lastEvalReasonRef.current,
+      fallbackError: '已跳过 AI 等待，可随时点击「重试 AI 深度分析」。'
+    });
+    setSummary(fallback);
+    onCompleteSession?.(
+      scenario.id,
+      fallback.overallScore,
+      fallback.goalsStatus.filter((g) => g.achieved).length,
+      fallback.goalsStatus.length
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function handleRestart() {
+    clearAutoFinishTimer();
+    abortPendingEval();
     endVoiceCall();
     setSummary(null);
+    setReviewing(false);
+    reviewingRef.current = false;
+    setAutoEnding(false);
+    autoEndingRef.current = false;
+    setElapsedSec(0);
+    elapsedSecRef.current = 0;
+    sessionStartAtRef.current = null;
+    realtimeUserSpeechCountRef.current = 0;
+    setRealtimeUserCount(0);
+    realtimeClosingTurnRef.current = false;
     setErrorMsg(null);
     setFallbackNotice(null);
     setQuietNotice(null);
     setRescueHint(null);
     setVoiceEngineUsed(null);
+    completedGoalsRef.current = [];
     setCompletedGoals([]);
     setTwistTriggered(false);
     twistRef.current = false;
@@ -963,7 +1304,9 @@ export function RoleplayRoom({
     setRevealedIds({});
     setStreamingAssistant(null);
     // Keep empty in voice mode (no spoiler before starting the new call); show opening only if already in text mode
-    setMessages(inputMode === 'text' ? [createOpeningMessage(scenario)] : []);
+    const initial = inputMode === 'text' ? [createOpeningMessage(scenario)] : [];
+    messagesRef.current = initial;
+    setMessages(initial);
   }
 
   // Clicking any inline speaker replay button during an active direct-audio call must resume auto-listening after playback!
@@ -979,180 +1322,45 @@ export function RoleplayRoom({
     [speakLine]
   );
 
-  if (summary) {
-    const dimItems = [
-      { label: '沟通清晰度', value: summary.dimensions.clarity },
-      { label: '突发应对力', value: summary.dimensions.adaptability },
-      { label: '表达地道度', value: summary.dimensions.naturalness }
-    ];
-
+  // Full-panel generating feedback so clicking "结束对话并生成实战复盘" NEVER feels unresponsive
+  if (reviewing && !summary) {
     return (
       <div className="mx-auto max-w-2xl space-y-5">
-        <div className="flex items-center justify-between gap-3">
+        <section className="flex flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-6 py-14 text-center shadow-[var(--shadow-card)]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+            <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
+          </div>
+          <h2 className="mt-4 text-lg font-semibold text-[var(--ink)]">
+            正在生成你的详细上下文复盘报告…
+          </h2>
+          <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[var(--muted)]">
+            正在逐轮对照电脑台词与你的回复，整理语法、用词、地道表达与突发应对改进建议（通常 3–8 秒）。
+          </p>
           <button
             type="button"
-            onClick={onExitToScenarios}
-            className="min-h-[44px] text-sm text-[var(--ink-soft)] hover:text-[var(--ink)]"
+            onClick={handleSkipAiEvaluation}
+            className="mt-6 min-h-[42px] rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-4 py-2 text-xs font-medium text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
           >
-            ← 换个场景
+            跳过 AI 等待，先看本地上下文对照
           </button>
-          <span className="text-xs text-[var(--muted)]">{scenario.title}</span>
-        </div>
-
-        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
-            <div className="min-w-0 flex-1">
-              <span className="text-xs font-medium text-[var(--accent)]">外语环境应对复盘</span>
-              <h2 className="mt-1 text-xl font-semibold text-[var(--ink)]">{scenario.title}</h2>
-              <p className="mt-1 text-sm text-[var(--ink-soft)]">{summary.fluencyNote}</p>
-            </div>
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2.5 text-center">
-              <div className="text-2xl font-semibold text-[var(--ink)] tabular-nums">
-                {summary.overallScore}
-              </div>
-              <div className="text-xs text-[var(--muted)]">实战评分</div>
-            </div>
-          </div>
-
-          <div className="mt-5 grid grid-cols-3 gap-2.5">
-            {dimItems.map((d) => (
-              <div key={d.label} className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-                <div className="text-[11px] text-[var(--muted)]">{d.label}</div>
-                <div className="mt-1 text-base font-semibold text-[var(--ink)] tabular-nums">
-                  {d.value} <span className="text-xs font-normal text-[var(--muted)]">/ 5</span>
-                </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--raised)]">
-                  <div
-                    className="h-full rounded-full bg-[var(--accent)]"
-                    style={{ width: `${Math.round((d.value / 5) * 100)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {summary.goalsStatus.length > 0 && (
-            <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4">
-              <div className="text-xs font-medium text-[var(--muted)]">场景沟通目标达成</div>
-              <ul className="mt-2.5 space-y-2">
-                {summary.goalsStatus.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-xs">
-                    <span
-                      className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                        item.achieved
-                          ? 'bg-[var(--ok)]/15 text-[var(--ok)]'
-                          : 'border border-[var(--line-strong)] text-[var(--muted)]'
-                      }`}
-                    >
-                      {item.achieved ? <Check className="h-3 w-3" /> : idx + 1}
-                    </span>
-                    <span className={item.achieved ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}>
-                      {item.goal}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {summary.upgrades.length > 0 && (
-            <div className="mt-5 space-y-2.5">
-              <div className="text-xs font-medium text-[var(--muted)]">地道表达升级</div>
-              {summary.upgrades.map((u, i) => (
-                <div key={i} className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
-                  {u.original && <div className="text-xs text-[var(--muted)] line-through">{u.original}</div>}
-                  <div className="mt-1 flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-[var(--ink)]">{u.upgraded}</span>
-                    <button
-                      type="button"
-                      onClick={() => void speakLine(u.upgraded, false)}
-                      aria-label="朗读表达"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)]"
-                    >
-                      <Volume2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  {u.reason && <div className="mt-1 text-xs text-[var(--ink-soft)]">{u.reason}</div>}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {summary.takeawayPhrases.length > 0 && (
-            <div className="mt-5 space-y-2">
-              <div className="text-xs font-medium text-[var(--muted)]">本场景必带生存句（点击跟读）</div>
-              {summary.takeawayPhrases.map((p, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-medium text-[var(--ink)]">{p.en}</div>
-                    {p.zh && <div className="mt-0.5 text-[11px] text-[var(--muted)]">{p.zh}</div>}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void speakLine(p.en, false)}
-                    aria-label="朗读生存句"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)]"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {challengeWords.length > 0 && (
-            <div className="mt-5 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-3 text-xs">
-              <span className="text-[var(--muted)]">顺带词汇命中：</span>
-              {challengeWords.map((w) => {
-                const hit = summary.usedWords.includes(w);
-                return (
-                  <span
-                    key={w}
-                    className={`rounded-md px-2 py-0.5 font-medium ${
-                      hit ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : 'bg-[var(--surface)] text-[var(--muted)]'
-                    }`}
-                  >
-                    {hit ? '✓ ' : ''}
-                    {w}
-                  </span>
-                );
-              })}
-            </div>
-          )}
-
-          <p className="mt-4 text-xs leading-relaxed text-[var(--ink-soft)]">{summary.nextTip}</p>
-
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={handleRestart}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-5 py-2.5 text-sm font-medium text-[var(--cta-ink)] hover:opacity-90"
-            >
-              <RotateCcw className="h-4 w-4" />
-              再练一次
-            </button>
-            <button
-              type="button"
-              onClick={onExitToScenarios}
-              className="min-h-[44px] rounded-xl border border-[var(--line-strong)] px-5 py-2.5 text-sm font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
-            >
-              切换其他场景
-            </button>
-            {onExitToStudy && (
-              <button
-                type="button"
-                onClick={onExitToStudy}
-                className="min-h-[44px] rounded-xl border border-[var(--line)] px-4 py-2.5 text-sm text-[var(--ink-soft)] hover:bg-[var(--raised)]"
-              >
-                去背词
-              </button>
-            )}
-          </div>
         </section>
       </div>
+    );
+  }
+
+  if (summary) {
+    return (
+      <RoleplayReportView
+        scenario={scenario}
+        summary={summary}
+        challengeWords={challengeWords}
+        retryingAi={reviewing}
+        onSpeak={(text) => void speakLine(text, false)}
+        onRetryAiEvaluation={() => void handleFinishAndEvaluate(summary.endReason || 'manual', true)}
+        onRestart={handleRestart}
+        onExitToScenarios={onExitToScenarios}
+        onExitToStudy={onExitToStudy}
+      />
     );
   }
 
@@ -1243,6 +1451,15 @@ export function RoleplayRoom({
               <Target className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
               沟通目标 {completedGoals.length}/{scenario.goals.length}
             </span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--bg)] px-1.5 py-0.5 text-[11px] text-[var(--ink-soft)] tabular-nums">
+              <Clock className="h-3 w-3 text-[var(--muted)]" aria-hidden="true" />
+              {formatClock(elapsedSec)} / {formatClock(pacing.targetDurationSec)} · 第 {effectiveUserTurns}/{pacing.targetTurns} 轮
+            </span>
+            {livePacingState.isWrappingUp && !autoEnding && (
+              <span className="rounded-md bg-[var(--amber)]/15 px-1.5 py-0.5 text-[11px] font-medium text-[var(--amber)]">
+                即将收尾
+              </span>
+            )}
             <span className="rounded-md bg-[var(--bg)] px-1.5 py-0.5 text-[11px] text-[var(--muted)]">
               {training.difficulty}
             </span>
@@ -1344,6 +1561,26 @@ export function RoleplayRoom({
             className="shrink-0 opacity-70 hover:opacity-100"
           >
             <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {autoEnding && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--ok)]/35 bg-[var(--ok)]/10 px-3.5 py-2.5 text-xs font-medium text-[var(--ok)]">
+          <span className="inline-flex items-center gap-2">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            {autoEndReason === 'goals_completed'
+              ? '沟通目标已完成，正在收尾并自动生成详细复盘报告…'
+              : autoEndReason === 'time_limit'
+                ? '已达 5 分钟实战时长，正在自动生成详细复盘报告…'
+                : '本场对话已自然收尾，播完最后一句自动为你生成详细复盘报告…'}
+          </span>
+          <button
+            type="button"
+            onClick={() => void handleFinishAndEvaluate(autoEndReason, false)}
+            className="shrink-0 underline hover:opacity-80"
+          >
+            立即看报告
           </button>
         </div>
       )}
@@ -1883,16 +2120,16 @@ export function RoleplayRoom({
           </div>
         )}
 
-        {userTurns >= 1 && (
+        {effectiveUserTurns >= 1 && (
           <div className="flex justify-end">
             <button
               type="button"
               disabled={reviewing}
-              onClick={() => void handleFinishAndEvaluate()}
+              onClick={() => void handleFinishAndEvaluate('manual', false)}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-2 text-xs font-medium text-[var(--accent)] hover:opacity-90 disabled:opacity-40"
             >
               {reviewing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Flag className="h-3.5 w-3.5" />}
-              {reviewing ? '正在生成实战复盘…' : '结束对话并生成实战复盘'}
+              {reviewing ? '正在生成详细复盘…' : '结束对话并生成详细复盘'}
             </button>
           </div>
         )}

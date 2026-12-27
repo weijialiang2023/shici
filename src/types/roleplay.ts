@@ -66,6 +66,8 @@ export interface RoleplayScenario {
   twist: string;
   twistZh: string;
   survivalPhrases: SurvivalPhrase[];
+  targetTurns?: number;
+  targetDurationSec?: number;
   isCustom?: boolean;
 }
 
@@ -97,18 +99,66 @@ export interface CopingDimensions {
   clarity: number; // 1..5 信息沟通清晰度
   adaptability: number; // 1..5 突发状况应对力
   naturalness: number; // 1..5 表达地道与得体度
+  grammar?: number; // 1..5 语法准确度
+}
+
+export type ImprovementCategory =
+  | '语法'
+  | '用词'
+  | '地道表达'
+  | '语用礼貌'
+  | '发音语调'
+  | '沟通策略';
+
+export type RoleplayEndReason =
+  | 'goals_completed'
+  | 'turn_limit'
+  | 'time_limit'
+  | 'natural'
+  | 'manual';
+
+export interface RoleplayImprovementItem {
+  category: ImprovementCategory;
+  title: string;
+  original: string;
+  issue: string;
+  betterWay: string;
+  tip: string;
+}
+
+export interface RoleplayDialogueTurnReview {
+  turnIndex: number;
+  aiSaid: string;
+  aiTranslation: string;
+  userSaid: string;
+  userTranslation?: string;
+  score?: number;
+  critique: string;
+  pronunciationNote?: string;
+  betterWay?: string;
+  isTwist?: boolean;
 }
 
 export interface RoleplaySessionSummary {
   overallScore: number; // 1..100
   dimensions: CopingDimensions;
-  goalsStatus: { goal: string; achieved: boolean }[];
+  goalsStatus: { goal: string; achieved: boolean; evidence?: string }[];
   fluencyNote: string;
   usedWords: string[];
   missedWords: string[];
   upgrades: { original: string; upgraded: string; reason: string }[];
   takeawayPhrases: SurvivalPhrase[];
   nextTip: string;
+  durationSec?: number;
+  turnCount?: number;
+  endReason?: RoleplayEndReason;
+  aiGenerated?: boolean;
+  fallbackError?: string;
+  strengths?: string[];
+  improvements?: RoleplayImprovementItem[];
+  dialogueReview?: RoleplayDialogueTurnReview[];
+  closingAiLine?: { content: string; translation?: string };
+  twistReview?: string;
 }
 
 export interface RoleplayHistoryEntry {

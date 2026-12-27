@@ -312,6 +312,7 @@ export async function createBailianWebRtcSession(
   dc.onopen = () => {
     if (destroyed) return;
     const voice = pickBailianScenarioVoice(opts.scenario.id, opts.config.realtimeVoice);
+    const rtModel = (opts.config.realtimeModel || DEFAULT_BAILIAN_REALTIME_MODEL).trim();
     const instructions = buildRealtimeVoiceInstructions(opts.scenario, {
       difficulty: opts.training.difficulty,
       enableTwist: opts.training.enableTwist,
@@ -326,6 +327,9 @@ export async function createBailianWebRtcSession(
         modalities: ['text', 'audio'],
         voice,
         instructions,
+        input_audio_transcription: {
+          model: /qwen3/i.test(rtModel) ? 'qwen3-asr-flash-realtime' : 'gummy-realtime-v1'
+        },
         turn_detection: {
           type: 'server_vad',
           threshold: 0.5,
@@ -380,9 +384,18 @@ export async function createBailianWebRtcSession(
         opts.onPhaseChange('waiting_speech');
         break;
       }
-      case 'error':
+      case 'error': {
+        const lower = parsed.message.toLowerCase();
+        if (
+          lower.includes('response_cancel_not_active') ||
+          lower.includes('no active response') ||
+          lower.includes('input_audio_transcription')
+        ) {
+          break;
+        }
         opts.onError(parsed.message);
         break;
+      }
       default:
         break;
     }

@@ -49,11 +49,20 @@ const SCENARIO_DEFAULT_VOICES: Record<string, string> = {
   transit_lost: 'Puck',
   cafe_order: 'Aoede',
   restaurant_dining: 'Aoede',
+  apartment_viewing: 'Charon',
+  shopping_return: 'Aoede',
   clinic_pharmacy: 'Leda',
   lost_passport_card: 'Charon',
+  lost_luggage_claim: 'Kore',
+  phone_sim_bank: 'Leda',
   campus_chat: 'Zephyr',
   professor_office_hour: 'Fenrir',
-  job_interview: 'Charon'
+  host_family_welcome: 'Aoede',
+  club_fair_signup: 'Kore',
+  job_interview: 'Charon',
+  part_time_interview: 'Puck',
+  internship_standup: 'Kore',
+  networking_smalltalk: 'Fenrir'
 };
 
 const SCENARIO_BAILIAN_VOICES: Record<string, string> = {
@@ -63,11 +72,20 @@ const SCENARIO_BAILIAN_VOICES: Record<string, string> = {
   transit_lost: 'Ethan',
   cafe_order: 'Cherry',
   restaurant_dining: 'Tina',
+  apartment_viewing: 'Ethan',
+  shopping_return: 'Cherry',
   clinic_pharmacy: 'Serena',
   lost_passport_card: 'Ethan',
+  lost_luggage_claim: 'Serena',
+  phone_sim_bank: 'Tina',
   campus_chat: 'Ethan',
   professor_office_hour: 'Ethan',
-  job_interview: 'Ethan'
+  host_family_welcome: 'Tina',
+  club_fair_signup: 'Chelsie',
+  job_interview: 'Ethan',
+  part_time_interview: 'Ethan',
+  internship_standup: 'Serena',
+  networking_smalltalk: 'Ethan'
 };
 
 const MALE_SCENARIOS = new Set([
@@ -76,7 +94,10 @@ const MALE_SCENARIOS = new Set([
   'lost_passport_card',
   'campus_chat',
   'professor_office_hour',
-  'job_interview'
+  'job_interview',
+  'apartment_viewing',
+  'part_time_interview',
+  'networking_smalltalk'
 ]);
 
 const MALE_VOICES = new Set(['Puck', 'Charon', 'Fenrir', 'Zephyr', 'Ethan', 'onyx', 'echo', 'ash']);

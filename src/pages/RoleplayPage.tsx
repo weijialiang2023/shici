@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Bot,
   CheckCircle2,
+  Clock,
   Ear,
   Gauge,
   KeyRound,
@@ -483,6 +484,10 @@ export function RoleplayPage({
                   </p>
 
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--muted)]">
+                    <span className="inline-flex items-center gap-1 tabular-nums">
+                      <Clock className="h-3 w-3 text-[var(--ink-soft)]" aria-hidden="true" />
+                      约 {Math.round((scenario.targetDurationSec ?? 300) / 60)} 分钟
+                    </span>
                     <span className="inline-flex items-center gap-1">
                       <Target className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
                       {scenario.goals.length} 项沟通目标

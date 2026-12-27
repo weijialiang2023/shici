@@ -1,8 +1,12 @@
 import type {
   CopingDimensions,
+  ImprovementCategory,
   RescueHint,
   RoleplayApiConfig,
+  RoleplayDialogueTurnReview,
   RoleplayDifficulty,
+  RoleplayEndReason,
+  RoleplayImprovementItem,
   RoleplayMessage,
   RoleplayScenario,
   RoleplaySessionSummary,
@@ -25,6 +29,7 @@ export interface AiTurnResult {
   coaching?: TurnCoaching;
   goalsAchieved?: number[];
   twistTriggered?: boolean;
+  conversationEnded?: boolean;
 }
 
 export interface ApiTestResult {
@@ -42,9 +47,69 @@ export interface RoleplayPromptOptions {
   difficulty?: RoleplayDifficulty;
   enableTwist?: boolean;
   turnNumber?: number;
+  targetTurns?: number;
+  elapsedSec?: number;
+  targetDurationSec?: number;
+  completedGoalsCount?: number;
   twistAlreadyTriggered?: boolean;
   challengeWords?: string[];
   directAudioInput?: boolean;
+}
+
+export function getScenarioPacing(
+  scenario: Pick<RoleplayScenario, 'targetTurns' | 'targetDurationSec'>
+): { targetTurns: number; targetDurationSec: number } {
+  const targetTurns =
+    typeof scenario.targetTurns === 'number' && Number.isFinite(scenario.targetTurns)
+      ? Math.max(4, Math.min(12, Math.round(scenario.targetTurns)))
+      : 7;
+  const targetDurationSec =
+    typeof scenario.targetDurationSec === 'number' && Number.isFinite(scenario.targetDurationSec)
+      ? Math.max(120, Math.min(900, Math.round(scenario.targetDurationSec)))
+      : 300;
+  return { targetTurns, targetDurationSec };
+}
+
+export function evaluateTurnPacing(params: {
+  turnNumber: number;
+  targetTurns: number;
+  elapsedSec: number;
+  targetDurationSec: number;
+  completedGoalsCount: number;
+  totalGoalsCount: number;
+  enableTwist: boolean;
+  twistAlreadyTriggered: boolean;
+}): { isWrappingUp: boolean; mustWrapUpNow: boolean; reason: RoleplayEndReason | null } {
+  const {
+    turnNumber,
+    targetTurns,
+    elapsedSec,
+    targetDurationSec,
+    completedGoalsCount,
+    totalGoalsCount,
+    enableTwist,
+    twistAlreadyTriggered
+  } = params;
+
+  if (turnNumber >= targetTurns) {
+    return { isWrappingUp: true, mustWrapUpNow: true, reason: 'turn_limit' };
+  }
+  if (elapsedSec >= targetDurationSec - 25) {
+    return { isWrappingUp: true, mustWrapUpNow: true, reason: 'time_limit' };
+  }
+  const minTurnsForGoalFinish = Math.min(4, Math.max(3, targetTurns - 2));
+  if (
+    totalGoalsCount > 0 &&
+    completedGoalsCount >= totalGoalsCount &&
+    turnNumber >= minTurnsForGoalFinish &&
+    (!enableTwist || twistAlreadyTriggered)
+  ) {
+    return { isWrappingUp: true, mustWrapUpNow: true, reason: 'goals_completed' };
+  }
+
+  const isWrappingUp =
+    turnNumber === targetTurns - 1 || elapsedSec >= targetDurationSec - 60;
+  return { isWrappingUp, mustWrapUpNow: false, reason: null };
 }
 
 const GEMINI_FALLBACK_CHAT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
@@ -269,7 +334,8 @@ export function parseAiTurnPayload(raw: string, maxGoalCount = 3): AiTurnResult 
         noSpeech: false,
         coaching,
         goalsAchieved,
-        twistTriggered: typeof obj.twistTriggered === 'boolean' ? obj.twistTriggered : undefined
+        twistTriggered: typeof obj.twistTriggered === 'boolean' ? obj.twistTriggered : undefined,
+        conversationEnded: typeof obj.conversationEnded === 'boolean' ? obj.conversationEnded : undefined
       };
     }
   }
@@ -320,9 +386,25 @@ export function buildRoleplaySystemPrompt(
   const difficulty = opts.difficulty ?? scenario.difficulty ?? 'B1';
   const enableTwist = opts.enableTwist ?? true;
   const turnNumber = opts.turnNumber ?? 1;
+  const defaultPacing = getScenarioPacing(scenario);
+  const targetTurns = opts.targetTurns ?? defaultPacing.targetTurns;
+  const elapsedSec = opts.elapsedSec ?? 0;
+  const targetDurationSec = opts.targetDurationSec ?? defaultPacing.targetDurationSec;
+  const completedGoalsCount = opts.completedGoalsCount ?? 0;
   const twistAlreadyTriggered = opts.twistAlreadyTriggered ?? false;
   const challengeWords = opts.challengeWords ?? [];
   const directAudioInput = Boolean(opts.directAudioInput);
+
+  const pacingState = evaluateTurnPacing({
+    turnNumber,
+    targetTurns,
+    elapsedSec,
+    targetDurationSec,
+    completedGoalsCount,
+    totalGoalsCount: scenario.goals.length,
+    enableTwist,
+    twistAlreadyTriggered
+  });
 
   const goalsBlock =
     scenario.goals.length > 0
@@ -334,13 +416,22 @@ export function buildRoleplaySystemPrompt(
 
   let twistInstruction = '';
   if (enableTwist && scenario.twist) {
-    if (!twistAlreadyTriggered && turnNumber >= 2) {
+    if (pacingState.mustWrapUpNow && !twistAlreadyTriggered) {
+      twistInstruction = `Do NOT introduce any new twist now because this scene is wrapping up.`;
+    } else if (!twistAlreadyTriggered && turnNumber >= 2) {
       twistInstruction = `CRITICAL REAL-WORLD TWIST (introduce right now in this reply while staying in character): ${scenario.twist} Set "twistTriggered": true in JSON.`;
     } else if (!twistAlreadyTriggered) {
       twistInstruction = `Upcoming real-world twist (do NOT trigger on turn 1 unless natural; save it for turn 2): ${scenario.twist}`;
     } else {
       twistInstruction = `The mid-conversation twist has already been introduced; react realistically to how well the user handles or negotiates it.`;
     }
+  }
+
+  let pacingInstruction = `Pacing: Turn ${turnNumber} of ~${targetTurns} (~${Math.round(targetDurationSec / 60)}-minute realistic scene). Move the conversation naturally toward completing the goals without dragging on.`;
+  if (pacingState.mustWrapUpNow) {
+    pacingInstruction = `FINAL WRAP-UP TURN (${pacingState.reason || 'completed'}): Bring this scene to a warm, natural in-character conclusion RIGHT NOW in 1-2 sentences (confirm outcome / say goodbye politely). Do NOT ask any new open-ended questions, and set "conversationEnded": true in JSON.`;
+  } else if (pacingState.isWrappingUp) {
+    pacingInstruction = `Pacing: Only 1 turn remains after this (Turn ${turnNumber}/${targetTurns}). Guide the learner to confirm the final detail or wrap up the conversation smoothly. Set "conversationEnded": false unless all goals are clearly resolved and the learner said goodbye.`;
   }
 
   const vocabNote =
@@ -358,8 +449,8 @@ export function buildRoleplaySystemPrompt(
     : '';
 
   const jsonExample = directAudioInput
-    ? `{"userTranscript":"exact words heard","noSpeech":false,"reply":"string","translation":"自然中文译文","goalsAchieved":[0],"twistTriggered":false,"coaching":{"score":4,"feedback":"简短中文点评","pronunciationNote":"针对发音/语调/连读的一句简短点评","betterWay":"More natural spoken English version"}}`
-    : `{"reply":"string","translation":"自然中文译文","goalsAchieved":[0],"twistTriggered":false,"coaching":{"score":4,"feedback":"简短中文点评","betterWay":"More natural spoken English version"}}`;
+    ? `{"userTranscript":"exact words heard","noSpeech":false,"reply":"string","translation":"自然中文译文","goalsAchieved":[0],"twistTriggered":false,"conversationEnded":false,"coaching":{"score":4,"feedback":"简短中文点评","pronunciationNote":"针对发音/语调/连读的一句简短点评","betterWay":"More natural spoken English version"}}`
+    : `{"reply":"string","translation":"自然中文译文","goalsAchieved":[0],"twistTriggered":false,"conversationEnded":false,"coaching":{"score":4,"feedback":"简短中文点评","betterWay":"More natural spoken English version"}}`;
 
   return [
     `You are "${scenario.aiRole}" in an immersive real-world English environment simulation with a Chinese learner ("${scenario.userRole}").`,
@@ -367,6 +458,7 @@ export function buildRoleplaySystemPrompt(
     `Scene: ${scenario.setting}`,
     goalsBlock,
     twistInstruction,
+    pacingInstruction,
     vocabNote,
     audioRules,
     `Rules:`,
@@ -374,7 +466,8 @@ export function buildRoleplaySystemPrompt(
     `2. If the learner asks you to slow down, repeat, spell, or clarify (communication repair), respond naturally like a helpful real person AND praise that repair habit in "coaching.feedback".`,
     `3. Check which goals (0-based indices) the learner has genuinely accomplished across the conversation so far, and include all achieved indices in "goalsAchieved".`,
     `4. In "coaching", give brief practical Chinese feedback focused on real-world clarity/politeness/effectiveness, plus a more natural native phrasing in "betterWay".`,
-    `5. Respond ONLY with valid JSON:`,
+    `5. Set "conversationEnded": true when the conversation reaches a natural finish or on the final wrap-up turn; otherwise false.`,
+    `6. Respond ONLY with valid JSON:`,
     jsonExample
   ]
     .filter(Boolean)
@@ -406,6 +499,8 @@ export async function sendRoleplayTurn(params: {
   difficulty?: RoleplayDifficulty;
   enableTwist?: boolean;
   twistAlreadyTriggered?: boolean;
+  elapsedSec?: number;
+  completedGoalsCount?: number;
   signal?: AbortSignal;
 }): Promise<AiTurnResult> {
   const {
@@ -417,10 +512,13 @@ export async function sendRoleplayTurn(params: {
     difficulty = scenario.difficulty,
     enableTwist = true,
     twistAlreadyTriggered = false,
+    elapsedSec = 0,
+    completedGoalsCount = 0,
     signal
   } = params;
 
   const turnNumber = history.filter((m) => m.role === 'user').length + 1;
+  const pacing = getScenarioPacing(scenario);
   const messages: ChatMessagePayload[] = [
     {
       role: 'system',
@@ -428,6 +526,10 @@ export async function sendRoleplayTurn(params: {
         difficulty,
         enableTwist,
         turnNumber,
+        targetTurns: pacing.targetTurns,
+        elapsedSec,
+        targetDurationSec: pacing.targetDurationSec,
+        completedGoalsCount,
         twistAlreadyTriggered,
         challengeWords
       })
@@ -461,6 +563,8 @@ export async function sendRoleplayAudioTurn(params: {
   difficulty?: RoleplayDifficulty;
   enableTwist?: boolean;
   twistAlreadyTriggered?: boolean;
+  elapsedSec?: number;
+  completedGoalsCount?: number;
   signal?: AbortSignal;
 }): Promise<AiTurnResult> {
   const {
@@ -472,6 +576,8 @@ export async function sendRoleplayAudioTurn(params: {
     difficulty = scenario.difficulty,
     enableTwist = true,
     twistAlreadyTriggered = false,
+    elapsedSec = 0,
+    completedGoalsCount = 0,
     signal
   } = params;
 
@@ -480,6 +586,7 @@ export async function sendRoleplayAudioTurn(params: {
   }
 
   const turnNumber = history.filter((m) => m.role === 'user').length + 1;
+  const pacing = getScenarioPacing(scenario);
 
   // Path 1: Gemini Native Multimodal Direct Audio Input (best quality + pronunciation coaching!)
   if (isGeminiApiConfig(config)) {
@@ -487,6 +594,10 @@ export async function sendRoleplayAudioTurn(params: {
       difficulty,
       enableTwist,
       turnNumber,
+      targetTurns: pacing.targetTurns,
+      elapsedSec,
+      targetDurationSec: pacing.targetDurationSec,
+      completedGoalsCount,
       twistAlreadyTriggered,
       challengeWords,
       directAudioInput: true
@@ -527,9 +638,12 @@ export async function sendRoleplayAudioTurn(params: {
         const genConfig: Record<string, unknown> = {
           responseMimeType: 'application/json',
           temperature: 0.7,
-          maxOutputTokens: 650,
-          thinkingConfig: { thinkingBudget: 0 }
+          maxOutputTokens: 700
         };
+        // Gemini 3.x rejects thinkingConfig.thinkingBudget=0 with HTTP 400; only pass on Gemini 2.5 models
+        if (/^gemini-2\.5/i.test(model)) {
+          genConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
         const buildPayload = () =>
           JSON.stringify({
             systemInstruction: { parts: [{ text: systemText }] },
@@ -648,6 +762,8 @@ export async function sendRoleplayAudioTurn(params: {
       difficulty,
       enableTwist,
       twistAlreadyTriggered,
+      elapsedSec,
+      completedGoalsCount,
       signal
     });
     return { ...turn, userTranscript: transcript, noSpeech: false };
@@ -666,11 +782,16 @@ export function buildRealtimeVoiceInstructions(
     difficulty?: RoleplayDifficulty;
     enableTwist?: boolean;
     twistActive?: boolean;
+    isFinalTurn?: boolean;
+    turnNumber?: number;
+    targetTurns?: number;
     challengeWords?: string[];
     speechRate?: number;
   } = {}
 ): string {
   const difficulty = opts.difficulty ?? scenario.difficulty ?? 'B1';
+  const defaultPacing = getScenarioPacing(scenario);
+  const targetTurns = opts.targetTurns ?? defaultPacing.targetTurns;
   const accentLabel =
     scenario.accentLang === 'en-GB'
       ? 'natural British English'
@@ -690,11 +811,16 @@ export function buildRealtimeVoiceInstructions(
           .join('\n')}`
       : '';
   const twistLine =
-    opts.enableTwist && scenario.twist
+    opts.enableTwist && scenario.twist && !opts.isFinalTurn
       ? opts.twistActive
         ? `MID-CONVERSATION TWIST ACTIVE NOW: Naturally introduce and maintain this complication in character: ${scenario.twist}`
         : `Wait until the learner's second reply before introducing any complication; focus on a realistic opening first.`
       : '';
+  const pacingLine = opts.isFinalTurn
+    ? `FINAL WRAP-UP TURN: Bring this conversation to a warm, natural in-character goodbye right now in 1-2 sentences. Confirm the outcome politely and do NOT ask any new questions.`
+    : opts.turnNumber && opts.turnNumber >= targetTurns - 1
+      ? `PACING: This is near the end of our ~5-minute conversation (turn ${opts.turnNumber}/${targetTurns}). Wrap up remaining details smoothly.`
+      : `PACING: Keep this realistic scene moving naturally toward wrapping up in roughly ${targetTurns} turns (~5 minutes total).`;
   const vocabLine =
     opts.challengeWords && opts.challengeWords.length > 0
       ? `Optional bonus vocabulary the learner knows (do not force): ${opts.challengeWords.join(', ')}.`
@@ -707,6 +833,7 @@ export function buildRealtimeVoiceInstructions(
     `Difficulty: ${describeDifficultyLevel(difficulty)}`,
     goalsText,
     twistLine,
+    pacingLine,
     vocabLine,
     `Strict live-voice rules:`,
     `1. Stay 100% in character. Speak ONLY natural conversational English (1–2 short sentences per turn, under ~30 words) so the conversation flows back and forth like a real call.`,
@@ -845,52 +972,373 @@ function clampDim(val: unknown, fallback = 4): number {
   return Math.min(5, n);
 }
 
+const VALID_IMPROVEMENT_CATEGORIES: ImprovementCategory[] = [
+  '语法',
+  '用词',
+  '地道表达',
+  '语用礼貌',
+  '发音语调',
+  '沟通策略'
+];
+
+function normalizeCategory(raw: unknown): ImprovementCategory {
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (VALID_IMPROVEMENT_CATEGORIES.includes(trimmed as ImprovementCategory)) {
+      return trimmed as ImprovementCategory;
+    }
+    if (/grammar|语法|时态|句型/i.test(trimmed)) return '语法';
+    if (/word|vocab|用词|词汇|搭配/i.test(trimmed)) return '用词';
+    if (/polite|tone|礼貌|语用|得体/i.test(trimmed)) return '语用礼貌';
+    if (/pronun|inton|发音|语调|连读/i.test(trimmed)) return '发音语调';
+    if (/strat|flow|策略|应对|沟通/i.test(trimmed)) return '沟通策略';
+  }
+  return '地道表达';
+}
+
+export interface DialoguePair {
+  turnIndex: number;
+  aiSaid: string;
+  aiTranslation: string;
+  userSaid: string;
+  isTwist: boolean;
+  inlineScore?: number;
+  inlineFeedback?: string;
+  inlineBetterWay?: string;
+  inlinePronunciationNote?: string;
+}
+
+/**
+ * Deterministically pair every learner reply with the AI prompt it answered,
+ * preserving any trailing AI closing line separately for the report footer.
+ */
+export function buildDialoguePairs(
+  messages: RoleplayMessage[],
+  scenario: Pick<RoleplayScenario, 'openingLine' | 'openingTranslation'>
+): { pairs: DialoguePair[]; closingAiLine?: { content: string; translation?: string } } {
+  const pairs: DialoguePair[] = [];
+  let pendingAi: RoleplayMessage | null = null;
+  let lastAssistant: RoleplayMessage | null = null;
+  let lastUserIdx = -1;
+
+  messages.forEach((m, i) => {
+    if (m.role === 'user') lastUserIdx = i;
+  });
+
+  for (let i = 0; i < messages.length; i += 1) {
+    const m = messages[i];
+    if (m.role === 'assistant') {
+      pendingAi = m;
+      lastAssistant = m;
+    } else if (m.role === 'user') {
+      const isOpeningMatch =
+        pendingAi && pendingAi.content.trim() === scenario.openingLine.trim();
+      pairs.push({
+        turnIndex: pairs.length + 1,
+        aiSaid: pendingAi?.content || scenario.openingLine,
+        aiTranslation:
+          pendingAi?.translation || (isOpeningMatch ? scenario.openingTranslation : ''),
+        userSaid: m.content,
+        isTwist: Boolean(pendingAi?.isTwist),
+        inlineScore: m.coaching?.score,
+        inlineFeedback: m.coaching?.feedback,
+        inlineBetterWay: m.coaching?.betterWay,
+        inlinePronunciationNote: m.coaching?.pronunciationNote
+      });
+      pendingAi = null;
+    }
+  }
+
+  const closingAiLine =
+    lastAssistant && lastUserIdx >= 0 && messages.indexOf(lastAssistant) > lastUserIdx
+      ? {
+          content: lastAssistant.content,
+          translation: lastAssistant.translation
+        }
+      : undefined;
+
+  return { pairs, closingAiLine };
+}
+
+export function buildLocalFallbackSummary(params: {
+  scenario: RoleplayScenario;
+  messages: RoleplayMessage[];
+  challengeWords: string[];
+  completedGoalIndices?: number[];
+  durationSec?: number;
+  endReason?: RoleplayEndReason;
+  fallbackError?: string;
+}): RoleplaySessionSummary {
+  const {
+    scenario,
+    messages,
+    challengeWords,
+    completedGoalIndices = [],
+    durationSec,
+    endReason = 'manual',
+    fallbackError
+  } = params;
+  const usedWords = findUsedChallengeWords(messages, challengeWords);
+  const missedWords = challengeWords.filter((w) => !usedWords.includes(w));
+  const { pairs, closingAiLine } = buildDialoguePairs(messages, scenario);
+
+  const goalsStatus = scenario.goals.map((goal, idx) => ({
+    goal,
+    achieved: completedGoalIndices.includes(idx)
+  }));
+  const achievedCount = goalsStatus.filter((g) => g.achieved).length;
+
+  const dialogueReview: RoleplayDialogueTurnReview[] = pairs.map((p) => ({
+    turnIndex: p.turnIndex,
+    aiSaid: p.aiSaid,
+    aiTranslation: p.aiTranslation,
+    userSaid: p.userSaid,
+    score: p.inlineScore,
+    critique: p.inlineFeedback || '已完成本轮回应，点击下方「重试 AI 深度分析」可获取语法与语境精批。',
+    pronunciationNote: p.inlinePronunciationNote,
+    betterWay: p.inlineBetterWay,
+    isTwist: p.isTwist
+  }));
+
+  const improvements: RoleplayImprovementItem[] = pairs
+    .filter((p) => p.inlineBetterWay && p.inlineBetterWay.trim())
+    .slice(0, 4)
+    .map((p) => ({
+      category: p.inlinePronunciationNote ? '发音语调' : '地道表达',
+      title: `第 ${p.turnIndex} 轮表达优化`,
+      original: p.userSaid,
+      issue: p.inlineFeedback || '可换用更贴近母语者习惯的说法。',
+      betterWay: p.inlineBetterWay!.trim(),
+      tip: p.inlinePronunciationNote || '可点击右侧喇叭跟读原声，强化语感与连读。'
+    }));
+
+  const avgInlineScore = pairs.filter((p) => typeof p.inlineScore === 'number');
+  const computedScore =
+    avgInlineScore.length > 0
+      ? Math.max(
+          55,
+          Math.min(
+            98,
+            Math.round(
+              (avgInlineScore.reduce((acc, p) => acc + (p.inlineScore || 4), 0) /
+                avgInlineScore.length) *
+                18 +
+                (achievedCount / Math.max(1, scenario.goals.length)) * 10
+            )
+          )
+        )
+      : Math.min(92, 68 + achievedCount * 7 + Math.min(pairs.length, 4) * 2);
+
+  return {
+    overallScore: computedScore,
+    dimensions: {
+      clarity: 4,
+      adaptability: achievedCount >= 2 ? 4 : 3,
+      naturalness: 4,
+      grammar: 4
+    },
+    goalsStatus,
+    fluencyNote: `完成 ${pairs.length} 轮实战对话，达成 ${achievedCount}/${scenario.goals.length} 项沟通目标。已整理完整上下文对话对照，可随时重试 AI 深度分析获取逐句精批。`,
+    usedWords,
+    missedWords,
+    upgrades: improvements.slice(0, 3).map((it) => ({
+      original: it.original,
+      upgraded: it.betterWay,
+      reason: it.issue
+    })),
+    takeawayPhrases: scenario.survivalPhrases.slice(0, 4),
+    nextTip: '建议对照逐轮记录跟读「地道表达」，下次尝试开启「盲听优先」强化真实听辨。',
+    durationSec,
+    turnCount: pairs.length,
+    endReason,
+    aiGenerated: false,
+    fallbackError,
+    strengths:
+      pairs.length > 0
+        ? [`顺利完成了 ${pairs.length} 轮真实场景互动，保持了连续的沟通节奏。`]
+        : undefined,
+    improvements,
+    dialogueReview,
+    closingAiLine
+  };
+}
+
+async function callEvaluationModel(
+  config: RoleplayApiConfig,
+  systemPrompt: string,
+  userPrompt: string,
+  signal?: AbortSignal
+): Promise<string> {
+  // Prefer Gemini native generateContent with responseMimeType JSON & fast failover
+  if (isGeminiApiConfig(config)) {
+    const nativeBase = resolveGeminiNativeBaseUrl(config.baseUrl);
+    const modelsToTry = Array.from(new Set([config.model.trim(), ...GEMINI_FALLBACK_CHAT_MODELS])).slice(0, 2);
+    let lastError: Error | null = null;
+
+    for (let i = 0; i < modelsToTry.length; i += 1) {
+      if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+      const model = modelsToTry[i];
+      const linked = createTimeoutLinkedSignal(signal, 16_000);
+      try {
+        const requestUrl = `${nativeBase}/models/${encodeURIComponent(model)}:generateContent`;
+        const genConfig: Record<string, unknown> = {
+          responseMimeType: 'application/json',
+          temperature: 0.35,
+          maxOutputTokens: 2800
+        };
+        if (/^gemini-2\.5/i.test(model)) {
+          genConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
+        const res = await fetch(requestUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': config.apiKey.trim()
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: genConfig
+          }),
+          signal: linked.signal
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          if (i + 1 < modelsToTry.length && (res.status === 404 || res.status === 503 || res.status === 429)) {
+            lastError = new Error(formatApiError(res.status, errText));
+            continue;
+          }
+          throw new Error(formatApiError(res.status, errText));
+        }
+        const json = (await res.json()) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+        };
+        const rawText = json.candidates?.[0]?.content?.parts?.find((p) => typeof p.text === 'string')?.text;
+        if (!rawText) throw new Error('模型未返回有效复盘内容。');
+        return rawText;
+      } catch (err) {
+        if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+        if ((err as Error)?.name === 'AbortError' || linked.didTimeout()) {
+          lastError = new Error('AI 复盘生成超时，已先为你展示本地完整对话对照。');
+          continue;
+        }
+        if (i + 1 < modelsToTry.length) {
+          lastError = err instanceof Error ? err : new Error('复盘请求失败');
+          continue;
+        }
+        throw err;
+      } finally {
+        linked.cleanup();
+      }
+    }
+    throw lastError ?? new Error('AI 复盘生成失败，请重试。');
+  }
+
+  return callChatCompletions(
+    config,
+    [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt }
+    ],
+    { temperature: 0.35, maxTokens: 2200, timeoutMs: 16_000, expectJson: true, signal }
+  );
+}
+
 export async function evaluateRoleplaySession(params: {
   config: RoleplayApiConfig;
   scenario: RoleplayScenario;
   messages: RoleplayMessage[];
   challengeWords: string[];
   completedGoalIndices?: number[];
+  durationSec?: number;
+  endReason?: RoleplayEndReason;
+  signal?: AbortSignal;
 }): Promise<RoleplaySessionSummary> {
-  const { config, scenario, messages, challengeWords, completedGoalIndices = [] } = params;
+  const {
+    config,
+    scenario,
+    messages,
+    challengeWords,
+    completedGoalIndices = [],
+    durationSec,
+    endReason = 'manual',
+    signal
+  } = params;
   const usedWords = findUsedChallengeWords(messages, challengeWords);
   const missedWords = challengeWords.filter((w) => !usedWords.includes(w));
+  const { pairs, closingAiLine } = buildDialoguePairs(messages, scenario);
 
-  const transcript = messages
-    .map((m) => `${m.role === 'assistant' ? scenario.aiRole : 'Learner'}: ${m.content}`)
-    .join('\n');
+  const numberedTranscript =
+    pairs.length > 0
+      ? pairs
+          .map(
+            (p) =>
+              `[Turn ${p.turnIndex}]${p.isTwist ? ' (TWIST)' : ''}\n${scenario.aiRole}: ${p.aiSaid}\nLearner: ${p.userSaid}${
+                p.inlinePronunciationNote ? `\n(Live pronunciation note: ${p.inlinePronunciationNote})` : ''
+              }`
+          )
+          .join('\n\n') +
+        (closingAiLine ? `\n\n[Closing]\n${scenario.aiRole}: ${closingAiLine.content}` : '')
+      : messages
+          .map((m) => `${m.role === 'assistant' ? scenario.aiRole : 'Learner'}: ${m.content}`)
+          .join('\n');
 
   const goalsList = scenario.goals.map((g, i) => `[${i}] ${g}`).join('\n');
 
-  const raw = await callChatCompletions(
-    config,
-    [
-      {
-        role: 'system',
-        content: `You are an encouraging real-world English communication coach evaluating how well the learner survived a real foreign-language scenario.
-Evaluate:
-- overallScore (50-100)
-- dimensions: clarity (1-5), adaptability (1-5, handling follow-ups/twists/repairs), naturalness (1-5)
-- goalsAchieved: array of 0-based indices of scenario goals accomplished
-- fluencyNote: 1 concise Chinese summary of their real-world coping performance
-- upgrades: up to 3 items {"original":"learner sentence","upgraded":"natural spoken alternative","reason":"简短中文原因"}
-- takeawayPhrases: 2-3 high-frequency survival sentences for this exact scene {"en":"...","zh":"..."}
-- nextTip: 1 practical Chinese suggestion for handling similar foreign environments better next time
-Reply ONLY with valid JSON.`
-      },
-      {
-        role: 'user',
-        content: `Scene: ${scenario.title} (${scenario.setting})\nGoals:\n${goalsList}\nOptional vocab: ${challengeWords.join(', ') || 'none'}\nTranscript:\n${transcript}`
-      }
-    ],
-    { temperature: 0.45, maxTokens: 650, expectJson: true }
-  );
+  const systemPrompt = `You are a thorough, encouraging real-world English communication coach evaluating a completed roleplay session for a Chinese learner.
+Provide detailed, specific, actionable feedback in Simplified Chinese (while keeping English quotes and better expressions in natural English).
+Reply ONLY with valid JSON matching this exact schema:
+{
+  "overallScore": 85,
+  "dimensions": { "clarity": 4, "adaptability": 4, "naturalness": 4, "grammar": 4 },
+  "goalsAchieved": [0, 1],
+  "goalNotes": [{ "index": 0, "evidence": "简短说明在哪一轮怎么达成，或未达成缺少什么" }],
+  "twistReview": "一句针对突发状况应对表现的具体点评（若无突发状况可留空）",
+  "fluencyNote": "2-3 句综合总结：真实环境应对得失、最突出优势与首要提升方向",
+  "strengths": ["引用用户原话肯定做得好的地方 1", "肯定做得好的地方 2"],
+  "improvements": [
+    {
+      "category": "语法 | 用词 | 地道表达 | 语用礼貌 | 发音语调 | 沟通策略",
+      "title": "6-12 字问题标题",
+      "original": "用户的原句（引用）",
+      "issue": "结合上下文解释为什么不够准确、自然或礼貌",
+      "betterWay": "More natural native spoken English alternative",
+      "tip": "以后遇到类似情况可以直接套用的小技巧"
+    }
+  ],
+  "turnReviews": [
+    {
+      "turnIndex": 1,
+      "aiTranslation": "对方（电脑）该句的自然中文翻译",
+      "userTranslation": "用户该句的意思翻译",
+      "score": 4,
+      "critique": "结合上一句对方提问，点评这一轮回答是否切题、准确、得体",
+      "betterWay": "更地道自然的本轮回复（若用户已非常地道也可提供另一种高频表达）",
+      "pronunciationNote": "发音/语调/连读建议（无音频信息时可留空）"
+    }
+  ],
+  "upgrades": [{ "original": "learner sentence", "upgraded": "natural spoken alternative", "reason": "简短中文原因" }],
+  "takeawayPhrases": [{ "en": "high-frequency survival sentence", "zh": "中文" }],
+  "nextTip": "下一次练这个场景最值得专注改进的一个行动建议"
+}
+Rules:
+- Cover EVERY turn from Turn 1 to Turn ${Math.max(1, pairs.length)} inside "turnReviews".
+- Include 2-3 concrete "strengths" and 3-5 genuinely helpful "improvements" (do not invent errors; focus on high-value upgrades if learner spoke well).
+- "overallScore" must be 50-100. Dimensions are integers 1-5.`;
 
+  const userPrompt = `Scene: ${scenario.title} (${scenario.setting})
+AI Role: ${scenario.aiRole} (${scenario.aiRoleZh})
+Difficulty: ${scenario.difficulty}
+Twist scenario: ${scenario.twistZh} (${scenario.twist})
+Goals:
+${goalsList}
+Optional vocab: ${challengeWords.join(', ') || 'none'}
+Transcript (${pairs.length} exchanges):
+${numberedTranscript}`;
+
+  const raw = await callEvaluationModel(config, systemPrompt, userPrompt, signal);
   const obj = extractJsonBlock(raw);
-  const defaultGoalsStatus = scenario.goals.map((goal, idx) => ({
-    goal,
-    achieved: completedGoalIndices.includes(idx)
-  }));
 
   if (obj) {
     const overallScore = Math.max(50, Math.min(100, Math.round(Number(obj.overallScore) || 82)));
@@ -898,25 +1346,39 @@ Reply ONLY with valid JSON.`
     const dimensions: CopingDimensions = {
       clarity: clampDim(rawDims.clarity, 4),
       adaptability: clampDim(rawDims.adaptability, 4),
-      naturalness: clampDim(rawDims.naturalness, 4)
+      naturalness: clampDim(rawDims.naturalness, 4),
+      grammar: clampDim(rawDims.grammar, clampDim(rawDims.naturalness, 4))
     };
 
     const aiGoals = Array.isArray(obj.goalsAchieved)
       ? obj.goalsAchieved.map((n) => Math.round(Number(n)))
       : [];
     const mergedGoalSet = new Set([...completedGoalIndices, ...aiGoals]);
+    const goalNotesMap = new Map<number, string>();
+    if (Array.isArray(obj.goalNotes)) {
+      for (const gn of obj.goalNotes) {
+        if (gn && typeof gn === 'object') {
+          const r = gn as Record<string, unknown>;
+          const idx = Math.round(Number(r.index));
+          if (Number.isInteger(idx) && typeof r.evidence === 'string' && r.evidence.trim()) {
+            goalNotesMap.set(idx, r.evidence.trim());
+          }
+        }
+      }
+    }
     const goalsStatus = scenario.goals.map((goal, idx) => ({
       goal,
-      achieved: mergedGoalSet.has(idx)
+      achieved: mergedGoalSet.has(idx),
+      evidence: goalNotesMap.get(idx)
     }));
 
     const achievedCount = goalsStatus.filter((g) => g.achieved).length;
     const fluencyNote =
       typeof obj.fluencyNote === 'string' && obj.fluencyNote.trim()
         ? obj.fluencyNote.trim()
-        : `完成 ${messages.filter((m) => m.role === 'user').length} 轮实战对话，达成 ${achievedCount}/${scenario.goals.length} 项沟通目标。`;
+        : `完成 ${pairs.length || messages.filter((m) => m.role === 'user').length} 轮实战对话，达成 ${achievedCount}/${scenario.goals.length} 项沟通目标。`;
 
-    const upgrades = Array.isArray(obj.upgrades)
+    const rawUpgrades = Array.isArray(obj.upgrades)
       ? obj.upgrades
           .map((u) => {
             if (!u || typeof u !== 'object') return null;
@@ -929,8 +1391,120 @@ Reply ONLY with valid JSON.`
             };
           })
           .filter((x): x is { original: string; upgraded: string; reason: string } => Boolean(x))
-          .slice(0, 3)
+          .slice(0, 4)
       : [];
+
+    const parsedImprovements: RoleplayImprovementItem[] = Array.isArray(obj.improvements)
+      ? obj.improvements
+          .map((item) => {
+            if (!item || typeof item !== 'object') return null;
+            const r = item as Record<string, unknown>;
+            const betterWay =
+              typeof r.betterWay === 'string'
+                ? r.betterWay.trim()
+                : typeof r.upgraded === 'string'
+                  ? r.upgraded.trim()
+                  : '';
+            const issue = typeof r.issue === 'string' ? r.issue.trim() : '';
+            if (!betterWay && !issue) return null;
+            return {
+              category: normalizeCategory(r.category),
+              title:
+                typeof r.title === 'string' && r.title.trim() ? r.title.trim() : '表达升级建议',
+              original: typeof r.original === 'string' ? r.original.trim() : '',
+              issue,
+              betterWay,
+              tip: typeof r.tip === 'string' ? r.tip.trim() : ''
+            };
+          })
+          .filter((x): x is RoleplayImprovementItem => Boolean(x))
+          .slice(0, 6)
+      : [];
+
+    // Seamless fallback if an AI response only returned legacy `upgrades`
+    const improvements: RoleplayImprovementItem[] =
+      parsedImprovements.length > 0
+        ? parsedImprovements
+        : rawUpgrades.map((u) => ({
+            category: '地道表达' as ImprovementCategory,
+            title: '更地道的母语说法',
+            original: u.original,
+            issue: u.reason,
+            betterWay: u.upgraded,
+            tip: '建议朗读一遍对比语序与搭配差异。'
+          }));
+
+    const upgrades =
+      rawUpgrades.length > 0
+        ? rawUpgrades.slice(0, 3)
+        : improvements.slice(0, 3).map((it) => ({
+            original: it.original,
+            upgraded: it.betterWay,
+            reason: it.issue
+          }));
+
+    const aiTurnMap = new Map<number, Record<string, unknown>>();
+    if (Array.isArray(obj.turnReviews)) {
+      for (const tr of obj.turnReviews) {
+        if (tr && typeof tr === 'object') {
+          const r = tr as Record<string, unknown>;
+          const tIdx = Math.round(Number(r.turnIndex));
+          if (Number.isInteger(tIdx) && tIdx >= 1) aiTurnMap.set(tIdx, r);
+        }
+      }
+    }
+
+    const dialogueReview: RoleplayDialogueTurnReview[] = pairs.map((p) => {
+      const tr = aiTurnMap.get(p.turnIndex);
+      const aiTranslation =
+        (tr && typeof tr.aiTranslation === 'string' && tr.aiTranslation.trim()) ||
+        p.aiTranslation ||
+        '';
+      const userTranslation =
+        tr && typeof tr.userTranslation === 'string' && tr.userTranslation.trim()
+          ? tr.userTranslation.trim()
+          : undefined;
+      const critique =
+        (tr && typeof tr.critique === 'string' && tr.critique.trim()) ||
+        p.inlineFeedback ||
+        '回答清晰推进了场景对话。';
+      const betterWay =
+        (tr && typeof tr.betterWay === 'string' && tr.betterWay.trim()) ||
+        p.inlineBetterWay ||
+        undefined;
+      const pronunciationNote =
+        (tr && typeof tr.pronunciationNote === 'string' && tr.pronunciationNote.trim()) ||
+        p.inlinePronunciationNote ||
+        undefined;
+      const score =
+        tr && Number.isFinite(Number(tr.score))
+          ? clampDim(tr.score, p.inlineScore ?? 4)
+          : p.inlineScore;
+      return {
+        turnIndex: p.turnIndex,
+        aiSaid: p.aiSaid,
+        aiTranslation,
+        userSaid: p.userSaid,
+        userTranslation,
+        score,
+        critique,
+        pronunciationNote,
+        betterWay,
+        isTwist: p.isTwist
+      };
+    });
+
+    const strengths = Array.isArray(obj.strengths)
+      ? obj.strengths
+          .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+          .map((s) => s.trim())
+          .slice(0, 4)
+      : undefined;
+
+    const twistReview =
+      typeof obj.twistReview === 'string' && obj.twistReview.trim()
+        ? obj.twistReview.trim()
+        : undefined;
 
     const parsedTakeaways: SurvivalPhrase[] = Array.isArray(obj.takeawayPhrases)
       ? obj.takeawayPhrases
@@ -944,7 +1518,7 @@ Reply ONLY with valid JSON.`
             };
           })
           .filter((x): x is SurvivalPhrase => Boolean(x))
-          .slice(0, 3)
+          .slice(0, 4)
       : [];
 
     const takeawayPhrases =
@@ -964,19 +1538,26 @@ Reply ONLY with valid JSON.`
       missedWords,
       upgrades,
       takeawayPhrases,
-      nextTip
+      nextTip,
+      durationSec,
+      turnCount: pairs.length,
+      endReason,
+      aiGenerated: true,
+      strengths,
+      improvements,
+      dialogueReview,
+      closingAiLine,
+      twistReview
     };
   }
 
-  return {
-    overallScore: 82,
-    dimensions: { clarity: 4, adaptability: 4, naturalness: 4 },
-    goalsStatus: defaultGoalsStatus,
-    fluencyNote: `已完成本轮情景实战，达成 ${defaultGoalsStatus.filter((g) => g.achieved).length} / ${scenario.goals.length} 项场景沟通目标。`,
-    usedWords,
-    missedWords,
-    upgrades: [],
-    takeawayPhrases: scenario.survivalPhrases.slice(0, 3),
-    nextTip: '下次可尝试开启「盲听优先」和「突发状况」挑战真实语速下的临场反应。'
-  };
+  return buildLocalFallbackSummary({
+    scenario,
+    messages,
+    challengeWords,
+    completedGoalIndices,
+    durationSec,
+    endReason,
+    fallbackError: 'AI 返回格式异常，已展示本地完整上下文对照。'
+  });
 }
