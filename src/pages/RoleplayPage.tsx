@@ -42,7 +42,6 @@ import {
   getProviderPreset,
   isApiConfigReady,
   loadRoleplayApiConfig,
-  pushRoleplayApiConfigToCloud,
   ROLEPLAY_CONFIG_UPDATED_EVENT,
   saveRoleplayApiConfig,
   syncRoleplayApiConfigFromCloud,
@@ -84,6 +83,7 @@ export function RoleplayPage({
   const [activeScenario, setActiveScenario] = useState<RoleplayScenario | null>(null);
   const [apiModalOpen, setApiModalOpen] = useState(false);
   const [apiModalTab, setApiModalTab] = useState<ApiModalTab>('manual');
+  const [cloudKeyNotice, setCloudKeyNotice] = useState<string | null>(null);
   const [customModalOpen, setCustomModalOpen] = useState(false);
 
   useEffect(() => {
@@ -106,7 +106,14 @@ export function RoleplayPage({
         const uid = data.session?.user?.id;
         if (uid) {
           const synced = await syncRoleplayApiConfigFromCloud(client, uid);
-          if (synced) setApiConfig(synced);
+          if (synced.status === 'decrypted' && synced.config) {
+            setApiConfig(synced.config);
+            setCloudKeyNotice(null);
+          } else if (synced.status === 'needs_passphrase') {
+            setCloudKeyNotice('云端已保存加密口语密钥，点击「API」输入口令即可恢复到本机。');
+          } else if (synced.status === 'legacy_plaintext') {
+            setCloudKeyNotice('检测到旧版云端明文口语密钥，建议在「API」中改为客户端加密上传或一键清除云端副本。');
+          }
         }
       });
     }
@@ -155,18 +162,12 @@ export function RoleplayPage({
   function handleSaveConfig(next: RoleplayApiConfig, scope: ApiKeyStorageScope = 'local') {
     const saved = saveRoleplayApiConfig(next, scope);
     setApiConfig(saved);
-    if (hasStoredSupabaseSession()) {
-      void getSupabase().then(async (client) => {
-        if (!client) return;
-        const { data } = await client.auth.getSession();
-        const uid = data.session?.user?.id;
-        if (uid) await pushRoleplayApiConfigToCloud(client, uid, saved);
-      });
-    }
+    // API keys remain local-only by default; cloud sync is strictly opt-in with client-side AES-GCM encryption inside RoleplayApiModal.
   }
 
   function handleClearConfig() {
     setApiConfig(clearRoleplayApiConfig());
+    setCloudKeyNotice(null);
     if (hasStoredSupabaseSession()) {
       void getSupabase().then(async (client) => {
         if (!client) return;
@@ -281,6 +282,22 @@ export function RoleplayPage({
           {apiReady ? `${providerLabel} · 已连接` : '配置 AI API'}
         </button>
       </div>
+
+      {cloudKeyNotice && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-3.5 py-2 text-xs text-[var(--amber)]"
+        >
+          <span>{cloudKeyNotice}</span>
+          <button
+            type="button"
+            onClick={() => setCloudKeyNotice(null)}
+            className="shrink-0 font-medium underline"
+          >
+            知道了
+          </button>
+        </div>
+      )}
 
       {/* API Setup Banner when unconfigured */}
       {!apiReady && (

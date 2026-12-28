@@ -1,5 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ApiProviderPresetId, RoleplayApiConfig } from '../types/roleplay';
+import {
+  decryptJsonWithPassphrase,
+  encryptJsonWithPassphrase,
+  isEncryptedPayload
+} from './cryptoBox';
 
 export type ProviderVoiceCapability = 'realtime' | 'direct_audio' | 'text_only';
 
@@ -129,8 +134,28 @@ export const DEFAULT_ROLEPLAY_API_CONFIG: RoleplayApiConfig = {
 
 export const ROLEPLAY_API_STORAGE_KEY = 'shici_roleplay_api_v1';
 export const ROLEPLAY_API_SESSION_KEY = 'shici_roleplay_api_session_v1';
+export const ROLEPLAY_CLOUD_SYNC_OPT_IN_KEY = 'shici_roleplay_cloud_sync_opt_in_v1';
 export const ROLEPLAY_CONFIG_UPDATED_EVENT = 'shici:roleplay-config-updated';
 export type ApiKeyStorageScope = 'session' | 'local';
+
+/** Opt-in cloud sync for API keys defaults strictly to FALSE (local-only by default). */
+export function isRoleplayCloudSyncEnabled(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.localStorage?.getItem(ROLEPLAY_CLOUD_SYNC_OPT_IN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setRoleplayCloudSyncEnabled(enabled: boolean): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (enabled) window.localStorage.setItem(ROLEPLAY_CLOUD_SYNC_OPT_IN_KEY, '1');
+    else window.localStorage.removeItem(ROLEPLAY_CLOUD_SYNC_OPT_IN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export const AGENT_CONFIG_PROMPT = `请帮我配置「拾词」英语情景口语的 AI 接口。
 国内用户优先推荐阿里云百炼（支持端到端低延迟 WebRTC 真人实时语音，模型 qwen-flash + qwen3-omni-flash-realtime），也支持 Gemini（原生音频直听）、OpenAI、DeepSeek、硅基流动、智谱 GLM、Kimi 或本地 Ollama。只输出一段可直接粘贴的 JSON（不要多余解释）：
@@ -550,25 +575,38 @@ function hasMeaningfulConfig(config: RoleplayApiConfig): boolean {
   );
 }
 
-/** Persist the authenticated user's roleplay API config to Supabase (owner-only RLS). */
+/**
+ * Encrypt the user's roleplay API config client-side with AES-256-GCM before uploading
+ * to Supabase (`user_roleplay_configs`). Refuses to upload plaintext if passphrase is missing/weak.
+ */
 export async function pushRoleplayApiConfigToCloud(
   client: SupabaseClient,
   userId: string,
-  config: RoleplayApiConfig
-): Promise<boolean> {
-  if (!userId || !hasMeaningfulConfig(config)) return false;
+  config: RoleplayApiConfig,
+  passphrase: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!userId || !hasMeaningfulConfig(config)) {
+    return { ok: false, error: '当前没有可上传的有效配置。' };
+  }
+  const secret = (passphrase || '').trim();
+  if (secret.length < 6) {
+    return { ok: false, error: '出于安全考虑，云同步必须设置至少 6 位客户端加密口令（严禁明文上传密钥）。' };
+  }
   try {
+    const encryptedEnvelope = await encryptJsonWithPassphrase(config, secret);
     const { error } = await client.from('user_roleplay_configs').upsert(
       {
         user_id: userId,
-        config,
+        config: encryptedEnvelope,
         updated_at: new Date().toISOString()
       },
       { onConflict: 'user_id' }
     );
-    return !error;
-  } catch {
-    return false;
+    if (error) return { ok: false, error: error.message || '云端保存失败' };
+    setRoleplayCloudSyncEnabled(true);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : '客户端加密失败' };
   }
 }
 
@@ -580,22 +618,30 @@ export async function deleteRoleplayApiConfigFromCloud(
   if (!userId) return false;
   try {
     const { error } = await client.from('user_roleplay_configs').delete().eq('user_id', userId);
+    if (!error) setRoleplayCloudSyncEnabled(false);
     return !error;
   } catch {
     return false;
   }
 }
 
+export type RoleplayCloudSyncResult = {
+  status: 'none' | 'decrypted' | 'needs_passphrase' | 'legacy_plaintext' | 'error';
+  config?: RoleplayApiConfig;
+  error?: string;
+};
+
 /**
- * Restore the authenticated user's saved roleplay API config from Supabase upon sign-in,
- * or back up their existing local config if cloud is still empty.
+ * Inspect/restore the authenticated user's cloud roleplay API config.
+ * - NEVER auto-uploads local API keys to the cloud.
+ * - Decrypts AES-GCM envelopes strictly client-side when the user supplies a passphrase.
  */
 export async function syncRoleplayApiConfigFromCloud(
   client: SupabaseClient,
-  userId: string
-): Promise<RoleplayApiConfig | null> {
-  if (!userId) return null;
-  const local = loadRoleplayApiConfig();
+  userId: string,
+  passphrase?: string
+): Promise<RoleplayCloudSyncResult> {
+  if (!userId) return { status: 'none' };
   try {
     const { data, error } = await client
       .from('user_roleplay_configs')
@@ -603,23 +649,38 @@ export async function syncRoleplayApiConfigFromCloud(
       .eq('user_id', userId)
       .maybeSingle();
 
-    if (error) return null;
+    if (error) return { status: 'error', error: error.message };
 
     const rawCloud = (data as { config?: unknown } | null)?.config;
-    if (rawCloud && typeof rawCloud === 'object') {
-      const parsed = parseStoredRoleplayConfig(JSON.stringify(rawCloud));
-      if (hasMeaningfulConfig(parsed)) {
-        return saveRoleplayApiConfig(parsed, 'local');
-      }
+    if (!rawCloud || typeof rawCloud !== 'object') {
+      return { status: 'none' };
     }
 
-    // Cloud has no config yet: if the user already configured an API key locally before logging in, back it up!
-    if (hasMeaningfulConfig(local)) {
-      await pushRoleplayApiConfigToCloud(client, userId, local);
-      return local;
+    if (isEncryptedPayload(rawCloud)) {
+      const secret = (passphrase || '').trim();
+      if (!secret) {
+        return { status: 'needs_passphrase' };
+      }
+      const decrypted = await decryptJsonWithPassphrase<RoleplayApiConfig>(rawCloud, secret);
+      const parsed = parseStoredRoleplayConfig(JSON.stringify(decrypted));
+      if (hasMeaningfulConfig(parsed)) {
+        const saved = saveRoleplayApiConfig(parsed, 'local');
+        setRoleplayCloudSyncEnabled(true);
+        return { status: 'decrypted', config: saved };
+      }
+      return { status: 'none' };
     }
-    return null;
-  } catch {
-    return null;
+
+    // Legacy plaintext record created prior to Stage 4 encryption
+    const parsedLegacy = parseStoredRoleplayConfig(JSON.stringify(rawCloud));
+    if (hasMeaningfulConfig(parsedLegacy)) {
+      return { status: 'legacy_plaintext', config: parsedLegacy };
+    }
+    return { status: 'none' };
+  } catch (err) {
+    return {
+      status: 'error',
+      error: err instanceof Error ? err.message : '读取云端加密配置失败'
+    };
   }
 }

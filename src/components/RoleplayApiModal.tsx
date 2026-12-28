@@ -21,16 +21,22 @@ import {
   AGENT_CONFIG_PROMPT,
   API_PROVIDER_PRESETS,
   DEFAULT_BAILIAN_REALTIME_MODEL,
+  deleteRoleplayApiConfigFromCloud,
   getDefaultRtcProxyUrl,
   getProviderPreset,
   getRoleplayApiStorageScope,
   isApiConfigReady,
   isLocalEndpoint,
+  isRoleplayCloudSyncEnabled,
   isSecureEndpointUrl,
   maskApiKey,
   parseAgentConfigSnippet,
+  pushRoleplayApiConfigToCloud,
+  setRoleplayCloudSyncEnabled,
+  syncRoleplayApiConfigFromCloud,
   type ApiKeyStorageScope
 } from '../lib/roleplayConfig';
+import { getSupabase } from '../lib/supabase';
 import { BAILIAN_REALTIME_VOICES, GEMINI_NEURAL_VOICES, isGeminiApiConfig } from '../lib/voiceEngine';
 import { testApiConnection, type ApiTestResult } from '../lib/roleplayAi';
 
@@ -67,6 +73,12 @@ export function RoleplayApiModal({
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [agentText, setAgentText] = useState('');
   const [clipboardErr, setClipboardErr] = useState<string | null>(null);
+
+  // Opt-in client-encrypted cloud sync state (strictly OFF by default)
+  const [cloudOptIn, setCloudOptIn] = useState<boolean>(() => isRoleplayCloudSyncEnabled());
+  const [syncPassphrase, setSyncPassphrase] = useState('');
+  const [cloudSyncBusy, setCloudSyncBusy] = useState(false);
+  const [cloudSyncMsg, setCloudSyncMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   // Sync draft & active tab synchronously on open transition to avoid a 1-frame flash
   const [prevOpen, setPrevOpen] = useState(open);
@@ -240,10 +252,10 @@ export function RoleplayApiModal({
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--ok)]" aria-hidden="true" />
           <span>
             {hasSupabaseSession
-              ? '已登录拾词账号：保存后自动持久化并云同步至你的个人账号（仅本人可见），下次登录或换设备无需重新填写。'
+              ? '密钥默认仅存本机浏览器（不自动上传云端）。如需跨设备同步，请在下方主动开启「客户端加密云同步」。'
               : isBailian
-                ? '密钥默认持久保存在本机浏览器，下次打开无需重填；WebRTC 建连仅无状态透传一次 SDP 握手，音频直连阿里云北京节点。'
-                : '密钥默认持久保存在本机浏览器，直连所选 HTTPS 接口，下次打开无需重新填写。'}
+                ? '密钥默认仅存本机浏览器；WebRTC 建连仅无状态透传一次 SDP 握手，音频直连阿里云北京节点。'
+                : '密钥默认仅存本机浏览器，直连所选 HTTPS 接口，下次打开无需重新填写。'}
           </span>
         </p>
 
@@ -564,6 +576,139 @@ export function RoleplayApiModal({
                 </span>
               </span>
             </label>
+
+            <p className="mt-2 rounded-lg border border-[var(--line)] bg-[var(--bg)]/60 px-3 py-2 text-[11px] leading-relaxed text-[var(--muted)]">
+              安全提示：浏览器本地存储仍面临 XSS、恶意扩展或共享设备物理访问风险；建议仅使用低额专用密钥，公共电脑请取消勾选「持久保存」并在用后一键清除。
+            </p>
+
+            {hasSupabaseSession && (
+              <div className="mt-3 space-y-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 text-xs">
+                <label className="flex cursor-pointer items-start gap-2">
+                  <input
+                    type="checkbox"
+                    checked={cloudOptIn}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setCloudOptIn(next);
+                      setRoleplayCloudSyncEnabled(next);
+                      setCloudSyncMsg(null);
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+                  />
+                  <span>
+                    <span className="font-medium text-[var(--ink)]">主动加密同步至云端账号（默认关闭）</span>
+                    <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+                      使用本机 AES-256-GCM 加密后再上传，服务端仅存密文，口令不会发送到服务器。
+                    </span>
+                  </span>
+                </label>
+
+                {cloudOptIn && (
+                  <div className="space-y-2 border-t border-[var(--line)] pt-2">
+                    <input
+                      type="password"
+                      value={syncPassphrase}
+                      onChange={(e) => setSyncPassphrase(e.target.value)}
+                      placeholder="输入至少 6 位同步口令（仅本机加解密）"
+                      className="min-h-[38px] w-full rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={cloudSyncBusy || !ready || syncPassphrase.trim().length < 6}
+                        onClick={() => {
+                          setCloudSyncBusy(true);
+                          setCloudSyncMsg(null);
+                          void getSupabase()
+                            .then(async (client) => {
+                              if (!client) {
+                                setCloudSyncMsg({ ok: false, text: '云服务暂不可用。' });
+                                return;
+                              }
+                              const { data } = await client.auth.getSession();
+                              const uid = data.session?.user?.id;
+                              if (!uid) {
+                                setCloudSyncMsg({ ok: false, text: '请先登录云端账号。' });
+                                return;
+                              }
+                              const res = await pushRoleplayApiConfigToCloud(client, uid, draft, syncPassphrase);
+                              setCloudSyncMsg(
+                                res.ok
+                                  ? { ok: true, text: '已使用 AES-256-GCM 加密上传至云端。' }
+                                  : { ok: false, text: res.error || '加密上传失败。' }
+                              );
+                            })
+                            .finally(() => setCloudSyncBusy(false));
+                        }}
+                        className="min-h-[36px] rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] px-3 text-[11px] font-medium text-[var(--accent)] disabled:opacity-45"
+                      >
+                        加密上传至云端
+                      </button>
+                      <button
+                        type="button"
+                        disabled={cloudSyncBusy || syncPassphrase.trim().length < 6}
+                        onClick={() => {
+                          setCloudSyncBusy(true);
+                          setCloudSyncMsg(null);
+                          void getSupabase()
+                            .then(async (client) => {
+                              if (!client) {
+                                setCloudSyncMsg({ ok: false, text: '云服务暂不可用。' });
+                                return;
+                              }
+                              const { data } = await client.auth.getSession();
+                              const uid = data.session?.user?.id;
+                              if (!uid) {
+                                setCloudSyncMsg({ ok: false, text: '请先登录云端账号。' });
+                                return;
+                              }
+                              const res = await syncRoleplayApiConfigFromCloud(client, uid, syncPassphrase);
+                              if (res.status === 'decrypted' && res.config) {
+                                setDraft(res.config);
+                                setCloudSyncMsg({ ok: true, text: '已用口令解密恢复到本机。' });
+                              } else if (res.status === 'none') {
+                                setCloudSyncMsg({ ok: false, text: '云端尚无已保存的加密密钥。' });
+                              } else {
+                                setCloudSyncMsg({ ok: false, text: res.error || '解密失败，请核对口令。' });
+                              }
+                            })
+                            .finally(() => setCloudSyncBusy(false));
+                        }}
+                        className="min-h-[36px] rounded-lg border border-[var(--line-strong)] px-3 text-[11px] text-[var(--ink)] disabled:opacity-45"
+                      >
+                        用口令从云端恢复
+                      </button>
+                      <button
+                        type="button"
+                        disabled={cloudSyncBusy}
+                        onClick={() => {
+                          setCloudSyncBusy(true);
+                          void getSupabase()
+                            .then(async (client) => {
+                              const { data } = (await client?.auth.getSession()) ?? { data: { session: null } };
+                              const uid = data.session?.user?.id;
+                              if (client && uid) await deleteRoleplayApiConfigFromCloud(client, uid);
+                              onClear?.();
+                              setCloudOptIn(false);
+                              setSyncPassphrase('');
+                              setCloudSyncMsg({ ok: true, text: '已清除本机与云端密钥。' });
+                            })
+                            .finally(() => setCloudSyncBusy(false));
+                        }}
+                        className="min-h-[36px] rounded-lg border border-[var(--warn)]/40 px-3 text-[11px] text-[var(--warn)]"
+                      >
+                        一键清除本机与云端
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {cloudSyncMsg && (
+                  <p className={cloudSyncMsg.ok ? 'text-[11px] text-[var(--ok)]' : 'text-[11px] text-[var(--warn)]'}>
+                    {cloudSyncMsg.text}
+                  </p>
+                )}
+              </div>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">

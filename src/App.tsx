@@ -760,18 +760,12 @@ export function App() {
   async function handleSignOut() {
     const client = await getSupabase();
     if (!client) return;
-    // Flush any remaining dirty changes & roleplay API config before signing out if online
+    // Flush any remaining dirty study changes before signing out if online (API keys are NOT auto-uploaded)
     if (userId && isOnline) {
       try {
         await syncWithSupabase(client, userId);
       } catch {
         // Proceed with sign-out even if flush fails
-      }
-      try {
-        const { loadRoleplayApiConfig, pushRoleplayApiConfigToCloud } = await import('./lib/roleplayConfig');
-        await pushRoleplayApiConfigToCloud(client, userId, loadRoleplayApiConfig());
-      } catch {
-        // ignore
       }
     }
     await client.auth.signOut();
