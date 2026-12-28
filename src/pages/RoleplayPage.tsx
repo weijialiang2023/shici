@@ -9,6 +9,7 @@ import {
   KeyRound,
   Mic,
   Plus,
+  Shuffle,
   Target,
   Trash2,
   Zap
@@ -28,6 +29,7 @@ import {
   loadCustomScenarios,
   loadRoleplayHistory,
   loadTrainingSettings,
+  pickRandomScenario,
   recordRoleplayCompletion,
   ROLEPLAY_CATEGORIES,
   ROLEPLAY_DIFFICULTY_META,
@@ -202,6 +204,15 @@ export function RoleplayPage({
     setHistory(recordRoleplayCompletion(scenarioId, score, goalsCompleted, totalGoals));
   }
 
+  function handleStartRandom(excludeId?: string) {
+    const pool = filteredScenarios.length > 0 ? filteredScenarios : allScenarios;
+    const picked = pickRandomScenario(pool, {
+      excludeId: excludeId ?? activeScenario?.id,
+      history
+    });
+    if (picked) openScenario(picked);
+  }
+
   if (activeScenario) {
     return (
       <>
@@ -215,6 +226,7 @@ export function RoleplayPage({
           onUpdateTraining={updateTraining}
           onOpenApiModal={() => openApiModal('manual')}
           onCompleteSession={handleSessionComplete}
+          onPickRandomScenario={() => handleStartRandom(activeScenario.id)}
           onExitToScenarios={closeScenario}
           onExitToStudy={onBackToStudy}
         />
@@ -410,14 +422,24 @@ export function RoleplayPage({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setCustomModalOpen(true)}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
-        >
-          <Plus className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-          自定义场景
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleStartRandom()}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent)] transition-opacity hover:opacity-90"
+          >
+            <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+            随机场景
+          </button>
+          <button
+            type="button"
+            onClick={() => setCustomModalOpen(true)}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+          >
+            <Plus className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+            自定义场景
+          </button>
+        </div>
       </div>
 
       {/* Scenarios Grid */}

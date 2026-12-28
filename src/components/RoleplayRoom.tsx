@@ -20,6 +20,7 @@ import {
   PhoneOff,
   Radio,
   Send,
+  Shuffle,
   Sparkles,
   Target,
   Volume2,
@@ -84,6 +85,7 @@ interface RoleplayRoomProps {
   onUpdateTraining: (patch: Partial<RoleplayTrainingSettings>) => void;
   onOpenApiModal: () => void;
   onCompleteSession?: (scenarioId: string, score: number, goalsCompleted: number, totalGoals: number) => void;
+  onPickRandomScenario?: () => void;
   onExitToScenarios: () => void;
   onExitToStudy?: () => void;
 }
@@ -125,6 +127,7 @@ export function RoleplayRoom({
   onUpdateTraining,
   onOpenApiModal,
   onCompleteSession,
+  onPickRandomScenario,
   onExitToScenarios,
   onExitToStudy
 }: RoleplayRoomProps) {
@@ -1358,6 +1361,7 @@ export function RoleplayRoom({
         onSpeak={(text) => void speakLine(text, false)}
         onRetryAiEvaluation={() => void handleFinishAndEvaluate(summary.endReason || 'manual', true)}
         onRestart={handleRestart}
+        onPickRandomScenario={onPickRandomScenario}
         onExitToScenarios={onExitToScenarios}
         onExitToStudy={onExitToStudy}
       />
@@ -1378,16 +1382,31 @@ export function RoleplayRoom({
     <div className="mx-auto flex max-w-2xl flex-col gap-3 pb-4">
       {/* Header Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            endVoiceCall();
-            onExitToScenarios();
-          }}
-          className="min-h-[44px] text-sm text-[var(--ink-soft)] hover:text-[var(--ink)]"
-        >
-          ← 场景列表
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              endVoiceCall();
+              onExitToScenarios();
+            }}
+            className="min-h-[44px] text-sm text-[var(--ink-soft)] hover:text-[var(--ink)]"
+          >
+            ← 场景列表
+          </button>
+          {!hasConversationStarted && onPickRandomScenario && (
+            <button
+              type="button"
+              onClick={() => {
+                endVoiceCall();
+                onPickRandomScenario();
+              }}
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--raised)]"
+            >
+              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+              换一个
+            </button>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <button

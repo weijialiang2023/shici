@@ -820,3 +820,33 @@ export function recordRoleplayCompletion(
   }
   return history;
 }
+
+/**
+ * Pick a random scenario from the candidate pool, avoiding `excludeId` when possible
+ * and prioritizing scenarios that have not been practiced yet.
+ */
+export function pickRandomScenario(
+  candidates: RoleplayScenario[],
+  options: {
+    excludeId?: string;
+    history?: Record<string, RoleplayHistoryEntry>;
+    randomFn?: () => number;
+  } = {}
+): RoleplayScenario | null {
+  if (candidates.length === 0) return null;
+  if (candidates.length === 1) return candidates[0];
+
+  const remaining = options.excludeId
+    ? candidates.filter((s) => s.id !== options.excludeId)
+    : candidates;
+  const eligible = remaining.length > 0 ? remaining : candidates;
+
+  const unpracticed = options.history
+    ? eligible.filter((s) => !options.history?.[s.id])
+    : eligible;
+  const pool = unpracticed.length > 0 ? unpracticed : eligible;
+
+  const rand = options.randomFn ?? Math.random;
+  const idx = Math.max(0, Math.min(pool.length - 1, Math.floor(rand() * pool.length)));
+  return pool[idx];
+}

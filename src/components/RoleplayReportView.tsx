@@ -7,6 +7,7 @@ import {
   MessageSquareText,
   RefreshCw,
   RotateCcw,
+  Shuffle,
   Sparkles,
   Target,
   Volume2,
@@ -27,6 +28,7 @@ interface RoleplayReportViewProps {
   onSpeak: (text: string) => void;
   onRetryAiEvaluation: () => void;
   onRestart: () => void;
+  onPickRandomScenario?: () => void;
   onExitToScenarios: () => void;
   onExitToStudy?: () => void;
 }
@@ -77,6 +79,7 @@ export function RoleplayReportView({
   onSpeak,
   onRetryAiEvaluation,
   onRestart,
+  onPickRandomScenario,
   onExitToScenarios,
   onExitToStudy
 }: RoleplayReportViewProps) {
@@ -575,6 +578,16 @@ export function RoleplayReportView({
             <RotateCcw className="h-4 w-4" />
             再练一次
           </button>
+          {onPickRandomScenario && (
+            <button
+              type="button"
+              onClick={onPickRandomScenario}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-2.5 text-sm font-medium text-[var(--accent)] hover:opacity-90"
+            >
+              <Shuffle className="h-4 w-4" aria-hidden="true" />
+              随机下一场
+            </button>
+          )}
           <button
             type="button"
             onClick={onExitToScenarios}

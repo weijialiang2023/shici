@@ -22,6 +22,7 @@ import {
   loadCustomScenarios,
   loadRoleplayHistory,
   loadTrainingSettings,
+  pickRandomScenario,
   recordRoleplayCompletion,
   saveCustomScenario,
   saveTrainingSettings
@@ -911,5 +912,28 @@ describe('slimmed vocab-driven roleplay modules', () => {
     expect(report.dialogueReview?.[0].aiTranslation).toContain('请出示护照');
     expect(report.dialogueReview?.[1].userTranslation).toBe('市中心附近的酒店。');
     expect(report.closingAiLine?.content).toBe('All set, welcome!');
+  });
+
+  it('picks a random scenario smartly: avoids repeating current and prioritizes unpracticed ones', () => {
+    const [s0, s1, s2] = BUILTIN_SCENARIOS;
+    expect(pickRandomScenario([])).toBeNull();
+    expect(pickRandomScenario([s0])).toBe(s0);
+
+    // Excludes current scenario when more than 1 candidate exists
+    expect(pickRandomScenario([s0, s1], { excludeId: s0.id, randomFn: () => 0 })).toBe(s1);
+
+    // Prefers unpracticed scenarios over practiced ones
+    const history = {
+      [s0.id]: { scenarioId: s0.id, attempts: 1, bestScore: 88, goalsCompleted: 3, totalGoals: 3, lastPlayedAt: '2026-12-28T00:00:00.000Z' },
+      [s1.id]: { scenarioId: s1.id, attempts: 2, bestScore: 91, goalsCompleted: 3, totalGoals: 3, lastPlayedAt: '2026-12-28T00:00:00.000Z' }
+    };
+    expect(pickRandomScenario([s0, s1, s2], { excludeId: s0.id, history, randomFn: () => 0 })).toBe(s2);
+
+    // When all remaining candidates are practiced, still picks a non-excluded scenario
+    const allHistory = {
+      ...history,
+      [s2.id]: { scenarioId: s2.id, attempts: 1, bestScore: 80, goalsCompleted: 2, totalGoals: 3, lastPlayedAt: '2026-12-28T00:00:00.000Z' }
+    };
+    expect(pickRandomScenario([s0, s1, s2], { excludeId: s0.id, history: allHistory, randomFn: () => 0.9 })).toBe(s2);
   });
 });
