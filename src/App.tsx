@@ -4,6 +4,7 @@ import {
   DEFAULT_SETTINGS,
   clearUserStateTables,
   db,
+  deleteAllLocalUserData,
   getSettings,
   migrateLegacyV1IfNeeded,
   recordReviewWithUndo,
@@ -28,7 +29,12 @@ import type { QaDistractorEntry } from './lib/qaStudy';
 import { clearAllSavedSessions, clearSavedSession } from './lib/studySession';
 import { getSupabase, hasStoredSupabaseSession, isSupabaseConfigured } from './lib/supabase';
 import { formatAuthError } from './lib/auth';
-import { prepareLocalStoreForUser, syncWithSupabase, type SyncResult } from './lib/sync';
+import {
+  deleteCloudUserDataAndAccount,
+  prepareLocalStoreForUser,
+  syncWithSupabase,
+  type SyncResult
+} from './lib/sync';
 import { speakWord } from './lib/tts';
 import { isWordWenyanQuizEligible } from './lib/wenyanReview';
 import type {
@@ -1167,6 +1173,51 @@ export function App() {
                       latest.s.gradeLevel ?? 'all'
                     );
                   }
+                }}
+                onClearLocalData={async () => {
+                  await deleteAllLocalUserData();
+                  clearAllSavedSessions();
+                  const latest = await refreshLocalState();
+                  if (activeBook) {
+                    await buildTodayQueue(
+                      activeBook,
+                      latest.p,
+                      latest.s.dailyGoal,
+                      latest.s.dailyReviewCap,
+                      latest.s.activeExamMode ?? 'all',
+                      false,
+                      latest.s.gradeLevel ?? 'all'
+                    );
+                  }
+                }}
+                onDeleteAccount={async () => {
+                  const client = await getSupabase();
+                  const res = await deleteCloudUserDataAndAccount(client, userId);
+                  if (client) {
+                    try {
+                      await client.auth.signOut();
+                    } catch {
+                      // ignore
+                    }
+                  }
+                  await deleteAllLocalUserData();
+                  clearAllSavedSessions();
+                  setUserId(null);
+                  setUserEmail(null);
+                  setSyncResult(null);
+                  const latest = await refreshLocalState();
+                  if (activeBook) {
+                    await buildTodayQueue(
+                      activeBook,
+                      latest.p,
+                      latest.s.dailyGoal,
+                      latest.s.dailyReviewCap,
+                      latest.s.activeExamMode ?? 'all',
+                      false,
+                      latest.s.gradeLevel ?? 'all'
+                    );
+                  }
+                  return res.error ?? null;
                 }}
               />
             )}

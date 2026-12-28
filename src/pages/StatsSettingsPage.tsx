@@ -1,5 +1,16 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
-import { Cloud, CloudOff, Download, Keyboard, LogOut, RefreshCw, Upload, Volume2 } from 'lucide-react';
+import {
+  Cloud,
+  CloudOff,
+  Download,
+  Keyboard,
+  LogOut,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  Volume2
+} from 'lucide-react';
 import type {
   GradeLevel,
   ReviewEventRecord,
@@ -14,9 +25,14 @@ import { isSupabaseConfigured } from '../lib/supabase';
 import { exportBackupJson, importBackupJson } from '../lib/backup';
 import { computeRetentionMetrics, toDateKey } from '../lib/srs';
 import { speakWord } from '../lib/tts';
+import { ageGroupLabel, loadCompliancePrefs } from '../lib/compliance';
+import type { ComplianceTab } from '../components/ComplianceModal';
 
 const VocabEstimatorCard = lazy(() =>
   import('../components/VocabEstimatorCard').then((m) => ({ default: m.VocabEstimatorCard }))
+);
+const ComplianceModal = lazy(() =>
+  import('../components/ComplianceModal').then((m) => ({ default: m.ComplianceModal }))
 );
 
 interface StatsSettingsPageProps {
@@ -32,6 +48,8 @@ interface StatsSettingsPageProps {
   onSignOut: () => Promise<void>;
   onManualSync: () => Promise<void>;
   onDataImported: () => Promise<void>;
+  onClearLocalData?: () => Promise<void>;
+  onDeleteAccount?: () => Promise<string | null>;
 }
 
 export function StatsSettingsPage({
@@ -46,10 +64,18 @@ export function StatsSettingsPage({
   onOpenAuth,
   onSignOut,
   onManualSync,
-  onDataImported
+  onDataImported,
+  onClearLocalData,
+  onDeleteAccount
 }: StatsSettingsPageProps) {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [complianceOpen, setComplianceOpen] = useState(false);
+  const [complianceTab, setComplianceTab] = useState<ComplianceTab>('sources');
+  const [compliancePrefs, setCompliancePrefs] = useState(() => loadCompliancePrefs());
+  const [confirmClearLocal, setConfirmClearLocal] = useState(false);
+  const [confirmDeleteCloud, setConfirmDeleteCloud] = useState(false);
+  const [dangerMsg, setDangerMsg] = useState<string | null>(null);
 
   const logMap = useMemo(() => {
     const m = new Map<string, StudyLog>();
@@ -553,6 +579,139 @@ export function StatsSettingsPage({
           </div>
         </div>
       </section>
+
+      {/* Compliance, Sources, Privacy & Data Deletion */}
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-[var(--ink)]">隐私、来源与合规</h2>
+          </div>
+          <span className="text-xs text-[var(--muted)]">
+            年龄：{ageGroupLabel(compliancePrefs.ageGroup)} · 语音授权：{compliancePrefs.voiceUploadConsent ? '已开启' : '未开启'}
+          </span>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {([
+            ['sources', '来源说明与许可'],
+            ['privacy', '隐私政策'],
+            ['terms', '用户协议'],
+            ['minors', '未成年人与语音授权']
+          ] as [ComplianceTab, string][]).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setComplianceTab(id);
+                setComplianceOpen(true);
+              }}
+              className="min-h-[40px] rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 space-y-2 border-t border-[var(--line)] pt-4">
+          <div className="text-xs text-[var(--muted)]">数据管理（操作不可恢复，建议先导出 JSON 备份）</div>
+          <div className="flex flex-wrap gap-2">
+            {onClearLocalData && (
+              !confirmClearLocal ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmClearLocal(true);
+                    setConfirmDeleteCloud(false);
+                    setDangerMsg(null);
+                  }}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs text-[var(--warn)] hover:bg-[var(--warn)]/10"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  清空本地数据
+                </button>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--warn)]/40 bg-[var(--warn)]/10 px-3 py-2 text-xs">
+                  <span className="text-[var(--ink)]">确认清空本机全部进度、收藏与设置？</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void onClearLocalData().then(() => {
+                        setConfirmClearLocal(false);
+                        setCompliancePrefs(loadCompliancePrefs());
+                        setDangerMsg('已清空本地全部数据。');
+                      });
+                    }}
+                    className="rounded-lg bg-[var(--warn)] px-2.5 py-1 font-medium text-white"
+                  >
+                    确认清空
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClearLocal(false)}
+                    className="rounded-lg border border-[var(--line-strong)] px-2.5 py-1 text-[var(--ink-soft)]"
+                  >
+                    取消
+                  </button>
+                </div>
+              )
+            )}
+
+            {userEmail && onDeleteAccount && (
+              !confirmDeleteCloud ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmDeleteCloud(true);
+                    setConfirmClearLocal(false);
+                    setDangerMsg(null);
+                  }}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--warn)]/40 px-3.5 py-2 text-xs font-medium text-[var(--warn)] hover:bg-[var(--warn)]/10"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  删除云端数据并注销账号
+                </button>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--warn)]/40 bg-[var(--warn)]/10 px-3 py-2 text-xs">
+                  <span className="text-[var(--ink)]">将永久删除云端进度、API 配置并注销 {userEmail}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void onDeleteAccount().then((msg) => {
+                        setConfirmDeleteCloud(false);
+                        setCompliancePrefs(loadCompliancePrefs());
+                        setDangerMsg(msg || '云端数据已删除，账号已注销。');
+                      });
+                    }}
+                    className="rounded-lg bg-[var(--warn)] px-2.5 py-1 font-medium text-white"
+                  >
+                    确认注销
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteCloud(false)}
+                    className="rounded-lg border border-[var(--line-strong)] px-2.5 py-1 text-[var(--ink-soft)]"
+                  >
+                    取消
+                  </button>
+                </div>
+              )
+            )}
+          </div>
+          {dangerMsg && <p className="text-xs text-[var(--accent)]">{dangerMsg}</p>}
+        </div>
+      </section>
+
+      <Suspense fallback={null}>
+        {complianceOpen && (
+          <ComplianceModal
+            open={complianceOpen}
+            initialTab={complianceTab}
+            onClose={() => setComplianceOpen(false)}
+            onPrefsChanged={setCompliancePrefs}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

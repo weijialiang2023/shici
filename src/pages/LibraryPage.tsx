@@ -315,6 +315,13 @@ export function LibraryPage({
             );
           })}
         </div>
+
+        {(selectedStage === 'cambridge' ||
+          ['cambridge_pet', 'cambridge_ielts', 'ielts', 'toefl'].includes(activeBook.id)) && (
+          <p className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-[11px] leading-relaxed text-[var(--muted)]">
+            声明：剑桥（Cambridge / KET / PET）、雅思（IELTS）、托福（TOEFL）均为各自权利方商标。拾词为独立学习工具，与任何官方考试机构无关联。
+          </p>
+        )}
       </section>
       )}
 
