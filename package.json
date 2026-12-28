@@ -17,6 +17,7 @@
     "audit:vocab": "node scripts/audit-vocab.mjs",
     "audit:en-sample": "node scripts/audit-english-sample.mjs",
     "qc:vocab": "node scripts/qc-vocab.mjs",
+    "probe:access": "node scripts/probe-china-access.mjs",
     "wenyan:curate": "node scripts/curate-wenyan.mjs",
     "wenyan:export-csv": "node scripts/export-wenyan-review-csv.mjs",
     "wenyan:import-csv": "node scripts/import-wenyan-review-csv.mjs",
