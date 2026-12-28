@@ -34,6 +34,23 @@ describe('11-book cross-stage vocabulary catalog', () => {
         shardSum += shard.words.length;
       }
       expect(shardSum).toBe(book.wordCount);
+      expect(book.overlaps, `Missing overlaps map for ${book.id}`).toBeDefined();
     }
+
+    // Verify unproven "真题高频" / "真题例句" claims are removed
+    const camIelts = manifest.books.find((b) => b.id === 'cambridge_ielts');
+    expect(camIelts).toBeDefined();
+    expect(camIelts!.title).not.toContain('真题高频');
+    expect(camIelts!.shortTitle).not.toContain('真题高频');
+    const gaokao = manifest.books.find((b) => b.id === 'gaokao');
+    expect(gaokao!.description).not.toContain('真题例句');
+
+    // Verify pairwise overlap symmetry and compact word-book membership map
+    expect(gaokao!.overlaps?.zhongkao).toBe(1600);
+    const membership = JSON.parse(
+      fs.readFileSync(path.join(root, 'public/data/word-book-map.json'), 'utf8')
+    ) as { books: string[]; membership: Record<string, number> };
+    expect(membership.books).toHaveLength(11);
+    expect(membership.membership.ha).toBeGreaterThan(0);
   });
 });

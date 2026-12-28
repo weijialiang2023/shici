@@ -646,6 +646,36 @@ export function inspectBookData(bookId, relativeFile, rawData) {
       pushError(id || `#${i}`, word, 'corrupted_content', `例句或释义包含抓取残余字符（例句：${example.slice(0, 60)}）`);
     }
 
+    // 5b. English quality checks (embedded POS, duplicate meanings, unmatched parens, raw dictionary brackets)
+    if (isEnglish) {
+      const seenMeaningSet = new Set();
+      for (const m of meanings) {
+        if (seenMeaningSet.has(m)) {
+          pushError(id || `#${i}`, word, 'duplicate_entry', `同词条 meanings 中存在重复释义「${m}」`);
+        } else {
+          seenMeaningSet.add(m);
+        }
+        if (/(?:^|\s)(?:n|v|vt|vi|adj|adv|prep|conj|pron|num|art|int|abbr)\.\s/.test(m)) {
+          pushError(id || `#${i}`, word, 'corrupted_content', `英语释义中混入未拆分的词性标记：「${m}」`);
+        }
+        const openP = (m.match(/[(（]/g) || []).length;
+        const closeP = (m.match(/[)）]/g) || []).length;
+        if (openP !== closeP) {
+          pushError(id || `#${i}`, word, 'corrupted_content', `英语释义括号不匹配：「${m}」`);
+        }
+      }
+      if (/【|】|◎/.test(translation)) {
+        pushError(id || `#${i}`, word, 'corrupted_content', `英语译文包含未清洗的辞书方括号/符号：${translation.slice(0, 60)}`);
+      }
+      if (Array.isArray(w.collocations)) {
+        for (const col of w.collocations) {
+          if (/【|】|◎/.test(String(col || ''))) {
+            pushError(id || `#${i}`, word, 'corrupted_content', `英语搭配包含未清洗的辞书标签：${String(col).slice(0, 60)}`);
+          }
+        }
+      }
+    }
+
     // 6. Target word presence inside example
     if (example && word) {
       if (isEnglish) {

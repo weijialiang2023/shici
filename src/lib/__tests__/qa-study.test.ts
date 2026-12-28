@@ -82,6 +82,22 @@ describe('scientific multi-select Q&A study engine', () => {
     expect(q.options).not.toContain('狂热');
   });
 
+  it('excludes demoted obscureMeanings (e.g. ha element sense) from answers and distractors', () => {
+    const haWord = makeWord({
+      id: 'ha',
+      word: 'ha',
+      pos: 'int.',
+      meanings: ['哈！'],
+      coreMeanings: ['哈！'],
+      extendedMeanings: [],
+      obscureMeanings: ['一种元素']
+    });
+    const q = buildQaOptions(haWord, ['一种元素', ...SAMPLE_POOL], () => 0.4);
+    expect(q.multiSelect).toBe(false);
+    expect(q.correctAnswers).toEqual(['哈！']);
+    expect(q.options).not.toContain('一种元素');
+  });
+
   it('filters rare, slang, proper-noun, and niche-domain senses out of both choices and distractors', () => {
     expect(isRareOrObscureMeaning('<俚>迷幻药', 'english')).toBe(true);
     expect(isRareOrObscureMeaning('〈口〉笔迹', 'english')).toBe(true);

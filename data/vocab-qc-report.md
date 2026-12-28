@@ -3,7 +3,7 @@
 - 扫描词书数：11
 - 扫描总词条：16572
 - **确定错误（导致 CI 失败）**：**0** 条
-- **待人工核对（不阻断 CI）**：**7486** 条
+- **待人工核对（不阻断 CI）**：**7431** 条
 
 > 原则：严禁编造例句与古文出处；「确定错误」需查证权威来源修正后方可合并，「待人工核对」需人工按教材/词典核定。
 
@@ -11,13 +11,13 @@
 
 | 文件 | 词书 | 总词数 | 确定错误 | 待人工核对 |
 |---|---|---:|---:|---:|
-| `data/books/cambridge_ielts.json` | cambridge_ielts | 1512 | 0 | 352 |
+| `data/books/cambridge_ielts.json` | cambridge_ielts | 1512 | 0 | 325 |
 | `data/books/cambridge_pet.json` | cambridge_pet | 1500 | 0 | 299 |
 | `data/books/cet4.json` | cet4 | 1162 | 0 | 219 |
 | `data/books/cet6.json` | cet6 | 1228 | 0 | 274 |
 | `data/books/curated.json` | curated | 120 | 0 | 45 |
-| `data/books/gaokao.json` | gaokao | 3663 | 0 | 768 |
-| `data/books/ielts.json` | ielts | 3426 | 0 | 1056 |
+| `data/books/gaokao.json` | gaokao | 3663 | 0 | 767 |
+| `data/books/ielts.json` | ielts | 3426 | 0 | 1029 |
 | `data/books/toefl.json` | toefl | 1081 | 0 | 242 |
 | `data/books/wenyan.json` | wenyan | 1200 | 0 | 3870 |
 | `data/books/zhongkao.json` | zhongkao | 1600 | 0 | 337 |
@@ -31,48 +31,17 @@
 
 ### 分类计数
 
-- **疑似短语/残缺例句**（`fragment_example`）：3333 条
-- **疑似模板例句**（`template_example`）：214 条
+- **疑似短语/残缺例句**（`fragment_example`）：3340 条
 - **文言义项缺课内定本例句或出处**（`pending_sense_citation`）：2924 条
+- **疑似模板例句**（`template_example`）：152 条
 - **拓展库译文为空**（`empty_extension_translation`）：996 条
 - **文言例句未见简体目标字**（`wenyan_variant_or_missing_target`）：15 条
 - **拓展库缺例句**（`missing_extension_example`）：4 条
 
-### 重点待核对清单（共 3157 条，展示前 200 条）
+### 重点待核对清单（共 3095 条，展示前 200 条）
 
 | 文件 | 词条 ID | 词头 | 类别 | 理由 |
 |---|---|---|---|---|
-| `data/books/cambridge_ielts.json` | `addict` | addict | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “drug addict”. |
-| `data/books/cambridge_ielts.json` | `alone` | alone | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “let alone”. |
-| `data/books/cambridge_ielts.json` | `as` | as | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “as well”. |
-| `data/books/cambridge_ielts.json` | `assert` | assert | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “assert oneself”. |
-| `data/books/cambridge_ielts.json` | `attend` | attend | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “attend a meeting”. |
-| `data/books/cambridge_ielts.json` | `code` | code | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “code” in a sentence. |
-| `data/books/cambridge_ielts.json` | `distraction` | distraction | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “distraction” in a sentence. |
-| `data/books/cambridge_ielts.json` | `downtown` | downtown | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “downtown area”. |
-| `data/books/cambridge_ielts.json` | `entrepreneur` | entrepreneur | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “entrepreneur spirit”. |
-| `data/books/cambridge_ielts.json` | `epidemic` | epidemic | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “epidemic situation”. |
-| `data/books/cambridge_ielts.json` | `extent` | extent | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “some extent”. |
-| `data/books/cambridge_ielts.json` | `gown` | gown | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “wedding gown”. |
-| `data/books/cambridge_ielts.json` | `implement` | implement | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “implement plan”. |
-| `data/books/cambridge_ielts.json` | `incorporate` | incorporate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “incorporate with”. |
-| `data/books/cambridge_ielts.json` | `interact` | interact | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “interact with”. |
-| `data/books/cambridge_ielts.json` | `loan` | loan | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “on loan”. |
-| `data/books/cambridge_ielts.json` | `lounge` | lounge | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “lobby lounge”. |
-| `data/books/cambridge_ielts.json` | `minister` | minister | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “prime minister”. |
-| `data/books/cambridge_ielts.json` | `most` | most | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “most important”. |
-| `data/books/cambridge_ielts.json` | `multiply` | multiply | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “multiply by”. |
-| `data/books/cambridge_ielts.json` | `out` | out | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “out of”. |
-| `data/books/cambridge_ielts.json` | `plough` | plough | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “disc plough”. |
-| `data/books/cambridge_ielts.json` | `random` | random | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “at random”. |
-| `data/books/cambridge_ielts.json` | `spin` | spin | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “electron spin”. |
-| `data/books/cambridge_ielts.json` | `spring` | spring | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “spring festival”. |
-| `data/books/cambridge_ielts.json` | `steer` | steer | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “steer clear of”. |
-| `data/books/cambridge_ielts.json` | `stimulus` | stimulus | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “economic stimulus”. |
-| `data/books/cambridge_ielts.json` | `storage` | storage | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “data storage”. |
-| `data/books/cambridge_ielts.json` | `sweater` | sweater | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “sweater” in a sentence. |
-| `data/books/cambridge_ielts.json` | `take` | take | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “take some”. |
-| `data/books/cambridge_ielts.json` | `via` | via | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “via” in a sentence. |
 | `data/books/curated.json` | `wy_病` | 病 | 文言义项缺课内定本例句或出处 | 义项「严重的病」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_非` | 非 | 文言义项缺课内定本例句或出处 | 义项「责怪，非难」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_负` | 负 | 文言义项缺课内定本例句或出处 | 义项「依仗，凭借」尚缺课内定本例句或出处 |
@@ -119,11 +88,9 @@
 | `data/books/curated.json` | `wy_贼` | 贼 | 文言义项缺课内定本例句或出处 | 义项「杀害，伤害」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_左` | 左 | 文言义项缺课内定本例句或出处 | 义项「东面」尚缺课内定本例句或出处 |
 | `data/books/ielts.json` | `accessory` | accessory | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “accessory equipment”. |
-| `data/books/ielts.json` | `addict` | addict | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “drug addict”. |
 | `data/books/ielts.json` | `afflict` | afflict | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “afflict” in a sentence. |
 | `data/books/ielts.json` | `aggregate` | aggregate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “in the aggregate”. |
 | `data/books/ielts.json` | `ally` | ally | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “ally with”. |
-| `data/books/ielts.json` | `alone` | alone | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “let alone”. |
 | `data/books/ielts.json` | `ambiguity` | ambiguity | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “ambiguity function”. |
 | `data/books/ielts.json` | `amends` | amends | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “make amends”. |
 | `data/books/ielts.json` | `amphibian` | amphibian | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “amphibian” in a sentence. |
@@ -132,18 +99,14 @@
 | `data/books/ielts.json` | `anthem` | anthem | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “national anthem”. |
 | `data/books/ielts.json` | `appliance` | appliance | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “home appliance”. |
 | `data/books/ielts.json` | `aptitude` | aptitude | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “aptitude test”. |
-| `data/books/ielts.json` | `as` | as | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “as well”. |
 | `data/books/ielts.json` | `aspire` | aspire | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “aspire after v.”. |
-| `data/books/ielts.json` | `assert` | assert | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “assert oneself”. |
 | `data/books/ielts.json` | `atlas` | atlas | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “atlas mountains”. |
 | `data/books/ielts.json` | `attack` | attack | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “heart attack”. |
-| `data/books/ielts.json` | `attend` | attend | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “attend a meeting”. |
 | `data/books/ielts.json` | `aupair` | aupair | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “aupair” in a sentence. |
 | `data/books/ielts.json` | `automation` | automation | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “industrial automation”. |
 | `data/books/ielts.json` | `chic` | chic | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “chic” in a sentence. |
 | `data/books/ielts.json` | `chiche` | chiche | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “chiche” in a sentence. |
 | `data/books/ielts.json` | `closet` | closet | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “water closet”. |
-| `data/books/ielts.json` | `code` | code | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “code” in a sentence. |
 | `data/books/ielts.json` | `commuter` | commuter | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “commuter train”. |
 | `data/books/ielts.json` | `competitive` | competitive | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “competitive advantage”. |
 | `data/books/ielts.json` | `comprise` | comprise | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “be comprised of”. |
@@ -162,10 +125,8 @@
 | `data/books/ielts.json` | `deplore` | deplore | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “deplore” in a sentence. |
 | `data/books/ielts.json` | `destine` | destine | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “destine” in a sentence. |
 | `data/books/ielts.json` | `dismay` | dismay | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “dismay” in a sentence. |
-| `data/books/ielts.json` | `distraction` | distraction | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “distraction” in a sentence. |
 | `data/books/ielts.json` | `dodge` | dodge | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “dodge” in a sentence. |
 | `data/books/ielts.json` | `dole` | dole | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “dole out”. |
-| `data/books/ielts.json` | `downtown` | downtown | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “downtown area”. |
 | `data/books/ielts.json` | `doze` | doze | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “doze off”. |
 | `data/books/ielts.json` | `drowse` | drowse | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “drowse” in a sentence. |
 | `data/books/ielts.json` | `dwell` | dwell | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “dwell on”. |
@@ -173,13 +134,10 @@
 | `data/books/ielts.json` | `eddy` | eddy | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “eddy current”. |
 | `data/books/ielts.json` | `eke` | eke | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “eke out v.”. |
 | `data/books/ielts.json` | `enthusiasm` | enthusiasm | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “enthusiasm for”. |
-| `data/books/ielts.json` | `entrepreneur` | entrepreneur | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “entrepreneur spirit”. |
-| `data/books/ielts.json` | `epidemic` | epidemic | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “epidemic situation”. |
 | `data/books/ielts.json` | `escalate` | escalate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “escalate” in a sentence. |
 | `data/books/ielts.json` | `exceedingly` | exceedingly | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “exceedingly” in a sentence. |
 | `data/books/ielts.json` | `exemplify` | exemplify | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “exemplify” in a sentence. |
 | `data/books/ielts.json` | `exhilarate` | exhilarate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “exhilarate” in a sentence. |
-| `data/books/ielts.json` | `extent` | extent | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “some extent”. |
 | `data/books/ielts.json` | `fabricate` | fabricate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “fabricate” in a sentence. |
 | `data/books/ielts.json` | `fabulous` | fabulous | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “fabulous” in a sentence. |
 | `data/books/ielts.json` | `fling` | fling | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “fling off”. |
@@ -189,24 +147,18 @@
 | `data/books/ielts.json` | `gaol` | gaol | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “gaol” in a sentence. |
 | `data/books/ielts.json` | `giggle` | giggle | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “giggle” in a sentence. |
 | `data/books/ielts.json` | `global` | global | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “global economy”. |
-| `data/books/ielts.json` | `gown` | gown | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “wedding gown”. |
 | `data/books/ielts.json` | `graze` | graze | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “graze on”. |
 | `data/books/ielts.json` | `groa` | groa | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “groa” in a sentence. |
 | `data/books/ielts.json` | `hedge` | hedge | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “hedge fund”. |
 | `data/books/ielts.json` | `hinge` | hinge | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “plastic hinge”. |
 | `data/books/ielts.json` | `holocaust` | holocaust | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “holocaust” in a sentence. |
-| `data/books/ielts.json` | `implement` | implement | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “implement plan”. |
 | `data/books/ielts.json` | `impromptu` | impromptu | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “impromptu” in a sentence. |
 | `data/books/ielts.json` | `incite` | incite | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “incite” in a sentence. |
-| `data/books/ielts.json` | `incorporate` | incorporate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “incorporate with”. |
 | `data/books/ielts.json` | `inept` | inept | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “inept” in a sentence. |
 | `data/books/ielts.json` | `influx` | influx | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “water influx”. |
 | `data/books/ielts.json` | `intensify` | intensify | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “intensify” in a sentence. |
-| `data/books/ielts.json` | `interact` | interact | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “interact with”. |
 | `data/books/ielts.json` | `lease` | lease | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “lease contract”. |
-| `data/books/ielts.json` | `loan` | loan | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “on loan”. |
 | `data/books/ielts.json` | `locality` | locality | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “locality” in a sentence. |
-| `data/books/ielts.json` | `lounge` | lounge | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “lobby lounge”. |
 | `data/books/ielts.json` | `mackintosh` | mackintosh | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “mackintosh” in a sentence. |
 | `data/books/ielts.json` | `magnate` | magnate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “magnate” in a sentence. |
 | `data/books/ielts.json` | `maneuver` | maneuver | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “maneuver” in a sentence. |
@@ -215,10 +167,7 @@
 | `data/books/ielts.json` | `millennium` | millennium | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “millennium development goals”. |
 | `data/books/ielts.json` | `mimic` | mimic | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “mimic warfare”. |
 | `data/books/ielts.json` | `mingle` | mingle | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “mingle with”. |
-| `data/books/ielts.json` | `minister` | minister | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “prime minister”. |
 | `data/books/ielts.json` | `mitigate` | mitigate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “mitigate” in a sentence. |
-| `data/books/ielts.json` | `most` | most | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “most important”. |
-| `data/books/ielts.json` | `multiply` | multiply | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “multiply by”. |
 | `data/books/ielts.json` | `mutation` | mutation | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “gene mutation”. |
 | `data/books/ielts.json` | `naught` | naught | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “come to naught”. |
 | `data/books/ielts.json` | `nicety` | nicety | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “to a nicety”. |
@@ -234,7 +183,6 @@
 | `data/books/ielts.json` | `oriental` | oriental | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “oriental pearl”. |
 | `data/books/ielts.json` | `orientate` | orientate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “orientate oneself”. |
 | `data/books/ielts.json` | `oscillate` | oscillate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “oscillate” in a sentence. |
-| `data/books/ielts.json` | `out` | out | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “out of”. |
 | `data/books/ielts.json` | `overrun` | overrun | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “overrun oneself”. |
 | `data/books/ielts.json` | `patio` | patio | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “patio” in a sentence. |
 | `data/books/ielts.json` | `percussion` | percussion | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “percussion instrument”. |
@@ -242,8 +190,60 @@
 | `data/books/ielts.json` | `perishable` | perishable | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “perishable goods”. |
 | `data/books/ielts.json` | `perplexity` | perplexity | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “perplexity” in a sentence. |
 | `data/books/ielts.json` | `perspire` | perspire | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “perspire” in a sentence. |
+| `data/books/ielts.json` | `piracy` | piracy | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “software piracy”. |
+| `data/books/ielts.json` | `plagiarize` | plagiarize | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “plagiarize” in a sentence. |
+| `data/books/ielts.json` | `postscript` | postscript | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “postscript” in a sentence. |
+| `data/books/ielts.json` | `presumably` | presumably | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “presumably” in a sentence. |
+| `data/books/ielts.json` | `propriety` | propriety | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “with propriety”. |
+| `data/books/ielts.json` | `protrude` | protrude | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “protrude” in a sentence. |
+| `data/books/ielts.json` | `purge` | purge | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “purge gas”. |
+| `data/books/ielts.json` | `rack` | rack | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “on the rack”. |
+| `data/books/ielts.json` | `rarely` | rarely | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “rarely if ever”. |
+| `data/books/ielts.json` | `rave` | rave | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “rave about”. |
+| `data/books/ielts.json` | `recede` | recede | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “recede from v.”. |
+| `data/books/ielts.json` | `recital` | recital | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “recital” in a sentence. |
+| `data/books/ielts.json` | `regeneration` | regeneration | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “regeneration capacity”. |
+| `data/books/ielts.json` | `rehabilitate` | rehabilitate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “rehabilitate” in a sentence. |
+| `data/books/ielts.json` | `rejoice` | rejoice | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “rejoice in”. |
+| `data/books/ielts.json` | `relinquish` | relinquish | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “relinquish” in a sentence. |
+| `data/books/ielts.json` | `renovation` | renovation | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “technical renovation”. |
+| `data/books/ielts.json` | `saddle` | saddle | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “in the saddle”. |
+| `data/books/ielts.json` | `saturate` | saturate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “saturate” in a sentence. |
+| `data/books/ielts.json` | `seclude` | seclude | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “seclude” in a sentence. |
+| `data/books/ielts.json` | `shanty` | shanty | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “shanty” in a sentence. |
+| `data/books/ielts.json` | `slag` | slag | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “steel slag”. |
+| `data/books/ielts.json` | `snap` | snap | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “in a snap”. |
+| `data/books/ielts.json` | `speciality` | speciality | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “speciality store”. |
+| `data/books/ielts.json` | `sprawl` | sprawl | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “urban sprawl”. |
+| `data/books/ielts.json` | `steadfast` | steadfast | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “steadfast” in a sentence. |
+| `data/books/ielts.json` | `steamer` | steamer | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “steamer” in a sentence. |
+| `data/books/ielts.json` | `sting` | sting | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “sting” in a sentence. |
+| `data/books/ielts.json` | `supposedly` | supposedly | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “supposedly” in a sentence. |
+| `data/books/ielts.json` | `surcharge` | surcharge | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “fuel surcharge”. |
+| `data/books/ielts.json` | `tear` | tear | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “shed tears”. |
+| `data/books/ielts.json` | `teem` | teem | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “teem with”. |
+| `data/books/ielts.json` | `telex` | telex | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “telex release”. |
+| `data/books/ielts.json` | `thesaurus` | thesaurus | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “thesaurus” in a sentence. |
+| `data/books/ielts.json` | `toddle` | toddle | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “toddle” in a sentence. |
+| `data/books/ielts.json` | `tranquility` | tranquility | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “tranquility” in a sentence. |
+| `data/books/ielts.json` | `transcript` | transcript | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “academic transcript”. |
+| `data/books/ielts.json` | `trespass` | trespass | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “trespass on”. |
+| `data/books/ielts.json` | `tropic` | tropic | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “tropic of cancer”. |
+| `data/books/ielts.json` | `tuck` | tuck | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “tuck in”. |
+| `data/books/ielts.json` | `twinkle` | twinkle | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “twinkle” in a sentence. |
+| `data/books/ielts.json` | `undercharge` | undercharge | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “undercharge” in a sentence. |
+| `data/books/ielts.json` | `unify` | unify | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “unify” in a sentence. |
+| `data/books/ielts.json` | `uprising` | uprising | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “uprising” in a sentence. |
+| `data/books/ielts.json` | `vibrate` | vibrate | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “vibrate” in a sentence. |
+| `data/books/ielts.json` | `wane` | wane | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “on the wane”. |
+| `data/books/ielts.json` | `warden` | warden | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “traffic warden n.”. |
+| `data/books/ielts.json` | `wrought` | wrought | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “wrought iron”. |
+| `data/books/ielts.json` | `yacht` | yacht | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “yacht club”. |
+| `data/books/wenyan.json` | `wy_病` | 病 | 文言义项缺课内定本例句或出处 | 义项「严重的病」尚缺课内定本例句或出处 |
+| `data/books/wenyan.json` | `wy_非` | 非 | 文言义项缺课内定本例句或出处 | 义项「责怪，非难」尚缺课内定本例句或出处 |
+| `data/books/wenyan.json` | `wy_负` | 负 | 文言义项缺课内定本例句或出处 | 义项「依仗，凭借」尚缺课内定本例句或出处 |
 
-### 批量待补全/短语抽样（共 4329 条，展示前 80 条）
+### 批量待补全/短语抽样（共 4336 条，展示前 80 条）
 
 | 文件 | 词条 ID | 词头 | 类别 | 理由 |
 |---|---|---|---|---|

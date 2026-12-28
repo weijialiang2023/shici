@@ -194,4 +194,24 @@ describe('vocab QC engine (scripts/lib/vocab-qc-core.mjs)', () => {
     });
     expect(modernReviewed.errors.some((e) => e.rule === 'wenyan_modern_sense_mixed')).toBe(true);
   });
+
+  it('catches English Stage 2 defects: embedded POS, raw 【】 brackets, duplicate meanings, unmatched parens', () => {
+    const res = inspectBookData('cet4', 'data/books/cet4.json', {
+      words: [
+        {
+          id: 'chem_test',
+          word: 'chemical',
+          ipa: '/ˈkemɪkl/',
+          unit: 1,
+          meanings: ['化学的 n. 化学制品', '化学的 n. 化学制品', '未闭合（测试'],
+          example: 'The chemical reaction was fast.',
+          translation: '这个化学反应很快。【化】',
+          collocations: ['surplus labour 【政治经济学】剩余劳动']
+        }
+      ]
+    });
+    const rules = res.errors.map((e: { rule: string }) => e.rule);
+    expect(rules.filter((r: string) => r === 'corrupted_content').length).toBeGreaterThanOrEqual(3);
+    expect(rules).toContain('duplicate_entry');
+  });
 });
