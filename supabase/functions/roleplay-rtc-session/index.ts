@@ -24,9 +24,6 @@ const DEFAULT_ALLOWED_ORIGINS = [
 const REALTIME_MODEL_RE = /^qwen[0-9a-z._-]*-omni-[0-9a-z._-]*realtime[0-9a-z._-]*$/i;
 const WORKSPACE_ID_RE = /^[a-z0-9][a-z0-9_-]{1,63}$/i;
 
-// Per-isolate daily session counter for hosted-mode basic anti-abuse
-const hostedUsage = new Map<string, { day: string; count: number }>();
-
 function getAllowedOrigins(): string[] {
   const raw = (Deno.env.get('ALLOWED_ORIGINS') || '').trim();
   if (!raw) return DEFAULT_ALLOWED_ORIGINS;
@@ -88,17 +85,106 @@ async function verifySupabaseUser(authHeader: string): Promise<string | null> {
   }
 }
 
-function checkAndIncrementHostedQuota(userId: string): boolean {
-  const maxDaily = Math.max(1, Number(Deno.env.get('MAX_DAILY_SESSIONS_PER_USER') || '20'));
-  const today = new Date().toISOString().slice(0, 10);
-  const entry = hostedUsage.get(userId);
-  if (!entry || entry.day !== today) {
-    hostedUsage.set(userId, { day: today, count: 1 });
-    return true;
+interface QuotaResult {
+  allowed: boolean;
+  reason: string;
+  user_count: number;
+  user_limit: number;
+  global_count: number;
+  global_limit: number;
+  global_cost_cents: number;
+  global_budget_cents: number;
+  alert_level: 'warn_80' | 'cap_100' | null;
+  alert_message: string | null;
+}
+
+async function emitBudgetAlertWebhook(result: QuotaResult): Promise<void> {
+  const webhookUrl = (Deno.env.get('BUDGET_ALERT_WEBHOOK_URL') || '').trim();
+  if (!webhookUrl || !result.alert_level) return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        source: 'shici-roleplay-rtc-session',
+        level: result.alert_level,
+        message: result.alert_message,
+        globalCount: result.global_count,
+        globalLimit: result.global_limit,
+        globalCostCents: result.global_cost_cents,
+        globalBudgetCents: result.global_budget_cents,
+        timestamp: new Date().toISOString()
+      }),
+      signal: controller.signal
+    });
+  } catch {
+    // Non-blocking alert failure must not break valid quota checks
+  } finally {
+    clearTimeout(timer);
   }
-  if (entry.count >= maxDaily) return false;
-  entry.count += 1;
-  return true;
+}
+
+async function consumePersistentHostedQuota(
+  userId: string
+): Promise<{ status: 'ok' } | { status: 'denied'; message: string } | { status: 'unavailable'; message: string }> {
+  const supabaseUrl = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
+  const serviceKey = (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '').trim();
+  if (!supabaseUrl || !serviceKey) {
+    return {
+      status: 'unavailable',
+      message: '托管语音配额服务未配置（缺少 SUPABASE_SERVICE_ROLE_KEY），已拒绝放行。请在 API 设置中填入个人百炼 Key。'
+    };
+  }
+
+  const userLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_SESSIONS_PER_USER') || '10'));
+  const globalLimit = Math.max(1, Number(Deno.env.get('MAX_GLOBAL_DAILY_SESSIONS') || '200'));
+  const costCents = Math.max(1, Number(Deno.env.get('ESTIMATED_SESSION_COST_CENTS') || '15'));
+  const globalBudgetCents = Math.max(costCents, Number(Deno.env.get('MAX_GLOBAL_DAILY_BUDGET_CENTS') || '2000'));
+
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_voice_session_quota`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_user_id: userId,
+        p_user_limit: userLimit,
+        p_global_limit: globalLimit,
+        p_cost_cents: costCents,
+        p_global_budget_cents: globalBudgetCents
+      })
+    });
+    if (!res.ok) {
+      return {
+        status: 'unavailable',
+        message: '配额服务校验失败，请稍后重试或在 API 设置中填入个人百炼 Key。'
+      };
+    }
+    const result = (await res.json()) as QuotaResult;
+    if (result.alert_level) {
+      void emitBudgetAlertWebhook(result);
+    }
+    if (!result.allowed) {
+      return {
+        status: 'denied',
+        message:
+          result.reason === 'global_budget'
+            ? '今日平台托管实时语音预算已达上限，已触发自动熔断；明天再来或在 API 设置填入个人百炼 Key。'
+            : '今日免费实时语音通话次数已达上限，明天再来或在 API 设置填入个人百炼 Key。'
+      };
+    }
+    return { status: 'ok' };
+  } catch {
+    return {
+      status: 'unavailable',
+      message: '配额服务连接异常，已安全拦截。请稍后重试或改用个人百炼 Key。'
+    };
+  }
 }
 
 function buildBailianWebRtcUrl(model: string, workspaceId: string): string {
@@ -199,12 +285,12 @@ Deno.serve(async (req: Request) => {
         corsHeaders
       );
     }
-    if (!checkAndIncrementHostedQuota(userId)) {
-      return jsonResponse(
-        429,
-        { error: '今日免费实时语音通话次数已达上限，明天再来或在 API 设置填入个人百炼 Key。' },
-        corsHeaders
-      );
+    const quota = await consumePersistentHostedQuota(userId);
+    if (quota.status === 'unavailable') {
+      return jsonResponse(503, { error: quota.message }, corsHeaders);
+    }
+    if (quota.status === 'denied') {
+      return jsonResponse(429, { error: quota.message }, corsHeaders);
     }
     dashScopeKey = hostedKey;
     if (!resolvedWorkspace) {

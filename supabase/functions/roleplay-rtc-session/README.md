@@ -18,6 +18,17 @@ supabase secrets set \
 supabase functions deploy roleplay-rtc-session --no-verify-jwt
 ```
 
+## 托管模式配额与全局预算告警环境变量
+
+托管模式依赖 `supabase/schema.sql` 中的 `public.consume_voice_session_quota` 原子 RPC（基于 `pg_advisory_xact_lock`）：
+
+- `SUPABASE_SERVICE_ROLE_KEY`：托管模式必填（缺失则返回 HTTP 503，绝不放行）
+- `MAX_DAILY_SESSIONS_PER_USER`：单用户每日托管通话上限（默认 `10`）
+- `MAX_GLOBAL_DAILY_SESSIONS`：全站每日托管通话上限（默认 `200`）
+- `ESTIMATED_SESSION_COST_CENTS`：单次预估成本（分，默认 `15`）
+- `MAX_GLOBAL_DAILY_BUDGET_CENTS`：全站每日预算熔断上限（分，默认 `2000`，即 ¥20.00）
+- `BUDGET_ALERT_WEBHOOK_URL`：可选，达 80% 预警或 100% 熔断时异步 POST JSON 告警（已写入 `public.voice_budget_alerts` 去重表）
+
 ## 前端自动对接
 
 只要前端 `.env` 或 GitHub Actions Secrets 配置了 `VITE_SUPABASE_URL`，前端会自动推导中转地址为：

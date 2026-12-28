@@ -261,3 +261,136 @@ $$;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- 9. 托管实时语音持久化原子配额与全局预算告警表（仅 service_role / 服务端 RPC 可读写）
+create table if not exists public.voice_quota_daily (
+  day date not null,
+  scope_key text not null,
+  session_count integer not null default 0 check (session_count >= 0),
+  estimated_cost_cents integer not null default 0 check (estimated_cost_cents >= 0),
+  updated_at timestamptz not null default now(),
+  primary key (day, scope_key)
+);
+
+revoke all on public.voice_quota_daily from public, anon, authenticated;
+alter table public.voice_quota_daily enable row level security;
+
+create table if not exists public.voice_budget_alerts (
+  id bigserial primary key,
+  day date not null,
+  alert_level text not null check (alert_level in ('warn_80', 'cap_100')),
+  scope text not null check (scope in ('user', 'global')),
+  scope_key text not null,
+  used_sessions integer not null check (used_sessions >= 0),
+  estimated_cost_cents integer not null check (estimated_cost_cents >= 0),
+  message text not null,
+  created_at timestamptz not null default now(),
+  unique (day, alert_level, scope_key)
+);
+
+revoke all on public.voice_budget_alerts from public, anon, authenticated;
+alter table public.voice_budget_alerts enable row level security;
+
+-- 原子性扣减单用户与全局每日语音会话配额，并写入去重预算告警（使用事务级 advisory lock 防止并发超发）
+create or replace function public.consume_voice_session_quota(
+  p_user_id uuid,
+  p_user_limit integer default 10,
+  p_global_limit integer default 200,
+  p_cost_cents integer default 15,
+  p_global_budget_cents integer default 2000
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_day date := (now() at time zone 'utc')::date;
+  v_user_key text := 'user:' || p_user_id::text;
+  v_global_key text := 'global';
+  v_user_count integer := 0;
+  v_user_cost integer := 0;
+  v_global_count integer := 0;
+  v_global_cost integer := 0;
+  v_alert_level text := null;
+  v_alert_msg text := null;
+begin
+  if p_user_id is null then
+    raise exception 'p_user_id is required';
+  end if;
+
+  -- Serialize same-day quota checks atomically across Edge Function isolates
+  perform pg_advisory_xact_lock(hashtext('voice_quota_' || v_day::text));
+
+  insert into public.voice_quota_daily (day, scope_key, session_count, estimated_cost_cents)
+    values (v_day, v_user_key, 0, 0), (v_day, v_global_key, 0, 0)
+    on conflict (day, scope_key) do nothing;
+
+  select session_count, estimated_cost_cents into v_user_count, v_user_cost
+    from public.voice_quota_daily where day = v_day and scope_key = v_user_key for update;
+
+  select session_count, estimated_cost_cents into v_global_count, v_global_cost
+    from public.voice_quota_daily where day = v_day and scope_key = v_global_key for update;
+
+  if v_user_count >= p_user_limit then
+    v_alert_level := 'cap_100';
+    v_alert_msg := '单用户今日托管语音配额已达上限';
+    insert into public.voice_budget_alerts (day, alert_level, scope, scope_key, used_sessions, estimated_cost_cents, message)
+      values (v_day, v_alert_level, 'user', v_user_key, v_user_count, v_user_cost, v_alert_msg)
+      on conflict (day, alert_level, scope_key) do nothing;
+    return jsonb_build_object(
+      'allowed', false, 'reason', 'user_limit',
+      'user_count', v_user_count, 'user_limit', p_user_limit,
+      'global_count', v_global_count, 'global_limit', p_global_limit,
+      'global_cost_cents', v_global_cost, 'global_budget_cents', p_global_budget_cents,
+      'alert_level', v_alert_level, 'alert_message', v_alert_msg
+    );
+  end if;
+
+  if v_global_count >= p_global_limit or (v_global_cost + p_cost_cents) > p_global_budget_cents then
+    v_alert_level := 'cap_100';
+    v_alert_msg := '全局今日托管语音预算/会话数已达上限，已自动熔断';
+    insert into public.voice_budget_alerts (day, alert_level, scope, scope_key, used_sessions, estimated_cost_cents, message)
+      values (v_day, v_alert_level, 'global', v_global_key, v_global_count, v_global_cost, v_alert_msg)
+      on conflict (day, alert_level, scope_key) do nothing;
+    return jsonb_build_object(
+      'allowed', false, 'reason', 'global_budget',
+      'user_count', v_user_count, 'user_limit', p_user_limit,
+      'global_count', v_global_count, 'global_limit', p_global_limit,
+      'global_cost_cents', v_global_cost, 'global_budget_cents', p_global_budget_cents,
+      'alert_level', v_alert_level, 'alert_message', v_alert_msg
+    );
+  end if;
+
+  v_user_count := v_user_count + 1;
+  v_user_cost := v_user_cost + p_cost_cents;
+  v_global_count := v_global_count + 1;
+  v_global_cost := v_global_cost + p_cost_cents;
+
+  update public.voice_quota_daily
+    set session_count = v_user_count, estimated_cost_cents = v_user_cost, updated_at = now()
+    where day = v_day and scope_key = v_user_key;
+
+  update public.voice_quota_daily
+    set session_count = v_global_count, estimated_cost_cents = v_global_cost, updated_at = now()
+    where day = v_day and scope_key = v_global_key;
+
+  if (v_global_count * 10 >= p_global_limit * 8) or (v_global_cost * 10 >= p_global_budget_cents * 8) then
+    v_alert_level := 'warn_80';
+    v_alert_msg := '全局今日托管语音用量/预算已达到 80% 预警线';
+    insert into public.voice_budget_alerts (day, alert_level, scope, scope_key, used_sessions, estimated_cost_cents, message)
+      values (v_day, v_alert_level, 'global', v_global_key, v_global_count, v_global_cost, v_alert_msg)
+      on conflict (day, alert_level, scope_key) do nothing;
+  end if;
+
+  return jsonb_build_object(
+    'allowed', true, 'reason', 'ok',
+    'user_count', v_user_count, 'user_limit', p_user_limit,
+    'global_count', v_global_count, 'global_limit', p_global_limit,
+    'global_cost_cents', v_global_cost, 'global_budget_cents', p_global_budget_cents,
+    'alert_level', v_alert_level, 'alert_message', v_alert_msg
+  );
+end;
+$$;
+
+revoke all on function public.consume_voice_session_quota(uuid, integer, integer, integer, integer) from public, anon, authenticated;
