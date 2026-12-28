@@ -16,6 +16,9 @@
     "migrate:vocab": "node scripts/migrate-vocab.mjs",
     "audit:vocab": "node scripts/audit-vocab.mjs",
     "qc:vocab": "node scripts/qc-vocab.mjs",
+    "wenyan:curate": "node scripts/curate-wenyan.mjs",
+    "wenyan:export-csv": "node scripts/export-wenyan-review-csv.mjs",
+    "wenyan:import-csv": "node scripts/import-wenyan-review-csv.mjs",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },
