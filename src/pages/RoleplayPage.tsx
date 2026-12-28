@@ -251,9 +251,14 @@ export function RoleplayPage({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--ink)] sm:text-2xl">
-            情景口语
-          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--ink)] sm:text-2xl">
+              情景口语
+            </h1>
+            <span className="rounded-md border border-[var(--line)] bg-[var(--raised)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-soft)]">
+              AI 模拟对话 · 非真人
+            </span>
+          </div>
           <p className="mt-0.5 text-xs text-[var(--muted)]">
             真实外语环境应对训练 · 沟通目标 · 突发状况 · 盲听救场
           </p>

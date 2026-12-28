@@ -58,6 +58,15 @@ import {
 import { RoleplayReportView } from './RoleplayReportView';
 import { getSupabase } from '../lib/supabase';
 import {
+  canUseThirdPartyVoice,
+  loadCompliancePrefs,
+  saveCompliancePrefs,
+  saveSafetyReport,
+  type AgeGroup,
+  type SafetyReportReason
+} from '../lib/compliance';
+import { checkRoleplaySafety, redactSensitiveInfo } from '../lib/contentSafety';
+import {
   createBailianWebRtcSession,
   isWebRtcRealtimeSupported,
   type RealtimeVoiceSession
@@ -158,6 +167,14 @@ export function RoleplayRoom({
   const [rescueLoading, setRescueLoading] = useState(false);
   const [rescueHint, setRescueHint] = useState<RescueHint | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [voiceConsentOpen, setVoiceConsentOpen] = useState(false);
+  const [consentAgeGroup, setConsentAgeGroup] = useState<AgeGroup>(() => loadCompliancePrefs().ageGroup);
+  const [consentGuardianOk, setConsentGuardianOk] = useState<boolean>(() => loadCompliancePrefs().guardianConsentConfirmed);
+  const [consentMicOk, setConsentMicOk] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState<SafetyReportReason>('inappropriate');
+  const [reportNote, setReportNote] = useState('');
+  const [reportDoneMsg, setReportDoneMsg] = useState<string | null>(null);
   const [summary, setSummary] = useState<RoleplaySessionSummary | null>(null);
 
   const handsFreeRef = useRef<HandsFreeAudioSession | null>(null);
@@ -663,7 +680,7 @@ export function RoleplayRoom({
     [config, scenario]
   );
 
-  const startVoiceCall = useCallback(async () => {
+  const startVoiceCall = useCallback(async (bypassConsentCheck = false) => {
     if (connectingRef.current || callActiveRef.current) return;
 
     setErrorMsg(null);
@@ -684,6 +701,15 @@ export function RoleplayRoom({
       } else {
         setErrorMsg('当前配置的接口仅支持文字模式；如需真人语音通话，请切到阿里云百炼（国内推荐）、Gemini 或 OpenAI。');
       }
+      return;
+    }
+
+    if (!bypassConsentCheck && !canUseThirdPartyVoice(loadCompliancePrefs())) {
+      const prefs = loadCompliancePrefs();
+      setConsentAgeGroup(prefs.ageGroup);
+      setConsentGuardianOk(prefs.guardianConsentConfirmed);
+      setConsentMicOk(prefs.voiceUploadConsent);
+      setVoiceConsentOpen(true);
       return;
     }
 
@@ -992,6 +1018,11 @@ export function RoleplayRoom({
     async (rawText: string) => {
       const text = rawText.trim();
       if (!text || thinkingRef.current) return;
+      const safetyCheck = checkRoleplaySafety(text);
+      if (!safetyCheck.safe) {
+        setErrorMsg(safetyCheck.reason || '内容未通过安全检查，已拦截未发送。');
+        return;
+      }
       if (!apiReady) {
         setErrorMsg('请先点击右上角「API」配置密钥（或让智能体一键配置）后再开始实战对话。');
         onOpenApiModal();
@@ -1073,11 +1104,19 @@ export function RoleplayRoom({
           setCompletedGoals(nextCompletedGoals);
         }
 
+        const replySafety = checkRoleplaySafety(res.reply);
+        const safeReply = replySafety.safe
+          ? res.reply
+          : 'This AI reply was hidden by our safety filter. Please continue the practice or click Report.';
+        const safeTranslation = replySafety.safe
+          ? res.translation
+          : '该条 AI 回复未通过安全过滤，已隐藏。可点击右上角「举报」反馈或继续对话。';
+
         const aiMsg: RoleplayMessage = {
           id: `a_${Date.now()}`,
           role: 'assistant',
-          content: res.reply,
-          translation: res.translation,
+          content: safeReply,
+          translation: safeTranslation,
           isTwist: firedTwist,
           timestamp: Date.now()
         };
@@ -1449,6 +1488,19 @@ export function RoleplayRoom({
 
           <button
             type="button"
+            onClick={() => {
+              setReportDoneMsg(null);
+              setReportOpen(true);
+            }}
+            aria-label="举报"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs text-[var(--ink-soft)] hover:text-[var(--warn)]"
+          >
+            <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+            举报
+          </button>
+
+          <button
+            type="button"
             onClick={onOpenApiModal}
             className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs text-[var(--ink-soft)]"
           >
@@ -1460,6 +1512,10 @@ export function RoleplayRoom({
 
       {/* Live Mission Checklist */}
       <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
+        <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
+          <span>AI 模拟对话 · 非真人（仅供口语练习）</span>
+          {reportDoneMsg && <span className="text-[var(--ok)]">{reportDoneMsg}</span>}
+        </div>
         <button
           type="button"
           onClick={() => setShowGoals((v) => !v)}
@@ -2153,6 +2209,193 @@ export function RoleplayRoom({
           </div>
         )}
       </div>
+
+      {/* Explicit Microphone & Third-Party Voice Upload Consent Modal */}
+      {voiceConsentOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="语音与第三方 AI 授权确认"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
+        >
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-base font-semibold text-[var(--ink)]">开启麦克风前请确认授权</h2>
+              <button
+                type="button"
+                onClick={() => setVoiceConsentOpen(false)}
+                aria-label="关闭"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--raised)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
+              本次对话为 <strong>AI 模拟对话（非真人）</strong>。开启语音后，麦克风采集的音频或转写文本将发送至你选择的第三方服务商：
+              <code className="ml-1 rounded bg-[var(--raised)] px-1 py-0.5 font-mono text-[11px]">
+                {config.providerId} ({config.baseUrl || '默认接口'})
+              </code>
+            </p>
+            <div className="space-y-2">
+              <div className="text-xs font-medium text-[var(--ink)]">请选择使用者年龄段</div>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  ['under14', '未满 14 周岁'],
+                  ['teen14to17', '14–17 周岁'],
+                  ['adult18plus', '18 周岁及以上']
+                ] as [AgeGroup, string][]).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setConsentAgeGroup(val)}
+                    className={`min-h-[38px] rounded-lg border px-2 py-1.5 text-xs font-medium ${
+                      consentAgeGroup === val
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--line)] text-[var(--ink-soft)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {consentAgeGroup === 'under14' && (
+                <label className="flex items-start gap-2 rounded-lg border border-[var(--amber)]/35 bg-[var(--amber)]/10 p-2.5 text-xs text-[var(--ink)]">
+                  <input
+                    type="checkbox"
+                    checked={consentGuardianOk}
+                    onChange={(e) => setConsentGuardianOk(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                  />
+                  <span>已获得父母/监护人知情并同意使用语音口语功能。</span>
+                </label>
+              )}
+              <label className="flex items-start gap-2 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-2.5 text-xs text-[var(--ink)]">
+                <input
+                  type="checkbox"
+                  checked={consentMicOk}
+                  onChange={(e) => setConsentMicOk(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                />
+                <span>我同意开启麦克风，并将本次语音/转写发送至上述第三方 AI 接口用于口语练习。</span>
+              </label>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setVoiceConsentOpen(false)}
+                className="min-h-[42px] rounded-xl border border-[var(--line-strong)] px-4 text-xs text-[var(--ink-soft)]"
+              >
+                暂不开启
+              </button>
+              <button
+                type="button"
+                disabled={
+                  !consentMicOk ||
+                  consentAgeGroup === 'unset' ||
+                  (consentAgeGroup === 'under14' && !consentGuardianOk)
+                }
+                onClick={() => {
+                  const nowIso = new Date().toISOString();
+                  saveCompliancePrefs({
+                    ageGroup: consentAgeGroup,
+                    guardianConsentConfirmed: consentAgeGroup === 'under14' ? consentGuardianOk : false,
+                    guardianConsentAt: consentAgeGroup === 'under14' && consentGuardianOk ? nowIso : null,
+                    voiceUploadConsent: true,
+                    voiceUploadConsentAt: nowIso,
+                    voiceConsentProvider: config.providerId
+                  });
+                  setVoiceConsentOpen(false);
+                  void startVoiceCall(true);
+                }}
+                className="min-h-[42px] rounded-xl bg-[var(--cta-bg)] px-4 text-xs font-medium text-[var(--cta-ink)] disabled:opacity-40"
+              >
+                同意并开始语音
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Safety / Inappropriate Content Report Modal */}
+      {reportOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="举报对话内容"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
+        >
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-base font-semibold text-[var(--ink)]">举报不当或误导内容</h2>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                aria-label="关闭"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--raised)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {([
+                ['inappropriate', '不当/违规内容'],
+                ['minor_unsafe', '未成年人不宜'],
+                ['fact_error', '明显误导/错误'],
+                ['privacy_leak', '隐私信息风险'],
+                ['other', '其他']
+              ] as [SafetyReportReason, string][]).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setReportReason(val)}
+                  className={`min-h-[36px] rounded-lg border px-3 text-xs ${
+                    reportReason === val
+                      ? 'border-[var(--warn)] bg-[var(--warn)]/10 text-[var(--warn)] font-medium'
+                      : 'border-[var(--line)] text-[var(--ink-soft)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <textarea
+              value={reportNote}
+              onChange={(e) => setReportNote(e.target.value)}
+              rows={3}
+              placeholder="可选：简要说明遇到的问题（手机号、身份证号会自动脱敏）"
+              className="w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] p-3 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                className="min-h-[42px] rounded-xl border border-[var(--line-strong)] px-4 text-xs text-[var(--ink-soft)]"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const lastAi = [...messages].reverse().find((m) => m.role === 'assistant');
+                  saveSafetyReport({
+                    scenarioId: scenario.id,
+                    scenarioTitle: scenario.title,
+                    reason: reportReason,
+                    excerpt: redactSensitiveInfo(lastAi?.content || '').slice(0, 200),
+                    note: redactSensitiveInfo(reportNote).slice(0, 300)
+                  });
+                  setReportNote('');
+                  setReportOpen(false);
+                  setReportDoneMsg('已记录举报反馈');
+                }}
+                className="min-h-[42px] rounded-xl bg-[var(--warn)] px-4 text-xs font-medium text-white"
+              >
+                提交举报记录
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
