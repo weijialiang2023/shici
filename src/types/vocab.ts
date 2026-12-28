@@ -23,8 +23,10 @@ export interface VocabWord {
   meanings: string[];
   coreMeanings: string[];
   extendedMeanings: string[];
+  obscureMeanings?: string[];
   modernMeanings?: string[];
   reviewStatus?: WenyanReviewStatus;
+  contentFlags?: string[];
   unit: number;
   example: string;
   translation: string;
@@ -57,7 +59,14 @@ export interface BookMeta {
   description: string;
   wordCount: number;
   searchIndex: string;
+  overlaps?: Record<string, number>;
   units: UnitMeta[];
+}
+
+/** Compact membership bitmask map for showing learned-word overlap across all 11 books */
+export interface WordBookMembershipMap {
+  books: string[];
+  membership: Record<string, number>;
 }
 
 export interface VocabManifest {

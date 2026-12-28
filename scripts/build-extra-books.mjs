@@ -4,7 +4,7 @@
  *   - zhongkao.json        (初中英语 1600)
  *   - zhongkao_wenyan.json (中考文言实词 80)
  *   - cambridge_pet.json   (剑桥 KET / PET 核心词)
- *   - cambridge_ielts.json (剑桥雅思真题高频词)
+ *   - cambridge_ielts.json (雅思核心交叉词)
  *   - toefl.json           (托福学术核心词)
  *
  * All words share canonical IDs & rich metadata from the existing curated/verified corpus
@@ -122,7 +122,7 @@ function main() {
   const cambridgePetData = organizeAlphabeticalBook(uniquePet);
   fs.writeFileSync(path.join(BOOKS_DIR, 'cambridge_pet.json'), JSON.stringify(cambridgePetData));
 
-  // 4. 剑桥雅思真题高频词 (1,512 C4-C19 high-frequency reading/listening overlap words)
+  // 4. 雅思核心交叉词 (1,512 overlap words between ielts and gaokao/cet4/cet6)
   const cambridgeIeltsPool = ielts.filter((w) => c4Set.has(w.id) || c6Set.has(w.id) || gkSet.has(w.id));
   const cambridgeIeltsData = organizeAlphabeticalBook(cambridgeIeltsPool);
   fs.writeFileSync(path.join(BOOKS_DIR, 'cambridge_ielts.json'), JSON.stringify(cambridgeIeltsData));
