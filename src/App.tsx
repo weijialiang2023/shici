@@ -30,6 +30,7 @@ import { getSupabase, hasStoredSupabaseSession, isSupabaseConfigured } from './l
 import { formatAuthError } from './lib/auth';
 import { prepareLocalStoreForUser, syncWithSupabase, type SyncResult } from './lib/sync';
 import { speakWord } from './lib/tts';
+import { isWordWenyanQuizEligible } from './lib/wenyanReview';
 import type {
   BookMeta,
   GradeLevel,
@@ -98,6 +99,7 @@ export function App() {
   const [newCountThrottled, setNewCountThrottled] = useState(false);
   const [loadingQueue, setLoadingQueue] = useState(true);
   const [manifestError, setManifestError] = useState<string | null>(null);
+  const [appNotice, setAppNotice] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
@@ -807,16 +809,30 @@ export function App() {
 
   async function handleStartQuizFromQueue(items: QueueItem[], title: string) {
     if (!activeBook) return;
+    setAppNotice(null);
+    const eligibleItems =
+      activeBook.subject === 'wenyan'
+        ? items.filter((it) => isWordWenyanQuizEligible(it.word))
+        : items;
+
+    if (eligibleItems.length === 0) {
+      setAppNotice('当前所选文言词条均处于「待审核」状态，暂不计入测验；你可以继续翻卡浏览，或切换至「文言精讲 120」核心词书测验。');
+      return;
+    }
+    if (eligibleItems.length < items.length) {
+      setAppNotice(`已自动跳过 ${items.length - eligibleItems.length} 个「待审核」文言词条，仅对已审核义项计分测验。`);
+    }
+
     let distractorPool: string[] = [];
     if (activeBook.subject === 'wenyan') {
       try {
         const idx = await loadSearchIndex(activeBook);
         distractorPool = idx.map((tuple) => tuple[3]).filter(Boolean);
       } catch {
-        distractorPool = items.flatMap((it) => it.word.meanings);
+        distractorPool = eligibleItems.flatMap((it) => it.word.meanings);
       }
     }
-    setQuizSession({ items, title, distractorPool });
+    setQuizSession({ items: eligibleItems, title, distractorPool });
   }
 
   async function handleStartQuizFromWords(words: VocabWord[], title: string) {
@@ -970,6 +986,22 @@ export function App() {
               className="shrink-0 font-medium underline"
             >
               重试
+            </button>
+          </div>
+        )}
+
+        {appNotice && (
+          <div
+            role="status"
+            className="mx-auto mb-4 flex max-w-3xl items-center justify-between gap-2 rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-3.5 py-2 text-xs text-[var(--amber)]"
+          >
+            <span>{appNotice}</span>
+            <button
+              type="button"
+              onClick={() => setAppNotice(null)}
+              className="shrink-0 font-medium underline"
+            >
+              知道了
             </button>
           </div>
         )}

@@ -29,6 +29,7 @@ import {
   shouldSuppressAudioForPrompt
 } from '../lib/studyProgression';
 import { pickTargetSenseIndex } from '../db/database';
+import { isWordWenyanQuizEligible } from '../lib/wenyanReview';
 import { speakWord, stopSpeaking } from '../lib/tts';
 import { TodayHome } from '../components/study/TodayHome';
 import { StudySessionView } from '../components/study/StudySessionView';
@@ -573,7 +574,11 @@ export function TodayPage({
         return;
       }
 
-      if (studyMode === 'qa') {
+      const qaActiveForCurrent =
+        studyMode === 'qa' &&
+        (currentItem!.word.subject !== 'wenyan' || isWordWenyanQuizEligible(currentItem!.word));
+
+      if (qaActiveForCurrent) {
         if (qaAnswered && (e.code === 'Space' || e.key === 'Enter')) {
           e.preventDefault();
           handleQaNext();

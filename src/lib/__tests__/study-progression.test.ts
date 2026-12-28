@@ -74,9 +74,20 @@ describe('adaptive study progression & spaced requeue', () => {
     expect(q.targetMeaning).toBe('放弃，中止');
 
     const wyQ = buildWenyanContextQuestion(sampleWy, 1, ['离开', '拜见'], () => 0.2);
-    expect(wyQ.sentence).toBe('安得广厦千万间。');
-    expect(wyQ.correctAnswer).toBe('怎么，哪里');
-    expect(wyQ.options).toContain('安逸，安乐');
+    expect(wyQ).not.toBeNull();
+    expect(wyQ!.sentence).toBe('安得广厦千万间。');
+    expect(wyQ!.correctAnswer).toBe('怎么，哪里');
+    expect(wyQ!.options).toContain('安逸，安乐');
+
+    // Unreviewed Wenyan entry must return null so it never enters scored quizzes
+    const unreviewedWy: VocabWord = {
+      ...sampleWy,
+      id: 'wy_潜',
+      word: '潜',
+      reviewStatus: 'unreviewed',
+      senseExamples: [{ meaning: '潜伏', example: '', reviewStatus: 'unreviewed' }]
+    };
+    expect(buildWenyanContextQuestion(unreviewedWy, 0, ['离开', '拜见'])).toBeNull();
   });
 
   it('reinserts failed cards after a gap of 4 cards instead of immediately or at very end', () => {

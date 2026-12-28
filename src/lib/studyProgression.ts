@@ -1,6 +1,7 @@
 import type { ReviewRating, VocabWord, WordProgress } from '../types/vocab';
 import type { QaDistractorEntry, QaDistractorInput } from './qaStudy';
 import { buildWenyanQuizOptions } from './quiz';
+import { getQuizEligibleWenyanSenses, isSenseQuizEligible } from './wenyanReview';
 
 export type AdaptivePromptType =
   | 'en-meaning'      // 认词选义 (reps === 0 or lapsed)
@@ -122,6 +123,7 @@ export function buildRecallWordOptions(
 export interface WenyanContextQuestion {
   sentence: string;
   source: string;
+  translation?: string;
   options: string[];
   correctIndex: number;
   correctAnswer: string;
@@ -132,35 +134,55 @@ export function buildWenyanContextQuestion(
   targetSenseIndex: number,
   pool: QaDistractorInput[],
   randomFn: () => number = Math.random
-): WenyanContextQuestion {
-  const senseItem = word.senseExamples?.[targetSenseIndex];
-  const hasVerifiedSense = Boolean(senseItem?.example && senseItem.source !== '待人工核对');
-  const sentence = hasVerifiedSense ? senseItem!.example : word.example;
-  const source = hasVerifiedSense ? (senseItem!.source || '') : (word.collocations[0] || '');
-  const targetMeaning = hasVerifiedSense
-    ? senseItem!.meaning
-    : (word.coreMeanings[0] || word.meanings[0] || '');
+): WenyanContextQuestion | null {
+  const eligible = getQuizEligibleWenyanSenses(word);
+  if (eligible.length === 0) {
+    // Strictly exclude unreviewed Wenyan entries from scored context questions
+    return null;
+  }
+
+  const preferred = word.senseExamples?.[targetSenseIndex];
+  const chosen =
+    preferred && isSenseQuizEligible(preferred)
+      ? {
+          index: targetSenseIndex,
+          meaning: (preferred.meaning || word.meanings[targetSenseIndex] || '').trim(),
+          sense: preferred
+        }
+      : eligible[0];
+
+  const sentence = chosen.sense.example;
+  const source = chosen.sense.source || chosen.sense.sourceTitle || '';
+  const targetMeaning = chosen.meaning;
+  const modernSet = new Set((word.modernMeanings ?? []).map((m) => m.trim()));
 
   const stringPool = pool
     .map((p) => (typeof p === 'string' ? p : p.meaning))
-    .filter(Boolean);
+    .filter((m) => Boolean(m) && !modernSet.has(m.trim()));
 
-  // Build synthetic word carrying the targeted meaning first so buildWenyanQuizOptions prioritizes own senses
+  // Build synthetic word carrying the targeted reviewed meaning first so buildWenyanQuizOptions prioritizes own senses
   const reorderedMeanings = [
     targetMeaning,
-    ...word.meanings.filter((m) => m !== targetMeaning)
-  ].filter(Boolean);
+    ...eligible.map((e) => e.meaning).filter((m) => m !== targetMeaning)
+  ].filter((m) => Boolean(m) && !modernSet.has(m.trim()));
+
+  const reorderedSenses = [
+    chosen.sense,
+    ...eligible.filter((e) => e.index !== chosen.index).map((e) => e.sense)
+  ];
 
   const synthetic: VocabWord = {
     ...word,
     meanings: reorderedMeanings,
-    coreMeanings: [targetMeaning]
+    coreMeanings: [targetMeaning],
+    senseExamples: reorderedSenses
   };
   const q = buildWenyanQuizOptions(synthetic, stringPool, randomFn);
 
   return {
     sentence,
     source,
+    translation: chosen.sense.translation,
     options: q.options,
     correctIndex: q.correctIndex,
     correctAnswer: q.correctAnswer

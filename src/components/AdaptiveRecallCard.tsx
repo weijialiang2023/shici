@@ -188,8 +188,10 @@ export function AdaptiveRecallCard({
             <p className="font-serif-display mt-2 text-lg leading-relaxed text-[var(--ink)]">
               {highlightWordInText(wenyanQuestion.sentence, word.word)}
             </p>
-            {answered && word.translation && (
-              <p className="mt-2 text-xs leading-relaxed text-[var(--ink-soft)]">{word.translation}</p>
+            {answered && (wenyanQuestion.translation || word.translation) && (
+              <p className="mt-2 text-xs leading-relaxed text-[var(--ink-soft)]">
+                {wenyanQuestion.translation || word.translation}
+              </p>
             )}
           </div>
 

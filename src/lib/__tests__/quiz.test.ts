@@ -71,4 +71,41 @@ describe('Active recall quiz helpers', () => {
     expect(new Set(q2.options).size).toBe(4);
     expect(q2.options[q2.correctIndex]).toBe('到，前往');
   });
+
+  it('excludes unreviewed senses and modernMeanings from Wenyan quiz options', () => {
+    const mixed: VocabWord = {
+      ...SAMPLE_WENYAN,
+      id: 'wy_劳',
+      word: '劳',
+      meanings: ['费力，辛苦', '慰劳，安抚', '未审义项'],
+      modernMeanings: ['人类创造物质或精神财富的活动劳力', '烦劳劳驾'],
+      senseExamples: [
+        {
+          meaning: '费力，辛苦',
+          example: '劳其筋骨。',
+          translation: '使他的筋骨劳累。',
+          source: '《孟子》',
+          reviewStatus: 'machine_reviewed'
+        },
+        {
+          meaning: '慰劳，安抚',
+          example: '既劳军。',
+          translation: '慰劳军队。',
+          source: '《史记》',
+          reviewStatus: 'machine_reviewed'
+        },
+        {
+          meaning: '未审义项',
+          example: '',
+          reviewStatus: 'unreviewed'
+        }
+      ]
+    };
+
+    const q = buildWenyanQuizOptions(mixed, ['离开', '拜见', '跑，奔跑', '烦劳劳驾'], () => 0.25);
+    expect(q.options).toContain('费力，辛苦');
+    expect(q.options).not.toContain('未审义项');
+    expect(q.options).not.toContain('人类创造物质或精神财富的活动劳力');
+    expect(q.options).not.toContain('烦劳劳驾');
+  });
 });

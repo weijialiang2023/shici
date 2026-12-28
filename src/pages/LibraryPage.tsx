@@ -12,6 +12,7 @@ import type {
 } from '../types/vocab';
 import { findWordById, loadSearchIndex, loadUnitShard } from '../lib/vocab';
 import { loadSecondaryMeaningsMap } from '../lib/secondaryMeanings';
+import { getWordReviewStatus } from '../lib/wenyanReview';
 
 const STAGE_TABS: { id: BookStage; label: string }[] = [
   { id: 'junior', label: '初中 / 中考' },
@@ -526,6 +527,11 @@ export function LibraryPage({
                       {word.ipa && <span className="font-mono text-xs text-[var(--muted)]">{word.ipa}</span>}
                       {word.pos && (
                         <span className="text-xs text-[var(--muted)]">{word.pos}</span>
+                      )}
+                      {word.subject === 'wenyan' && getWordReviewStatus(word) === 'unreviewed' && (
+                        <span className="rounded border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[var(--amber)]">
+                          待审核
+                        </span>
                       )}
                       {prog && (
                         <span

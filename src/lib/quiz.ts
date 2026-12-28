@@ -1,4 +1,5 @@
 import type { VocabWord } from '../types/vocab';
+import { getQuizEligibleWenyanSenses, getSenseReviewStatus } from './wenyanReview';
 
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -256,15 +257,20 @@ export interface WenyanQuizQuestion {
 
 /**
  * Build 4 unique MCQ options for a Wenyan character in context:
- * prioritizes the character's own secondary senses as tricky distractors,
- * then fills remaining slots from other words' meanings in the same book.
+ * - Only considers quiz-eligible (machine_reviewed / human_verified) senses as the target answer.
+ * - Prioritizes the character's own secondary classical senses as tricky distractors
+ *   (strictly excluding modernMeanings).
+ * - Fills remaining slots from other words' classical meanings in the same book.
  */
 export function buildWenyanQuizOptions(
   word: VocabWord,
   distractorPool: string[],
   randomFn: () => number = Math.random
 ): WenyanQuizQuestion {
-  const correctAnswer = (word.coreMeanings[0] || word.meanings[0] || '').trim() || '（暂无释义）';
+  const eligible = getQuizEligibleWenyanSenses(word);
+  const modernSet = new Set((word.modernMeanings ?? []).map(normalizeSpelling));
+  const fallbackAnswer = (word.coreMeanings[0] || word.meanings[0] || '').trim() || '（暂无释义）';
+  const correctAnswer = eligible[0]?.meaning || fallbackAnswer;
   const seen = new Set<string>([normalizeSpelling(correctAnswer)]);
   const distractors: string[] = [];
 
@@ -272,15 +278,18 @@ export function buildWenyanQuizOptions(
     const clean = raw.trim();
     if (!clean) return;
     const norm = normalizeSpelling(clean);
-    if (seen.has(norm)) return;
+    if (seen.has(norm) || modernSet.has(norm)) return;
     seen.add(norm);
     distractors.push(clean);
   };
 
-  // Priority 1: this character's other polysemy senses (best anti-recognition distractors)
-  for (const sense of word.meanings.slice(1)) {
+  // Priority 1: this character's other reviewed/classical polysemy senses (best anti-recognition distractors)
+  for (let i = 0; i < word.meanings.length; i += 1) {
     if (distractors.length >= 3) break;
-    addCandidate(sense);
+    const se = word.senseExamples?.[i];
+    // Skip explicitly unreviewed senses unless word itself has no senseExamples
+    if (se && getSenseReviewStatus(se) === 'unreviewed' && eligible.length > 0) continue;
+    addCandidate(word.meanings[i]);
   }
 
   // Priority 2: sampled meanings from other characters in the pool

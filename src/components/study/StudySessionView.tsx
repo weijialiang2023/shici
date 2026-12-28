@@ -13,6 +13,7 @@ import { EnglishCard } from '../EnglishCard';
 import { WenyanCard } from '../WenyanCard';
 import { QaStudyCard } from '../QaStudyCard';
 import { AdaptiveRecallCard } from '../AdaptiveRecallCard';
+import { isWordWenyanQuizEligible } from '../../lib/wenyanReview';
 
 const RATING_META: { grade: ReviewRating; label: string; key: string; stripe: string; tone: string }[] = [
   { grade: 1, label: '不认识', key: '1', stripe: 'bg-[var(--warn)]', tone: 'hover:border-[var(--warn)]' },
@@ -229,6 +230,10 @@ export function StudySessionView({
   if (!currentItem) return null;
 
   const pct = Math.round((index / Math.max(1, sessionQueue.length)) * 100);
+  const canUseQaForCurrent =
+    studyMode === 'qa' &&
+    (currentItem.word.subject !== 'wenyan' || isWordWenyanQuizEligible(currentItem.word));
+  const useFlashcardDock = studyMode === 'flashcard' || !canUseQaForCurrent;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-28 md:pb-6">
@@ -272,7 +277,7 @@ export function StudySessionView({
       </div>
 
       {/* Main Card Area */}
-      {studyMode === 'qa' ? (
+      {canUseQaForCurrent ? (
         adaptivePromptType === 'en-meaning' && qaQuestion ? (
           <QaStudyCard
             key={`qa-${index}-${currentItem.word.id}`}
@@ -349,8 +354,8 @@ export function StudySessionView({
         />
       )}
 
-      {/* Thumb-Zone Fixed Action Dock on Mobile (Flashcard Mode) */}
-      {studyMode === 'flashcard' && (
+      {/* Thumb-Zone Fixed Action Dock on Mobile (Flashcard Mode or Unreviewed Wenyan Browse Fallback) */}
+      {useFlashcardDock && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-[var(--surface)]/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2.5 backdrop-blur md:static md:border-0 md:bg-transparent md:p-0">
           <div className="mx-auto max-w-3xl">
             {!revealed ? (

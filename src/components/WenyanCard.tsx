@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { BookMarked, Eye, EyeOff, Star, Volume2 } from 'lucide-react';
+import { BookMarked, ChevronDown, ChevronUp, Eye, EyeOff, Star, Volume2 } from 'lucide-react';
 import type { VocabWord, WenyanEtymologyEntry } from '../types/vocab';
 import { highlightWordInText } from '../lib/highlight';
 import { getWenyanEtymology } from '../lib/etymology';
+import { getSenseReviewStatus, getWordReviewStatus } from '../lib/wenyanReview';
 import { WenyanEtymologyGraph } from './WenyanEtymologyGraph';
 
 interface WenyanCardProps {
@@ -35,13 +36,19 @@ export function WenyanCard({
   onToggleFavorite
 }: WenyanCardProps) {
   const [showTranslation, setShowTranslation] = useState(false);
+  const [showModernMeanings, setShowModernMeanings] = useState(false);
   const [etymology, setEtymology] = useState<WenyanEtymologyEntry | null>(null);
   const [showEtymology, setShowEtymology] = useState(false);
   const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];
   const isExpression = word.category === 'expression';
+  const wordStatus = isExpression ? 'machine_reviewed' : getWordReviewStatus(word);
+  const distinctModernMeanings = (word.modernMeanings ?? []).filter(
+    (m) => !word.meanings.includes(m)
+  );
 
   useEffect(() => {
     setShowTranslation(false);
+    setShowModernMeanings(false);
     setShowEtymology(false);
     setEtymology(null);
   }, [word.id]);
@@ -77,10 +84,17 @@ export function WenyanCard({
   return (
     <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-medium text-[var(--muted)]">
-          {bookLabel || '文言实词'}
-          {modeLabel ? ` · ${modeLabel}` : ''} · {isReview ? '复习' : '新词'}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-[var(--muted)]">
+            {bookLabel || '文言实词'}
+            {modeLabel ? ` · ${modeLabel}` : ''} · {isReview ? '复习' : '新词'}
+          </span>
+          {wordStatus === 'unreviewed' && (
+            <span className="rounded-md border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-1.5 py-0.5 text-[11px] font-medium text-[var(--amber)]">
+              待审核 · 仅浏览
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -170,8 +184,14 @@ export function WenyanCard({
             <ol className="mt-2 space-y-2.5">
               {word.meanings.map((meaning, idx) => {
                 const senseEx = !isExpression ? word.senseExamples?.[idx] : undefined;
-                const hasVerifiedExample = Boolean(senseEx?.example && senseEx.source !== '待人工核对');
+                const senseStatus = senseEx ? getSenseReviewStatus(senseEx) : wordStatus;
+                const hasVerifiedExample = Boolean(
+                  senseEx?.example &&
+                    senseEx.source !== '待人工核对' &&
+                    (senseStatus === 'machine_reviewed' || senseStatus === 'human_verified')
+                );
                 const isTargetSense = !isExpression && word.meanings.length >= 2 && idx === targetSenseIndex;
+                const displaySource = senseEx?.source || senseEx?.sourceTitle || '';
                 return (
                   <li
                     key={idx}
@@ -179,23 +199,33 @@ export function WenyanCard({
                       isTargetSense ? 'bg-[var(--accent-soft)]/70' : ''
                     }`}
                   >
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {!isExpression && (
                         <span className="shrink-0 text-xs font-medium text-[var(--accent)]">
                           {CIRCLED_NUMS[idx] ?? `${idx + 1}.`}
                         </span>
                       )}
                       <span>{meaning}</span>
+                      {!isExpression && senseStatus === 'unreviewed' && (
+                        <span className="rounded border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-1.5 py-0.5 text-[10px] font-medium text-[var(--amber)]">
+                          待审核
+                        </span>
+                      )}
                     </div>
                     {hasVerifiedExample && senseEx && (
-                      <p className="pl-5 text-xs leading-relaxed text-[var(--ink-soft)]">
-                        <span className="font-serif-display text-[13px] text-[var(--ink)]">
-                          {highlightWordInText(senseEx.example, word.word)}
-                        </span>
-                        {senseEx.source && (
-                          <span className="ml-1.5 text-[var(--muted)]">{senseEx.source}</span>
+                      <div className="space-y-0.5 pl-5 text-xs leading-relaxed text-[var(--ink-soft)]">
+                        <p>
+                          <span className="font-serif-display text-[13px] text-[var(--ink)]">
+                            {highlightWordInText(senseEx.example, word.word)}
+                          </span>
+                          {displaySource && (
+                            <span className="ml-1.5 text-[var(--muted)]">{displaySource}</span>
+                          )}
+                        </p>
+                        {senseEx.translation && (
+                          <p className="text-xs text-[var(--muted)]">{senseEx.translation}</p>
                         )}
-                      </p>
+                      </div>
                     )}
                   </li>
                 );
@@ -252,6 +282,31 @@ export function WenyanCard({
                 {isExpression ? '适用立意：' : '辨析：'}
               </span>
               {isExpression ? word.tip.replace(/^适用立意[：:]\s*/, '') : word.tip}
+            </div>
+          )}
+
+          {/* Separated modern Chinese senses (excluded from Wenyan quizzes) */}
+          {distinctModernMeanings.length > 0 && (
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2.5">
+              <button
+                type="button"
+                onClick={() => setShowModernMeanings((v) => !v)}
+                className="flex min-h-[36px] w-full items-center justify-between text-left text-xs text-[var(--muted)] hover:text-[var(--ink)]"
+              >
+                <span>现代常用义（{distinctModernMeanings.length} 项，非文言考点）</span>
+                {showModernMeanings ? (
+                  <ChevronUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+              </button>
+              {showModernMeanings && (
+                <ul className="mt-1.5 space-y-1 border-t border-[var(--line)] pt-2 text-xs leading-relaxed text-[var(--ink-soft)]">
+                  {distinctModernMeanings.map((m, i) => (
+                    <li key={i}>· {m}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>
