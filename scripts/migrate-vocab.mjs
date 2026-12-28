@@ -193,14 +193,47 @@ function normalizeWord(raw, bookDef) {
 
   if (bookDef.subject === 'wenyan') {
     entry.grammarTags = extractWenyanGrammarTags(entry);
+    if (Array.isArray(raw.modernMeanings) && raw.modernMeanings.length > 0) {
+      entry.modernMeanings = raw.modernMeanings.map(cleanString).filter(Boolean);
+    }
+    const rawStatus = cleanString(raw.reviewStatus);
+    if (rawStatus === 'unreviewed' || rawStatus === 'machine_reviewed' || rawStatus === 'human_verified') {
+      entry.reviewStatus = rawStatus;
+    }
     if (Array.isArray(raw.senseExamples) && raw.senseExamples.length > 0) {
       entry.senseExamples = raw.senseExamples
         .filter((se) => se && typeof se === 'object' && cleanString(se.meaning))
-        .map((se) => ({
-          meaning: cleanString(se.meaning),
-          example: cleanString(se.example),
-          ...(cleanString(se.source) ? { source: cleanString(se.source) } : {})
-        }));
+        .map((se) => {
+          const author = cleanString(se.author);
+          const sourceTitle = cleanString(se.sourceTitle);
+          const translation = cleanString(se.translation);
+          const originSource = cleanString(se.originSource);
+          const seStatus = cleanString(se.reviewStatus);
+          let formattedSource = cleanString(se.source);
+          if (!formattedSource && (author || sourceTitle)) {
+            const aBare = author.replace(/[《》]/g, '');
+            const tBare = sourceTitle.replace(/[《》]/g, '');
+            if (!author || author === sourceTitle || tBare.includes(aBare)) {
+              formattedSource = sourceTitle;
+            } else if (author.startsWith('《') && sourceTitle.startsWith('《')) {
+              formattedSource = `《${aBare}·${tBare}》`;
+            } else {
+              formattedSource = `${author}${sourceTitle}`;
+            }
+          }
+          return {
+            meaning: cleanString(se.meaning),
+            example: cleanString(se.example),
+            ...(translation ? { translation } : {}),
+            ...(formattedSource ? { source: formattedSource } : {}),
+            ...(sourceTitle ? { sourceTitle } : {}),
+            ...(author ? { author } : {}),
+            ...(originSource ? { originSource } : {}),
+            ...(seStatus === 'unreviewed' || seStatus === 'machine_reviewed' || seStatus === 'human_verified'
+              ? { reviewStatus: seStatus }
+              : {})
+          };
+        });
     }
   }
   return entry;

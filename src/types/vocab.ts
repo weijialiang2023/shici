@@ -1,11 +1,17 @@
 export type Subject = 'english' | 'wenyan';
 export type BookTier = 'core' | 'extension';
 export type BookStage = 'junior' | 'senior' | 'cambridge' | 'university';
+export type WenyanReviewStatus = 'unreviewed' | 'machine_reviewed' | 'human_verified';
 
 export interface WenyanSenseExample {
   meaning: string;
   example: string;
+  translation?: string;
   source?: string;
+  sourceTitle?: string;
+  author?: string;
+  originSource?: string;
+  reviewStatus?: WenyanReviewStatus;
 }
 
 export interface VocabWord {
@@ -17,6 +23,8 @@ export interface VocabWord {
   meanings: string[];
   coreMeanings: string[];
   extendedMeanings: string[];
+  modernMeanings?: string[];
+  reviewStatus?: WenyanReviewStatus;
   unit: number;
   example: string;
   translation: string;
