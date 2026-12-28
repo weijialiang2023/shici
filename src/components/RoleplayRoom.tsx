@@ -2,31 +2,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BookMarked,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
   Ear,
-  Eye,
   Flag,
-  Gauge,
-  Keyboard,
-  KeyRound,
-  Languages,
   LifeBuoy,
   Loader2,
-  Mic,
-  Phone,
-  PhoneOff,
   Radio,
-  Send,
-  Shuffle,
   Sparkles,
-  Target,
   Volume2,
-  X,
-  Zap
+  X
 } from 'lucide-react';
+import {
+  createOpeningMessage,
+  resolveVoiceEngineBadge,
+  type VoiceCallPhase
+} from './roleplay/roleplayRoomHelpers';
+import { RoleplayHeader } from './roleplay/RoleplayHeader';
+import { RoleplayMissionCard } from './roleplay/RoleplayMissionCard';
+import { RoleplayTranscriptList } from './roleplay/RoleplayTranscriptList';
+import { RoleplayVoiceConsole } from './roleplay/RoleplayVoiceConsole';
+import { RoleplayConsentModal } from './roleplay/RoleplayConsentModal';
+import { RoleplaySafetyModal } from './roleplay/RoleplaySafetyModal';
 import type {
   RescueHint,
   RoleplayApiConfig,
@@ -99,33 +94,7 @@ interface RoleplayRoomProps {
   onExitToStudy?: () => void;
 }
 
-type VoiceCallPhase =
-  | 'idle'
-  | 'connecting'
-  | 'ai_synthesizing'
-  | 'ai_speaking'
-  | 'waiting_speech'
-  | 'user_speaking'
-  | 'ai_thinking';
-
 const RATE_CYCLE: RoleplaySpeechRate[] = [0.8, 0.95, 1.1];
-
-function formatClock(sec: number): string {
-  const safe = Math.max(0, Math.floor(sec));
-  const m = Math.floor(safe / 60);
-  const s = safe % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
-function createOpeningMessage(scenario: RoleplayScenario): RoleplayMessage {
-  return {
-    id: `init_${Date.now()}`,
-    role: 'assistant',
-    content: scenario.openingLine,
-    translation: scenario.openingTranslation,
-    timestamp: Date.now()
-  };
-}
 
 export function RoleplayRoom({
   scenario,
@@ -1408,202 +1377,62 @@ export function RoleplayRoom({
   }
 
   // Honest voice engine badge (never claims "真人声线" after falling back to browser TTS!)
-  const engineBadge =
-    voiceEngineUsed === 'realtime' || (!voiceEngineUsed && bailianRealtimeReady)
-      ? { label: '实时真人语音', tone: 'ok' as const }
-      : voiceEngineUsed === 'browser'
-        ? { label: '本机语音（降级）', tone: 'warn' as const }
-        : voiceEngineUsed === 'neural' || (!voiceEngineUsed && neuralTtsEnabled)
-          ? { label: '真人声线', tone: 'accent' as const }
-          : null;
+  const engineBadge = resolveVoiceEngineBadge({
+    realtimeActive: voiceEngineUsed === 'realtime',
+    bailianRealtimeReady,
+    voiceEngineUsed: voiceEngineUsed === 'browser' || voiceEngineUsed === 'neural' ? voiceEngineUsed : null,
+    neuralTtsEnabled
+  });
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-3 pb-4">
-      {/* Header Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              endVoiceCall();
-              onExitToScenarios();
-            }}
-            className="min-h-[44px] text-sm text-[var(--ink-soft)] hover:text-[var(--ink)]"
-          >
-            ← 场景列表
-          </button>
-          {!hasConversationStarted && onPickRandomScenario && (
-            <button
-              type="button"
-              onClick={() => {
-                endVoiceCall();
-                onPickRandomScenario();
-              }}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--accent)] hover:bg-[var(--raised)]"
-            >
-              <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
-              换一个
-            </button>
-          )}
-        </div>
+      <RoleplayHeader
+        hasConversationStarted={hasConversationStarted}
+        canPickRandom={Boolean(onPickRandomScenario)}
+        training={training}
+        showTranslations={showTranslations}
+        onExit={() => {
+          endVoiceCall();
+          onExitToScenarios();
+        }}
+        onPickRandom={() => {
+          endVoiceCall();
+          onPickRandomScenario?.();
+        }}
+        onToggleBlind={() => onUpdateTraining({ blindListening: !training.blindListening })}
+        onToggleTranslations={() => setShowTranslations((v) => !v)}
+        onCycleRate={cycleRate}
+        onOpenReport={() => {
+          setReportDoneMsg(null);
+          setReportOpen(true);
+        }}
+        onOpenApiModal={onOpenApiModal}
+      />
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            aria-pressed={training.blindListening}
-            onClick={() => onUpdateTraining({ blindListening: !training.blindListening })}
-            className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl border px-2.5 text-xs font-medium ${
-              training.blindListening
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)]'
-            }`}
-          >
-            <Ear className="h-3.5 w-3.5" />
-            盲听
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={showTranslations}
-            onClick={() => setShowTranslations((v) => !v)}
-            className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl border px-2.5 text-xs ${
-              showTranslations
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)]'
-            }`}
-          >
-            <Languages className="h-3.5 w-3.5" />
-            译文
-          </button>
-
-          <button
-            type="button"
-            onClick={cycleRate}
-            aria-label="切换朗读语速"
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs text-[var(--ink-soft)] tabular-nums"
-          >
-            <Gauge className="h-3.5 w-3.5" />
-            {training.speechRate}x
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setReportDoneMsg(null);
-              setReportOpen(true);
-            }}
-            aria-label="举报"
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs text-[var(--ink-soft)] hover:text-[var(--warn)]"
-          >
-            <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-            举报
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenApiModal}
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs text-[var(--ink-soft)]"
-          >
-            <KeyRound className="h-3.5 w-3.5" />
-            API
-          </button>
-        </div>
-      </div>
-
-      {/* Live Mission Checklist */}
-      <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3">
-        <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
-          <span>AI 模拟对话 · 非真人（仅供口语练习）</span>
-          {reportDoneMsg && <span className="text-[var(--ok)]">{reportDoneMsg}</span>}
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowGoals((v) => !v)}
-          className="flex w-full items-center justify-between gap-2 text-left"
-        >
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 font-semibold text-[var(--ink)]">
-              <Target className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-              沟通目标 {completedGoals.length}/{scenario.goals.length}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--bg)] px-1.5 py-0.5 text-[11px] text-[var(--ink-soft)] tabular-nums">
-              <Clock className="h-3 w-3 text-[var(--muted)]" aria-hidden="true" />
-              {formatClock(elapsedSec)} / {formatClock(pacing.targetDurationSec)} · 第 {effectiveUserTurns}/{pacing.targetTurns} 轮
-            </span>
-            {livePacingState.isWrappingUp && !autoEnding && (
-              <span className="rounded-md bg-[var(--amber)]/15 px-1.5 py-0.5 text-[11px] font-medium text-[var(--amber)]">
-                即将收尾
-              </span>
-            )}
-            <span className="rounded-md bg-[var(--bg)] px-1.5 py-0.5 text-[11px] text-[var(--muted)]">
-              {training.difficulty}
-            </span>
-            {training.enableTwist && (
-              <span
-                className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
-                  twistTriggered
-                    ? 'bg-[var(--amber)]/15 text-[var(--amber)]'
-                    : 'bg-[var(--bg)] text-[var(--muted)]'
-                }`}
-              >
-                <Zap className="h-3 w-3" />
-                {twistTriggered ? '突发状况已触发' : '含突发挑战'}
-              </span>
-            )}
-          </div>
-          <ChevronDown
-            className={`h-4 w-4 shrink-0 text-[var(--muted)] transition-transform ${showGoals ? 'rotate-180' : ''}`}
-          />
-        </button>
-
-        {showGoals && (
-          <div className="mt-2.5 space-y-1.5 border-t border-[var(--line)] pt-2.5">
-            {scenario.goals.map((goal, idx) => {
-              const done = completedGoals.includes(idx);
-              return (
-                <div key={idx} className="flex items-start gap-2 text-xs">
-                  <span
-                    className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] ${
-                      done
-                        ? 'bg-[var(--ok)]/15 text-[var(--ok)]'
-                        : 'border border-[var(--line-strong)] text-[var(--muted)]'
-                    }`}
-                  >
-                    {done ? <Check className="h-2.5 w-2.5" /> : idx + 1}
-                  </span>
-                  <span className={done ? 'text-[var(--muted)] line-through' : 'text-[var(--ink-soft)]'}>
-                    {goal}
-                  </span>
-                </div>
-              );
-            })}
-
-            {challengeWords.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1.5 text-[11px]">
-                <span className="text-[var(--muted)]">顺带词：</span>
-                {challengeWords.map((w) => {
-                  const hit = usedWords.includes(w);
-                  return (
-                    <span
-                      key={w}
-                      className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-medium ${
-                        hit ? 'bg-[var(--ok)]/15 text-[var(--ok)]' : 'bg-[var(--raised)] text-[var(--ink-soft)]'
-                      }`}
-                    >
-                      {hit && <CheckCircle2 className="h-3 w-3" />}
-                      {w}
-                    </span>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      <RoleplayMissionCard
+        scenario={scenario}
+        training={training}
+        completedGoals={completedGoals}
+        elapsedSec={elapsedSec}
+        targetDurationSec={pacing.targetDurationSec}
+        effectiveUserTurns={effectiveUserTurns}
+        targetTurns={pacing.targetTurns}
+        isWrappingUp={livePacingState.isWrappingUp}
+        autoEnding={autoEnding}
+        twistTriggered={twistTriggered}
+        challengeWords={challengeWords}
+        usedWords={usedWords}
+        showGoals={showGoals}
+        reportDoneMsg={reportDoneMsg}
+        onToggleGoals={() => setShowGoals((v) => !v)}
+      />
 
       {errorMsg && (
-        <div className="flex items-start gap-2 rounded-xl border border-[var(--warn)]/35 bg-[var(--warn)]/10 px-3.5 py-2.5 text-xs text-[var(--warn)]">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-[var(--warn)]/35 bg-[var(--warn)]/10 px-3.5 py-2.5 text-xs text-[var(--warn)]"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="flex-1">{errorMsg}</span>
           <button
             type="button"
@@ -1611,14 +1440,17 @@ export function RoleplayRoom({
             aria-label="关闭提示"
             className="shrink-0 opacity-70 hover:opacity-100"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
 
       {fallbackNotice && (
-        <div className="flex items-start gap-2 rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-3.5 py-2.5 text-xs text-[var(--amber)]">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-3.5 py-2.5 text-xs text-[var(--amber)]"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div className="flex-1">
             <span>{fallbackNotice}</span>
             <button
@@ -1635,13 +1467,17 @@ export function RoleplayRoom({
             aria-label="关闭降级提示"
             className="shrink-0 opacity-70 hover:opacity-100"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
 
       {autoEnding && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--ok)]/35 bg-[var(--ok)]/10 px-3.5 py-2.5 text-xs font-medium text-[var(--ok)]">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-2 rounded-xl border border-[var(--ok)]/35 bg-[var(--ok)]/10 px-3.5 py-2.5 text-xs font-medium text-[var(--ok)]"
+        >
           <span className="inline-flex items-center gap-2">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             {autoEndReason === 'goals_completed'
@@ -1660,7 +1496,6 @@ export function RoleplayRoom({
         </div>
       )}
 
-      {/* Dialogue Stream + Hands-Free Voice Console */}
       <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-2.5 text-xs text-[var(--muted)]">
           <span className="truncate">
@@ -1693,138 +1528,20 @@ export function RoleplayRoom({
           </div>
         </div>
 
-        <div className="max-h-[42vh] space-y-3 overflow-y-auto pr-1">
-          {!hasConversationStarted ? (
-            <div className="rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--bg)] px-4 py-6 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                <Phone className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <p className="mt-3 text-sm font-medium text-[var(--ink)]">
-                {scenario.aiRoleZh}已就位，准备开始对话
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-                {scenario.setting}
-              </p>
-              <p className="mt-2 text-[11px] text-[var(--accent)]">
-                点击下方「开始真人语音通话」后，对方将率先开口向你打招呼（接通前不提前剧透台词）
-              </p>
-            </div>
-          ) : (
-            <>
-              {messages.map((m) => {
-                const isHiddenByBlind =
-                  m.role === 'assistant' && training.blindListening && !revealedIds[m.id];
-                return (
-                  <div key={m.id} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
-                    <div
-                      className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                        m.role === 'user'
-                          ? 'bg-[var(--cta-bg)] text-[var(--cta-ink)]'
-                          : 'border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)]'
-                      }`}
-                    >
-                      {m.isTwist && (
-                        <div className="mb-1.5 inline-flex items-center gap-1 rounded-md bg-[var(--amber)]/15 px-2 py-0.5 text-[11px] font-medium text-[var(--amber)]">
-                          <Zap className="h-3 w-3" />
-                          突发状况
-                        </div>
-                      )}
+        <RoleplayTranscriptList
+          scenario={scenario}
+          hasConversationStarted={hasConversationStarted}
+          messages={messages}
+          blindListening={training.blindListening}
+          revealedIds={revealedIds}
+          showTranslations={showTranslations}
+          streamingAssistant={streamingAssistant}
+          thinking={thinking}
+          chatEndRef={chatEndRef}
+          onReplayLine={replayLine}
+          onRevealMessage={(id) => setRevealedIds((prev) => ({ ...prev, [id]: true }))}
+        />
 
-                      {isHiddenByBlind ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => replayLine(m.content)}
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)]"
-                          >
-                            <Volume2 className="h-3.5 w-3.5" />
-                            再听一遍原声
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setRevealedIds((prev) => ({ ...prev, [m.id]: true }))}
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                            查看原文
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex items-start gap-2">
-                          <span className="flex-1">{m.content}</span>
-                          {m.role === 'assistant' && (
-                            <button
-                              type="button"
-                              onClick={() => replayLine(m.content)}
-                              aria-label="朗读"
-                              className="mt-0.5 shrink-0 text-[var(--muted)] hover:text-[var(--ink)]"
-                            >
-                              <Volume2 className="h-4 w-4" />
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      {m.role === 'assistant' && showTranslations && m.translation && !isHiddenByBlind && (
-                        <p className="mt-1.5 border-t border-[var(--line)] pt-1.5 text-xs text-[var(--ink-soft)]">
-                          {m.translation}
-                        </p>
-                      )}
-                    </div>
-
-                    {m.role === 'user' && m.coaching && (m.coaching.feedback || m.coaching.pronunciationNote) && (
-                      <div className="mt-1 max-w-[90%] space-y-0.5 px-1 text-[11px] text-[var(--muted)]">
-                        {m.coaching.pronunciationNote && (
-                          <div className="text-[var(--accent)]">语音语调：{m.coaching.pronunciationNote}</div>
-                        )}
-                        {m.coaching.feedback && <div>{m.coaching.feedback}</div>}
-                        {m.coaching.betterWay && (
-                          <div className="flex items-center gap-1.5 text-[var(--ink-soft)]">
-                            <span>地道参考：{m.coaching.betterWay}</span>
-                            <button
-                              type="button"
-                              onClick={() => replayLine(m.coaching!.betterWay)}
-                              aria-label="朗读地道参考"
-                              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--accent)] hover:bg-[var(--raised)]"
-                            >
-                              <Volume2 className="h-3 w-3" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {/* Live streaming AI caption during WebRTC Realtime speech */}
-              {streamingAssistant && (
-                <div className="flex flex-col items-start">
-                  <div className="max-w-[90%] rounded-2xl border border-[var(--accent)]/35 bg-[var(--bg)] px-4 py-2.5 text-sm leading-relaxed text-[var(--ink)]">
-                    {training.blindListening ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-[var(--accent)]">
-                        <Volume2 className="h-3.5 w-3.5 animate-pulse" />
-                        {scenario.aiRoleZh}正在说话（盲听模式隐藏字幕）…
-                      </span>
-                    ) : (
-                      <span>{streamingAssistant.text}</span>
-                    )}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-
-          {thinking && (
-            <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              <span>{scenario.aiRoleZh}正在听你的语音并思考回复…</span>
-            </div>
-          )}
-          <div ref={chatEndRef} />
-        </div>
-
-        {/* AI Rescue Hint Card */}
         {rescueHint && (
           <div className="rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 p-3 text-xs">
             <div className="flex items-center justify-between gap-2">
@@ -1835,7 +1552,7 @@ export function RoleplayRoom({
                 aria-label="收起提示"
                 className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--ink)]"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
             <p className="mt-1 text-[11px] text-[var(--ink-soft)]">{rescueHint.tip}</p>
@@ -1861,7 +1578,7 @@ export function RoleplayRoom({
                       aria-label={`朗读${opt.label}`}
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-soft)] hover:bg-[var(--raised)]"
                     >
-                      <Volume2 className="h-3.5 w-3.5" />
+                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     {inputMode === 'text' && (
                       <button
@@ -1882,7 +1599,6 @@ export function RoleplayRoom({
           </div>
         )}
 
-        {/* Offline Survival Phrases Drawer */}
         {showPhraseDrawer && (
           <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 text-xs">
             <div className="flex items-center justify-between gap-2">
@@ -1893,33 +1609,33 @@ export function RoleplayRoom({
                 aria-label="收起急救句"
                 className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--ink)]"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
             <div className="mt-2 max-h-44 space-y-1.5 overflow-y-auto pr-1">
-              {[...scenario.survivalPhrases, ...UNIVERSAL_REPAIR_PHRASES.slice(0, 2)].map((p, idx) => (
+              {[...scenario.survivalPhrases, ...UNIVERSAL_REPAIR_PHRASES.slice(0, 2)].map((item, idx) => (
                 <div
                   key={idx}
                   className="flex items-center justify-between gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-2"
                 >
                   <div className="min-w-0">
-                    <div className="font-medium text-[var(--ink)]">{p.en}</div>
-                    <div className="text-[11px] text-[var(--muted)]">{p.zh}</div>
+                    <div className="font-medium text-[var(--ink)]">{item.en}</div>
+                    <div className="text-[11px] text-[var(--muted)]">{item.zh}</div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => replayLine(p.en)}
+                      onClick={() => replayLine(item.en)}
                       aria-label="朗读急救句"
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-soft)] hover:bg-[var(--raised)]"
                     >
-                      <Volume2 className="h-3.5 w-3.5" />
+                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                     {inputMode === 'text' && (
                       <button
                         type="button"
                         onClick={() => {
-                          setDraftInput(p.en);
+                          setDraftInput(item.en);
                           setShowPhraseDrawer(false);
                         }}
                         className="min-h-[32px] rounded-lg border border-[var(--line-strong)] px-2 text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
@@ -1934,7 +1650,6 @@ export function RoleplayRoom({
           </div>
         )}
 
-        {/* Real-World Coping Quick Action Bar */}
         <div className="grid grid-cols-3 gap-1.5 border-t border-[var(--line)] pt-2.5">
           <button
             type="button"
@@ -1955,7 +1670,7 @@ export function RoleplayRoom({
             className="inline-flex min-h-[38px] items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2 text-xs font-medium text-[var(--accent)] hover:opacity-90 disabled:opacity-45"
           >
             {rescueLoading ? (
-              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
             ) : (
               <LifeBuoy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}
@@ -1977,223 +1692,30 @@ export function RoleplayRoom({
           </button>
         </div>
 
-        {/* PRIMARY: Automatic Hands-Free Direct-Voice / Realtime WebRTC Call Console */}
-        {inputMode === 'voice' ? (
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
-            {!callActive ? (
-              <div className="space-y-2.5">
-                <button
-                  type="button"
-                  disabled={callPhase === 'connecting'}
-                  onClick={() => void startVoiceCall()}
-                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 py-3 text-sm font-medium text-[var(--cta-ink)] transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.985] disabled:opacity-60"
-                >
-                  {callPhase === 'connecting' ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                      正在接通语音通话…
-                    </>
-                  ) : (
-                    <>
-                      <Phone className="h-4 w-4" aria-hidden="true" />
-                      {bailianRealtimeReady
-                        ? '开始国内低延迟实时通话（支持随时插话）'
-                        : '开始真人语音通话（自动接麦）'}
-                    </>
-                  )}
-                </button>
-                <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
-                  <span>
-                    {bailianRealtimeReady
-                      ? 'WebRTC 端到端直连阿里云北京节点 · 真人声线 + 硬件消回声 + 随时打断'
-                      : directAudioSupported
-                        ? '对方说完自动开麦 · 开场白已预加载，支持原声识别与自然停顿提交'
-                        : '当前配置为打字模式；如需真人语音通话请在右上角 API 切换阿里云百炼或 Gemini'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={switchToTextMode}
-                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-medium text-[var(--accent)] hover:underline"
-                  >
-                    <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
-                    改用打字
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {/* Live Voice Call State Strip with Real Audio Amplitude Bars */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div
-                      className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
-                        callPhase === 'user_speaking'
-                          ? 'bg-[var(--ok)] text-white'
-                          : callPhase === 'waiting_speech'
-                            ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                            : callPhase === 'ai_speaking'
-                              ? 'bg-[var(--amber)]/20 text-[var(--amber)]'
-                              : 'bg-[var(--raised)] text-[var(--ink-soft)]'
-                      }`}
-                    >
-                      {(callPhase === 'waiting_speech' || callPhase === 'user_speaking') && (
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 rounded-full border-2 border-current opacity-35 transition-transform duration-75"
-                          style={{ transform: `scale(${1 + micLevel * 0.45})` }}
-                        />
-                      )}
-                      {callPhase === 'ai_thinking' ||
-                      callPhase === 'connecting' ||
-                      callPhase === 'ai_synthesizing' ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : callPhase === 'ai_speaking' ? (
-                        <Volume2 className="h-4 w-4" />
-                      ) : (
-                        <Mic className="h-4 w-4" />
-                      )}
-                    </div>
-
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium text-[var(--ink)]">
-                        {callPhase === 'connecting'
-                          ? '正在接通语音通话…'
-                          : callPhase === 'ai_synthesizing'
-                            ? `${scenario.aiRoleZh} 正在准备语音…`
-                            : callPhase === 'ai_speaking'
-                              ? `${scenario.aiRoleZh} 正在说话…`
-                              : callPhase === 'ai_thinking'
-                                ? '正在听你的语音并回复…'
-                                : callPhase === 'user_speaking'
-                                  ? '正在收听你说话…'
-                                  : '麦克风已自动打开 · 请直接说英语'}
-                      </div>
-                      <div className="text-xs text-[var(--muted)]">
-                        {quietNotice ||
-                          (callPhase === 'connecting'
-                            ? '正在初始化麦克风与低延迟语音通道'
-                            : callPhase === 'ai_synthesizing'
-                              ? '正在拉取真人语音音频，马上开口'
-                              : callPhase === 'ai_speaking'
-                                ? realtimeRef.current
-                                  ? '全双工实时通话中，可直接开口插话打断'
-                                  : '说完会自动为你打开麦克风，也可点下方打断'
-                                : callPhase === 'user_speaking'
-                                  ? realtimeRef.current
-                                    ? '说完自然停顿约 0.8 秒对方立刻回应'
-                                    : '说完停顿约 1 秒自动发送，也可点立即发送'
-                                  : callPhase === 'ai_thinking'
-                                    ? '直接分析你的语音内容、语调与目标达成'
-                                    : '无需点击按钮，像真实打电话一样开口即可')}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Live Audio Waveform Meter when Mic is Open */}
-                {(callPhase === 'waiting_speech' || callPhase === 'user_speaking') && (
-                  <div className="flex h-5 items-center justify-center gap-1" aria-hidden="true">
-                    {[0.35, 0.65, 0.9, 1, 0.85, 0.6, 0.4].map((weight, idx) => (
-                      <span
-                        key={idx}
-                        className={`w-1.5 rounded-full transition-all duration-75 ${
-                          callPhase === 'user_speaking' ? 'bg-[var(--ok)]' : 'bg-[var(--accent)]/60'
-                        }`}
-                        style={{
-                          height: `${Math.max(4, Math.min(20, Math.round(4 + micLevel * weight * 20)))}px`
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {/* Call Action Buttons */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    {(callPhase === 'ai_speaking' || callPhase === 'ai_synthesizing') && (
-                      <button
-                        type="button"
-                        onClick={handleBargeIn}
-                        className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-medium text-[var(--accent)]"
-                      >
-                        <Mic className="h-3.5 w-3.5 shrink-0" />
-                        打断说话
-                      </button>
-                    )}
-                    {callPhase === 'user_speaking' && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (realtimeRef.current) realtimeRef.current.commitTurn();
-                          else handsFreeRef.current?.commitNow();
-                        }}
-                        className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl bg-[var(--ok)] px-3 py-1.5 text-xs font-medium text-white transition-colors"
-                      >
-                        <Send className="h-3.5 w-3.5 shrink-0" />
-                        立即发送
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={switchToTextMode}
-                      className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] hover:text-[var(--ink)]"
-                    >
-                      <Keyboard className="h-3.5 w-3.5 shrink-0" />
-                      打字
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={endVoiceCall}
-                    className="inline-flex min-h-[40px] items-center gap-1 whitespace-nowrap rounded-xl border border-[var(--warn)]/40 bg-[var(--warn)]/10 px-3 py-1.5 text-xs font-medium text-[var(--warn)] hover:bg-[var(--warn)]/20"
-                  >
-                    <PhoneOff className="h-3.5 w-3.5 shrink-0" />
-                    暂停通话
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          /* Quiet Text Mode Fallback (when user is in a silent place like library/bus) */
-          <div className="space-y-2 pt-1">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void sendText(draftInput);
-              }}
-              className="flex items-center gap-2"
-            >
-              <input
-                type="text"
-                value={draftInput}
-                onChange={(e) => setDraftInput(e.target.value)}
-                placeholder="用英文打字应对当前状况…"
-                className="min-h-[44px] flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-3.5 py-2 text-base text-[var(--ink)] outline-none focus:border-[var(--accent)] sm:text-sm"
-              />
-
-              <button
-                type="submit"
-                disabled={!draftInput.trim() || thinking}
-                aria-label="发送"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--cta-bg)] text-[var(--cta-ink)] disabled:opacity-40"
-              >
-                <Send className="h-4 w-4" />
-              </button>
-            </form>
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setInputMode('voice')}
-                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline"
-              >
-                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                切回真人语音通话
-              </button>
-            </div>
-          </div>
-        )}
+        <RoleplayVoiceConsole
+          inputMode={inputMode}
+          callActive={callActive}
+          callPhase={callPhase}
+          aiRoleZh={scenario.aiRoleZh}
+          bailianRealtimeReady={bailianRealtimeReady}
+          directAudioSupported={directAudioSupported}
+          realtimeConnected={Boolean(realtimeRef.current)}
+          quietNotice={quietNotice}
+          micLevel={micLevel}
+          draftInput={draftInput}
+          thinking={thinking}
+          onStartVoiceCall={() => void startVoiceCall()}
+          onSwitchToText={switchToTextMode}
+          onSwitchToVoice={() => setInputMode('voice')}
+          onBargeIn={handleBargeIn}
+          onCommitTurn={() => {
+            if (realtimeRef.current) realtimeRef.current.commitTurn();
+            else handsFreeRef.current?.commitNow();
+          }}
+          onEndVoiceCall={endVoiceCall}
+          onDraftChange={setDraftInput}
+          onSendText={(txt) => void sendText(txt)}
+        />
 
         {effectiveUserTurns >= 1 && (
           <div className="flex justify-end">
@@ -2203,198 +1725,64 @@ export function RoleplayRoom({
               onClick={() => void handleFinishAndEvaluate('manual', false)}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-2 text-xs font-medium text-[var(--accent)] hover:opacity-90 disabled:opacity-40"
             >
-              {reviewing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Flag className="h-3.5 w-3.5" />}
+              {reviewing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
               {reviewing ? '正在生成详细复盘…' : '结束对话并生成详细复盘'}
             </button>
           </div>
         )}
       </div>
 
-      {/* Explicit Microphone & Third-Party Voice Upload Consent Modal */}
       {voiceConsentOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="语音与第三方 AI 授权确认"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
-        >
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-base font-semibold text-[var(--ink)]">开启麦克风前请确认授权</h2>
-              <button
-                type="button"
-                onClick={() => setVoiceConsentOpen(false)}
-                aria-label="关闭"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--raised)]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
-              本次对话为 <strong>AI 模拟对话（非真人）</strong>。开启语音后，麦克风采集的音频或转写文本将发送至你选择的第三方服务商：
-              <code className="ml-1 rounded bg-[var(--raised)] px-1 py-0.5 font-mono text-[11px]">
-                {config.providerId} ({config.baseUrl || '默认接口'})
-              </code>
-            </p>
-            <div className="space-y-2">
-              <div className="text-xs font-medium text-[var(--ink)]">请选择使用者年龄段</div>
-              <div className="grid grid-cols-3 gap-2">
-                {([
-                  ['under14', '未满 14 周岁'],
-                  ['teen14to17', '14–17 周岁'],
-                  ['adult18plus', '18 周岁及以上']
-                ] as [AgeGroup, string][]).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => setConsentAgeGroup(val)}
-                    className={`min-h-[38px] rounded-lg border px-2 py-1.5 text-xs font-medium ${
-                      consentAgeGroup === val
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--line)] text-[var(--ink-soft)]'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {consentAgeGroup === 'under14' && (
-                <label className="flex items-start gap-2 rounded-lg border border-[var(--amber)]/35 bg-[var(--amber)]/10 p-2.5 text-xs text-[var(--ink)]">
-                  <input
-                    type="checkbox"
-                    checked={consentGuardianOk}
-                    onChange={(e) => setConsentGuardianOk(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
-                  />
-                  <span>已获得父母/监护人知情并同意使用语音口语功能。</span>
-                </label>
-              )}
-              <label className="flex items-start gap-2 rounded-lg border border-[var(--line)] bg-[var(--bg)] p-2.5 text-xs text-[var(--ink)]">
-                <input
-                  type="checkbox"
-                  checked={consentMicOk}
-                  onChange={(e) => setConsentMicOk(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
-                />
-                <span>我同意开启麦克风，并将本次语音/转写发送至上述第三方 AI 接口用于口语练习。</span>
-              </label>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setVoiceConsentOpen(false)}
-                className="min-h-[42px] rounded-xl border border-[var(--line-strong)] px-4 text-xs text-[var(--ink-soft)]"
-              >
-                暂不开启
-              </button>
-              <button
-                type="button"
-                disabled={
-                  !consentMicOk ||
-                  consentAgeGroup === 'unset' ||
-                  (consentAgeGroup === 'under14' && !consentGuardianOk)
-                }
-                onClick={() => {
-                  const nowIso = new Date().toISOString();
-                  saveCompliancePrefs({
-                    ageGroup: consentAgeGroup,
-                    guardianConsentConfirmed: consentAgeGroup === 'under14' ? consentGuardianOk : false,
-                    guardianConsentAt: consentAgeGroup === 'under14' && consentGuardianOk ? nowIso : null,
-                    voiceUploadConsent: true,
-                    voiceUploadConsentAt: nowIso,
-                    voiceConsentProvider: config.providerId
-                  });
-                  setVoiceConsentOpen(false);
-                  void startVoiceCall(true);
-                }}
-                className="min-h-[42px] rounded-xl bg-[var(--cta-bg)] px-4 text-xs font-medium text-[var(--cta-ink)] disabled:opacity-40"
-              >
-                同意并开始语音
-              </button>
-            </div>
-          </div>
-        </div>
+        <RoleplayConsentModal
+          config={config}
+          consentAgeGroup={consentAgeGroup}
+          consentGuardianOk={consentGuardianOk}
+          consentMicOk={consentMicOk}
+          onAgeGroupChange={setConsentAgeGroup}
+          onGuardianChange={setConsentGuardianOk}
+          onMicChange={setConsentMicOk}
+          onClose={() => setVoiceConsentOpen(false)}
+          onConfirm={() => {
+            const nowIso = new Date().toISOString();
+            saveCompliancePrefs({
+              ageGroup: consentAgeGroup,
+              guardianConsentConfirmed: consentAgeGroup === 'under14' ? consentGuardianOk : false,
+              guardianConsentAt: consentAgeGroup === 'under14' && consentGuardianOk ? nowIso : null,
+              voiceUploadConsent: true,
+              voiceUploadConsentAt: nowIso,
+              voiceConsentProvider: config.providerId
+            });
+            setVoiceConsentOpen(false);
+            void startVoiceCall(true);
+          }}
+        />
       )}
 
-      {/* Safety / Inappropriate Content Report Modal */}
       {reportOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="举报对话内容"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
-        >
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xl">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-base font-semibold text-[var(--ink)]">举报不当或误导内容</h2>
-              <button
-                type="button"
-                onClick={() => setReportOpen(false)}
-                aria-label="关闭"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--raised)]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {([
-                ['inappropriate', '不当/违规内容'],
-                ['minor_unsafe', '未成年人不宜'],
-                ['fact_error', '明显误导/错误'],
-                ['privacy_leak', '隐私信息风险'],
-                ['other', '其他']
-              ] as [SafetyReportReason, string][]).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => setReportReason(val)}
-                  className={`min-h-[36px] rounded-lg border px-3 text-xs ${
-                    reportReason === val
-                      ? 'border-[var(--warn)] bg-[var(--warn)]/10 text-[var(--warn)] font-medium'
-                      : 'border-[var(--line)] text-[var(--ink-soft)]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <textarea
-              value={reportNote}
-              onChange={(e) => setReportNote(e.target.value)}
-              rows={3}
-              placeholder="可选：简要说明遇到的问题（手机号、身份证号会自动脱敏）"
-              className="w-full rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] p-3 text-xs text-[var(--ink)] outline-none focus:border-[var(--accent)]"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReportOpen(false)}
-                className="min-h-[42px] rounded-xl border border-[var(--line-strong)] px-4 text-xs text-[var(--ink-soft)]"
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const lastAi = [...messages].reverse().find((m) => m.role === 'assistant');
-                  saveSafetyReport({
-                    scenarioId: scenario.id,
-                    scenarioTitle: scenario.title,
-                    reason: reportReason,
-                    excerpt: redactSensitiveInfo(lastAi?.content || '').slice(0, 200),
-                    note: redactSensitiveInfo(reportNote).slice(0, 300)
-                  });
-                  setReportNote('');
-                  setReportOpen(false);
-                  setReportDoneMsg('已记录举报反馈');
-                }}
-                className="min-h-[42px] rounded-xl bg-[var(--warn)] px-4 text-xs font-medium text-white"
-              >
-                提交举报记录
-              </button>
-            </div>
-          </div>
-        </div>
+        <RoleplaySafetyModal
+          reportReason={reportReason}
+          reportNote={reportNote}
+          onReasonChange={setReportReason}
+          onNoteChange={setReportNote}
+          onClose={() => setReportOpen(false)}
+          onSubmit={() => {
+            const lastAi = [...messages].reverse().find((m) => m.role === 'assistant');
+            saveSafetyReport({
+              scenarioId: scenario.id,
+              scenarioTitle: scenario.title,
+              reason: reportReason,
+              excerpt: redactSensitiveInfo(lastAi?.content || '').slice(0, 200),
+              note: redactSensitiveInfo(reportNote).slice(0, 300)
+            });
+            setReportNote('');
+            setReportOpen(false);
+            setReportDoneMsg('已记录举报反馈');
+          }}
+        />
       )}
     </div>
   );
