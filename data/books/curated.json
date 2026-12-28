@@ -14,7 +14,7 @@
       ],
       "unit": 1,
       "example": "爱其子，择师而教之。",
-      "translation": "爱自己的孩子，选择老师来教他。",
+      "translation": "疼爱自己的孩子，就选择老师来教导他。",
       "collocations": [
         "韩愈《师说》"
       ],
@@ -26,19 +26,42 @@
         {
           "meaning": "喜爱，关爱",
           "example": "爱其子，择师而教之。",
-          "source": "韩愈《师说》"
+          "translation": "疼爱自己的孩子，就选择老师来教导他。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "吝惜，舍不得",
           "example": "不爱珍器重宝肥饶之地。",
-          "source": "贾谊《过秦论》"
+          "translation": "不吝惜珍贵的器物、贵重的宝物和肥沃富饶的土地。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "爱惜，怜惜",
           "example": "向使三国各爱其地。",
-          "source": "苏洵《六国论》"
+          "translation": "假使韩、魏、楚三国各自爱惜自己的土地。",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "喜爱，关爱",
+        "吝惜，舍不得"
+      ],
+      "extendedMeanings": [
+        "爱惜，怜惜"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_安",
@@ -51,10 +74,10 @@
         "安定，安置"
       ],
       "unit": 1,
-      "example": "安得广厦千万间，大庇天下寒士俱欢颜。",
-      "translation": "怎么才能得到千万间宽敞的大屋，庇护天下贫寒的读书人，让他们都欢颜？",
+      "example": "然后知生于忧患，而死于安乐也。",
+      "translation": "这样以后才知道，忧患使人生存发展，安逸享乐使人萎靡灭亡。",
       "collocations": [
-        "杜甫《茅屋为秋风所破歌》"
+        "《孟子·生于忧患，死于安乐》"
       ],
       "tip": "疑问代词“安”常译为“怎么、哪里”。",
       "level": 3,
@@ -64,19 +87,42 @@
         {
           "meaning": "安逸，安乐",
           "example": "然后知生于忧患，而死于安乐也。",
-          "source": "《孟子·告子下》"
+          "translation": "这样以后才知道，忧患使人生存发展，安逸享乐使人萎靡灭亡。",
+          "source": "《孟子·生于忧患，死于安乐》",
+          "sourceTitle": "《生于忧患，死于安乐》",
+          "author": "《孟子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "怎么，哪里",
           "example": "安得广厦千万间，大庇天下寒士俱欢颜。",
-          "source": "杜甫《茅屋为秋风所破歌》"
+          "translation": "怎么才能得到千万间宽敞的高楼，广泛地庇护天下贫寒的读书人，使他们都开颜欢笑。",
+          "source": "杜甫《茅屋为秋风所破歌》",
+          "sourceTitle": "《茅屋为秋风所破歌》",
+          "author": "杜甫",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "安定，安置",
           "example": "既来之，则安之。",
-          "source": "《论语·季氏》"
+          "translation": "既然使他们来了，就要安抚他们，使他们安心留下来。",
+          "source": "《论语·季氏将伐颛臾》",
+          "sourceTitle": "《季氏将伐颛臾》",
+          "author": "《论语》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "安逸，安乐",
+        "怎么，哪里"
+      ],
+      "extendedMeanings": [
+        "安定，安置"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_被",
@@ -89,10 +135,10 @@
         "覆盖"
       ],
       "unit": 1,
-      "example": "操吴戈兮被犀甲。",
-      "translation": "手拿吴地制造的戈，身披犀牛皮制的铠甲。",
+      "example": "信而见疑，忠而被谤。",
+      "translation": "诚信却被怀疑，忠诚却遭到诽谤。",
       "collocations": [
-        "屈原《国殇》"
+        "司马迁《屈原列传》"
       ],
       "tip": "“被”作“覆盖”义时读bèi，作“穿戴”义时通“披”，读pī。",
       "level": 3,
@@ -102,19 +148,42 @@
         {
           "meaning": "表被动",
           "example": "信而见疑，忠而被谤。",
-          "source": "司马迁《屈原列传》"
+          "translation": "诚信却被怀疑，忠诚却遭到诽谤。",
+          "source": "司马迁《屈原列传》",
+          "sourceTitle": "《屈原列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "同“披”，穿在身上",
           "example": "操吴戈兮被犀甲。",
-          "source": "屈原《国殇》"
+          "translation": "手持吴国制造的长戈，身披犀牛皮做的铠甲。",
+          "source": "屈原《国殇》",
+          "sourceTitle": "《国殇》",
+          "author": "屈原",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "覆盖",
-          "example": "",
-          "source": "待人工核对"
+          "example": "被明月兮佩宝璐。",
+          "translation": "披盖着明月般的光华，佩戴着珍贵的美玉。",
+          "source": "屈原《涉江》",
+          "sourceTitle": "《涉江》",
+          "author": "屈原",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "表被动",
+        "同“披”，穿在身上"
+      ],
+      "extendedMeanings": [
+        "覆盖"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_倍",
@@ -126,10 +195,10 @@
         "同“背”，违背，背叛"
       ],
       "unit": 1,
-      "example": "愿伯具言臣之不敢倍德也。",
-      "translation": "希望您详细说明我不敢违背项王恩德。",
+      "example": "尝以十倍之地，百万之众。",
+      "translation": "曾经凭着十倍于秦国的土地，上百万的军队。",
       "collocations": [
-        "司马迁《鸿门宴》"
+        "贾谊《过秦论》"
       ],
       "tip": "“倍德”即“背德”，属于通假。",
       "level": 3,
@@ -139,14 +208,30 @@
         {
           "meaning": "加倍，倍数",
           "example": "尝以十倍之地，百万之众。",
-          "source": "贾谊《过秦论》"
+          "translation": "曾经凭着十倍于秦国的土地，上百万的军队。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "同“背”，违背，背叛",
           "example": "愿伯具言臣之不敢倍德也。",
-          "source": "司马迁《鸿门宴》"
+          "translation": "希望您详细地说明我不敢背弃恩德。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "加倍，倍数",
+        "同“背”，违背，背叛"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_本",
@@ -160,7 +245,7 @@
       ],
       "unit": 1,
       "example": "臣闻求木之长者，必固其根本。",
-      "translation": "我听说想要树木长得高大，一定要使它的根稳固。",
+      "translation": "我听说想要树木长得高大的人，一定要使它的根稳固。",
       "collocations": [
         "魏征《谏太宗十思疏》"
       ],
@@ -172,19 +257,42 @@
         {
           "meaning": "树根",
           "example": "臣闻求木之长者，必固其根本。",
-          "source": "魏征《谏太宗十思疏》"
+          "translation": "我听说想要树木长得高大的人，一定要使它的根稳固。",
+          "source": "魏征《谏太宗十思疏》",
+          "sourceTitle": "《谏太宗十思疏》",
+          "author": "魏征",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "本来，原来",
           "example": "此之谓失其本心。",
-          "source": "《孟子·告子上》"
+          "translation": "这就叫作丧失了他本来的善心。",
+          "source": "《孟子·鱼我所欲也》",
+          "sourceTitle": "《鱼我所欲也》",
+          "author": "《孟子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "根本，基础",
           "example": "君子务本，本立而道生。",
-          "source": "《论语·学而》"
+          "translation": "君子致力于根本，根本确立了，治国做人的原则就产生了。",
+          "source": "《论语·学而》",
+          "sourceTitle": "《论语·学而》",
+          "author": "《论语》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "树根",
+        "本来，原来"
+      ],
+      "extendedMeanings": [
+        "根本，基础"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_鄙",
@@ -197,9 +305,9 @@
       ],
       "unit": 1,
       "example": "肉食者鄙，未能远谋。",
-      "translation": "当权的人目光短浅，不能深谋远虑。",
+      "translation": "居高位吃肉的人目光短浅，不能作长远的谋划。",
       "collocations": [
-        "《曹刿论战》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“鄙”在这里指见识浅陋，不是现代汉语的“鄙视”。",
       "level": 3,
@@ -209,14 +317,30 @@
         {
           "meaning": "浅陋，见识短",
           "example": "肉食者鄙，未能远谋。",
-          "source": "《左传·曹刿论战》"
+          "translation": "居高位吃肉的人目光短浅，不能作长远的谋划。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "边邑，边远地区",
           "example": "蜀之鄙有二僧。",
-          "source": "彭端淑《为学》"
+          "translation": "四川的边境地方有两个和尚。",
+          "source": "彭端淑《为学》",
+          "sourceTitle": "《为学》",
+          "author": "彭端淑",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "浅陋，见识短",
+        "边邑，边远地区"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_兵",
@@ -230,7 +354,7 @@
       ],
       "unit": 1,
       "example": "收天下之兵，聚之咸阳。",
-      "translation": "收缴天下的兵器，集中到咸阳。",
+      "translation": "收缴天下的兵器，把它们集中到咸阳。",
       "collocations": [
         "贾谊《过秦论》"
       ],
@@ -242,19 +366,42 @@
         {
           "meaning": "兵器，武器",
           "example": "收天下之兵，聚之咸阳。",
-          "source": "贾谊《过秦论》"
+          "translation": "收缴天下的兵器，把它们集中到咸阳。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "军队，士兵",
           "example": "必以长安君为质，兵乃出。",
-          "source": "《战国策·触龙说赵太后》"
+          "translation": "必须用长安君作人质，齐国才肯出兵。",
+          "source": "《战国策·触龙说赵太后》",
+          "sourceTitle": "《触龙说赵太后》",
+          "author": "《战国策》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "战争，军事",
           "example": "兵者，国之大事，死生之地。",
-          "source": "《孙子兵法》"
+          "translation": "战争是国家的大事，关系到军民的生死。",
+          "source": "孙武《孙子兵法·始计》",
+          "sourceTitle": "《孙子兵法·始计》",
+          "author": "孙武",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "兵器，武器",
+        "军队，士兵"
+      ],
+      "extendedMeanings": [
+        "战争，军事"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_病",
@@ -267,10 +414,10 @@
         "严重的病"
       ],
       "unit": 1,
-      "example": "向吾不为斯役，则久已病矣。",
-      "translation": "从前我要是不做这个差事，就已经困苦不堪了。",
+      "example": "君之病在肌肤。",
+      "translation": "您的病现在在肌肤里。",
       "collocations": [
-        "柳宗元《捕蛇者说》"
+        "《韩非子·扁鹊见蔡桓公》"
       ],
       "tip": "“病”不总指生病，也可表示困苦、疲惫。",
       "level": 3,
@@ -280,19 +427,38 @@
         {
           "meaning": "生病",
           "example": "君之病在肌肤。",
-          "source": "《韩非子·扁鹊见蔡桓公》"
+          "translation": "您的病现在在肌肤里。",
+          "source": "《韩非子·扁鹊见蔡桓公》",
+          "sourceTitle": "《扁鹊见蔡桓公》",
+          "author": "《韩非子》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "困苦，疲惫",
           "example": "向吾不为斯役，则久已病矣。",
-          "source": "柳宗元《捕蛇者说》"
+          "translation": "从前我要是不做这个差事，就早已困苦不堪了。",
+          "source": "柳宗元《捕蛇者说》",
+          "sourceTitle": "《捕蛇者说》",
+          "author": "柳宗元",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "严重的病",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "生病",
+        "困苦，疲惫"
+      ],
+      "extendedMeanings": [
+        "严重的病"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_察",
@@ -306,9 +472,9 @@
       ],
       "unit": 1,
       "example": "小大之狱，虽不能察，必以情。",
-      "translation": "大大小小的案件，即使不能一一明察，也一定根据实情处理。",
+      "translation": "大大小小的案件，即使不能一一明察，也一定按实情判断。",
       "collocations": [
-        "《曹刿论战》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“察”强调仔细看、弄清楚。",
       "level": 3,
@@ -318,19 +484,42 @@
         {
           "meaning": "明察，看清楚",
           "example": "小大之狱，虽不能察，必以情。",
-          "source": "《左传·曹刿论战》"
+          "translation": "大大小小的案件，即使不能一一明察，也一定按实情判断。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "考察，调查",
           "example": "徐而察之，则山下皆石穴罅。",
-          "source": "苏轼《石钟山记》"
+          "translation": "慢慢地观察它，才发现山脚下都是石洞和裂缝。",
+          "source": "苏轼《石钟山记》",
+          "sourceTitle": "《石钟山记》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "察举，选拔",
           "example": "前太守臣逵察臣孝廉。",
-          "source": "李密《陈情表》"
+          "translation": "从前的太守逵举荐我为孝廉。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "明察，看清楚",
+        "考察，调查"
+      ],
+      "extendedMeanings": [
+        "察举，选拔"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_朝",
@@ -344,7 +533,7 @@
       ],
       "unit": 1,
       "example": "朝晖夕阴，气象万千。",
-      "translation": "早晨阳光照耀，傍晚阴云凝结，景象千变万化。",
+      "translation": "清晨阳光灿烂，傍晚阴云蔽日，景象千变万化。",
       "collocations": [
         "范仲淹《岳阳楼记》"
       ],
@@ -356,19 +545,42 @@
         {
           "meaning": "早晨",
           "example": "朝晖夕阴，气象万千。",
-          "source": "范仲淹《岳阳楼记》"
+          "translation": "清晨阳光灿烂，傍晚阴云蔽日，景象千变万化。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "朝廷",
           "example": "于是入朝见威王。",
-          "source": "《战国策·邹忌讽齐王纳谏》"
+          "translation": "于是上朝拜见齐威王。",
+          "source": "《战国策·邹忌讽齐王纳谏》",
+          "sourceTitle": "《邹忌讽齐王纳谏》",
+          "author": "《战国策》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "朝见，朝拜",
           "example": "燕、赵、韩、魏闻之，皆朝于齐。",
-          "source": "《战国策·邹忌讽齐王纳谏》"
+          "translation": "燕、赵、韩、魏四国听说这件事，都到齐国来朝见。",
+          "source": "《战国策·邹忌讽齐王纳谏》",
+          "sourceTitle": "《邹忌讽齐王纳谏》",
+          "author": "《战国策》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "早晨",
+        "朝廷"
+      ],
+      "extendedMeanings": [
+        "朝见，朝拜"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_曾",
@@ -381,10 +593,10 @@
         "增加"
       ],
       "unit": 1,
-      "example": "曾不若孀妻弱子。",
-      "translation": "竟然还不如寡妇和弱小的孩子。",
+      "example": "相逢何必曾相识。",
+      "translation": "彼此相逢，何必一定要曾经相识呢。",
       "collocations": [
-        "《愚公移山》"
+        "白居易《琵琶行》"
       ],
       "tip": "作“竟然”时读céng，常用于加强语气。",
       "level": 3,
@@ -394,19 +606,42 @@
         {
           "meaning": "曾经",
           "example": "相逢何必曾相识。",
-          "source": "白居易《琵琶行》"
+          "translation": "彼此相逢，何必一定要曾经相识呢。",
+          "source": "白居易《琵琶行》",
+          "sourceTitle": "《琵琶行》",
+          "author": "白居易",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "竟然，简直",
           "example": "曾不若孀妻弱子。",
-          "source": "《列子·愚公移山》"
+          "translation": "竟然还不如寡妇和年幼的孩子。",
+          "source": "《列子·愚公移山》",
+          "sourceTitle": "《愚公移山》",
+          "author": "《列子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "增加",
           "example": "曾益其所不能。",
-          "source": "《孟子·告子下》"
+          "translation": "增加他原来不具备的才能。",
+          "source": "《孟子·生于忧患，死于安乐》",
+          "sourceTitle": "《生于忧患，死于安乐》",
+          "author": "《孟子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "曾经",
+        "竟然，简直"
+      ],
+      "extendedMeanings": [
+        "增加"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_乘",
@@ -419,10 +654,10 @@
         "四马一车"
       ],
       "unit": 1,
-      "example": "乘天地之正，而御六气之辩。",
-      "translation": "顺应天地的本性，驾驭六气的变化。",
+      "example": "公与之乘，战于长勺。",
+      "translation": "鲁庄公和他同乘一辆战车，在长勺作战。",
       "collocations": [
-        "庄子《逍遥游》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“乘”作名词表示兵车时读shèng。",
       "level": 3,
@@ -432,19 +667,42 @@
         {
           "meaning": "乘坐，登上",
           "example": "公与之乘，战于长勺。",
-          "source": "《左传·曹刿论战》"
+          "translation": "鲁庄公和他同乘一辆战车，在长勺作战。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "趁着，凭借",
           "example": "乘天地之正，而御六气之辩。",
-          "source": "庄子《逍遥游》"
+          "translation": "顺着天地万物的本性，驾驭六气的变化。",
+          "source": "庄子《逍遥游》",
+          "sourceTitle": "《逍遥游》",
+          "author": "庄子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "四马一车",
           "example": "然秦以区区之地，致万乘之势。",
-          "source": "贾谊《过秦论》"
+          "translation": "然而秦国凭着小小的地方，达到了拥有万辆兵车的强盛国势。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "乘坐，登上",
+        "趁着，凭借"
+      ],
+      "extendedMeanings": [
+        "四马一车"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_诚",
@@ -457,10 +715,10 @@
         "如果，果真"
       ],
       "unit": 1,
-      "example": "愿陛下矜悯愚诚，听臣微志。",
-      "translation": "希望陛下怜悯我愚拙的诚心，满足我微小的心愿。",
+      "example": "臣诚知不如徐公美。",
+      "translation": "我确实知道自己不如徐公英俊。",
       "collocations": [
-        "李密《陈情表》"
+        "《战国策·邹忌讽齐王纳谏》"
       ],
       "tip": "“诚”作副词时常译为“确实、果真”。",
       "level": 3,
@@ -470,19 +728,42 @@
         {
           "meaning": "确实，的确",
           "example": "臣诚知不如徐公美。",
-          "source": "《邹忌讽齐王纳谏》"
+          "translation": "我确实知道自己不如徐公英俊。",
+          "source": "《战国策·邹忌讽齐王纳谏》",
+          "sourceTitle": "《邹忌讽齐王纳谏》",
+          "author": "《战国策》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "诚心，真诚",
           "example": "愿陛下矜悯愚诚，听臣微志。",
-          "source": "《陈情表》"
+          "translation": "希望陛下怜悯我愚拙的诚心，准许我卑微的心愿。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "如果，果真",
           "example": "诚如是，则霸业可成，汉室可兴矣。",
-          "source": "《隆中对》"
+          "translation": "如果真像这样，那么霸业就能成就，汉室就能复兴了。",
+          "source": "陈寿《隆中对》",
+          "sourceTitle": "《隆中对》",
+          "author": "陈寿",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "确实，的确",
+        "诚心，真诚"
+      ],
+      "extendedMeanings": [
+        "如果，果真"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_除",
@@ -496,7 +777,7 @@
       ],
       "unit": 1,
       "example": "寻蒙国恩，除臣洗马。",
-      "translation": "不久又蒙受国家恩典，任命我为太子洗马。",
+      "translation": "不久蒙受国家恩典，任命我为太子洗马。",
       "collocations": [
         "李密《陈情表》"
       ],
@@ -508,19 +789,42 @@
         {
           "meaning": "授予官职",
           "example": "寻蒙国恩，除臣洗马。",
-          "source": "李密《陈情表》"
+          "translation": "不久蒙受国家恩典，任命我为太子洗马。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "清除，去掉",
           "example": "即除魏阉废祠之址以葬之。",
-          "source": "张溥《五人墓碑记》"
+          "translation": "就清理了魏忠贤废祠的遗址用来安葬他们。",
+          "source": "张溥《五人墓碑记》",
+          "sourceTitle": "《五人墓碑记》",
+          "author": "张溥",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "台阶",
           "example": "扶辇下除，触柱折辕。",
-          "source": "班固《苏武传》"
+          "translation": "扶着车驾下台阶时，撞到柱子上折断了车辕。",
+          "source": "班固《苏武传》",
+          "sourceTitle": "《苏武传》",
+          "author": "班固",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "授予官职",
+        "清除，去掉"
+      ],
+      "extendedMeanings": [
+        "台阶"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_辞",
@@ -534,7 +838,7 @@
       ],
       "unit": 1,
       "example": "臣以供养无主，辞不赴命。",
-      "translation": "我因为祖母无人供养，推辞不去接受任命。",
+      "translation": "我因为祖母无人奉养，辞谢不接受任命。",
       "collocations": [
         "李密《陈情表》"
       ],
@@ -546,19 +850,42 @@
         {
           "meaning": "推辞，不接受",
           "example": "臣以供养无主，辞不赴命。",
-          "source": "《陈情表》"
+          "translation": "我因为祖母无人奉养，辞谢不接受任命。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "告别，辞别",
           "example": "今者出，未辞也，为之奈何？",
-          "source": "《鸿门宴》"
+          "translation": "现在出来，还没有向项王辞别，这该怎么办呢？",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "言辞，文辞",
           "example": "欲加之罪，其无辞乎？",
-          "source": "《左传》"
+          "translation": "想要给人加上罪名，还怕没有说辞吗？",
+          "source": "《左传·僖公十年》",
+          "sourceTitle": "《左传·僖公十年》",
+          "author": "《左传》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "推辞，不接受",
+        "告别，辞别"
+      ],
+      "extendedMeanings": [
+        "言辞，文辞"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_从",
@@ -571,10 +898,10 @@
         "由，自"
       ],
       "unit": 1,
-      "example": "吾从而师之。",
-      "translation": "我跟从他，把他当作老师。",
+      "example": "战则请从。",
+      "translation": "作战时就请允许我跟着您去。",
       "collocations": [
-        "韩愈《师说》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“从而”在文言中常是两个词：跟从并且。",
       "level": 3,
@@ -584,19 +911,42 @@
         {
           "meaning": "跟随",
           "example": "战则请从。",
-          "source": "《左传·曹刿论战》"
+          "translation": "作战时就请允许我跟着您去。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "听从，顺从",
           "example": "民弗从也。",
-          "source": "《左传·曹刿论战》"
+          "translation": "百姓是不会顺从您的。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "由，自",
           "example": "从此道至吾军，不过二十里耳。",
-          "source": "司马迁《鸿门宴》"
+          "translation": "从这条小路到我们军营，不过二十里罢了。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "跟随",
+        "听从，顺从"
+      ],
+      "extendedMeanings": [
+        "由，自"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_殆",
@@ -609,10 +959,10 @@
         "大概，恐怕"
       ],
       "unit": 1,
-      "example": "且燕赵处秦革灭殆尽之际。",
-      "translation": "况且燕、赵处在秦国把其他国家几乎消灭干净的时候。",
+      "example": "知彼知己，百战不殆。",
+      "translation": "了解对方又了解自己，百战也不会有危险。",
       "collocations": [
-        "苏洵《六国论》"
+        "孙武《孙子兵法·谋攻》"
       ],
       "tip": "“殆”作“危险”时可联想到“危殆”。",
       "level": 3,
@@ -622,19 +972,42 @@
         {
           "meaning": "危险",
           "example": "知彼知己，百战不殆。",
-          "source": "《孙子兵法》"
+          "translation": "了解对方又了解自己，百战也不会有危险。",
+          "source": "孙武《孙子兵法·谋攻》",
+          "sourceTitle": "《孙子兵法·谋攻》",
+          "author": "孙武",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "几乎，差不多",
           "example": "且燕赵处秦革灭殆尽之际。",
-          "source": "苏洵《六国论》"
+          "translation": "况且燕国、赵国正处在秦国把其他诸侯快要消灭干净的时候。",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "大概，恐怕",
           "example": "轩凡四遭火，得不焚，殆有神护者。",
-          "source": "归有光《项脊轩志》"
+          "translation": "项脊轩总共四次遭遇火灾，却能够没有被烧毁，大概是有神灵保护吧。",
+          "source": "归有光《项脊轩志》",
+          "sourceTitle": "《项脊轩志》",
+          "author": "归有光",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "危险",
+        "几乎，差不多"
+      ],
+      "extendedMeanings": [
+        "大概，恐怕"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_当",
@@ -648,9 +1021,9 @@
       ],
       "unit": 1,
       "example": "木兰当户织。",
-      "translation": "花木兰对着门织布。",
+      "translation": "木兰对着房门织布。",
       "collocations": [
-        "《木兰诗》"
+        "乐府民歌《木兰诗》"
       ],
       "tip": "“当”作“抵挡、当作”时还可读dàng。",
       "level": 3,
@@ -660,19 +1033,42 @@
         {
           "meaning": "对着，面对",
           "example": "木兰当户织。",
-          "source": "《木兰诗》"
+          "translation": "木兰对着房门织布。",
+          "source": "乐府民歌《木兰诗》",
+          "sourceTitle": "《木兰诗》",
+          "author": "乐府民歌",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "掌管，担当",
           "example": "一夫当关，万夫莫开。",
-          "source": "《蜀道难》"
+          "translation": "一人把守关口，一万人也难以攻开。",
+          "source": "李白《蜀道难》",
+          "sourceTitle": "《蜀道难》",
+          "author": "李白",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "应当，理当",
           "example": "当奖率三军，北定中原。",
-          "source": "《出师表》"
+          "translation": "应当奖励并率领全军，北伐平定中原。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "对着，面对",
+        "掌管，担当"
+      ],
+      "extendedMeanings": [
+        "应当，理当"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_道",
@@ -685,10 +1081,10 @@
         "说，讲"
       ],
       "unit": 1,
-      "example": "师道之不传也久矣。",
-      "translation": "从师学习的风尚不流传已经很久了。",
+      "example": "会天大雨，道不通。",
+      "translation": "恰逢下大雨，道路走不通。",
       "collocations": [
-        "韩愈《师说》"
+        "司马迁《陈涉世家》"
       ],
       "tip": "“道”可实可虚，必须结合“路、理、说”判断。",
       "level": 3,
@@ -698,19 +1094,42 @@
         {
           "meaning": "道路",
           "example": "会天大雨，道不通。",
-          "source": "司马迁《陈涉世家》"
+          "translation": "恰逢下大雨，道路走不通。",
+          "source": "司马迁《陈涉世家》",
+          "sourceTitle": "《陈涉世家》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "道理，规律",
           "example": "师者，所以传道受业解惑也。",
-          "source": "韩愈《师说》"
+          "translation": "老师，是用来传授道理、教授学业、解答疑惑的人。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "说，讲",
           "example": "不足为外人道也。",
-          "source": "陶渊明《桃花源记》"
+          "translation": "不值得对外面的人说啊。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "道路",
+        "道理，规律"
+      ],
+      "extendedMeanings": [
+        "说，讲"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_得",
@@ -723,10 +1142,10 @@
         "合适，得当"
       ],
       "unit": 1,
-      "example": "览物之情，得无异乎？",
-      "translation": "观赏景物时产生的情感，恐怕会有所不同吧？",
+      "example": "一箪食，一豆羹，得之则生，弗得则死。",
+      "translation": "一竹筐饭，一碗汤，得到它就能活下去，得不到就会死去。",
       "collocations": [
-        "范仲淹《岳阳楼记》"
+        "《孟子·鱼我所欲也》"
       ],
       "tip": "“得无……乎”是固定句式，常译为“恐怕……吧”。",
       "level": 3,
@@ -735,20 +1154,43 @@
       "senseExamples": [
         {
           "meaning": "得到，获得",
-          "example": "览物之情，得无异乎？",
-          "source": "范仲淹《岳阳楼记》"
+          "example": "一箪食，一豆羹，得之则生，弗得则死。",
+          "translation": "一竹筐饭，一碗汤，得到它就能活下去，得不到就会死去。",
+          "source": "《孟子·鱼我所欲也》",
+          "sourceTitle": "《鱼我所欲也》",
+          "author": "《孟子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "能够，可以",
           "example": "安得广厦千万间。",
-          "source": "《茅屋为秋风所破歌》"
+          "translation": "怎么能够得到千万间宽敞的高楼。",
+          "source": "杜甫《茅屋为秋风所破歌》",
+          "sourceTitle": "《茅屋为秋风所破歌》",
+          "author": "杜甫",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "合适，得当",
           "example": "此言得之。",
-          "source": "《六国论》"
+          "translation": "这话说道点子上了，说得很恰当。",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "得到，获得",
+        "能够，可以"
+      ],
+      "extendedMeanings": [
+        "合适，得当"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_度",
@@ -761,10 +1203,10 @@
         "制度，法度"
       ],
       "unit": 2,
-      "example": "度不中而轻发，徒糜弹药。",
-      "translation": "估计不能命中却轻易发射，只会白白浪费弹药。",
+      "example": "试使山东之国与陈涉度长絜大。",
+      "translation": "试着让崤山以东的诸侯国跟陈涉比一比长度、量一量大小。",
       "collocations": [
-        "徐珂《冯婉贞》"
+        "贾谊《过秦论》"
       ],
       "tip": "作“估计”时读duó，如“度德量力”。",
       "level": 3,
@@ -774,19 +1216,42 @@
         {
           "meaning": "计量，量",
           "example": "试使山东之国与陈涉度长絜大。",
-          "source": "贾谊《过秦论》"
+          "translation": "试着让崤山以东的诸侯国跟陈涉比一比长度、量一量大小。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "估计，揣测",
           "example": "度我至军中，公乃入。",
-          "source": "司马迁《鸿门宴》"
+          "translation": "估计我回到军营以后，您再进去。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "制度，法度",
-          "example": "万里赴戎机，关山度若飞。",
-          "source": "《木兰诗》"
+          "example": "内立法度，务耕织。",
+          "translation": "对内建立法律制度，致力发展农业和纺织业。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "计量，量",
+        "估计，揣测"
+      ],
+      "extendedMeanings": [
+        "制度，法度"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_非",
@@ -800,7 +1265,7 @@
       ],
       "unit": 2,
       "example": "人非生而知之者，孰能无惑？",
-      "translation": "人不是生下来就懂得道理的，谁能没有疑惑？",
+      "translation": "人不是生下来就懂得道理的，谁能没有疑惑呢？",
       "collocations": [
         "韩愈《师说》"
       ],
@@ -812,19 +1277,38 @@
         {
           "meaning": "不是",
           "example": "人非生而知之者，孰能无惑？",
-          "source": "韩愈《师说》"
+          "translation": "人不是生下来就懂得道理的，谁能没有疑惑呢？",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "错误，不对",
           "example": "实迷途其未远，觉今是而昨非。",
-          "source": "陶渊明《归去来兮辞》"
+          "translation": "确实误入迷途还不算太远，发觉今天的做法是对的，过去的是错的。",
+          "source": "陶渊明《归去来兮辞》",
+          "sourceTitle": "《归去来兮辞》",
+          "author": "陶渊明",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "责怪，非难",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "不是",
+        "错误，不对"
+      ],
+      "extendedMeanings": [
+        "责怪，非难"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_复",
@@ -838,7 +1322,7 @@
       ],
       "unit": 2,
       "example": "复行数十步，豁然开朗。",
-      "translation": "又向前走了几十步，眼前突然开阔明亮。",
+      "translation": "又走了几十步，面前突然开阔明亮起来。",
       "collocations": [
         "陶渊明《桃花源记》"
       ],
@@ -850,19 +1334,42 @@
         {
           "meaning": "再，又",
           "example": "复行数十步，豁然开朗。",
-          "source": "《桃花源记》"
+          "translation": "又走了几十步，面前突然开阔明亮起来。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "回复，回答",
           "example": "不敢出一言以复。",
-          "source": "《送东阳马生序》"
+          "translation": "不敢说一句话来辩解回复。",
+          "source": "宋濂《送东阳马生序》",
+          "sourceTitle": "《送东阳马生序》",
+          "author": "宋濂",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "恢复，消除",
           "example": "兴复汉室，还于旧都。",
-          "source": "《出师表》"
+          "translation": "振兴恢复汉室江山，回到旧时的都城。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "再，又",
+        "回复，回答"
+      ],
+      "extendedMeanings": [
+        "恢复，消除"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_负",
@@ -875,10 +1382,10 @@
         "依仗，凭借"
       ],
       "unit": 2,
-      "example": "相如度秦王虽斋，决负约不偿城。",
-      "translation": "蔺相如估计秦王虽然答应斋戒，也一定会违背约定不交出城池。",
+      "example": "命夸娥氏二子负二山。",
+      "translation": "命令夸娥氏的两个儿子背走了这两座大山。",
       "collocations": [
-        "司马迁《廉颇蔺相如列传》"
+        "《列子·愚公移山》"
       ],
       "tip": "“负约”是违背约定，“负秦曲”是使秦国承担理亏。",
       "level": 3,
@@ -888,19 +1395,38 @@
         {
           "meaning": "背着，承担",
           "example": "命夸娥氏二子负二山。",
-          "source": "《愚公移山》"
+          "translation": "命令夸娥氏的两个儿子背走了这两座大山。",
+          "source": "《列子·愚公移山》",
+          "sourceTitle": "《愚公移山》",
+          "author": "《列子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "辜负，对不起",
           "example": "相如度秦王虽斋，决负约不偿城。",
-          "source": "《廉颇蔺相如列传》"
+          "translation": "蔺相如估计秦王虽然斋戒，也一定会违背约定不交出城池。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "依仗，凭借",
-          "example": "命夸娥氏二子负二山。",
-          "source": "《愚公移山》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "背着，承担",
+        "辜负，对不起"
+      ],
+      "extendedMeanings": [
+        "依仗，凭借"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_盖",
@@ -913,10 +1439,10 @@
         "伞盖，遮盖物"
       ],
       "unit": 2,
-      "example": "乃悟前狼假寐，盖以诱敌。",
-      "translation": "才明白前面那只狼假装睡觉，原来是用来诱骗敌人。",
+      "example": "今已亭亭如盖矣。",
+      "translation": "现在已经挺拔茂密，像一把张开的大伞盖了。",
       "collocations": [
-        "蒲松龄《狼》"
+        "归有光《项脊轩志》"
       ],
       "tip": "“盖”作句首副词时常译为“原来是、大概是”。",
       "level": 3,
@@ -926,19 +1452,38 @@
         {
           "meaning": "遮盖",
           "example": "今已亭亭如盖矣。",
-          "source": "《项脊轩志》"
+          "translation": "现在已经挺拔茂密，像一把张开的大伞盖了。",
+          "source": "归有光《项脊轩志》",
+          "sourceTitle": "《项脊轩志》",
+          "author": "归有光",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "大概，推测",
           "example": "乃悟前狼假寐，盖以诱敌。",
-          "source": "《狼》"
+          "translation": "这才明白前面那只狼假装睡觉，大概是用来诱惑敌人的。",
+          "source": "蒲松龄《狼》",
+          "sourceTitle": "《狼》",
+          "author": "蒲松龄",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "伞盖，遮盖物",
-          "example": "今已亭亭如盖矣。",
-          "source": "《项脊轩志》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "遮盖",
+        "大概，推测"
+      ],
+      "extendedMeanings": [
+        "伞盖，遮盖物"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_故",
@@ -952,7 +1497,7 @@
       ],
       "unit": 2,
       "example": "故木受绳则直，金就砺则利。",
-      "translation": "所以木材经过墨线量过就直，金属刀剑在磨刀石上磨过就锋利。",
+      "translation": "所以木材经过墨线量过就会直，金属刀剑拿到磨刀石上磨过就会锋利。",
       "collocations": [
         "荀子《劝学》"
       ],
@@ -963,20 +1508,43 @@
       "senseExamples": [
         {
           "meaning": "所以，因此",
-          "example": "既克，公问其故。",
-          "source": "《左传·曹刿论战》"
+          "example": "故木受绳则直，金就砺则利。",
+          "translation": "所以木材经过墨线量过就会直，金属刀剑拿到磨刀石上磨过就会锋利。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "缘故，原因",
-          "example": "故木受绳则直，金就砺则利。",
-          "source": "荀子《劝学》"
+          "example": "既克，公问其故。",
+          "translation": "打胜了以后，鲁庄公问他取胜的原因。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "旧的，原来的",
           "example": "君安与项伯有故？",
-          "source": "司马迁《鸿门宴》"
+          "translation": "您怎么和项伯有旧交情呢？",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "所以，因此",
+        "缘故，原因"
+      ],
+      "extendedMeanings": [
+        "旧的，原来的"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_顾",
@@ -990,9 +1558,9 @@
       ],
       "unit": 2,
       "example": "荆轲顾笑武阳。",
-      "translation": "荆轲回过头来对秦武阳笑了笑。",
+      "translation": "荆轲回头对秦武阳笑了笑。",
       "collocations": [
-        "《荆轲刺秦王》"
+        "《战国策·荆轲刺秦王》"
       ],
       "tip": "“顾”常见义还有“只是、反而”，要看句义。",
       "level": 3,
@@ -1002,19 +1570,42 @@
         {
           "meaning": "回头看",
           "example": "荆轲顾笑武阳。",
-          "source": "《荆轲刺秦王》"
+          "translation": "荆轲回头对秦武阳笑了笑。",
+          "source": "《战国策·荆轲刺秦王》",
+          "sourceTitle": "《荆轲刺秦王》",
+          "author": "《战国策》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "拜访，探望",
           "example": "三顾臣于草庐之中。",
-          "source": "《出师表》"
+          "translation": "三次到草庐里来拜访我。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "顾念，考虑",
           "example": "大行不顾细谨。",
-          "source": "《鸿门宴》"
+          "translation": "做大事的人不必顾忌细枝末节。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "回头看",
+        "拜访，探望"
+      ],
+      "extendedMeanings": [
+        "顾念，考虑"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_固",
@@ -1027,10 +1618,10 @@
         "坚持，固执"
       ],
       "unit": 2,
-      "example": "秦孝公据崤函之固。",
-      "translation": "秦孝公占据崤山、函谷关那样险固的地势。",
+      "example": "臣闻求木之长者，必固其根本。",
+      "translation": "我听说想要树木长得高大的人，一定要使它的根稳固。",
       "collocations": [
-        "贾谊《过秦论》"
+        "魏征《谏太宗十思疏》"
       ],
       "tip": "“固”作副词时常译为“本来、坚决”。",
       "level": 3,
@@ -1039,20 +1630,43 @@
       "senseExamples": [
         {
           "meaning": "坚固，稳固",
-          "example": "生乎吾前，其闻道也固先乎吾。",
-          "source": "韩愈《师说》"
+          "example": "臣闻求木之长者，必固其根本。",
+          "translation": "我听说想要树木长得高大的人，一定要使它的根稳固。",
+          "source": "魏征《谏太宗十思疏》",
+          "sourceTitle": "《谏太宗十思疏》",
+          "author": "魏征",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "本来，原来",
-          "example": "臣闻求木之长者，必固其根本。",
-          "source": "魏征《谏太宗十思疏》"
+          "example": "生乎吾前，其闻道也固先乎吾。",
+          "translation": "出生在我前面的人，他懂得道理本来就比我早。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "坚持，固执",
           "example": "汝心之固，固不可彻。",
-          "source": "《列子·愚公移山》"
+          "translation": "你的思想顽固，顽固到了不可开窍的地步。",
+          "source": "《列子·愚公移山》",
+          "sourceTitle": "《愚公移山》",
+          "author": "《列子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "坚固，稳固",
+        "本来，原来"
+      ],
+      "extendedMeanings": [
+        "坚持，固执"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_归",
@@ -1066,7 +1680,7 @@
       ],
       "unit": 2,
       "example": "田园将芜胡不归？",
-      "translation": "田园快要荒芜了，为什么还不回去？",
+      "translation": "田园快要荒芜了，为什么还不回家呢？",
       "collocations": [
         "陶渊明《归去来兮辞》"
       ],
@@ -1078,19 +1692,42 @@
         {
           "meaning": "返回",
           "example": "田园将芜胡不归？",
-          "source": "《归去来兮辞》"
+          "translation": "田园快要荒芜了，为什么还不回家呢？",
+          "source": "陶渊明《归去来兮辞》",
+          "sourceTitle": "《归去来兮辞》",
+          "author": "陶渊明",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "归附，归依",
           "example": "微斯人，吾谁与归？",
-          "source": "《岳阳楼记》"
+          "translation": "如果没有这样的人，我又能同谁一道呢？",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "女子出嫁",
           "example": "后五年，吾妻来归。",
-          "source": "《项脊轩志》"
+          "translation": "过了五年，我的妻子嫁到我家来。",
+          "source": "归有光《项脊轩志》",
+          "sourceTitle": "《项脊轩志》",
+          "author": "归有光",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "返回",
+        "归附，归依"
+      ],
+      "extendedMeanings": [
+        "女子出嫁"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_国",
@@ -1104,7 +1741,7 @@
       ],
       "unit": 2,
       "example": "登斯楼也，则有去国怀乡。",
-      "translation": "登上这座楼，就会产生离开国都、怀念家乡的感情。",
+      "translation": "登上这座楼，就会产生离开国都、怀念家乡的情感。",
       "collocations": [
         "范仲淹《岳阳楼记》"
       ],
@@ -1116,19 +1753,42 @@
         {
           "meaning": "国都，京城",
           "example": "登斯楼也，则有去国怀乡。",
-          "source": "《岳阳楼记》"
+          "translation": "登上这座楼，就会产生离开国都、怀念家乡的情感。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "国家",
-          "example": "六国破灭，非兵不利。",
-          "source": "《六国论》"
+          "example": "国破山河在，城春草木深。",
+          "translation": "国家破碎，唯有山河依旧；春天来到长安城，草木茂密深长。",
+          "source": "杜甫《春望》",
+          "sourceTitle": "《春望》",
+          "author": "杜甫",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "封地，诸侯国",
           "example": "六国破灭，非兵不利。",
-          "source": "《六国论》"
+          "translation": "六个诸侯国灭亡，并不是因为兵器不锋利。",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "国都，京城",
+        "国家"
+      ],
+      "extendedMeanings": [
+        "封地，诸侯国"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_过",
@@ -1141,10 +1801,10 @@
         "责备，批评"
       ],
       "unit": 2,
-      "example": "闻大王有意督过之。",
-      "translation": "听说大王有意责备他。",
+      "example": "雷霆乍惊，宫车过也。",
+      "translation": "突然响起雷霆般的声响，原来是宫车经过啊。",
       "collocations": [
-        "司马迁《鸿门宴》"
+        "杜牧《阿房宫赋》"
       ],
       "tip": "“过”作动词时可表示“访问、经过、责备”。",
       "level": 3,
@@ -1154,19 +1814,42 @@
         {
           "meaning": "经过，走过",
           "example": "雷霆乍惊，宫车过也。",
-          "source": "杜牧《阿房宫赋》"
+          "translation": "突然响起雷霆般的声响，原来是宫车经过啊。",
+          "source": "杜牧《阿房宫赋》",
+          "sourceTitle": "《阿房宫赋》",
+          "author": "杜牧",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "过错，过失",
           "example": "君子博学而日参省乎己，则知明而行无过矣。",
-          "source": "荀子《劝学》"
+          "translation": "君子广泛地学习并且每天对自己检查省察，就会智慧明达而且行为没有过错。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "责备，批评",
-          "example": "一日，大母过余。",
-          "source": "归有光《项脊轩志》"
+          "example": "闻大王有意督过之。",
+          "translation": "听说大王有意责备他。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "经过，走过",
+        "过错，过失"
+      ],
+      "extendedMeanings": [
+        "责备，批评"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_何",
@@ -1179,10 +1862,10 @@
         "多么"
       ],
       "unit": 2,
-      "example": "胡为乎遑遑欲何之？",
-      "translation": "为什么心神不定，想要到哪里去？",
+      "example": "大王来何操？",
+      "translation": "大王来的时候带了什么东西？",
       "collocations": [
-        "陶渊明《归去来兮辞》"
+        "司马迁《鸿门宴》"
       ],
       "tip": "“何”的翻译要看它在句中作宾语、状语还是定语。",
       "level": 3,
@@ -1192,19 +1875,42 @@
         {
           "meaning": "什么",
           "example": "大王来何操？",
-          "source": "《鸿门宴》"
+          "translation": "大王来的时候带了什么东西？",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "为什么，怎么",
-          "example": "大王来何操？",
-          "source": "《鸿门宴》"
+          "example": "徐公何能及君也？",
+          "translation": "徐公怎么能比得上您呢？",
+          "source": "《战国策·邹忌讽齐王纳谏》",
+          "sourceTitle": "《邹忌讽齐王纳谏》",
+          "author": "《战国策》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "多么",
           "example": "水何澹澹，山岛竦峙。",
-          "source": "《观沧海》"
+          "translation": "海水多么宽阔浩荡，山岛高高地挺立在海中。",
+          "source": "曹操《观沧海》",
+          "sourceTitle": "《观沧海》",
+          "author": "曹操",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "什么",
+        "为什么，怎么"
+      ],
+      "extendedMeanings": [
+        "多么"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_恨",
@@ -1216,10 +1922,10 @@
         "怨恨，仇恨"
       ],
       "unit": 2,
-      "example": "别有幽愁暗恨生，此时无声胜有声。",
-      "translation": "另有一种幽愁暗恨在心头滋生，此时无声却胜过有声。",
+      "example": "未尝不叹息痛恨于桓、灵也。",
+      "translation": "没有不叹息并且对桓帝、灵帝感到痛心遗憾的。",
       "collocations": [
-        "白居易《琵琶行》"
+        "诸葛亮《出师表》"
       ],
       "tip": "文言“恨”最常见的意思是“遗憾”，程度常比现代“恨”轻。",
       "level": 3,
@@ -1229,14 +1935,30 @@
         {
           "meaning": "遗憾，不满意",
           "example": "未尝不叹息痛恨于桓、灵也。",
-          "source": "《出师表》"
+          "translation": "没有不叹息并且对桓帝、灵帝感到痛心遗憾的。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "怨恨，仇恨",
           "example": "别有幽愁暗恨生。",
-          "source": "《琵琶行》"
+          "translation": "另有一种深沉的愁苦和暗自的怨恨油然而生。",
+          "source": "白居易《琵琶行》",
+          "sourceTitle": "《琵琶行》",
+          "author": "白居易",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "遗憾，不满意",
+        "怨恨，仇恨"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_胡",
@@ -1250,7 +1972,7 @@
       ],
       "unit": 2,
       "example": "胡为乎遑遑欲何之？",
-      "translation": "为什么心神不定，想要到哪里去？",
+      "translation": "为什么心神不定，想要到哪里去呢？",
       "collocations": [
         "陶渊明《归去来兮辞》"
       ],
@@ -1262,19 +1984,38 @@
         {
           "meaning": "为什么，怎么",
           "example": "胡为乎遑遑欲何之？",
-          "source": "《归去来兮辞》"
+          "translation": "为什么心神不定，想要到哪里去呢？",
+          "source": "陶渊明《归去来兮辞》",
+          "sourceTitle": "《归去来兮辞》",
+          "author": "陶渊明",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "古代北方民族",
           "example": "胡人不敢南下而牧马。",
-          "source": "《过秦论》"
+          "translation": "北方匈奴人不敢向南来放牧马匹。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "胡须",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "为什么，怎么",
+        "古代北方民族"
+      ],
+      "extendedMeanings": [
+        "胡须"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_患",
@@ -1287,10 +2028,10 @@
         "疾病"
       ],
       "unit": 2,
-      "example": "诸侯之所大患，固不在战矣。",
-      "translation": "诸侯最大的祸患，本来就不在战争。",
+      "example": "欲勿予，即患秦兵之来。",
+      "translation": "想要不给秦国，就担心秦国派兵攻打过来。",
       "collocations": [
-        "苏洵《六国论》"
+        "司马迁《廉颇蔺相如列传》"
       ],
       "tip": "“患”可作动词“担忧”，也可作名词“祸患”。",
       "level": 3,
@@ -1300,19 +2041,38 @@
         {
           "meaning": "担忧，忧虑",
           "example": "欲勿予，即患秦兵之来。",
-          "source": "司马迁《廉颇蔺相如列传》"
+          "translation": "想要不给秦国，就担心秦国派兵攻打过来。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "祸患，灾祸",
           "example": "诸侯之所大患，固不在战矣。",
-          "source": "苏洵《六国论》"
+          "translation": "诸侯最大的祸患，本来就不在于战争。",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "疾病",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "担忧，忧虑",
+        "祸患，灾祸"
+      ],
+      "extendedMeanings": [
+        "疾病"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_或",
@@ -1325,10 +2085,10 @@
         "或许，也许"
       ],
       "unit": 2,
-      "example": "或长烟一空，皓月千里。",
-      "translation": "有时大片烟雾完全消散，皎洁的月光一泻千里。",
+      "example": "或百步而后止，或五十步而后止。",
+      "translation": "有的人逃跑一百步后停下，有的人逃跑五十步后停下。",
       "collocations": [
-        "范仲淹《岳阳楼记》"
+        "《孟子·寡人之于国也》"
       ],
       "tip": "“或”在文言中常作无定代词“有人、有的”。",
       "level": 3,
@@ -1338,19 +2098,42 @@
         {
           "meaning": "有人，有的人",
           "example": "或百步而后止，或五十步而后止。",
-          "source": "《寡人之于国也》"
+          "translation": "有的人逃跑一百步后停下，有的人逃跑五十步后停下。",
+          "source": "《孟子·寡人之于国也》",
+          "sourceTitle": "《寡人之于国也》",
+          "author": "《孟子》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "有时",
           "example": "或长烟一空，皓月千里。",
-          "source": "《岳阳楼记》"
+          "translation": "有时大片烟雾完全消散，皎洁的月光一泻千里。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "或许，也许",
-          "example": "或长烟一空，皓月千里。",
-          "source": "《岳阳楼记》"
+          "example": "越人语天姥，云霞明灭或可睹。",
+          "translation": "越地的人谈起天姥山，说云霞忽明忽暗之间或许可以看到。",
+          "source": "李白《梦游天姥吟留别》",
+          "sourceTitle": "《梦游天姥吟留别》",
+          "author": "李白",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "有人，有的人",
+        "有时"
+      ],
+      "extendedMeanings": [
+        "或许，也许"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_疾",
@@ -1363,10 +2146,10 @@
         "痛恨，厌恶"
       ],
       "unit": 2,
-      "example": "顺风而呼，声非加疾也。",
-      "translation": "顺着风呼喊，声音并没有更加疾速。",
+      "example": "寡人有疾，寡人好货。",
+      "translation": "我有毛病（爱财之疾），我喜爱财货。",
       "collocations": [
-        "荀子《劝学》"
+        "《孟子·梁惠王下》"
       ],
       "tip": "“疾”作“快”时，常与“徐”相对。",
       "level": 3,
@@ -1376,19 +2159,42 @@
         {
           "meaning": "疾病",
           "example": "寡人有疾，寡人好货。",
-          "source": "《孟子·梁惠王下》"
+          "translation": "我有毛病（爱财之疾），我喜爱财货。",
+          "source": "《孟子·梁惠王下》",
+          "sourceTitle": "《梁惠王下》",
+          "author": "《孟子》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "快速，急速",
           "example": "顺风而呼，声非加疾也。",
-          "source": "荀子《劝学》"
+          "translation": "顺着风呼喊，声音并没有变得更大更急。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "痛恨，厌恶",
           "example": "君子疾夫舍曰欲之而必为之辞。",
-          "source": "《论语·季氏》"
+          "translation": "君子痛恨那种回避说自己想要它却一定还要找托词的做法。",
+          "source": "《论语·季氏将伐颛臾》",
+          "sourceTitle": "《季氏将伐颛臾》",
+          "author": "《论语》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "疾病",
+        "快速，急速"
+      ],
+      "extendedMeanings": [
+        "痛恨，厌恶"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_及",
@@ -1402,7 +2208,7 @@
       ],
       "unit": 2,
       "example": "及至始皇，奋六世之余烈。",
-      "translation": "到了秦始皇，他发展六代遗留下来的功业。",
+      "translation": "等到秦始皇的时候，发扬前六代君主留下的功业。",
       "collocations": [
         "贾谊《过秦论》"
       ],
@@ -1414,19 +2220,42 @@
         {
           "meaning": "到，到达",
           "example": "及至始皇，奋六世之余烈。",
-          "source": "《过秦论》"
+          "translation": "等到秦始皇的时候，发扬前六代君主留下的功业。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "赶上，比得上",
           "example": "徐公何能及君也？",
-          "source": "《邹忌讽齐王纳谏》"
+          "translation": "徐公哪里比得上您呢？",
+          "source": "《战国策·邹忌讽齐王纳谏》",
+          "sourceTitle": "《邹忌讽齐王纳谏》",
+          "author": "《战国策》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "和，以及",
           "example": "及其所之既倦，情随事迁。",
-          "source": "《兰亭集序》"
+          "translation": "等到他对于自己所喜爱的事物感到厌倦，情感随着事物而变化。",
+          "source": "王羲之《兰亭集序》",
+          "sourceTitle": "《兰亭集序》",
+          "author": "王羲之",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "到，到达",
+        "赶上，比得上"
+      ],
+      "extendedMeanings": [
+        "和，以及"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_即",
@@ -1440,7 +2269,7 @@
       ],
       "unit": 2,
       "example": "即患秦兵之来。",
-      "translation": "就担心秦国的军队打来。",
+      "translation": "就担心秦国派兵攻打过来。",
       "collocations": [
         "司马迁《廉颇蔺相如列传》"
       ],
@@ -1452,19 +2281,42 @@
         {
           "meaning": "就，便",
           "example": "即患秦兵之来。",
-          "source": "《廉颇蔺相如列传》"
+          "translation": "就担心秦国派兵攻打过来。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "靠近，接近",
-          "example": "",
-          "source": "待人工核对"
+          "example": "匪来贸丝，来即我谋。",
+          "translation": "不是来用布换丝的，而是来靠近我商量婚事的。",
+          "source": "《诗经·氓》",
+          "sourceTitle": "《诗经·氓》",
+          "author": "《诗经》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "立即，马上",
-          "example": "即患秦兵之来。",
-          "source": "《廉颇蔺相如列传》"
+          "example": "即从巴峡穿巫峡，便下襄阳向洛阳。",
+          "translation": "立刻从巴峡穿过巫峡，随后顺江而下经襄阳奔向洛阳。",
+          "source": "杜甫《闻官军收河南河北》",
+          "sourceTitle": "《闻官军收河南河北》",
+          "author": "杜甫",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "就，便",
+        "靠近，接近"
+      ],
+      "extendedMeanings": [
+        "立即，马上"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_既",
@@ -1478,9 +2330,9 @@
       ],
       "unit": 2,
       "example": "既克，公问其故。",
-      "translation": "战胜齐军以后，鲁庄公询问取胜的原因。",
+      "translation": "已经战胜了齐军，鲁庄公问曹刿取胜的原因。",
       "collocations": [
-        "《曹刿论战》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“既”作“已经”时，常与完成意义相连。",
       "level": 3,
@@ -1490,19 +2342,42 @@
         {
           "meaning": "已经",
           "example": "既克，公问其故。",
-          "source": "《曹刿论战》"
+          "translation": "已经战胜了齐军，鲁庄公问曹刿取胜的原因。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "不久，随后",
           "example": "既而得其尸于井。",
-          "source": "《促织》"
+          "translation": "不久就在井里发现了他的尸体。",
+          "source": "蒲松龄《促织》",
+          "sourceTitle": "《促织》",
+          "author": "蒲松龄",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "既然",
           "example": "既来之，则安之。",
-          "source": "《论语》"
+          "translation": "既然已经来了，就安心住下。",
+          "source": "《论语·季氏将伐颛臾》",
+          "sourceTitle": "《季氏将伐颛臾》",
+          "author": "《论语》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "已经",
+        "不久，随后"
+      ],
+      "extendedMeanings": [
+        "既然"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_假",
@@ -1516,7 +2391,7 @@
       ],
       "unit": 3,
       "example": "假舟楫者，非能水也，而绝江河。",
-      "translation": "借助船只的人，并不善于游泳，却能横渡江河。",
+      "translation": "借助船只的人，并不是擅长游泳，却能横渡江河。",
       "collocations": [
         "荀子《劝学》"
       ],
@@ -1528,19 +2403,42 @@
         {
           "meaning": "借，借用",
           "example": "假舟楫者，非能水也，而绝江河。",
-          "source": "荀子《劝学》"
+          "translation": "借助船只的人，并不是擅长游泳，却能横渡江河。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "假如，如果",
-          "example": "乃悟前狼假寐，盖以诱敌。",
-          "source": "《狼》"
+          "example": "假令仆伏法受诛，若九牛亡一毛。",
+          "translation": "假使我依法受到处死，就像九头牛身上掉了一根毛。",
+          "source": "司马迁《报任安书》",
+          "sourceTitle": "《报任安书》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "虚假，不真实",
           "example": "乃悟前狼假寐，盖以诱敌。",
-          "source": "《狼》"
+          "translation": "这才明白前面那只狼是假装睡觉，大概是用来诱惑敌人的。",
+          "source": "蒲松龄《狼》",
+          "sourceTitle": "《狼》",
+          "author": "蒲松龄",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "借，借用",
+        "假如，如果"
+      ],
+      "extendedMeanings": [
+        "虚假，不真实"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_间",
@@ -1554,9 +2452,9 @@
       ],
       "unit": 3,
       "example": "肉食者谋之，又何间焉？",
-      "translation": "当权者会谋划这件事，你又何必参与呢？",
+      "translation": "居高位吃肉的人去谋划这件事，你又何必参与呢？",
       "collocations": [
-        "《曹刿论战》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“间”作“参与”时读jiàn，作“中间”时读jiān。",
       "level": 3,
@@ -1566,19 +2464,42 @@
         {
           "meaning": "参与",
           "example": "肉食者谋之，又何间焉？",
-          "source": "《曹刿论战》"
+          "translation": "居高位吃肉的人去谋划这件事，你又何必参与呢？",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "间隙，空子",
-          "example": "",
-          "source": "待人工核对"
+          "example": "彼节者有间，而刀刃者无厚。",
+          "translation": "那骨节之间有空隙，而刀刃几乎没有厚度。",
+          "source": "庄子《庖丁解牛》",
+          "sourceTitle": "《庖丁解牛》",
+          "author": "庄子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "秘密地，悄悄地",
           "example": "道芷阳间行。",
-          "source": "《鸿门宴》"
+          "translation": "取道芷阳秘密行进。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "参与",
+        "间隙，空子"
+      ],
+      "extendedMeanings": [
+        "秘密地，悄悄地"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_见",
@@ -1591,10 +2512,10 @@
         "被，受到"
       ],
       "unit": 3,
-      "example": "曹刿请见。",
-      "translation": "曹刿请求拜见鲁庄公。",
+      "example": "见渔人，乃大惊。",
+      "translation": "看到打鱼的人，非常吃惊。",
       "collocations": [
-        "《曹刿论战》"
+        "陶渊明《桃花源记》"
       ],
       "tip": "“见”作“被”时常出现在被动句中。",
       "level": 3,
@@ -1603,20 +2524,43 @@
       "senseExamples": [
         {
           "meaning": "看见",
-          "example": "",
-          "source": "待人工核对"
+          "example": "见渔人，乃大惊。",
+          "translation": "看到打鱼的人，非常吃惊。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "拜见，会见",
           "example": "曹刿请见。",
-          "source": "《曹刿论战》"
+          "translation": "曹刿请求拜见鲁庄公。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "被，受到",
-          "example": "君既若见录，不久望君来。",
-          "source": "《孔雀东南飞》"
+          "example": "信而见疑，忠而被谤。",
+          "translation": "诚信却被怀疑，忠诚却遭到诽谤。",
+          "source": "司马迁《屈原列传》",
+          "sourceTitle": "《屈原列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "看见",
+        "拜见，会见"
+      ],
+      "extendedMeanings": [
+        "被，受到"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_解",
@@ -1629,10 +2573,10 @@
         "解除，解围"
       ],
       "unit": 3,
-      "example": "师者，所以传道受业解惑也。",
-      "translation": "老师，是用来传授道理、教授学业、解答疑难问题的人。",
+      "example": "庖丁为文惠君解牛。",
+      "translation": "厨师丁替梁惠王宰割分解牛体。",
       "collocations": [
-        "韩愈《师说》"
+        "庄子《庖丁解牛》"
       ],
       "tip": "“解惑”中的“解”是解答、解除疑惑。",
       "level": 3,
@@ -1642,19 +2586,38 @@
         {
           "meaning": "解开，分解",
           "example": "庖丁为文惠君解牛。",
-          "source": "《庖丁解牛》"
+          "translation": "厨师丁替梁惠王宰割分解牛体。",
+          "source": "庄子《庖丁解牛》",
+          "sourceTitle": "《庖丁解牛》",
+          "author": "庄子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "理解，懂得",
           "example": "师者，所以传道受业解惑也。",
-          "source": "《师说》"
+          "translation": "老师，是用来传授道理、教授学业、解答疑惑的人。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "解除，解围",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "解开，分解",
+        "理解，懂得"
+      ],
+      "extendedMeanings": [
+        "解除，解围"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_就",
@@ -1668,7 +2631,7 @@
       ],
       "unit": 3,
       "example": "金就砺则利。",
-      "translation": "金属刀剑在磨刀石上磨过就锋利。",
+      "translation": "金属刀剑拿到磨刀石上磨过就会锋利。",
       "collocations": [
         "荀子《劝学》"
       ],
@@ -1680,19 +2643,38 @@
         {
           "meaning": "接近，靠近",
           "example": "金就砺则利。",
-          "source": "《劝学》"
+          "translation": "金属刀剑拿到磨刀石上磨过就会锋利。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "完成，成功",
           "example": "河海不择细流，故能就其深。",
-          "source": "《谏逐客书》"
+          "translation": "江河大海不舍弃细小的流水，所以能成就它的深邃。",
+          "source": "李斯《谏逐客书》",
+          "sourceTitle": "《谏逐客书》",
+          "author": "李斯",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "就任，赴任",
-          "example": "金就砺则利。",
-          "source": "《劝学》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "接近，靠近",
+        "完成，成功"
+      ],
+      "extendedMeanings": [
+        "就任，赴任"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_举",
@@ -1705,10 +2687,10 @@
         "全，都"
       ],
       "unit": 3,
-      "example": "举大计亦死，等死，死国可乎？",
-      "translation": "发动起义也是死，同样是死，为国事而死可以吗？",
+      "example": "后刺史臣荣举臣秀才。",
+      "translation": "后来刺史荣举荐我为秀才。",
       "collocations": [
-        "司马迁《陈涉世家》"
+        "李密《陈情表》"
       ],
       "tip": "“举”有“举起、推举、全部”等多种常见义。",
       "level": 3,
@@ -1718,19 +2700,38 @@
         {
           "meaning": "举起，抬起",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "推举，选拔",
-          "example": "举大计亦死，等死，死国可乎？",
-          "source": "《陈涉世家》"
+          "example": "后刺史臣荣举臣秀才。",
+          "translation": "后来刺史荣举荐我为秀才。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "全，都",
           "example": "举世混浊而我独清。",
-          "source": "《屈原列传》"
+          "translation": "全世间都混浊，唯独我清白。",
+          "source": "司马迁《屈原列传》",
+          "sourceTitle": "《屈原列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "举起，抬起",
+        "推举，选拔"
+      ],
+      "extendedMeanings": [
+        "全，都"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_绝",
@@ -1743,10 +2744,10 @@
         "横渡，穿越"
       ],
       "unit": 3,
-      "example": "假舟楫者，非能水也，而绝江河。",
-      "translation": "借助船只的人，并不善于游泳，却能横渡江河。",
+      "example": "率妻子邑人来此绝境。",
+      "translation": "带领妻子儿女和乡邻来到这个与世隔绝的地方。",
       "collocations": [
-        "荀子《劝学》"
+        "陶渊明《桃花源记》"
       ],
       "tip": "“绝”作“极”时常修饰形容词。",
       "level": 3,
@@ -1756,19 +2757,42 @@
         {
           "meaning": "断绝，隔断",
           "example": "率妻子邑人来此绝境。",
-          "source": "《桃花源记》"
+          "translation": "带领妻子儿女和乡邻来到这个与世隔绝的地方。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "极，非常",
           "example": "佛印绝类弥勒。",
-          "source": "《核舟记》"
+          "translation": "佛印非常像弥勒佛。",
+          "source": "魏学洢《核舟记》",
+          "sourceTitle": "《核舟记》",
+          "author": "魏学洢",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "横渡，穿越",
           "example": "假舟楫者，非能水也，而绝江河。",
-          "source": "《劝学》"
+          "translation": "借助船只的人，并不是擅长游泳，却能横渡江河。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "断绝，隔断",
+        "极，非常"
+      ],
+      "extendedMeanings": [
+        "横渡，穿越"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_堪",
@@ -1793,14 +2817,30 @@
         {
           "meaning": "承受，忍受",
           "example": "更那堪，冷落清秋节！",
-          "source": "柳永《雨霖铃》"
+          "translation": "更哪堪忍受这凄凉冷清的秋日时节！",
+          "source": "柳永《雨霖铃》",
+          "sourceTitle": "《雨霖铃》",
+          "author": "柳永",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "能够，可以",
           "example": "不堪吏人妇，岂合令郎君！",
-          "source": "《孔雀东南飞》"
+          "translation": "我不配做小吏的妻子，哪能适合您尊贵的公子呢！",
+          "source": "乐府民歌《孔雀东南飞》",
+          "sourceTitle": "《孔雀东南飞》",
+          "author": "乐府民歌",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "承受，忍受",
+        "能够，可以"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_克",
@@ -1814,9 +2854,9 @@
       ],
       "unit": 3,
       "example": "既克，公问其故。",
-      "translation": "战胜齐军以后，鲁庄公询问取胜的原因。",
+      "translation": "已经战胜了敌军，鲁庄公问曹刿取胜的原因。",
       "collocations": [
-        "《曹刿论战》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“克”可联想到“攻克、克制”。",
       "level": 3,
@@ -1826,19 +2866,42 @@
         {
           "meaning": "战胜，攻下",
           "example": "既克，公问其故。",
-          "source": "《曹刿论战》"
+          "translation": "已经战胜了敌军，鲁庄公问曹刿取胜的原因。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "能够",
           "example": "靡不有初，鲜克有终。",
-          "source": "《诗经》"
+          "translation": "事情没有不开了头的，但很少有人能坚持到最后。",
+          "source": "《诗经·荡》",
+          "sourceTitle": "《诗经·荡》",
+          "author": "《诗经》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "克制，约束",
           "example": "克己复礼为仁。",
-          "source": "《论语》"
+          "translation": "约束自己，使言行回到礼法上来，这就是仁。",
+          "source": "《论语·颜渊》",
+          "sourceTitle": "《论语·颜渊》",
+          "author": "《论语》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "战胜，攻下",
+        "能够"
+      ],
+      "extendedMeanings": [
+        "克制，约束"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_类",
@@ -1852,7 +2915,7 @@
       ],
       "unit": 3,
       "example": "佛印绝类弥勒。",
-      "translation": "佛印极像弥勒佛。",
+      "translation": "佛印非常像弥勒佛。",
       "collocations": [
         "魏学洢《核舟记》"
       ],
@@ -1864,19 +2927,38 @@
         {
           "meaning": "种类",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "像，类似",
           "example": "佛印绝类弥勒。",
-          "source": "《核舟记》"
+          "translation": "佛印非常像弥勒佛。",
+          "source": "魏学洢《核舟记》",
+          "sourceTitle": "《核舟记》",
+          "author": "魏学洢",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "类推，推及",
           "example": "义不杀少而杀众，不可谓知类。",
-          "source": "《公输》"
+          "translation": "讲究道义不杀少数人却去杀害多数人，不能说是懂得类推。",
+          "source": "《墨子·公输》",
+          "sourceTitle": "《公输》",
+          "author": "《墨子》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "种类",
+        "像，类似"
+      ],
+      "extendedMeanings": [
+        "类推，推及"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_怜",
@@ -1888,10 +2970,10 @@
         "爱惜，疼爱"
       ],
       "unit": 3,
-      "example": "可怜焦土。",
-      "translation": "可惜（阿房宫化为）焦土。",
+      "example": "丈夫亦爱怜其少子乎？",
+      "translation": "男子汉也疼爱自己的小儿子吗？",
       "collocations": [
-        "杜牧《阿房宫赋》"
+        "《战国策·触龙说赵太后》"
       ],
       "tip": "“可怜”在文言中常是“可惜、可叹”。",
       "level": 3,
@@ -1900,15 +2982,27 @@
       "senseExamples": [
         {
           "meaning": "怜悯，同情",
-          "example": "可怜焦土。",
-          "source": "《阿房宫赋》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "爱惜，疼爱",
           "example": "丈夫亦爱怜其少子乎？",
-          "source": "《触龙说赵太后》"
+          "translation": "男子汉也疼爱自己的小儿子吗？",
+          "source": "《战国策·触龙说赵太后》",
+          "sourceTitle": "《触龙说赵太后》",
+          "author": "《战国策》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "怜悯，同情",
+        "爱惜，疼爱"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_弥",
@@ -1921,7 +3015,7 @@
       ],
       "unit": 3,
       "example": "仰之弥高，钻之弥坚。",
-      "translation": "仰望它，越觉得高；钻研它，越觉得坚深。",
+      "translation": "越仰望越觉得高大，越钻研越觉得坚实。",
       "collocations": [
         "《论语·子罕》"
       ],
@@ -1933,14 +3027,26 @@
         {
           "meaning": "更加，越发",
           "example": "仰之弥高，钻之弥坚。",
-          "source": "《论语·子罕》"
+          "translation": "越仰望越觉得高大，越钻研越觉得坚实。",
+          "source": "《论语·子罕》",
+          "sourceTitle": "《论语·子罕》",
+          "author": "《论语》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "满，遍",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "更加，越发",
+        "满，遍"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_莫",
@@ -1953,10 +3059,10 @@
         "不"
       ],
       "unit": 3,
-      "example": "莫不中音。",
-      "translation": "没有不合乎音律的。",
+      "example": "宫妇左右莫不私王。",
+      "translation": "宫里的妃嫔和身边的侍从没有哪一个不偏爱大王。",
       "collocations": [
-        "庄子《庖丁解牛》"
+        "《战国策·邹忌讽齐王纳谏》"
       ],
       "tip": "“莫”可表示无定代词或禁止副词。",
       "level": 3,
@@ -1965,20 +3071,43 @@
       "senseExamples": [
         {
           "meaning": "没有谁",
-          "example": "莫不中音。",
-          "source": "《庖丁解牛》"
+          "example": "宫妇左右莫不私王。",
+          "translation": "宫里的妃嫔和身边的侍从没有哪一个不偏爱大王。",
+          "source": "《战国策·邹忌讽齐王纳谏》",
+          "sourceTitle": "《邹忌讽齐王纳谏》",
+          "author": "《战国策》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "不要",
           "example": "愿早定大计，莫用众人之议也。",
-          "source": "《赤壁之战》"
+          "translation": "希望您及早定下大计，不要采纳众人的平庸意见。",
+          "source": "司马光《资治通鉴·赤壁之战》",
+          "sourceTitle": "《资治通鉴·赤壁之战》",
+          "author": "司马光",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "不",
-          "example": "成败之数，视此而已，莫可如何。",
-          "source": "《史记》"
+          "example": "莫不中音。",
+          "translation": "没有不合乎音律节拍的。",
+          "source": "庄子《庖丁解牛》",
+          "sourceTitle": "《庖丁解牛》",
+          "author": "庄子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "没有谁",
+        "不要"
+      ],
+      "extendedMeanings": [
+        "不"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_乃",
@@ -1991,10 +3120,10 @@
         "竟然"
       ],
       "unit": 3,
-      "example": "乃不知有汉，无论魏晋。",
-      "translation": "竟然不知道有过汉朝，更不必说魏晋了。",
+      "example": "陈涉乃立为王，号为张楚。",
+      "translation": "陈涉于是被立为王，国号叫作张楚。",
       "collocations": [
-        "陶渊明《桃花源记》"
+        "司马迁《陈涉世家》"
       ],
       "tip": "“乃”作“竟然”时带有出乎意料的语气。",
       "level": 3,
@@ -2003,20 +3132,43 @@
       "senseExamples": [
         {
           "meaning": "于是，就",
-          "example": "乃不知有汉，无论魏晋。",
-          "source": "《桃花源记》"
+          "example": "陈涉乃立为王，号为张楚。",
+          "translation": "陈涉于是被立为王，国号叫作张楚。",
+          "source": "司马迁《陈涉世家》",
+          "sourceTitle": "《陈涉世家》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "才",
           "example": "度我至军中，公乃入。",
-          "source": "《鸿门宴》"
+          "translation": "估计我到达军营以后，您再进去。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "竟然",
-          "example": "度我至军中，公乃入。",
-          "source": "《鸿门宴》"
+          "example": "乃不知有汉，无论魏晋。",
+          "translation": "竟然不知道有过汉朝，更不必说魏晋了。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "于是，就",
+        "才"
+      ],
+      "extendedMeanings": [
+        "竟然"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_内",
@@ -2029,10 +3181,10 @@
         "内心"
       ],
       "unit": 3,
-      "example": "距关，毋内诸侯。",
-      "translation": "把守函谷关，不要接纳诸侯军队。",
+      "example": "内立法度，务耕织。",
+      "translation": "对内建立法律制度，致力发展农业和纺织业。",
       "collocations": [
-        "司马迁《鸿门宴》"
+        "贾谊《过秦论》"
       ],
       "tip": "“内诸侯”的“内”通“纳”。",
       "level": 3,
@@ -2042,19 +3194,38 @@
         {
           "meaning": "里面，内部",
           "example": "内立法度，务耕织。",
-          "source": "《过秦论》"
+          "translation": "对内建立法律制度，致力发展农业和纺织业。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "接纳，同“纳”",
           "example": "距关，毋内诸侯。",
-          "source": "《鸿门宴》"
+          "translation": "把守住函谷关，不要放诸侯进来。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "内心",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "里面，内部",
+        "接纳，同“纳”"
+      ],
+      "extendedMeanings": [
+        "内心"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_期",
@@ -2067,10 +3238,10 @@
         "一周年"
       ],
       "unit": 3,
-      "example": "外无期功强近之亲，内无应门五尺之僮。",
-      "translation": "外面没有关系较近的亲属，家里没有照应门户的童仆。",
+      "example": "君与家君期日中。",
+      "translation": "您和我父亲约定在正午见面。",
       "collocations": [
-        "李密《陈情表》"
+        "《世说新语·陈太丘与友期行》"
       ],
       "tip": "“期功”中的“期”读jī，指服丧一年。",
       "level": 3,
@@ -2080,19 +3251,42 @@
         {
           "meaning": "约定",
           "example": "君与家君期日中。",
-          "source": "《陈太丘与友期行》"
+          "translation": "您和我父亲约定在正午见面。",
+          "source": "《世说新语·陈太丘与友期行》",
+          "sourceTitle": "《陈太丘与友期行》",
+          "author": "《世说新语》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "期限，日期",
-          "example": "君与家君期日中。",
-          "source": "《陈太丘与友期行》"
+          "example": "度已失期。",
+          "translation": "估计已经误了期限。",
+          "source": "司马迁《陈涉世家》",
+          "sourceTitle": "《陈涉世家》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "一周年",
           "example": "外无期功强近之亲。",
-          "source": "《陈情表》"
+          "translation": "外面没有穿期服、功服的勉强算得上亲近的亲属。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "约定",
+        "期限，日期"
+      ],
+      "extendedMeanings": [
+        "一周年"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_奇",
@@ -2105,10 +3299,10 @@
         "出人意料"
       ],
       "unit": 3,
-      "example": "舟首尾长约八分有奇。",
-      "translation": "船从头到尾长约八分多一点。",
+      "example": "大将军邓骘奇其才。",
+      "translation": "大将军邓骘认为他的才华奇特出众。",
       "collocations": [
-        "魏学洢《核舟记》"
+        "范晔《张衡传》"
       ],
       "tip": "表示零数时读jī。",
       "level": 3,
@@ -2118,19 +3312,38 @@
         {
           "meaning": "奇特，罕见",
           "example": "大将军邓骘奇其才。",
-          "source": "《张衡传》"
+          "translation": "大将军邓骘认为他的才华奇特出众。",
+          "source": "范晔《张衡传》",
+          "sourceTitle": "《张衡传》",
+          "author": "范晔",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "零数，余数",
           "example": "舟首尾长约八分有奇。",
-          "source": "《核舟记》"
+          "translation": "船从头到尾长约八分又多一点。",
+          "source": "魏学洢《核舟记》",
+          "sourceTitle": "《核舟记》",
+          "author": "魏学洢",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "出人意料",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "奇特，罕见",
+        "零数，余数"
+      ],
+      "extendedMeanings": [
+        "出人意料"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_迁",
@@ -2143,10 +3356,10 @@
         "改变，迁移"
       ],
       "unit": 3,
-      "example": "迁客骚人，多会于此。",
-      "translation": "被贬谪的官员和诗人，大多在这里聚会。",
+      "example": "公车特征拜郎中，再迁为太史令。",
+      "translation": "皇帝特派官车征召任命为郎中，又两次升迁为太史令。",
       "collocations": [
-        "范仲淹《岳阳楼记》"
+        "范晔《张衡传》"
       ],
       "tip": "“左迁”是降职，“迁客”常指被贬的人。",
       "level": 3,
@@ -2155,20 +3368,43 @@
       "senseExamples": [
         {
           "meaning": "调动官职",
-          "example": "迁客骚人，多会于此。",
-          "source": "《岳阳楼记》"
+          "example": "公车特征拜郎中，再迁为太史令。",
+          "translation": "皇帝特派官车征召任命为郎中，又两次升迁为太史令。",
+          "source": "范晔《张衡传》",
+          "sourceTitle": "《张衡传》",
+          "author": "范晔",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "贬谪，放逐",
-          "example": "",
-          "source": "待人工核对"
+          "example": "迁客骚人，多会于此。",
+          "translation": "被贬谪的官吏和失意的诗人，大多在这里聚会。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "改变，迁移",
           "example": "情随事迁，感慨系之矣。",
-          "source": "《兰亭集序》"
+          "translation": "感情随着事情的变化而改变，感慨也随之产生了。",
+          "source": "王羲之《兰亭集序》",
+          "sourceTitle": "《兰亭集序》",
+          "author": "王羲之",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "调动官职",
+        "贬谪，放逐"
+      ],
+      "extendedMeanings": [
+        "改变，迁移"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_请",
@@ -2184,7 +3420,7 @@
       "example": "曹刿请见。",
       "translation": "曹刿请求拜见鲁庄公。",
       "collocations": [
-        "《曹刿论战》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“请”后接动词时，常可译为“请允许我……”或“请求……”。",
       "level": 3,
@@ -2194,19 +3430,38 @@
         {
           "meaning": "请求",
           "example": "曹刿请见。",
-          "source": "《曹刿论战》"
+          "translation": "曹刿请求拜见鲁庄公。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "请允许我",
-          "example": "请奉盆瓴秦王，以相娱乐。",
-          "source": "《廉颇蔺相如列传》"
+          "example": "请奉盆缻秦王，以相娱乐。",
+          "translation": "请允许我献上瓦缶给秦王，来互相娱乐一下。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "拜访，邀请",
-          "example": "曹刿请见。",
-          "source": "《曹刿论战》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "请求",
+        "请允许我"
+      ],
+      "extendedMeanings": [
+        "拜访，邀请"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_穷",
@@ -2219,10 +3474,10 @@
         "穷究，追究"
       ],
       "unit": 3,
-      "example": "穷且益坚，不坠青云之志。",
-      "translation": "处境困窘却更加坚定，不放弃远大志向。",
+      "example": "复前行，欲穷其林。",
+      "translation": "又向前走，想要走到这片桃花林的尽头。",
       "collocations": [
-        "王勃《滕王阁序》"
+        "陶渊明《桃花源记》"
       ],
       "tip": "“穷”不是总指贫穷，常指处境困窘或走到尽头。",
       "level": 3,
@@ -2232,19 +3487,38 @@
         {
           "meaning": "穷尽，走到尽头",
           "example": "复前行，欲穷其林。",
-          "source": "《桃花源记》"
+          "translation": "又向前走，想要走到这片桃花林的尽头。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "处境困窘",
           "example": "穷且益坚，不坠青云之志。",
-          "source": "《滕王阁序》"
+          "translation": "处境越困窘意志越坚定，决不放弃凌云般的壮志。",
+          "source": "王勃《滕王阁序》",
+          "sourceTitle": "《滕王阁序》",
+          "author": "王勃",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "穷究，追究",
-          "example": "复前行，欲穷其林。",
-          "source": "《桃花源记》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "穷尽，走到尽头",
+        "处境困窘"
+      ],
+      "extendedMeanings": [
+        "穷究，追究"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_去",
@@ -2258,7 +3532,7 @@
       ],
       "unit": 4,
       "example": "去国怀乡，忧谗畏讥。",
-      "translation": "离开国都，怀念家乡，担心谗言，害怕讥讽。",
+      "translation": "离开国都，怀念家乡，担心别人说坏话和讥讽。",
       "collocations": [
         "范仲淹《岳阳楼记》"
       ],
@@ -2270,19 +3544,38 @@
         {
           "meaning": "离开",
           "example": "去国怀乡，忧谗畏讥。",
-          "source": "《岳阳楼记》"
+          "translation": "离开国都，怀念家乡，担心别人说坏话和讥讽。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "距离",
           "example": "连峰去天不盈尺。",
-          "source": "《蜀道难》"
+          "translation": "连绵的山峰距离天还不到一尺高。",
+          "source": "李白《蜀道难》",
+          "sourceTitle": "《蜀道难》",
+          "author": "李白",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "除去，去掉",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "离开",
+        "距离"
+      ],
+      "extendedMeanings": [
+        "除去，去掉"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_劝",
@@ -2295,7 +3588,7 @@
       ],
       "unit": 4,
       "example": "且举世誉之而不加劝。",
-      "translation": "而且全世界都称赞他，他也不会因此更加努力。",
+      "translation": "况且全天下人都赞美他，他也不会因此更加奋勉。",
       "collocations": [
         "庄子《逍遥游》"
       ],
@@ -2307,14 +3600,30 @@
         {
           "meaning": "勉励，鼓励",
           "example": "且举世誉之而不加劝。",
-          "source": "《逍遥游》"
+          "translation": "况且全天下人都赞美他，他也不会因此更加奋勉。",
+          "source": "庄子《逍遥游》",
+          "sourceTitle": "《逍遥游》",
+          "author": "庄子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "劝说，劝告",
           "example": "劝君更尽一杯酒。",
-          "source": "《送元二使安西》"
+          "translation": "劝您再干了这一杯送别酒。",
+          "source": "王维《送元二使安西》",
+          "sourceTitle": "《送元二使安西》",
+          "author": "王维",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "勉励，鼓励",
+        "劝说，劝告"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_却",
@@ -2327,10 +3636,10 @@
         "推辞，拒绝"
       ],
       "unit": 4,
-      "example": "后秦击赵者再，李牧连却之。",
-      "translation": "后来秦国两次攻打赵国，李牧连续击退秦军。",
+      "example": "相如因持璧却立。",
+      "translation": "蔺相如于是捧着和氏璧退后几步站定。",
       "collocations": [
-        "苏洵《六国论》"
+        "司马迁《廉颇蔺相如列传》"
       ],
       "tip": "“却”作使动时可译为“使……退却”。",
       "level": 3,
@@ -2339,20 +3648,39 @@
       "senseExamples": [
         {
           "meaning": "后退，退却",
-          "example": "",
-          "source": "待人工核对"
+          "example": "相如因持璧却立。",
+          "translation": "蔺相如于是捧着和氏璧退后几步站定。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "使退却，击退",
           "example": "后秦击赵者再，李牧连却之。",
-          "source": "《六国论》"
+          "translation": "后来秦国两次攻打赵国，李牧接连击退了秦军。",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "推辞，拒绝",
-          "example": "后秦击赵者再，李牧连却之。",
-          "source": "《六国论》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "后退，退却",
+        "使退却，击退"
+      ],
+      "extendedMeanings": [
+        "推辞，拒绝"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_如",
@@ -2366,7 +3694,7 @@
       ],
       "unit": 4,
       "example": "不如须臾之所学也。",
-      "translation": "不如片刻的学习收获大。",
+      "translation": "不如片刻之间所学到的东西。",
       "collocations": [
         "荀子《劝学》"
       ],
@@ -2378,19 +3706,42 @@
         {
           "meaning": "像，如同",
           "example": "不如须臾之所学也。",
-          "source": "《劝学》"
+          "translation": "不如片刻之间所学到的东西。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "到，往",
-          "example": "不如须臾之所学也。",
-          "source": "《劝学》"
+          "example": "沛公起如厕。",
+          "translation": "沛公起身到厕所去。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "如果，假如",
           "example": "如其克谐，天下可定也。",
-          "source": "《赤壁之战》"
+          "translation": "如果能够合作成功，天下就可以平定了。",
+          "source": "司马光《资治通鉴·赤壁之战》",
+          "sourceTitle": "《资治通鉴·赤壁之战》",
+          "author": "司马光",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "像，如同",
+        "到，往"
+      ],
+      "extendedMeanings": [
+        "如果，假如"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_若",
@@ -2403,10 +3754,10 @@
         "如果，假如"
       ],
       "unit": 4,
-      "example": "若属皆且为所虏。",
-      "translation": "你们这些人都将被他俘虏。",
+      "example": "万里赴戎机，关山度若飞。",
+      "translation": "不远万里奔赴战场，翻越关山就像飞一样快。",
       "collocations": [
-        "司马迁《鸿门宴》"
+        "乐府民歌《木兰诗》"
       ],
       "tip": "“若属”中的“若”是第二人称代词。",
       "level": 3,
@@ -2415,20 +3766,43 @@
       "senseExamples": [
         {
           "meaning": "好像，如同",
-          "example": "若夫日出而林霏开。",
-          "source": "《醉翁亭记》"
+          "example": "万里赴戎机，关山度若飞。",
+          "translation": "不远万里奔赴战场，翻越关山就像飞一样快。",
+          "source": "乐府民歌《木兰诗》",
+          "sourceTitle": "《木兰诗》",
+          "author": "乐府民歌",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "你，你们",
           "example": "若属皆且为所虏。",
-          "source": "《鸿门宴》"
+          "translation": "你们这些人最终都将成为他的俘虏。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "如果，假如",
-          "example": "若夫日出而林霏开。",
-          "source": "《醉翁亭记》"
+          "example": "若使烛之武见秦君，师必退。",
+          "translation": "如果派烛之武去拜见秦穆公，秦军一定会撤退。",
+          "source": "《左传·烛之武退秦师》",
+          "sourceTitle": "《烛之武退秦师》",
+          "author": "《左传》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "好像，如同",
+        "你，你们"
+      ],
+      "extendedMeanings": [
+        "如果，假如"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_善",
@@ -2441,10 +3815,10 @@
         "友好，亲善"
       ],
       "unit": 4,
-      "example": "善万物之得时。",
-      "translation": "羡慕万物恰逢生长的季节。",
+      "example": "善假于物也。",
+      "translation": "善于借助外物的力量啊。",
       "collocations": [
-        "陶渊明《归去来兮辞》"
+        "荀子《劝学》"
       ],
       "tip": "此处“善”是“羡慕、喜爱”，要结合语境理解。",
       "level": 3,
@@ -2453,20 +3827,43 @@
       "senseExamples": [
         {
           "meaning": "擅长，善于",
-          "example": "素善留侯张良。",
-          "source": "《鸿门宴》"
+          "example": "善假于物也。",
+          "translation": "善于借助外物的力量啊。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "好的，美好的",
           "example": "善万物之得时。",
-          "source": "陶渊明《归去来兮辞》"
+          "translation": "羡慕万物恰逢适宜的时节。",
+          "source": "陶渊明《归去来兮辞》",
+          "sourceTitle": "《归去来兮辞》",
+          "author": "陶渊明",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "友好，亲善",
           "example": "素善留侯张良。",
-          "source": "《鸿门宴》"
+          "translation": "一向同留侯张良交好。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "擅长，善于",
+        "好的，美好的"
+      ],
+      "extendedMeanings": [
+        "友好，亲善"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_少",
@@ -2480,7 +3877,7 @@
       ],
       "unit": 4,
       "example": "臣少多疾病，九岁不行。",
-      "translation": "我小时候经常生病，九岁还不能走路。",
+      "translation": "我年少时多病，九岁还不能行走。",
       "collocations": [
         "李密《陈情表》"
       ],
@@ -2492,19 +3889,42 @@
         {
           "meaning": "年少，年轻",
           "example": "臣少多疾病，九岁不行。",
-          "source": "《陈情表》"
+          "translation": "我年少时多病，九岁还不能行走。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "稍微，略微",
           "example": "宾客意少舒，稍稍正坐。",
-          "source": "《口技》"
+          "translation": "客人们的心情稍微放松了一些，慢慢地坐正了身子。",
+          "source": "林嗣环《口技》",
+          "sourceTitle": "《口技》",
+          "author": "林嗣环",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "数量少",
-          "example": "",
-          "source": "待人工核对"
+          "example": "义不杀少而杀众，不可谓知类。",
+          "translation": "道义上不杀少数人却杀多数人，不能说懂得类推。",
+          "source": "《墨子·公输》",
+          "sourceTitle": "《公输》",
+          "author": "《墨子》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "年少，年轻",
+        "稍微，略微"
+      ],
+      "extendedMeanings": [
+        "数量少"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_涉",
@@ -2517,10 +3937,10 @@
         "进入，涉猎"
       ],
       "unit": 4,
-      "example": "园日涉以成趣。",
-      "translation": "每天到园中散步，自成乐趣。",
+      "example": "楚人有涉江者。",
+      "translation": "楚国有一个渡江的人。",
       "collocations": [
-        "陶渊明《归去来兮辞》"
+        "《吕氏春秋·刻舟求剑》"
       ],
       "tip": "“涉”本义是徒步过水，引申为经历。",
       "level": 3,
@@ -2529,20 +3949,39 @@
       "senseExamples": [
         {
           "meaning": "渡过，趟水",
-          "example": "",
-          "source": "待人工核对"
+          "example": "楚人有涉江者。",
+          "translation": "楚国有一个渡江的人。",
+          "source": "《吕氏春秋·刻舟求剑》",
+          "sourceTitle": "《吕氏春秋·刻舟求剑》",
+          "author": "《吕氏春秋》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "经历，经过",
-          "example": "驱驰江湖，涉历山川。",
-          "source": "《三国志》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "进入，涉猎",
           "example": "园日涉以成趣。",
-          "source": "《归去来兮辞》"
+          "translation": "天天在园子里漫步，逐渐觉得很有乐趣。",
+          "source": "陶渊明《归去来兮辞》",
+          "sourceTitle": "《归去来兮辞》",
+          "author": "陶渊明",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "渡过，趟水",
+        "经历，经过"
+      ],
+      "extendedMeanings": [
+        "进入，涉猎"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_胜",
@@ -2555,10 +3994,10 @@
         "优美的，美好"
       ],
       "unit": 4,
-      "example": "予观夫巴陵胜状。",
-      "translation": "我看那巴陵郡的美好景色。",
+      "example": "臣不胜受恩感激。",
+      "translation": "我感激不尽受到的恩情。",
       "collocations": [
-        "范仲淹《岳阳楼记》"
+        "诸葛亮《出师表》"
       ],
       "tip": "“不胜”常读shēng，表示“禁不住、不尽”。",
       "level": 3,
@@ -2568,19 +4007,42 @@
         {
           "meaning": "尽，完",
           "example": "臣不胜受恩感激。",
-          "source": "《出师表》"
+          "translation": "我感激不尽受到的恩情。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "胜利，战胜",
           "example": "此所谓战胜于朝廷。",
-          "source": "《邹忌讽齐王纳谏》"
+          "translation": "这就是人们所说的在朝廷上战胜敌国。",
+          "source": "《战国策·邹忌讽齐王纳谏》",
+          "sourceTitle": "《邹忌讽齐王纳谏》",
+          "author": "《战国策》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "优美的，美好",
           "example": "予观夫巴陵胜状。",
-          "source": "《岳阳楼记》"
+          "translation": "我看那巴陵郡的美好景色。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "尽，完",
+        "胜利，战胜"
+      ],
+      "extendedMeanings": [
+        "优美的，美好"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_识",
@@ -2593,10 +4055,10 @@
         "见识，识别"
       ],
       "unit": 4,
-      "example": "汝识之乎？",
-      "translation": "你记得它吗？",
+      "example": "识盈虚之有数。",
+      "translation": "明白事物的盈满和虚损都有一定的定数。",
       "collocations": [
-        "苏轼《石钟山记》"
+        "王勃《滕王阁序》"
       ],
       "tip": "“识”作“记住”时可读zhì。",
       "level": 3,
@@ -2606,19 +4068,38 @@
         {
           "meaning": "知道，认识",
           "example": "识盈虚之有数。",
-          "source": "《滕王阁序》"
+          "translation": "明白事物的盈满和虚损都有一定的定数。",
+          "source": "王勃《滕王阁序》",
+          "sourceTitle": "《滕王阁序》",
+          "author": "王勃",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "记住，记住的",
           "example": "汝识之乎？",
-          "source": "《石钟山记》"
+          "translation": "你还记得这件事吗？",
+          "source": "苏轼《石钟山记》",
+          "sourceTitle": "《石钟山记》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "见识，识别",
-          "example": "识盈虚之有数。",
-          "source": "《滕王阁序》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "知道，认识",
+        "记住，记住的"
+      ],
+      "extendedMeanings": [
+        "见识，识别"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_使",
@@ -2631,10 +4112,10 @@
         "使者"
       ],
       "unit": 4,
-      "example": "试使山东之国与陈涉度长絜大。",
-      "translation": "试着让山东六国和陈涉比一比长短大小。",
+      "example": "秦王使使者告赵王。",
+      "translation": "秦王派使者通知赵王。",
       "collocations": [
-        "贾谊《过秦论》"
+        "司马迁《廉颇蔺相如列传》"
       ],
       "tip": "“使”作使令动词时，后常接兼语。",
       "level": 3,
@@ -2643,20 +4124,43 @@
       "senseExamples": [
         {
           "meaning": "派遣，命令",
-          "example": "试使山东之国与陈涉度长絜大。",
-          "source": "《过秦论》"
+          "example": "秦王使使者告赵王。",
+          "translation": "秦王派使者通知赵王。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "让，使得",
           "example": "试使山东之国与陈涉度长絜大。",
-          "source": "《过秦论》"
+          "translation": "试着让崤山以东的诸侯国跟陈涉比一比长度、量一量大小。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "使者",
           "example": "大王遣一介之使至赵。",
-          "source": "《廉颇蔺相如列传》"
+          "translation": "大王派一名使者到赵国去。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "派遣，命令",
+        "让，使得"
+      ],
+      "extendedMeanings": [
+        "使者"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_是",
@@ -2670,7 +4174,7 @@
       ],
       "unit": 4,
       "example": "是造物者之无尽藏也。",
-      "translation": "这是大自然无穷无尽的宝藏。",
+      "translation": "这是大自然无穷无尽的宝藏啊。",
       "collocations": [
         "苏轼《赤壁赋》"
       ],
@@ -2682,19 +4186,42 @@
         {
           "meaning": "这，这个",
           "example": "是造物者之无尽藏也。",
-          "source": "《赤壁赋》"
+          "translation": "这是大自然无穷无尽的宝藏啊。",
+          "source": "苏轼《赤壁赋》",
+          "sourceTitle": "《赤壁赋》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "正确，对",
           "example": "觉今是而昨非。",
-          "source": "《归去来兮辞》"
+          "translation": "发觉现在的做法是对的，过去的做法是错的。",
+          "source": "陶渊明《归去来兮辞》",
+          "sourceTitle": "《归去来兮辞》",
+          "author": "陶渊明",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "表判断，是",
-          "example": "",
-          "source": "待人工核对"
+          "example": "问今是何世，乃不知有汉。",
+          "translation": "问如今是什么朝代，竟然不知道有过汉朝。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "这，这个",
+        "正确，对"
+      ],
+      "extendedMeanings": [
+        "表判断，是"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_适",
@@ -2708,7 +4235,7 @@
       ],
       "unit": 4,
       "example": "适莽苍者，三餐而反。",
-      "translation": "到近郊去的人，只带一天的饭食回来。",
+      "translation": "到近郊去的人，带三顿饭就足够返回了。",
       "collocations": [
         "庄子《逍遥游》"
       ],
@@ -2720,19 +4247,38 @@
         {
           "meaning": "到，往",
           "example": "适莽苍者，三餐而反。",
-          "source": "《逍遥游》"
+          "translation": "到近郊去的人，带三顿饭就足够返回了。",
+          "source": "庄子《逍遥游》",
+          "sourceTitle": "《逍遥游》",
+          "author": "庄子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "适合，适应",
           "example": "少无适俗韵，性本爱丘山。",
-          "source": "《归园田居》"
+          "translation": "年轻时就没有适应世俗的气质，本性原本喜爱山林田园。",
+          "source": "陶渊明《归园田居（其一）》",
+          "sourceTitle": "《归园田居（其一）》",
+          "author": "陶渊明",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "恰好，正好",
-          "example": "少无适俗韵，性本爱丘山。",
-          "source": "《归园田居》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "到，往",
+        "适合，适应"
+      ],
+      "extendedMeanings": [
+        "恰好，正好"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_书",
@@ -2745,8 +4291,8 @@
         "书籍"
       ],
       "unit": 4,
-      "example": "得鱼腹中书，固以怪之矣。",
-      "translation": "得到鱼肚子里的字条，本来已经觉得这件事很奇怪了。",
+      "example": "乃丹书帛曰“陈胜王”。",
+      "translation": "于是用丹砂在绸子上写着“陈胜王”。",
       "collocations": [
         "司马迁《陈涉世家》"
       ],
@@ -2757,20 +4303,43 @@
       "senseExamples": [
         {
           "meaning": "书写，记录",
-          "example": "",
-          "source": "待人工核对"
+          "example": "乃丹书帛曰“陈胜王”。",
+          "translation": "于是用丹砂在绸子上写着“陈胜王”。",
+          "source": "司马迁《陈涉世家》",
+          "sourceTitle": "《陈涉世家》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "书信",
           "example": "得鱼腹中书，固以怪之矣。",
-          "source": "《陈涉世家》"
+          "translation": "拿到鱼肚子里的绸书，本来就觉得很奇怪了。",
+          "source": "司马迁《陈涉世家》",
+          "sourceTitle": "《陈涉世家》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "书籍",
           "example": "每假借于藏书之家。",
-          "source": "《送东阳马生序》"
+          "translation": "常常向家里藏书的人借阅书籍。",
+          "source": "宋濂《送东阳马生序》",
+          "sourceTitle": "《送东阳马生序》",
+          "author": "宋濂",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "书写，记录",
+        "书信"
+      ],
+      "extendedMeanings": [
+        "书籍"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_孰",
@@ -2782,8 +4351,8 @@
         "仔细，周详"
       ],
       "unit": 4,
-      "example": "孰能无惑？",
-      "translation": "谁能没有疑惑？",
+      "example": "人非生而知之者，孰能无惑？",
+      "translation": "人不是生下来就懂得道理的，谁能没有疑惑呢？",
       "collocations": [
         "韩愈《师说》"
       ],
@@ -2795,14 +4364,30 @@
         {
           "meaning": "谁，哪一个",
           "example": "人非生而知之者，孰能无惑？",
-          "source": "《师说》"
+          "translation": "人不是生下来就懂得道理的，谁能没有疑惑呢？",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "仔细，周详",
           "example": "唯大王与群臣孰计议之。",
-          "source": "《廉颇蔺相如列传》"
+          "translation": "希望大王和各位大臣仔细地商议这件事。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "谁，哪一个",
+        "仔细，周详"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_属",
@@ -2815,10 +4400,10 @@
         "类，辈"
       ],
       "unit": 4,
-      "example": "属予作文以记之。",
-      "translation": "嘱托我写一篇文章来记述这件事。",
+      "example": "常有高猿长啸，属引凄异。",
+      "translation": "常常有高处的猿猴拉长声音啼叫，声音持续不断、凄凉怪异。",
       "collocations": [
-        "范仲淹《岳阳楼记》"
+        "郦道元《三峡》"
       ],
       "tip": "“属予”中的“属”通“嘱”。",
       "level": 3,
@@ -2827,20 +4412,43 @@
       "senseExamples": [
         {
           "meaning": "连接，跟随",
-          "example": "有良田美池桑竹之属。",
-          "source": "《桃花源记》"
+          "example": "常有高猿长啸，属引凄异。",
+          "translation": "常常有高处的猿猴拉长声音啼叫，声音持续不断、凄凉怪异。",
+          "source": "郦道元《三峡》",
+          "sourceTitle": "《三峡》",
+          "author": "郦道元",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "嘱托，同“嘱”",
           "example": "属予作文以记之。",
-          "source": "《岳阳楼记》"
+          "translation": "嘱托我写一篇文章来记述这件事。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "类，辈",
           "example": "有良田美池桑竹之属。",
-          "source": "《桃花源记》"
+          "translation": "有肥沃的田地、美丽的池塘以及桑树、竹林之类的景物。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "连接，跟随",
+        "嘱托，同“嘱”"
+      ],
+      "extendedMeanings": [
+        "类，辈"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_数",
@@ -2853,10 +4461,10 @@
         "命运，天数"
       ],
       "unit": 4,
-      "example": "识盈虚之有数。",
-      "translation": "知道事物的兴衰成败自有定数。",
+      "example": "范增数目项王。",
+      "translation": "范增屡次向项王使眼色。",
       "collocations": [
-        "王勃《滕王阁序》"
+        "司马迁《鸿门宴》"
       ],
       "tip": "“数”作“屡次”时常读shuò。",
       "level": 3,
@@ -2865,20 +4473,39 @@
       "senseExamples": [
         {
           "meaning": "数目，数量",
-          "example": "识盈虚之有数。",
-          "source": "《滕王阁序》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "屡次，多次",
           "example": "范增数目项王。",
-          "source": "《鸿门宴》"
+          "translation": "范增屡次向项王使眼色。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "命运，天数",
           "example": "识盈虚之有数。",
-          "source": "《滕王阁序》"
+          "translation": "明白事物的盈满和虚损都有一定的定数。",
+          "source": "王勃《滕王阁序》",
+          "sourceTitle": "《滕王阁序》",
+          "author": "王勃",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "数目，数量",
+        "屡次，多次"
+      ],
+      "extendedMeanings": [
+        "命运，天数"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_率",
@@ -2892,7 +4519,7 @@
       ],
       "unit": 4,
       "example": "六国互丧，率赂秦耶？",
-      "translation": "六国相继灭亡，难道都是因为贿赂秦国吗？",
+      "translation": "六国相继灭亡，全都是因为贿赂秦国吗？",
       "collocations": [
         "苏洵《六国论》"
       ],
@@ -2904,19 +4531,38 @@
         {
           "meaning": "全，都",
           "example": "六国互丧，率赂秦耶？",
-          "source": "《六国论》"
+          "translation": "六国相继灭亡，全都是因为贿赂秦国吗？",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "率领，带领",
           "example": "率疲弊之卒，将数百之众。",
-          "source": "《过秦论》"
+          "translation": "率领疲惫不堪的士兵，统领几百名部众。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "标准，规格",
-          "example": "率疲弊之卒，将数百之众。",
-          "source": "《过秦论》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "全，都",
+        "率领，带领"
+      ],
+      "extendedMeanings": [
+        "标准，规格"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_说",
@@ -2929,10 +4575,10 @@
         "同“悦”，高兴"
       ],
       "unit": 4,
-      "example": "学而时习之，不亦说乎？",
-      "translation": "学习后按时温习，不也是很愉快吗？",
+      "example": "故为之说，以俟夫观人风者得焉。",
+      "translation": "所以写了这篇“说”，以等待那些考察民情的人看到它。",
       "collocations": [
-        "《论语·学而》"
+        "柳宗元《捕蛇者说》"
       ],
       "tip": "这里的“说”通“悦”，读yuè。",
       "level": 3,
@@ -2942,19 +4588,42 @@
         {
           "meaning": "说明，解释",
           "example": "故为之说，以俟夫观人风者得焉。",
-          "source": "《捕蛇者说》"
+          "translation": "所以写了这篇“说”，以等待那些考察民情的人看到它。",
+          "source": "柳宗元《捕蛇者说》",
+          "sourceTitle": "《捕蛇者说》",
+          "author": "柳宗元",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "劝说，游说",
           "example": "鲰生说我曰：距关，毋内诸侯。",
-          "source": "《鸿门宴》"
+          "translation": "那个浅薄的儒生劝我说：守住函谷关，不要放诸侯进来。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "同“悦”，高兴",
           "example": "学而时习之，不亦说乎？",
-          "source": "《论语》"
+          "translation": "学习并且按时温习，不也很愉快吗？",
+          "source": "《论语·学而》",
+          "sourceTitle": "《论语·学而》",
+          "author": "《论语》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "说明，解释",
+        "劝说，游说"
+      ],
+      "extendedMeanings": [
+        "同“悦”，高兴"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_私",
@@ -2967,10 +4636,10 @@
         "私情，私利"
       ],
       "unit": 4,
-      "example": "不宜偏私，使内外异法也。",
-      "translation": "不应当偏袒徇私，使宫内和朝廷奖惩标准不同。",
+      "example": "乃私见张良，具告以事。",
+      "translation": "于是私下会见张良，把情况全部告诉了他。",
       "collocations": [
-        "诸葛亮《出师表》"
+        "司马迁《鸿门宴》"
       ],
       "tip": "“私”常与“公”相对，也可作副词“私下”。",
       "level": 3,
@@ -2980,19 +4649,38 @@
         {
           "meaning": "私下，暗中",
           "example": "乃私见张良，具告以事。",
-          "source": "《鸿门宴》"
+          "translation": "于是私下会见张良，把情况全部告诉了他。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "偏爱，偏私",
           "example": "不宜偏私，使内外异法也。",
-          "source": "《出师表》"
+          "translation": "不应该偏爱私情，使宫内和朝廷实行不同的法度。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "私情，私利",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "私下，暗中",
+        "偏爱，偏私"
+      ],
+      "extendedMeanings": [
+        "私情，私利"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_素",
@@ -3006,7 +4694,7 @@
       ],
       "unit": 5,
       "example": "素善留侯张良。",
-      "translation": "一向和留侯张良交好。",
+      "translation": "一向同留侯张良交好。",
       "collocations": [
         "司马迁《鸿门宴》"
       ],
@@ -3018,19 +4706,38 @@
         {
           "meaning": "一向，向来",
           "example": "素善留侯张良。",
-          "source": "《鸿门宴》"
+          "translation": "一向同留侯张良交好。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "白色，没有染色的",
           "example": "春冬之时，则素湍绿潭。",
-          "source": "《三峡》"
+          "translation": "到了春天和冬天的时候，雪白的急流，碧绿的深潭。",
+          "source": "郦道元《三峡》",
+          "sourceTitle": "《三峡》",
+          "author": "郦道元",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "朴素，不加装饰",
-          "example": "春冬之时，则素湍绿潭。",
-          "source": "《三峡》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "一向，向来",
+        "白色，没有染色的"
+      ],
+      "extendedMeanings": [
+        "朴素，不加装饰"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_汤",
@@ -3043,10 +4750,10 @@
         "商汤"
       ],
       "unit": 5,
-      "example": "臣侍汤药，未曾废离。",
-      "translation": "我侍奉祖母喝汤药，从未停止离开。",
+      "example": "及其日中如探汤。",
+      "translation": "等到正午的时候，热得像把手伸进热水里一样。",
       "collocations": [
-        "李密《陈情表》"
+        "《列子·两小儿辩日》"
       ],
       "tip": "文言“汤”常指热水，不是现代汤羹。",
       "level": 3,
@@ -3056,19 +4763,38 @@
         {
           "meaning": "热水，沸水",
           "example": "及其日中如探汤。",
-          "source": "《两小儿辩日》"
+          "translation": "等到正午的时候，热得像把手伸进热水里一样。",
+          "source": "《列子·两小儿辩日》",
+          "sourceTitle": "《两小儿辩日》",
+          "author": "《列子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "汤药",
           "example": "臣侍汤药，未曾废离。",
-          "source": "《陈情表》"
+          "translation": "我侍奉祖母汤药，从未中断离开。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "商汤",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "热水，沸水",
+        "汤药"
+      ],
+      "extendedMeanings": [
+        "商汤"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_涕",
@@ -3082,9 +4808,9 @@
       ],
       "unit": 5,
       "example": "临表涕零，不知所言。",
-      "translation": "面对这篇表文泪流满面，不知道说了些什么。",
+      "translation": "面对这篇奏表流下眼泪，不知道该说什么好。",
       "collocations": [
-        "李密《陈情表》"
+        "诸葛亮《出师表》"
       ],
       "tip": "“涕”在文言中常见义是眼泪。",
       "level": 3,
@@ -3094,19 +4820,38 @@
         {
           "meaning": "眼泪",
           "example": "临表涕零，不知所言。",
-          "source": "《陈情表》"
+          "translation": "面对这篇奏表流下眼泪，不知道该说什么好。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "哭泣",
           "example": "儿涕而去。",
-          "source": "《促织》"
+          "translation": "儿子哭泣着离开了。",
+          "source": "蒲松龄《促织》",
+          "sourceTitle": "《促织》",
+          "author": "蒲松龄",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "鼻涕",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "眼泪",
+        "哭泣"
+      ],
+      "extendedMeanings": [
+        "鼻涕"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_徒",
@@ -3120,7 +4865,7 @@
       ],
       "unit": 5,
       "example": "徒以吾两人在也。",
-      "translation": "只是因为有我们两个人在罢了。",
+      "translation": "只是因为我们两个人都在罢了。",
       "collocations": [
         "司马迁《廉颇蔺相如列传》"
       ],
@@ -3132,19 +4877,42 @@
         {
           "meaning": "只是，仅仅",
           "example": "徒以吾两人在也。",
-          "source": "《廉颇蔺相如列传》"
+          "translation": "只是因为我们两个人都在罢了。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "徒然，白白地",
-          "example": "徒以吾两人在也。",
-          "source": "《廉颇蔺相如列传》"
+          "example": "度不中而轻发，徒糜弹药。",
+          "translation": "估计打不中却轻易发射，只会白白浪费弹药。",
+          "source": "徐珂《冯婉贞》",
+          "sourceTitle": "《冯婉贞》",
+          "author": "徐珂",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "同类人，门徒",
           "example": "郯子之徒，其贤不及孔子。",
-          "source": "《师说》"
+          "translation": "郯子那一类人，他们的才德比不上孔子。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "只是，仅仅",
+        "徒然，白白地"
+      ],
+      "extendedMeanings": [
+        "同类人，门徒"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_亡",
@@ -3157,10 +4925,10 @@
         "同“无”，没有"
       ],
       "unit": 5,
-      "example": "秦无亡矢遗镞之费。",
-      "translation": "秦国没有损失一支箭、一个箭头的耗费。",
+      "example": "今亡亦死，举大计亦死。",
+      "translation": "如今逃跑也是死，发动起义也是死。",
       "collocations": [
-        "贾谊《过秦论》"
+        "司马迁《陈涉世家》"
       ],
       "tip": "“亡”未必都是死亡，常是逃跑或灭亡。",
       "level": 3,
@@ -3169,20 +4937,43 @@
       "senseExamples": [
         {
           "meaning": "逃跑，逃亡",
-          "example": "秦无亡矢遗镞之费。",
-          "source": "《过秦论》"
+          "example": "今亡亦死，举大计亦死。",
+          "translation": "如今逃跑也是死，发动起义也是死。",
+          "source": "司马迁《陈涉世家》",
+          "sourceTitle": "《陈涉世家》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "灭亡，失去",
           "example": "秦无亡矢遗镞之费。",
-          "source": "《过秦论》"
+          "translation": "秦国没有损失一支箭、一个箭头的耗费。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "同“无”，没有",
           "example": "河曲智叟亡以应。",
-          "source": "《愚公移山》"
+          "translation": "河曲智叟没有话来回答。",
+          "source": "《列子·愚公移山》",
+          "sourceTitle": "《愚公移山》",
+          "author": "《列子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "逃跑，逃亡",
+        "灭亡，失去"
+      ],
+      "extendedMeanings": [
+        "同“无”，没有"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_王",
@@ -3195,10 +4986,10 @@
         "封王"
       ],
       "unit": 5,
-      "example": "大楚兴，陈胜王。",
-      "translation": "大楚复兴，陈胜称王。",
+      "example": "王曰：何坐？曰：坐盗。",
+      "translation": "齐王问：“犯了什么罪？”回答说：“犯了偷盗罪。”",
       "collocations": [
-        "司马迁《陈涉世家》"
+        "《晏子春秋·晏子使楚》"
       ],
       "tip": "“陈胜王”的“王”作动词，读wàng。",
       "level": 3,
@@ -3207,20 +4998,39 @@
       "senseExamples": [
         {
           "meaning": "君主，帝王",
-          "example": "",
-          "source": "待人工核对"
+          "example": "王曰：何坐？曰：坐盗。",
+          "translation": "齐王问：“犯了什么罪？”回答说：“犯了偷盗罪。”",
+          "source": "《晏子春秋·晏子使楚》",
+          "sourceTitle": "《晏子使楚》",
+          "author": "《晏子春秋》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "称王，统治天下",
           "example": "大楚兴，陈胜王。",
-          "source": "《陈涉世家》"
+          "translation": "伟大的楚国要兴起了，陈胜将要称王。",
+          "source": "司马迁《陈涉世家》",
+          "sourceTitle": "《陈涉世家》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "封王",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "君主，帝王",
+        "称王，统治天下"
+      ],
+      "extendedMeanings": [
+        "封王"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_望",
@@ -3234,7 +5044,7 @@
       ],
       "unit": 5,
       "example": "望美人兮天一方。",
-      "translation": "遥望美人啊，在天的那一边。",
+      "translation": "远远地眺望我思慕的人，却隔在天的一方。",
       "collocations": [
         "苏轼《赤壁赋》"
       ],
@@ -3245,20 +5055,43 @@
       "senseExamples": [
         {
           "meaning": "远看，眺望",
-          "example": "",
-          "source": "待人工核对"
+          "example": "望美人兮天一方。",
+          "translation": "远远地眺望我思慕的人，却隔在天的一方。",
+          "source": "苏轼《赤壁赋》",
+          "sourceTitle": "《赤壁赋》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "盼望，希望",
-          "example": "望美人兮天一方。",
-          "source": "《赤壁赋》"
+          "example": "日夜望将军至，岂敢反乎！",
+          "translation": "日日夜夜盼望将军到来，哪里敢反叛呢！",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "农历十五",
-          "example": "",
-          "source": "待人工核对"
+          "example": "壬戌之秋，七月既望。",
+          "translation": "壬戌年的秋天，农历七月十六日（既望指农历十五的次日）。",
+          "source": "苏轼《赤壁赋》",
+          "sourceTitle": "《赤壁赋》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "远看，眺望",
+        "盼望，希望"
+      ],
+      "extendedMeanings": [
+        "农历十五"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_恶",
@@ -3271,10 +5104,10 @@
         "怎么，哪里"
       ],
       "unit": 5,
-      "example": "所恶有甚于死者。",
-      "translation": "所厌恶的东西有超过死亡的。",
+      "example": "勿以恶小而为之。",
+      "translation": "不要因为坏事小就去做它。",
       "collocations": [
-        "《鱼我所欲也》"
+        "陈寿《三国志·先主传》"
       ],
       "tip": "作“怎么、哪里”时读wū。",
       "level": 3,
@@ -3283,20 +5116,43 @@
       "senseExamples": [
         {
           "meaning": "罪恶，坏事",
-          "example": "",
-          "source": "待人工核对"
+          "example": "勿以恶小而为之。",
+          "translation": "不要因为坏事小就去做它。",
+          "source": "陈寿《三国志·先主传》",
+          "sourceTitle": "《三国志·先主传》",
+          "author": "陈寿",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "厌恶，憎恨",
           "example": "所恶有甚于死者。",
-          "source": "《鱼我所欲也》"
+          "translation": "我所厌恶的还有比死更严重的。",
+          "source": "《孟子·鱼我所欲也》",
+          "sourceTitle": "《鱼我所欲也》",
+          "author": "《孟子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "怎么，哪里",
           "example": "以小易大，彼恶知之？",
-          "source": "《齐桓晋文之事》"
+          "translation": "用小的换大的，他们哪里懂得其中的道理？",
+          "source": "《孟子·齐桓晋文之事》",
+          "sourceTitle": "《齐桓晋文之事》",
+          "author": "《孟子》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "罪恶，坏事",
+        "厌恶，憎恨"
+      ],
+      "extendedMeanings": [
+        "怎么，哪里"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_微",
@@ -3310,7 +5166,7 @@
       ],
       "unit": 5,
       "example": "微斯人，吾谁与归？",
-      "translation": "如果没有这样的人，我还能和谁同道呢？",
+      "translation": "如果没有这样的人，我又能同谁一道呢？",
       "collocations": [
         "范仲淹《岳阳楼记》"
       ],
@@ -3322,19 +5178,42 @@
         {
           "meaning": "如果没有",
           "example": "微斯人，吾谁与归？",
-          "source": "《岳阳楼记》"
+          "translation": "如果没有这样的人，我又能同谁一道呢？",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "轻微，细小",
           "example": "微风鼓浪，水石相搏。",
-          "source": "《石钟山记》"
+          "translation": "微风吹动波浪，水和石头相互拍击。",
+          "source": "苏轼《石钟山记》",
+          "sourceTitle": "《石钟山记》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "隐约，暗暗地",
-          "example": "",
-          "source": "待人工核对"
+          "example": "烟涛微茫信难求。",
+          "translation": "烟雾波涛渺茫隐约，实在难以寻访。",
+          "source": "李白《梦游天姥吟留别》",
+          "sourceTitle": "《梦游天姥吟留别》",
+          "author": "李白",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "如果没有",
+        "轻微，细小"
+      ],
+      "extendedMeanings": [
+        "隐约，暗暗地"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_悉",
@@ -3346,8 +5225,8 @@
         "熟悉，了解"
       ],
       "unit": 5,
-      "example": "悉如外人。",
-      "translation": "完全像桃花源外面的人。",
+      "example": "其中往来种作，男女衣着，悉如外人。",
+      "translation": "里面来来往往耕田劳作的人，男女穿戴全像桃花源外面的人。",
       "collocations": [
         "陶渊明《桃花源记》"
       ],
@@ -3359,14 +5238,30 @@
         {
           "meaning": "全部，都",
           "example": "其中往来种作，男女衣着，悉如外人。",
-          "source": "《桃花源记》"
+          "translation": "里面来来往往耕田劳作的人，男女穿戴全像桃花源外面的人。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "熟悉，了解",
           "example": "悉以咨之，然后施行。",
-          "source": "《出师表》"
+          "translation": "全都拿来向他们咨询，然后再去施行。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "全部，都",
+        "熟悉，了解"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_相",
@@ -3379,10 +5274,10 @@
         "辅佐，帮助"
       ],
       "unit": 5,
-      "example": "沛公欲王关中，使子婴为相。",
-      "translation": "沛公想在关中称王，让子婴做相国。",
+      "example": "执手相看泪眼，竟无语凝噎。",
+      "translation": "拉着双手泪眼相对，竟然哽咽得说不出话来。",
       "collocations": [
-        "司马迁《鸿门宴》"
+        "柳永《雨霖铃》"
       ],
       "tip": "“相”作名词“宰相”时读xiàng。",
       "level": 3,
@@ -3392,19 +5287,38 @@
         {
           "meaning": "互相，彼此",
           "example": "执手相看泪眼，竟无语凝噎。",
-          "source": "《雨霖铃》"
+          "translation": "拉着双手泪眼相对，竟然哽咽得说不出话来。",
+          "source": "柳永《雨霖铃》",
+          "sourceTitle": "《雨霖铃》",
+          "author": "柳永",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "观察，察看",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "辅佐，帮助",
-          "example": "沛公欲王关中，使子婴为相。",
-          "source": "《鸿门宴》"
+          "example": "至于幽暗昏惑而无物以相之。",
+          "translation": "到了幽深昏暗、令人迷惑的地方，却没有外物来辅助他。",
+          "source": "王安石《游褒禅山记》",
+          "sourceTitle": "《游褒禅山记》",
+          "author": "王安石",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "互相，彼此",
+        "观察，察看"
+      ],
+      "extendedMeanings": [
+        "辅佐，帮助"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_谢",
@@ -3417,8 +5331,8 @@
         "辞别，告辞"
       ],
       "unit": 5,
-      "example": "哙拜谢，起，立而饮之。",
-      "translation": "樊哙拜谢，起身，站着把酒喝了。",
+      "example": "旦日不可不蚤自来谢项王。",
+      "translation": "明天早上不能不早点亲自来向项王道歉。",
       "collocations": [
         "司马迁《鸿门宴》"
       ],
@@ -3430,19 +5344,42 @@
         {
           "meaning": "道歉，谢罪",
           "example": "旦日不可不蚤自来谢项王。",
-          "source": "《鸿门宴》"
+          "translation": "明天早上不能不早点亲自来向项王道歉。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "感谢，道谢",
           "example": "哙拜谢，起，立而饮之。",
-          "source": "《鸿门宴》"
+          "translation": "樊哙拜谢后站起身，站着喝光了酒。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "辞别，告辞",
-          "example": "旦日不可不蚤自来谢项王。",
-          "source": "《鸿门宴》"
+          "example": "阿母谢媒人。",
+          "translation": "焦母婉言辞谢了媒人。",
+          "source": "乐府民歌《孔雀东南飞》",
+          "sourceTitle": "《孔雀东南飞》",
+          "author": "乐府民歌",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "道歉，谢罪",
+        "感谢，道谢"
+      ],
+      "extendedMeanings": [
+        "辞别，告辞"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_信",
@@ -3456,9 +5393,9 @@
       ],
       "unit": 5,
       "example": "小信未孚，神弗福也。",
-      "translation": "小信用未能使神信服，神不会保佑您。",
+      "translation": "这种小信用还没有使人信服，神灵是不会保佑您的。",
       "collocations": [
-        "《曹刿论战》"
+        "《左传·曹刿论战》"
       ],
       "tip": "“信”可作名词、形容词，也可指使者或书信。",
       "level": 3,
@@ -3468,19 +5405,42 @@
         {
           "meaning": "信用，诚信",
           "example": "小信未孚，神弗福也。",
-          "source": "《曹刿论战》"
+          "translation": "这种小信用还没有使人信服，神灵是不会保佑您的。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "确实，可靠",
           "example": "海客谈瀛洲，烟涛微茫信难求。",
-          "source": "《梦游天姥吟留别》"
+          "translation": "航海的客人谈起瀛洲，烟雾波涛渺茫实在难以寻访。",
+          "source": "李白《梦游天姥吟留别》",
+          "sourceTitle": "《梦游天姥吟留别》",
+          "author": "李白",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "书信，信件",
           "example": "自可断来信，徐徐更谓之。",
-          "source": "《孔雀东南飞》"
+          "translation": "自然可以回绝前来提亲的信使，慢慢再谈这事。",
+          "source": "乐府民歌《孔雀东南飞》",
+          "sourceTitle": "《孔雀东南飞》",
+          "author": "乐府民歌",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "信用，诚信",
+        "确实，可靠"
+      ],
+      "extendedMeanings": [
+        "书信，信件"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_兴",
@@ -3494,7 +5454,7 @@
       ],
       "unit": 5,
       "example": "政通人和，百废具兴。",
-      "translation": "政事顺利，百姓和乐，各种荒废的事业都兴办起来。",
+      "translation": "政事通达，百姓和睦，各种荒废的事业都兴盛起来了。",
       "collocations": [
         "范仲淹《岳阳楼记》"
       ],
@@ -3506,19 +5466,38 @@
         {
           "meaning": "兴起，兴盛",
           "example": "政通人和，百废具兴。",
-          "source": "《岳阳楼记》"
+          "translation": "政事通达，百姓和睦，各种荒废的事业都兴盛起来了。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "兴办，发动",
-          "example": "政通人和，百废具兴。",
-          "source": "《岳阳楼记》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "兴致，兴趣",
           "example": "兴尽悲来。",
-          "source": "《滕王阁序》"
+          "translation": "欢乐的兴致尽了，悲伤随之而来。",
+          "source": "王勃《滕王阁序》",
+          "sourceTitle": "《滕王阁序》",
+          "author": "王勃",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "兴起，兴盛",
+        "兴办，发动"
+      ],
+      "extendedMeanings": [
+        "兴致，兴趣"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_行",
@@ -3531,10 +5510,10 @@
         "行列，队伍"
       ],
       "unit": 5,
-      "example": "行年四岁，舅夺母志。",
-      "translation": "我四岁的时候，舅舅强迫母亲改嫁。",
+      "example": "复行数十步，豁然开朗。",
+      "translation": "又走了几十步，面前突然开阔明亮起来。",
       "collocations": [
-        "李密《陈情表》"
+        "陶渊明《桃花源记》"
       ],
       "tip": "“行年”是经历的年岁；“行列”读háng。",
       "level": 3,
@@ -3544,19 +5523,42 @@
         {
           "meaning": "行走，前行",
           "example": "复行数十步，豁然开朗。",
-          "source": "《桃花源记》"
+          "translation": "又走了几十步，面前突然开阔明亮起来。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "品行，德行",
-          "example": "行年四岁，舅夺母志。",
-          "source": "《陈情表》"
+          "example": "则知明而行无过矣。",
+          "translation": "就会智慧明达而且行为品行没有过错了。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "行列，队伍",
           "example": "蹑足行伍之间。",
-          "source": "《过秦论》"
+          "translation": "跻身于士兵的行列之中。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "行走，前行",
+        "品行，德行"
+      ],
+      "extendedMeanings": [
+        "行列，队伍"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_幸",
@@ -3570,7 +5572,7 @@
       ],
       "unit": 5,
       "example": "庶刘侥幸，保卒余年。",
-      "translation": "希望祖母刘氏能够侥幸地安度余生。",
+      "translation": "或许祖母刘氏能侥幸保全，安度余生。",
       "collocations": [
         "李密《陈情表》"
       ],
@@ -3582,19 +5584,38 @@
         {
           "meaning": "幸运，幸亏",
           "example": "庶刘侥幸，保卒余年。",
-          "source": "《陈情表》"
+          "translation": "或许祖母刘氏能侥幸保全，安度余生。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "宠幸，宠爱",
           "example": "财物无所取，妇女无所幸。",
-          "source": "《鸿门宴》"
+          "translation": "财物丝毫没有取用，妇女没有宠幸一个。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "希望，期望",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "幸运，幸亏",
+        "宠幸，宠爱"
+      ],
+      "extendedMeanings": [
+        "希望，期望"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_修",
@@ -3608,7 +5629,7 @@
       ],
       "unit": 5,
       "example": "乃重修岳阳楼。",
-      "translation": "于是重新修建岳阳楼。",
+      "translation": "于是重新修建了岳阳楼。",
       "collocations": [
         "范仲淹《岳阳楼记》"
       ],
@@ -3620,19 +5641,38 @@
         {
           "meaning": "修建，修理",
           "example": "乃重修岳阳楼。",
-          "source": "《岳阳楼记》"
+          "translation": "于是重新修建了岳阳楼。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "修养，学习",
-          "example": "乃重修岳阳楼。",
-          "source": "《岳阳楼记》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "长，高",
           "example": "邹忌修八尺有余。",
-          "source": "《邹忌讽齐王纳谏》"
+          "translation": "邹忌身高八尺多。",
+          "source": "《战国策·邹忌讽齐王纳谏》",
+          "sourceTitle": "《邹忌讽齐王纳谏》",
+          "author": "《战国策》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "修建，修理",
+        "修养，学习"
+      ],
+      "extendedMeanings": [
+        "长，高"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_徐",
@@ -3645,7 +5685,7 @@
       ],
       "unit": 5,
       "example": "清风徐来，水波不兴。",
-      "translation": "清风缓缓吹来，水面波澜不起。",
+      "translation": "清凉的风缓缓吹来，江面平静没有波纹。",
       "collocations": [
         "苏轼《赤壁赋》"
       ],
@@ -3657,14 +5697,30 @@
         {
           "meaning": "慢慢地，缓缓地",
           "example": "清风徐来，水波不兴。",
-          "source": "《赤壁赋》"
+          "translation": "清凉的风缓缓吹来，江面平静没有波纹。",
+          "source": "苏轼《赤壁赋》",
+          "sourceTitle": "《赤壁赋》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "安闲，从容",
           "example": "徐而察之，则山下皆石穴罅。",
-          "source": "《石钟山记》"
+          "translation": "从容地观察它，才发现山脚下都是石洞和裂缝。",
+          "source": "苏轼《石钟山记》",
+          "sourceTitle": "《石钟山记》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "慢慢地，缓缓地",
+        "安闲，从容"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_许",
@@ -3677,10 +5733,10 @@
         "处所，地方"
       ],
       "unit": 5,
-      "example": "先生不知何许人也。",
-      "translation": "不知道先生是什么地方的人。",
+      "example": "杂然相许。",
+      "translation": "大家纷纷表示赞同应允。",
       "collocations": [
-        "陶渊明《五柳先生传》"
+        "《列子·愚公移山》"
       ],
       "tip": "“何许”即何处；“许”也可表示约数。",
       "level": 3,
@@ -3690,19 +5746,42 @@
         {
           "meaning": "答应，允许",
           "example": "杂然相许。",
-          "source": "《愚公移山》"
+          "translation": "大家纷纷表示赞同应允。",
+          "source": "《列子·愚公移山》",
+          "sourceTitle": "《愚公移山》",
+          "author": "《列子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "约数，左右",
           "example": "高可二黍许。",
-          "source": "《核舟记》"
+          "translation": "高度大约有两粒黄米左右。",
+          "source": "魏学洢《核舟记》",
+          "sourceTitle": "《核舟记》",
+          "author": "魏学洢",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "处所，地方",
           "example": "先生不知何许人也。",
-          "source": "《五柳先生传》"
+          "translation": "这位先生不知道是什么地方的人。",
+          "source": "陶渊明《五柳先生传》",
+          "sourceTitle": "《五柳先生传》",
+          "author": "陶渊明",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "答应，允许",
+        "约数，左右"
+      ],
+      "extendedMeanings": [
+        "处所，地方"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_阳",
@@ -3716,7 +5795,7 @@
       ],
       "unit": 5,
       "example": "以其乃华山之阳名之也。",
-      "translation": "因为它在华山的南面而这样命名。",
+      "translation": "因为它位于华山的南面，所以这样命名。",
       "collocations": [
         "王安石《游褒禅山记》"
       ],
@@ -3728,19 +5807,38 @@
         {
           "meaning": "山的南面、水的北面",
           "example": "以其乃华山之阳名之也。",
-          "source": "《游褒禅山记》"
+          "translation": "因为它位于华山的南面，所以这样命名。",
+          "source": "王安石《游褒禅山记》",
+          "sourceTitle": "《游褒禅山记》",
+          "author": "王安石",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "太阳，阳光",
           "example": "斜阳草树，寻常巷陌。",
-          "source": "《永遇乐·京口北固亭怀古》"
+          "translation": "斜阳映照着草木，寻常的街道里巷。",
+          "source": "辛弃疾《永遇乐·京口北固亭怀古》",
+          "sourceTitle": "《永遇乐·京口北固亭怀古》",
+          "author": "辛弃疾",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "表面上，假装",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "山的南面、水的北面",
+        "太阳，阳光"
+      ],
+      "extendedMeanings": [
+        "表面上，假装"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_要",
@@ -3754,7 +5852,7 @@
       ],
       "unit": 6,
       "example": "便要还家，设酒杀鸡作食。",
-      "translation": "便邀请他回家，摆酒杀鸡做饭。",
+      "translation": "于是邀请他回到家里，摆上酒菜、杀鸡做饭招待他。",
       "collocations": [
         "陶渊明《桃花源记》"
       ],
@@ -3766,19 +5864,34 @@
         {
           "meaning": "邀请，约请",
           "example": "便要还家，设酒杀鸡作食。",
-          "source": "《桃花源记》"
+          "translation": "于是邀请他回到家里，摆上酒菜、杀鸡做饭招待他。",
+          "source": "陶渊明《桃花源记》",
+          "sourceTitle": "《桃花源记》",
+          "author": "陶渊明",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "重要，关键",
-          "example": "然则天下之要，固可知矣。",
-          "source": "《史记》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "要挟，强迫",
-          "example": "便要还家，设酒杀鸡作食。",
-          "source": "《桃花源记》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "邀请，约请",
+        "重要，关键"
+      ],
+      "extendedMeanings": [
+        "要挟，强迫"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_宜",
@@ -3792,7 +5905,7 @@
       ],
       "unit": 6,
       "example": "诚宜开张圣听。",
-      "translation": "确实应当广泛听取意见。",
+      "translation": "实在应该广泛地听取别人的意见。",
       "collocations": [
         "诸葛亮《出师表》"
       ],
@@ -3804,19 +5917,38 @@
         {
           "meaning": "应当，应该",
           "example": "诚宜开张圣听。",
-          "source": "《出师表》"
+          "translation": "实在应该广泛地听取别人的意见。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "合适，适宜",
-          "example": "诚宜开张圣听。",
-          "source": "《出师表》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "当然，无怪",
           "example": "宜乎百姓之谓我爱也。",
-          "source": "《孟子》"
+          "translation": "难怪百姓说我吝惜啊。",
+          "source": "《孟子·齐桓晋文之事》",
+          "sourceTitle": "《齐桓晋文之事》",
+          "author": "《孟子》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "应当，应该",
+        "合适，适宜"
+      ],
+      "extendedMeanings": [
+        "当然，无怪"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_遗",
@@ -3829,10 +5961,10 @@
         "赠送，给予"
       ],
       "unit": 6,
-      "example": "小学而大遗，吾未见其明也。",
-      "translation": "小的方面学习，大的方面却丢弃，我看不出他高明在哪里。",
+      "example": "深追先帝遗诏。",
+      "translation": "深深追念先帝遗留下来的诏书。",
       "collocations": [
-        "韩愈《师说》"
+        "诸葛亮《出师表》"
       ],
       "tip": "“遗”作“赠送”时读wèi。",
       "level": 3,
@@ -3841,20 +5973,43 @@
       "senseExamples": [
         {
           "meaning": "遗留，留下",
-          "example": "小学而大遗，吾未见其明也。",
-          "source": "《师说》"
+          "example": "深追先帝遗诏。",
+          "translation": "深深追念先帝遗留下来的诏书。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "丢失，遗漏",
-          "example": "",
-          "source": "待人工核对"
+          "example": "小学而大遗，吾未见其明也。",
+          "translation": "小的方面学习了，大的方面却遗漏丢弃了，我看不出他高明在哪里。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "赠送，给予",
           "example": "是以先帝简拔以遗陛下。",
-          "source": "《出师表》"
+          "translation": "因此先帝选拔他们留给陛下。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "遗留，留下",
+        "丢失，遗漏"
+      ],
+      "extendedMeanings": [
+        "赠送，给予"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_贻",
@@ -3867,7 +6022,7 @@
       ],
       "unit": 6,
       "example": "尝贻余核舟一。",
-      "translation": "曾经赠送给我一只桃核雕成的小船。",
+      "translation": "曾经送给我一个桃核雕成的小船。",
       "collocations": [
         "魏学洢《核舟记》"
       ],
@@ -3879,14 +6034,30 @@
         {
           "meaning": "赠送，送给",
           "example": "尝贻余核舟一。",
-          "source": "《核舟记》"
+          "translation": "曾经送给我一个桃核雕成的小船。",
+          "source": "魏学洢《核舟记》",
+          "sourceTitle": "《核舟记》",
+          "author": "魏学洢",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "遗留，留下",
           "example": "余嘉其能行古道，作《师说》以贻之。",
-          "source": "《师说》"
+          "translation": "我赞许他能实行古人从师之道，写了《师说》送给他。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "赠送，送给",
+        "遗留，留下"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_易",
@@ -3912,19 +6083,38 @@
         {
           "meaning": "交换",
           "example": "愿以十五城请易璧。",
-          "source": "《廉颇蔺相如列传》"
+          "translation": "愿意用十五座城池请求交换和氏璧。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "容易，不难",
           "example": "由是观之，天下之事为之则难者亦易矣。",
-          "source": "《为学》"
+          "translation": "由此看来，天下的事情去做它，难的也会变得容易。",
+          "source": "彭端淑《为学》",
+          "sourceTitle": "《为学》",
+          "author": "彭端淑",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "改变，更改",
-          "example": "愿以十五城请易璧。",
-          "source": "《廉颇蔺相如列传》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "交换",
+        "容易，不难"
+      ],
+      "extendedMeanings": [
+        "改变，更改"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_阴",
@@ -3937,10 +6127,10 @@
         "暗中，暗地里"
       ],
       "unit": 6,
-      "example": "朝晖夕阴，气象万千。",
-      "translation": "早晨阳光照耀，傍晚阴云凝结，景象千变万化。",
+      "example": "达于汉阴，可乎？",
+      "translation": "一直通到汉水的南岸，行吗？",
       "collocations": [
-        "范仲淹《岳阳楼记》"
+        "《列子·愚公移山》"
       ],
       "tip": "古汉语中“山北水南为阴”。",
       "level": 3,
@@ -3950,19 +6140,42 @@
         {
           "meaning": "山的北面、水的南面",
           "example": "达于汉阴，可乎？",
-          "source": "《愚公移山》"
+          "translation": "一直通到汉水的南岸，行吗？",
+          "source": "《列子·愚公移山》",
+          "sourceTitle": "《愚公移山》",
+          "author": "《列子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "阴天，阴影",
           "example": "朝晖夕阴，气象万千。",
-          "source": "《岳阳楼记》"
+          "translation": "清晨阳光灿烂，傍晚阴云蔽日，景象千变万化。",
+          "source": "范仲淹《岳阳楼记》",
+          "sourceTitle": "《岳阳楼记》",
+          "author": "范仲淹",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "暗中，暗地里",
           "example": "阴知奸党名姓，一时收禽。",
-          "source": "《张衡传》"
+          "translation": "暗中掌握了奸党分子的姓名，一下子全部抓获。",
+          "source": "范晔《张衡传》",
+          "sourceTitle": "《张衡传》",
+          "author": "范晔",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "山的北面、水的南面",
+        "阴天，阴影"
+      ],
+      "extendedMeanings": [
+        "暗中，暗地里"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_右",
@@ -3975,10 +6188,10 @@
         "帮助，辅助"
       ],
       "unit": 6,
-      "example": "位在廉颇之右。",
-      "translation": "官位在廉颇之上。",
+      "example": "左牵黄，右擎苍。",
+      "translation": "左手牵着黄犬，右手托着苍鹰。",
       "collocations": [
-        "司马迁《廉颇蔺相如列传》"
+        "苏轼《江城子·密州出猎》"
       ],
       "tip": "古代以右为上时，“右”可表示地位较高。",
       "level": 3,
@@ -3988,19 +6201,38 @@
         {
           "meaning": "右边",
           "example": "左牵黄，右擎苍。",
-          "source": "《江城子·密州出猎》"
+          "translation": "左手牵着黄犬，右手托着苍鹰。",
+          "source": "苏轼《江城子·密州出猎》",
+          "sourceTitle": "《江城子·密州出猎》",
+          "author": "苏轼",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "上，崇尚",
           "example": "位在廉颇之右。",
-          "source": "《廉颇蔺相如列传》"
+          "translation": "官位排在廉颇之上。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "帮助，辅助",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "右边",
+        "上，崇尚"
+      ],
+      "extendedMeanings": [
+        "帮助，辅助"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_再",
@@ -4013,10 +6245,10 @@
         "再一次"
       ],
       "unit": 6,
-      "example": "一鼓作气，再而衰，三而竭。",
-      "translation": "第一次击鼓振作士气，第二次击鼓士气衰减，第三次击鼓士气竭尽。",
+      "example": "后秦击赵者再。",
+      "translation": "后来秦国两次攻打赵国。",
       "collocations": [
-        "《曹刿论战》"
+        "苏洵《六国论》"
       ],
       "tip": "文言“再”常是“两次”或“第二次”，不等同现代“再一次”。",
       "level": 3,
@@ -4025,20 +6257,39 @@
       "senseExamples": [
         {
           "meaning": "两次",
-          "example": "一鼓作气，再而衰，三而竭。",
-          "source": "《曹刿论战》"
+          "example": "后秦击赵者再。",
+          "translation": "后来秦国两次攻打赵国。",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "第二次",
           "example": "一鼓作气，再而衰，三而竭。",
-          "source": "《曹刿论战》"
+          "translation": "第一次击鼓振作士气，第二次击鼓士气衰退，第三次击鼓士气竭尽。",
+          "source": "《左传·曹刿论战》",
+          "sourceTitle": "《曹刿论战》",
+          "author": "《左传》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "再一次",
-          "example": "后秦击赵者再。",
-          "source": "《六国论》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "两次",
+        "第二次"
+      ],
+      "extendedMeanings": [
+        "再一次"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_造",
@@ -4052,7 +6303,7 @@
       ],
       "unit": 6,
       "example": "径造庐访成。",
-      "translation": "径直来到住所拜访成名。",
+      "translation": "直接来到成名住所拜访他。",
       "collocations": [
         "蒲松龄《促织》"
       ],
@@ -4064,19 +6315,38 @@
         {
           "meaning": "到，前往",
           "example": "径造庐访成。",
-          "source": "《促织》"
+          "translation": "直接来到成名住所拜访他。",
+          "source": "蒲松龄《促织》",
+          "sourceTitle": "《促织》",
+          "author": "蒲松龄",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "制造，建造",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "成就，造成",
-          "example": "",
-          "source": "待人工核对"
+          "example": "造化钟神秀。",
+          "translation": "大自然把神奇秀美聚集在这里。",
+          "source": "杜甫《望岳》",
+          "sourceTitle": "《望岳》",
+          "author": "杜甫",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "到，前往",
+        "制造，建造"
+      ],
+      "extendedMeanings": [
+        "成就，造成"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_知",
@@ -4102,19 +6372,38 @@
         {
           "meaning": "知道，懂得",
           "example": "人非生而知之者。",
-          "source": "《师说》"
+          "translation": "人不是生下来就懂得道理的。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "主持，管理",
           "example": "",
-          "source": "待人工核对"
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "同“智”，智慧",
           "example": "则知明而行无过矣。",
-          "source": "《劝学》"
+          "translation": "就会智慧明达而且行为没有过错。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "知道，懂得",
+        "主持，管理"
+      ],
+      "extendedMeanings": [
+        "同“智”，智慧"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_致",
@@ -4128,7 +6417,7 @@
       ],
       "unit": 6,
       "example": "非利足也，而致千里。",
-      "translation": "并不是脚走得快，却能到达千里之外。",
+      "translation": "并不是脚走得快，却能够到达千里之外。",
       "collocations": [
         "荀子《劝学》"
       ],
@@ -4140,19 +6429,38 @@
         {
           "meaning": "达到，送达",
           "example": "非利足也，而致千里。",
-          "source": "《劝学》"
+          "translation": "并不是脚走得快，却能够到达千里之外。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "招致，引来",
-          "example": "非利足也，而致千里。",
-          "source": "《劝学》"
+          "example": "不爱珍器重宝肥饶之地，以致天下之士。",
+          "translation": "不吝惜珍贵器物、贵重宝物和肥沃富饶的土地，用来招揽天下的贤士。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "情致，意态",
-          "example": "无以致书以观。",
-          "source": "《送东阳马生序》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "达到，送达",
+        "招致，引来"
+      ],
+      "extendedMeanings": [
+        "情致，意态"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_质",
@@ -4166,7 +6474,7 @@
       ],
       "unit": 6,
       "example": "厚币委质事楚。",
-      "translation": "用丰厚的礼物和人质来侍奉楚国。",
+      "translation": "带着丰厚的礼物、献上信物（或以身作质）来侍奉楚国。",
       "collocations": [
         "司马迁《屈原列传》"
       ],
@@ -4178,19 +6486,38 @@
         {
           "meaning": "人质，抵押",
           "example": "厚币委质事楚。",
-          "source": "《屈原列传》"
+          "translation": "带着丰厚的礼物、献上信物（或以身作质）来侍奉楚国。",
+          "source": "司马迁《屈原列传》",
+          "sourceTitle": "《屈原列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "本质，质地",
-          "example": "厚币委质事楚。",
-          "source": "《屈原列传》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         },
         {
           "meaning": "质问，责问",
           "example": "援疑质理，俯身倾耳以请。",
-          "source": "《送东阳马生序》"
+          "translation": "提出疑难，询问道理，弯着身子侧着耳朵来请教。",
+          "source": "宋濂《送东阳马生序》",
+          "sourceTitle": "《送东阳马生序》",
+          "author": "宋濂",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "人质，抵押",
+        "本质，质地"
+      ],
+      "extendedMeanings": [
+        "质问，责问"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_治",
@@ -4203,10 +6530,10 @@
         "惩处，治罪"
       ],
       "unit": 6,
-      "example": "不效，则治臣之罪。",
-      "translation": "没有成效，就惩治我的罪过。",
+      "example": "故治国无法则乱。",
+      "translation": "所以治理国家没有法度就会陷入混乱。",
       "collocations": [
-        "诸葛亮《出师表》"
+        "《吕氏春秋·察今》"
       ],
       "tip": "“治”可表示治理、医治、惩处。",
       "level": 3,
@@ -4216,19 +6543,42 @@
         {
           "meaning": "治理，管理",
           "example": "故治国无法则乱。",
-          "source": "《察今》"
+          "translation": "所以治理国家没有法度就会陷入混乱。",
+          "source": "《吕氏春秋·察今》",
+          "sourceTitle": "《吕氏春秋·察今》",
+          "author": "《吕氏春秋》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "医治，治疗",
-          "example": "不效，则治臣之罪。",
-          "source": "《出师表》"
+          "example": "君有疾在腠理，不治将恐深。",
+          "translation": "您有病在皮肤纹理之间，不治疗恐怕会加重。",
+          "source": "《韩非子·扁鹊见蔡桓公》",
+          "sourceTitle": "《扁鹊见蔡桓公》",
+          "author": "《韩非子》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "惩处，治罪",
           "example": "不效，则治臣之罪。",
-          "source": "《出师表》"
+          "translation": "如果没有成效，就惩处我的罪过。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "治理，管理",
+        "医治，治疗"
+      ],
+      "extendedMeanings": [
+        "惩处，治罪"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_诸",
@@ -4243,7 +6593,7 @@
       "example": "投诸渤海之尾。",
       "translation": "把它扔到渤海的边上。",
       "collocations": [
-        "《愚公移山》"
+        "《列子·愚公移山》"
       ],
       "tip": "“诸”常是“之于”的合音，要看后面是否接宾语。",
       "level": 3,
@@ -4253,14 +6603,30 @@
         {
           "meaning": "之于，之乎",
           "example": "投诸渤海之尾。",
-          "source": "《愚公移山》"
+          "translation": "把它扔到渤海的边上。",
+          "source": "《列子·愚公移山》",
+          "sourceTitle": "《愚公移山》",
+          "author": "《列子》",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "众多，各个",
           "example": "诸侯之所大患，固不在战矣。",
-          "source": "《六国论》"
+          "translation": "各诸侯国最大的祸患，本来就不在于战争。",
+          "source": "苏洵《六国论》",
+          "sourceTitle": "《六国论》",
+          "author": "苏洵",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "之于，之乎",
+        "众多，各个"
+      ],
+      "extendedMeanings": [],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_贼",
@@ -4273,10 +6639,10 @@
         "杀害，伤害"
       ],
       "unit": 6,
-      "example": "愿陛下托臣以讨贼兴复之效。",
-      "translation": "希望陛下把讨伐敌人、复兴汉室的任务交给我。",
+      "example": "贼二人得我，我幸皆杀之矣。",
+      "translation": "两个强盗抓住了我，我侥幸把他们都杀死了。",
       "collocations": [
-        "诸葛亮《出师表》"
+        "柳宗元《童区寄传》"
       ],
       "tip": "“贼”在文言中也可作动词“害”。",
       "level": 3,
@@ -4285,20 +6651,39 @@
       "senseExamples": [
         {
           "meaning": "强盗，盗贼",
-          "example": "愿陛下托臣以讨贼兴复之效。",
-          "source": "《出师表》"
+          "example": "贼二人得我，我幸皆杀之矣。",
+          "translation": "两个强盗抓住了我，我侥幸把他们都杀死了。",
+          "source": "柳宗元《童区寄传》",
+          "sourceTitle": "《童区寄传》",
+          "author": "柳宗元",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "敌人，作乱的人",
           "example": "愿陛下托臣以讨贼兴复之效。",
-          "source": "《出师表》"
+          "translation": "希望陛下把讨伐逆贼、复兴汉室的重任托付给我。",
+          "source": "诸葛亮《出师表》",
+          "sourceTitle": "《出师表》",
+          "author": "诸葛亮",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "杀害，伤害",
-          "example": "贼二人得我，我幸皆杀之矣。",
-          "source": "《童区寄传》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "强盗，盗贼",
+        "敌人，作乱的人"
+      ],
+      "extendedMeanings": [
+        "杀害，伤害"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_族",
@@ -4311,10 +6696,10 @@
         "类，属"
       ],
       "unit": 6,
-      "example": "族秦者秦也，非天下也。",
-      "translation": "灭掉秦国的是秦国自己，不是天下人。",
+      "example": "士大夫之族，曰师曰弟子云者。",
+      "translation": "士大夫那一类人，说到“老师”“弟子”这类称呼时。",
       "collocations": [
-        "杜牧《阿房宫赋》"
+        "韩愈《师说》"
       ],
       "tip": "“族”作动词时可表示“灭族”。",
       "level": 3,
@@ -4324,19 +6709,42 @@
         {
           "meaning": "家族，宗族",
           "example": "士大夫之族，曰师曰弟子云者。",
-          "source": "《师说》"
+          "translation": "士大夫那一类人，说到“老师”“弟子”这类称呼时。",
+          "source": "韩愈《师说》",
+          "sourceTitle": "《师说》",
+          "author": "韩愈",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "灭族",
           "example": "族秦者秦也，非天下也。",
-          "source": "《阿房宫赋》"
+          "translation": "灭亡秦国的是秦国自己，不是天下的百姓。",
+          "source": "杜牧《阿房宫赋》",
+          "sourceTitle": "《阿房宫赋》",
+          "author": "杜牧",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "类，属",
           "example": "每至于族，吾见其难为。",
-          "source": "《庖丁解牛》"
+          "translation": "每当遇到筋骨交错聚结的地方，我看到那里难以处理。",
+          "source": "庄子《庖丁解牛》",
+          "sourceTitle": "《庖丁解牛》",
+          "author": "庄子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "家族，宗族",
+        "灭族"
+      ],
+      "extendedMeanings": [
+        "类，属"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_卒",
@@ -4349,10 +6757,10 @@
         "死"
       ],
       "unit": 6,
-      "example": "卒莫消长也。",
-      "translation": "最终也没有增减。",
+      "example": "率疲弊之卒，将数百之众。",
+      "translation": "率领疲惫不堪的士兵，统领几百名部众。",
       "collocations": [
-        "苏轼《赤壁赋》"
+        "贾谊《过秦论》"
       ],
       "tip": "“卒”作“最终”时是副词。",
       "level": 3,
@@ -4361,20 +6769,43 @@
       "senseExamples": [
         {
           "meaning": "士兵",
-          "example": "",
-          "source": "待人工核对"
+          "example": "率疲弊之卒，将数百之众。",
+          "translation": "率领疲惫不堪的士兵，统领几百名部众。",
+          "source": "贾谊《过秦论》",
+          "sourceTitle": "《过秦论》",
+          "author": "贾谊",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "终于，最终",
           "example": "卒莫消长也。",
-          "source": "《赤壁赋》"
+          "translation": "最终并没有消减或增长。",
+          "source": "苏轼《赤壁赋》",
+          "sourceTitle": "《赤壁赋》",
+          "author": "苏轼",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "死",
-          "example": "庶刘侥幸，保卒余年。",
-          "source": "《陈情表》"
+          "example": "唐浮图慧褒始舍于其址，而卒葬之。",
+          "translation": "唐代和尚慧褒起初在这座山脚下筑屋居住，死后葬在这里。",
+          "source": "王安石《游褒禅山记》",
+          "sourceTitle": "《游褒禅山记》",
+          "author": "王安石",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "士兵",
+        "终于，最终"
+      ],
+      "extendedMeanings": [
+        "死"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_走",
@@ -4388,7 +6819,7 @@
       ],
       "unit": 6,
       "example": "录毕，走送之。",
-      "translation": "抄写完后，跑着把书送还。",
+      "translation": "抄写完毕，赶紧跑着把书送还给人家。",
       "collocations": [
         "宋濂《送东阳马生序》"
       ],
@@ -4400,19 +6831,42 @@
         {
           "meaning": "跑，奔跑",
           "example": "录毕，走送之。",
-          "source": "《送东阳马生序》"
+          "translation": "抄写完毕，赶紧跑着把书送还给人家。",
+          "source": "宋濂《送东阳马生序》",
+          "sourceTitle": "《送东阳马生序》",
+          "author": "宋濂",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "逃跑，逃走",
           "example": "老翁逾墙走，老妇出门看。",
-          "source": "《石壕吏》"
+          "translation": "老翁翻过墙逃走了，老妇出门去看情况。",
+          "source": "杜甫《石壕吏》",
+          "sourceTitle": "《石壕吏》",
+          "author": "杜甫",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "走向，趋向",
           "example": "骊山北构而西折，直走咸阳。",
-          "source": "《阿房宫赋》"
+          "translation": "从骊山北边建起，向西转折，直通咸阳。",
+          "source": "杜牧《阿房宫赋》",
+          "sourceTitle": "《阿房宫赋》",
+          "author": "杜牧",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "跑，奔跑",
+        "逃跑，逃走"
+      ],
+      "extendedMeanings": [
+        "走向，趋向"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_左",
@@ -4425,10 +6879,10 @@
         "东面"
       ],
       "unit": 6,
-      "example": "左右欲刃相如。",
-      "translation": "秦王的侍从想要杀蔺相如。",
+      "example": "左牵黄，右擎苍。",
+      "translation": "左手牵着黄犬，右手托着苍鹰。",
       "collocations": [
-        "司马迁《廉颇蔺相如列传》"
+        "苏轼《江城子·密州出猎》"
       ],
       "tip": "“左迁”表示降职。",
       "level": 3,
@@ -4437,20 +6891,39 @@
       "senseExamples": [
         {
           "meaning": "左边",
-          "example": "",
-          "source": "待人工核对"
+          "example": "左牵黄，右擎苍。",
+          "translation": "左手牵着黄犬，右手托着苍鹰。",
+          "source": "苏轼《江城子·密州出猎》",
+          "sourceTitle": "《江城子·密州出猎》",
+          "author": "苏轼",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "降职，贬官",
-          "example": "左右欲刃相如。",
-          "source": "《廉颇蔺相如列传》"
+          "example": "予左迁九江郡司马。",
+          "translation": "我被贬职到九江郡做司马。",
+          "source": "白居易《琵琶行》",
+          "sourceTitle": "《琵琶行》",
+          "author": "白居易",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "东面",
-          "example": "予左迁九江郡司马。",
-          "source": "《琵琶行》"
+          "example": "",
+          "originSource": "待核对-缺定本例句",
+          "reviewStatus": "unreviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "左边",
+        "降职，贬官"
+      ],
+      "extendedMeanings": [
+        "东面"
+      ],
+      "reviewStatus": "machine_reviewed"
     },
     {
       "id": "wy_坐",
@@ -4464,7 +6937,7 @@
       ],
       "unit": 6,
       "example": "项王、项伯东向坐。",
-      "translation": "项王、项伯面向东坐着。",
+      "translation": "项王和项伯面向东坐着。",
       "collocations": [
         "司马迁《鸿门宴》"
       ],
@@ -4476,19 +6949,42 @@
         {
           "meaning": "坐下",
           "example": "项王、项伯东向坐。",
-          "source": "《鸿门宴》"
+          "translation": "项王和项伯面向东坐着。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "因为，由于",
           "example": "停车坐爱枫林晚。",
-          "source": "《山行》"
+          "translation": "停下车子来，是因为喜爱傍晚枫林的景色。",
+          "source": "杜牧《山行》",
+          "sourceTitle": "《山行》",
+          "author": "杜牧",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "犯罪，株连受罚",
           "example": "王曰：何坐？曰：坐盗。",
-          "source": "《晏子使楚》"
+          "translation": "齐王问：“犯了什么罪？”回答说：“犯了偷盗罪。”",
+          "source": "《晏子春秋·晏子使楚》",
+          "sourceTitle": "《晏子使楚》",
+          "author": "《晏子春秋》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
-      ]
+      ],
+      "coreMeanings": [
+        "坐下",
+        "因为，由于"
+      ],
+      "extendedMeanings": [
+        "犯罪，株连受罚"
+      ],
+      "reviewStatus": "machine_reviewed"
     }
   ],
   "units": [

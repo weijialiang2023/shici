@@ -4,16 +4,13 @@
  * Modifies primary source files in data/books/ and verified etymology entries,
  * preserving 100% of existing canonical word IDs so no user SRS/vocab records break.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EN_WORD_PATCHES } from './patches/en-fixes.mjs';
 import { EN_CET_PATCHES } from './patches/en-fixes-cet.mjs';
-import {
-  WY_CARD_OVERRIDES,
-  WY_ETYMOLOGY_BRANCH_FIXES,
-  WY_VERIFIED_SENSES
-} from './patches/wy-fixes.mjs';
+import { WY_ETYMOLOGY_BRANCH_FIXES } from './patches/wy-fixes.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -49,19 +46,6 @@ function cleanCollocation(col) {
   s = s.replace(/◎\s*/g, '');
   s = s.replace(/\[([^\]]+)\]/g, '（$1）');
   return s.replace(/\s{2,}/g, ' ').trim();
-}
-
-function splitGluedWenyanMeaning(m) {
-  const s = String(m || '').trim();
-  if (!s || /[（()）]/.test(s)) return s;
-  // Pattern from Xinhua dump where short gloss + phrase example were concatenated without separator:
-  // e.g. "到，往由京之川" or "做，干事在人为" or "拿，把，用，将以礼相待" -> keep intact unless clear prefix+4-char idiom
-  // Only split cleanly when trailing Chinese example contains the exact headword or is a classic 4-char idiom after comma-separated 1-2 char glosses
-  const match = s.match(/^((?:[\u4e00-\u9fff]{1,3}[，,、]){1,4}[\u4e00-\u9fff]{1,3})([\u4e00-\u9fff]{4,})$/);
-  if (match && match[1].length <= 10 && match[2].length <= 8) {
-    return `${match[1]}（如：${match[2]}）`;
-  }
-  return s;
 }
 
 function applyEnglishBookFixes(fileName) {
@@ -140,103 +124,8 @@ function applyEnglishBookFixes(fileName) {
   return { fileName, total: updated.length, fixedCount };
 }
 
-function splitEtymologyQuote(rawExample) {
-  const s = String(rawExample || '').trim();
-  const srcMatch = s.match(/(《[^》]+》)\s*$/);
-  if (!srcMatch) return null;
-  const source = srcMatch[1];
-  const quote = s.slice(0, srcMatch.index).trim();
-  if (!quote || /（.*(?:同理|常见|古注|古史|亦用|今)/.test(quote)) return null;
-  return { example: quote, source };
-}
-
-function senseMatches(meaning, branchMeaning) {
-  const a = String(meaning || '').replace(/[，,、；;（）()\s“”"']/g, '');
-  const b = String(branchMeaning || '').replace(/[，,、；;（）()\s“”"']/g, '');
-  if (!a || !b) return false;
-  // Split into short Chinese gloss tokens
-  const tokensA = String(meaning).split(/[，,、；;（）()/\s]+/).filter((t) => t.length >= 1);
-  const tokensB = String(branchMeaning).split(/[，,、；;（）()/\s]+/).filter((t) => t.length >= 1);
-  for (const ta of tokensA) {
-    if (ta.length >= 2 && b.includes(ta)) return true;
-  }
-  for (const tb of tokensB) {
-    if (tb.length >= 2 && a.includes(tb)) return true;
-  }
-  // Single-char core gloss match when exact token match (e.g. "借", "走", "跑")
-  for (const ta of tokensA) {
-    if (ta.length === 1 && tokensB.includes(ta)) return true;
-  }
-  return false;
-}
-
-function buildSenseExamplesForWenyan(word, etymMap) {
-  const meanings = Array.isArray(word.meanings) ? word.meanings : [];
-  if (meanings.length === 0) return undefined;
-
-  const manual = WY_VERIFIED_SENSES[word.word];
-  if (manual) {
-    return meanings.map((m, idx) => {
-      const hit = manual[idx];
-      if (hit && hit.example && hit.example !== '待人工核对') {
-        return {
-          meaning: m,
-          example: hit.example,
-          source: hit.source
-        };
-      }
-      return {
-        meaning: m,
-        example: '',
-        source: '待人工核对'
-      };
-    });
-  }
-
-  // Only match verified branches from cleaned etymology map + main card example
-  const etymEntry = etymMap[word.word];
-  const branches = Array.isArray(etymEntry?.branches) ? etymEntry.branches : [];
-  const mainEx = String(word.example || '').trim();
-  const mainSrc = String(word.collocations?.[0] || '').trim();
-
-  const candidates = [];
-  for (const b of branches) {
-    const parsed = splitEtymologyQuote(b.example);
-    if (parsed && parsed.example.includes(word.word)) {
-      candidates.push({ meaningText: b.meaning, example: parsed.example, source: parsed.source });
-    }
-  }
-
-  // Track which meaning best fits mainEx if none matched from etymology
-  const assigned = meanings.map((m) => {
-    for (const c of candidates) {
-      if (senseMatches(m, c.meaningText)) {
-        return { meaning: m, example: c.example, source: c.source };
-      }
-    }
-    return null;
-  });
-
-  // Ensure main card example (if verified containing char + source) covers at least one matching or primary sense
-  if (mainEx && mainEx.includes(word.word) && mainSrc) {
-    const alreadyUsed = assigned.some((a) => a && a.example.includes(mainEx.slice(0, 4)));
-    if (!alreadyUsed) {
-      const firstEmpty = assigned.findIndex((a) => a === null);
-      if (firstEmpty !== -1) {
-        assigned[firstEmpty] = { meaning: meanings[firstEmpty], example: mainEx, source: mainSrc };
-      }
-    }
-  }
-
-  return meanings.map((m, idx) => {
-    const hit = assigned[idx];
-    if (hit) return hit;
-    return { meaning: m, example: '', source: '待人工核对' };
-  });
-}
-
 function main() {
-  // 1. Clean wenyan-etymology.json first so downstream matching uses clean branches
+  // 1. Clean wenyan-etymology.json first
   const etymMap = JSON.parse(fs.readFileSync(ETYM_PATH, 'utf8'));
   let etymFixed = 0;
   for (const [ch, branches] of Object.entries(WY_ETYMOLOGY_BRANCH_FIXES)) {
@@ -250,42 +139,16 @@ function main() {
   // 2. Apply English book fixes
   const enResults = ['gaokao.json', 'cet4.json', 'cet6.json', 'ielts.json'].map(applyEnglishBookFixes);
 
-  // 3. Apply Wenyan fixes (curated.json + wenyan.json)
-  const curPath = path.join(BOOKS_DIR, 'curated.json');
-  const curRaw = JSON.parse(fs.readFileSync(curPath, 'utf8'));
-  let curFixed = 0;
-  const curWords = (curRaw.words || []).map((w) => {
-    const next = { ...w, ...(WY_CARD_OVERRIDES[w.word] || {}) };
-    next.senseExamples = buildSenseExamplesForWenyan(next, etymMap);
-    curFixed += 1;
-    return next;
+  // 3. Delegate Wenyan curation cleanly to scripts/curate-wenyan.mjs
+  //    (eliminates broken splitGluedWenyanMeaning regex & un-deduplicated sense matcher)
+  execFileSync(process.execPath, [path.join(__dirname, 'curate-wenyan.mjs')], {
+    cwd: ROOT,
+    stdio: 'inherit'
   });
-  fs.writeFileSync(curPath, JSON.stringify({ ...curRaw, words: curWords }, null, 2));
-
-  const wyPath = path.join(BOOKS_DIR, 'wenyan.json');
-  const wyRaw = JSON.parse(fs.readFileSync(wyPath, 'utf8'));
-  let wyFixed = 0;
-  const wyWords = (wyRaw.words || []).map((w) => {
-    const next = { ...w, ...(WY_CARD_OVERRIDES[w.word] || {}) };
-    if (next.unit <= 8) {
-      next.senseExamples = buildSenseExamplesForWenyan(next, etymMap);
-      wyFixed += 1;
-    } else if (Array.isArray(next.meanings)) {
-      const cleaned = next.meanings.map(splitGluedWenyanMeaning);
-      if (JSON.stringify(cleaned) !== JSON.stringify(next.meanings)) {
-        next.meanings = cleaned;
-        wyFixed += 1;
-      }
-    }
-    return next;
-  });
-  fs.writeFileSync(wyPath, JSON.stringify({ ...wyRaw, words: wyWords }, null, 2));
 
   console.log('Stage 1 curation complete:', {
     etymFixed,
-    enResults,
-    curFixed,
-    wyFixed
+    enResults
   });
 }
 
