@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   Cloud,
   CloudOff,
   Download,
@@ -26,6 +27,13 @@ import { exportBackupJson, importBackupJson } from '../lib/backup';
 import { computeRetentionMetrics, toDateKey } from '../lib/srs';
 import { speakWord } from '../lib/tts';
 import { ageGroupLabel, loadCompliancePrefs } from '../lib/compliance';
+import {
+  clearClientErrors,
+  computeRetentionSummary,
+  getClientErrors,
+  getLocalUsageStore,
+  type RetentionStatus
+} from '../lib/telemetry';
 import type { ComplianceTab } from '../components/ComplianceModal';
 
 const VocabEstimatorCard = lazy(() =>
@@ -76,6 +84,23 @@ export function StatsSettingsPage({
   const [confirmClearLocal, setConfirmClearLocal] = useState(false);
   const [confirmDeleteCloud, setConfirmDeleteCloud] = useState(false);
   const [dangerMsg, setDangerMsg] = useState<string | null>(null);
+  const [clientErrors, setClientErrors] = useState(() => getClientErrors());
+  const [showErrorsList, setShowErrorsList] = useState(false);
+
+  const retentionSummary = useMemo(() => {
+    const usage = getLocalUsageStore();
+    return computeRetentionSummary(usage.activeDates, logs);
+  }, [logs]);
+
+  const retentionBadge = (status: RetentionStatus) => {
+    if (status === 'retained') {
+      return { label: '已留存', cls: 'bg-[var(--ok)]/15 text-[var(--ok)]' };
+    }
+    if (status === 'missed') {
+      return { label: '未打卡', cls: 'bg-[var(--raised)] text-[var(--muted)]' };
+    }
+    return { label: '观察中', cls: 'bg-[var(--accent-soft)] text-[var(--accent)]' };
+  };
 
   const logMap = useMemo(() => {
     const m = new Map<string, StudyLog>();
@@ -578,6 +603,88 @@ export function StatsSettingsPage({
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Local Anonymous Retention & Error Monitor */}
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+            <h2 className="text-sm font-semibold text-[var(--ink)]">稳定性与留存自检（纯本地匿名）</h2>
+          </div>
+          <span className="text-xs text-[var(--muted)] tabular-nums">
+            近 7 天活跃 {retentionSummary.activeLast7Days} 天 · 近 28 天 {retentionSummary.activeLast28Days} 天
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {(
+            [
+              ['次日留存', retentionSummary.day1Status],
+              ['7 日留存', retentionSummary.day7Status],
+              ['28 日留存', retentionSummary.day28Status]
+            ] as [string, RetentionStatus][]
+          ).map(([label, status]) => {
+            const badge = retentionBadge(status);
+            return (
+              <div
+                key={label}
+                className="flex flex-col items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] px-2 py-2.5 text-center"
+              >
+                <span className="text-[11px] text-[var(--muted)]">{label}</span>
+                <span className={`mt-1 rounded-md px-2 py-0.5 text-xs font-medium ${badge.cls}`}>
+                  {badge.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3 text-xs">
+          <span className="text-[var(--ink-soft)] tabular-nums">
+            本机异常监控：{clientErrors.length === 0 ? '运行稳定（0 条异常）' : `已捕获 ${clientErrors.length} 条脱敏异常`}
+          </span>
+          {clientErrors.length > 0 && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowErrorsList((v) => !v)}
+                className="min-h-[36px] rounded-lg border border-[var(--line-strong)] px-2.5 py-1 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
+              >
+                {showErrorsList ? '收起详情' : '查看详情'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearClientErrors();
+                  setClientErrors([]);
+                  setShowErrorsList(false);
+                }}
+                className="min-h-[36px] rounded-lg border border-[var(--line)] px-2.5 py-1 text-xs text-[var(--warn)] hover:bg-[var(--warn)]/10"
+              >
+                清空记录
+              </button>
+            </div>
+          )}
+        </div>
+
+        {showErrorsList && clientErrors.length > 0 && (
+          <ul className="mt-2 max-h-40 space-y-1.5 overflow-y-auto rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 text-[11px] text-[var(--ink-soft)]">
+            {clientErrors.map((err) => (
+              <li key={err.id} className="break-words border-b border-[var(--line)] pb-1.5 last:border-b-0 last:pb-0">
+                <div className="flex items-center justify-between gap-2 text-[var(--muted)]">
+                  <span>{err.source}</span>
+                  <span className="tabular-nums">{err.at.slice(0, 19).replace('T', ' ')}</span>
+                </div>
+                <div className="mt-0.5 text-[var(--ink)]">{err.message}</div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <p className="mt-2.5 text-[11px] text-[var(--muted)]">
+          默认纯本地记录，不收集任何个人身份信息（邮箱、手机号、证件号及密钥均已脱敏），也不自动上传。
+        </p>
       </section>
 
       {/* Compliance, Sources, Privacy & Data Deletion */}

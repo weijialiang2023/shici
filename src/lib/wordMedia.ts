@@ -3,6 +3,19 @@ export interface WikimediaSummaryResult {
   extract: string;
 }
 
+export interface WordImageResult {
+  imageUrl: string;
+  extract: string;
+  providerId: string;
+  providerLabel: string;
+}
+
+export interface WordImageProvider {
+  id: string;
+  label: string;
+  fetchImage: (word: string, timeoutMs: number) => Promise<WordImageResult | null>;
+}
+
 interface WikipediaSummaryPayload {
   type?: string;
   description?: string;
@@ -12,8 +25,33 @@ interface WikipediaSummaryPayload {
   };
 }
 
+interface CommonsSearchPayload {
+  query?: {
+    pages?: Record<
+      string,
+      {
+        title?: string;
+        imageinfo?: Array<{
+          thumburl?: string;
+          url?: string;
+          mime?: string;
+        }>;
+      }
+    >;
+  };
+}
+
+function createTimedFetch(timeoutMs: number) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return {
+    signal: controller.signal,
+    cleanup: () => clearTimeout(timer)
+  };
+}
+
 /**
- * Fetch exact Wikipedia REST page summary thumbnail with 4s timeout.
+ * Fetch exact Wikipedia REST page summary thumbnail with timeout.
  * Filters out disambiguation pages and entries without thumbnails.
  */
 export async function fetchWikimediaSummary(
@@ -23,13 +61,11 @@ export async function fetchWikimediaSummary(
   const cleanWord = word.trim();
   if (!cleanWord) return null;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
+  const { signal, cleanup } = createTimedFetch(timeoutMs);
   try {
     const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanWord)}`;
     const res = await fetch(url, {
-      signal: controller.signal,
+      signal,
       headers: { Accept: 'application/json' }
     });
     if (!res.ok) return null;
@@ -45,13 +81,176 @@ export async function fetchWikimediaSummary(
   } catch {
     return null;
   } finally {
-    clearTimeout(timer);
+    cleanup();
   }
+}
+
+async function fetchCommonsImage(
+  word: string,
+  timeoutMs: number
+): Promise<WordImageResult | null> {
+  const cleanWord = word.trim();
+  if (!cleanWord) return null;
+
+  const { signal, cleanup } = createTimedFetch(timeoutMs);
+  try {
+    const url =
+      `https://commons.wikimedia.org/w/api.php?action=query&generator=search` +
+      `&gsrnamespace=6&gsrlimit=1&gsrsearch=${encodeURIComponent(`${cleanWord} photo`)}` +
+      `&prop=imageinfo&iiprop=url|mime&iiurlwidth=480&format=json&origin=*`;
+    const res = await fetch(url, {
+      signal,
+      headers: { Accept: 'application/json' }
+    });
+    if (!res.ok) return null;
+
+    const data = (await res.json()) as CommonsSearchPayload;
+    const pages = Object.values(data.query?.pages ?? {});
+    for (const page of pages) {
+      const info = page.imageinfo?.[0];
+      if (!info) continue;
+      if (info.mime && !/^image\/(jpeg|png|webp|gif)$/i.test(info.mime)) continue;
+      const imageUrl = (info.thumburl || info.url || '').trim();
+      if (!imageUrl) continue;
+      const labelTitle = (page.title || '').replace(/^File:/i, '').replace(/\.[^.]+$/, '');
+      return {
+        imageUrl,
+        extract: labelTitle.slice(0, 100),
+        providerId: 'wikimedia_commons',
+        providerLabel: 'Wikimedia Commons'
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    cleanup();
+  }
+}
+
+function getEnvImageProxyTemplate(): string {
+  try {
+    const raw = (import.meta as { env?: Record<string, string | undefined> }).env
+      ?.VITE_IMAGE_PROXY_URL;
+    return (raw || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+function createDefaultProviders(): WordImageProvider[] {
+  const providers: WordImageProvider[] = [];
+  const proxyTemplate = getEnvImageProxyTemplate();
+
+  if (proxyTemplate) {
+    providers.push({
+      id: 'custom_proxy',
+      label: '国内镜像图源',
+      fetchImage: async (word, timeoutMs) => {
+        const cleanWord = word.trim();
+        if (!cleanWord) return null;
+        const targetUrl = proxyTemplate.includes('{word}')
+          ? proxyTemplate.replace('{word}', encodeURIComponent(cleanWord))
+          : `${proxyTemplate.replace(/\/+$/, '')}/${encodeURIComponent(cleanWord)}`;
+        const { signal, cleanup } = createTimedFetch(timeoutMs);
+        try {
+          const res = await fetch(targetUrl, {
+            signal,
+            headers: { Accept: 'application/json' }
+          });
+          if (!res.ok) return null;
+          const payload = (await res.json()) as { imageUrl?: string; extract?: string };
+          const imageUrl = payload?.imageUrl?.trim();
+          if (!imageUrl) return null;
+          return {
+            imageUrl,
+            extract: (payload.extract || '').trim().slice(0, 120),
+            providerId: 'custom_proxy',
+            providerLabel: '国内镜像图源'
+          };
+        } catch {
+          return null;
+        } finally {
+          cleanup();
+        }
+      }
+    });
+  }
+
+  providers.push({
+    id: 'wikipedia_en',
+    label: 'Wikipedia',
+    fetchImage: async (word, timeoutMs) => {
+      const res = await fetchWikimediaSummary(word, timeoutMs);
+      if (!res) return null;
+      return {
+        imageUrl: res.imageUrl,
+        extract: res.extract,
+        providerId: 'wikipedia_en',
+        providerLabel: 'Wikipedia'
+      };
+    }
+  });
+
+  providers.push({
+    id: 'wikimedia_commons',
+    label: 'Wikimedia Commons',
+    fetchImage: fetchCommonsImage
+  });
+
+  return providers;
+}
+
+let activeProviders: WordImageProvider[] = createDefaultProviders();
+
+export function getWordImageProviders(): WordImageProvider[] {
+  return [...activeProviders];
+}
+
+export function registerWordImageProvider(
+  provider: WordImageProvider,
+  position: 'prepend' | 'append' = 'prepend'
+): void {
+  const filtered = activeProviders.filter((p) => p.id !== provider.id);
+  activeProviders = position === 'prepend' ? [provider, ...filtered] : [...filtered, provider];
+}
+
+export function resetWordImageProviders(): void {
+  activeProviders = createDefaultProviders();
+}
+
+/**
+ * Try each configured image provider in order with per-provider timeout.
+ * Gracefully returns null if all providers fail or are unreachable.
+ */
+export async function fetchWordImageWithFallback(
+  word: string,
+  options?: { timeoutMs?: number; providers?: WordImageProvider[] }
+): Promise<WordImageResult | null> {
+  const cleanWord = word.trim();
+  if (!cleanWord) return null;
+  const timeoutMs = options?.timeoutMs ?? 4000;
+  const list = options?.providers ?? activeProviders;
+
+  for (const provider of list) {
+    try {
+      const hit = await provider.fetchImage(cleanWord, timeoutMs);
+      if (hit?.imageUrl) return hit;
+    } catch {
+      // Fall through to next provider cleanly
+    }
+  }
+  return null;
 }
 
 async function loadImageDimensions(
   blob: Blob
-): Promise<{ width: number; height: number; draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void; cleanup: () => void }> {
+): Promise<{
+  width: number;
+  height: number;
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+  cleanup: () => void;
+}> {
   if (typeof createImageBitmap === 'function') {
     const bitmap = await createImageBitmap(blob);
     return {

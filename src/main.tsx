@@ -1,7 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { installGlobalErrorMonitor, recordDailyActiveVisit } from './lib/telemetry';
 import './index.css';
+
+try {
+  installGlobalErrorMonitor();
+  recordDailyActiveVisit();
+} catch {
+  // Non-fatal: telemetry must never block app boot
+}
 
 // Ensure returning PWA users automatically reload once when a newer Service Worker takes over
 // (never reloads on first-time SW installation when `controller` was initially null).

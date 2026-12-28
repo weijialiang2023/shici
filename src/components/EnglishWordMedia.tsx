@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, EyeOff, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
 import { clearCustomWordImage, getWordMedia, upsertWordMedia } from '../db/database';
-import { compressImageToDataUrl, fetchWikimediaSummary } from '../lib/wordMedia';
+import { compressImageToDataUrl, fetchWordImageWithFallback } from '../lib/wordMedia';
 import type { WordMediaRecord } from '../types/vocab';
 
 interface EnglishWordMediaProps {
@@ -22,6 +22,8 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
   const [expanded, setExpanded] = useState(false);
   const [fetchingWiki, setFetchingWiki] = useState(false);
   const [wikiEmpty, setWikiEmpty] = useState(false);
+  const [imgLoadFailed, setImgLoadFailed] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -31,6 +33,8 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
     setExpanded(false);
     setFetchingWiki(false);
     setWikiEmpty(false);
+    setImgLoadFailed(false);
+    setRetryNonce(0);
     setStatusMsg(null);
     setMedia(null);
     setLoadedId('');
@@ -73,8 +77,9 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
     let cancelled = false;
     setFetchingWiki(true);
     setWikiEmpty(false);
+    setImgLoadFailed(false);
 
-    void fetchWikimediaSummary(wordText, 4000).then(async (result) => {
+    void fetchWordImageWithFallback(wordText, { timeoutMs: 4000 }).then(async (result) => {
       if (cancelled) return;
       setFetchingWiki(false);
       if (!result) {
@@ -93,7 +98,7 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
     return () => {
       cancelled = true;
     };
-  }, [expanded, loadedId, media?.customImage, media?.wikiBlocked, media?.wikiImageUrl, revealed, wordId, wordText]);
+  }, [expanded, loadedId, media?.customImage, media?.wikiBlocked, media?.wikiImageUrl, retryNonce, revealed, wordId, wordText]);
 
   // Keyboard shortcut `I` to toggle media section when card is revealed
   useEffect(() => {
@@ -259,35 +264,92 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
             </div>
           )}
 
-          {/* 3. Wikimedia thumbnail */}
+          {/* 3. External provider thumbnail (or clean SVG placeholder when image fails to load) */}
           {!hasCustom && !fetchingWiki && wikiUrl && (
             <div className="mt-3 space-y-2">
-              <div className="flex items-center justify-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2">
-                <img
-                  src={wikiUrl}
-                  alt={`${wordText} 词条配图`}
-                  className="max-h-52 w-auto max-w-full rounded-lg object-contain"
-                />
-              </div>
+              {imgLoadFailed ? (
+                <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-4 py-5 text-center">
+                  <svg
+                    width="56"
+                    height="56"
+                    viewBox="0 0 56 56"
+                    aria-hidden="true"
+                    className="text-[var(--accent)]"
+                  >
+                    <rect
+                      x="2"
+                      y="2"
+                      width="52"
+                      height="52"
+                      rx="14"
+                      fill="var(--accent-soft)"
+                      stroke="currentColor"
+                      strokeOpacity="0.25"
+                    />
+                    <text
+                      x="28"
+                      y="35"
+                      textAnchor="middle"
+                      fill="currentColor"
+                      fontSize="24"
+                      fontWeight="600"
+                      fontFamily="Georgia, serif"
+                    >
+                      {(wordText.trim()[0] || '?').toUpperCase()}
+                    </text>
+                  </svg>
+                  <div className="text-xs font-medium text-[var(--ink)]">{wordText}</div>
+                  <p className="max-w-xs text-[11px] leading-relaxed text-[var(--muted)]">
+                    外部配图加载失败或当前网络不可达，可使用下方按钮粘贴或上传自定义助记图。
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-center justify-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2">
+                  <img
+                    src={wikiUrl}
+                    alt={`${wordText} 词条配图`}
+                    onError={() => setImgLoadFailed(true)}
+                    className="max-h-52 w-auto max-w-full rounded-lg object-contain"
+                  />
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--muted)]">
-                  {media?.wikiExtract ? `Wikimedia · ${media.wikiExtract}` : 'Wikimedia 词条配图'}
+                  {imgLoadFailed
+                    ? '外部图源不可用 · 支持本地图替换'
+                    : media?.wikiExtract
+                      ? `词条图源 · ${media.wikiExtract}`
+                      : '外部词条配图'}
                 </span>
                 <div className="flex shrink-0 flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => void handleBlockWiki()}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
-                  >
-                    <EyeOff className="h-3 w-3" />
-                    图不对？隐藏
-                  </button>
+                  {imgLoadFailed ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImgLoadFailed(false);
+                        setRetryNonce((n) => n + 1);
+                      }}
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+                    >
+                      <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                      重试获取配图
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void handleBlockWiki()}
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+                    >
+                      <EyeOff className="h-3 w-3" aria-hidden="true" />
+                      图不对？隐藏
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
                   >
-                    <ImagePlus className="h-3 w-3" />
+                    <ImagePlus className="h-3 w-3" aria-hidden="true" />
                     替换/粘贴我的图
                   </button>
                 </div>
