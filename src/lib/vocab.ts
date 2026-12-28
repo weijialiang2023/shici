@@ -1,7 +1,15 @@
 import { db, type ShiciDatabase } from '../db/database';
-import type { BookMeta, SearchTuple, UnitShard, VocabManifest, VocabWord } from '../types/vocab';
+import type {
+  BookMeta,
+  SearchTuple,
+  UnitShard,
+  VocabManifest,
+  VocabWord,
+  WordBookMembershipMap
+} from '../types/vocab';
 
 let manifestPromise: Promise<VocabManifest> | null = null;
+let membershipPromise: Promise<WordBookMembershipMap | null> | null = null;
 let cacheSyncPromise: Promise<void> | null = null;
 const shardMemCache = new Map<string, UnitShard>();
 const searchMemCache = new Map<string, SearchTuple[]>();
@@ -77,6 +85,18 @@ export async function loadManifest(database: ShiciDatabase = db): Promise<VocabM
     })();
   }
   return manifestPromise;
+}
+
+export async function loadWordBookMembership(): Promise<WordBookMembershipMap | null> {
+  if (!membershipPromise) {
+    membershipPromise = fetch(assetUrl('data/word-book-map.json'))
+      .then((res) => (res.ok ? (res.json() as Promise<WordBookMembershipMap>) : null))
+      .catch(() => {
+        membershipPromise = null;
+        return null;
+      });
+  }
+  return membershipPromise;
 }
 
 export async function loadUnitShard(

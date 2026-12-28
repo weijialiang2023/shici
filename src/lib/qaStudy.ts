@@ -146,7 +146,8 @@ export function extractDistinctMeanings(word: VocabWord, maxCount = 3): string[]
 
 function buildForbiddenTokenSet(word: VocabWord): Set<string> {
   const tokens = new Set<string>();
-  for (const m of word.meanings) {
+  const allSenses = [...word.meanings, ...(word.obscureMeanings ?? [])];
+  for (const m of allSenses) {
     const single = extractSingleMeaning(m);
     if (single) tokens.add(single.toLowerCase());
     for (const p of tokenizeMeaning(m)) {

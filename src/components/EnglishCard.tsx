@@ -34,13 +34,16 @@ export function EnglishCard({
 }: EnglishCardProps) {
   const [showTranslation, setShowTranslation] = useState(false);
   const [showExtended, setShowExtended] = useState(false);
+  const [showObscure, setShowObscure] = useState(false);
   const [showCollocations, setShowCollocations] = useState(false);
   const [secondaryEntry, setSecondaryEntry] = useState<SecondaryMeaningEntry | null>(null);
   const isExpression = word.category === 'expression';
+  const obscureMeanings = word.obscureMeanings ?? [];
 
   useEffect(() => {
     setShowTranslation(false);
     setShowExtended(false);
+    setShowObscure(false);
     setShowCollocations(false);
     setSecondaryEntry(null);
   }, [word.id]);
@@ -184,6 +187,25 @@ export function EnglishCard({
                 {showExtended && (
                   <p className="pb-1 text-sm text-[var(--ink-soft)]">
                     {extraMeanings.join('；')}
+                  </p>
+                )}
+              </div>
+            )}
+            {obscureMeanings.length > 0 && (
+              <div className="mt-1">
+                <button
+                  type="button"
+                  aria-expanded={showObscure}
+                  onClick={() => setShowObscure((v) => !v)}
+                  className="inline-flex min-h-[36px] items-center text-xs text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
+                >
+                  {showObscure
+                    ? '收起生僻/专业义项'
+                    : `生僻/专业义项（${obscureMeanings.length} 项，不计入测验）`}
+                </button>
+                {showObscure && (
+                  <p className="pb-1 text-xs text-[var(--muted)]">
+                    {obscureMeanings.join('；')}
                   </p>
                 )}
               </div>

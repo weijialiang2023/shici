@@ -8,9 +8,10 @@ import type {
   UnitShard,
   VocabBookEntry,
   VocabWord,
+  WordBookMembershipMap,
   WordProgress
 } from '../types/vocab';
-import { findWordById, loadSearchIndex, loadUnitShard } from '../lib/vocab';
+import { findWordById, loadSearchIndex, loadUnitShard, loadWordBookMembership } from '../lib/vocab';
 import { loadSecondaryMeaningsMap } from '../lib/secondaryMeanings';
 import { getWordReviewStatus } from '../lib/wenyanReview';
 
@@ -50,6 +51,7 @@ export function LibraryPage({
   const [shard, setShard] = useState<UnitShard | null>(null);
   const [searchIndex, setSearchIndex] = useState<SearchTuple[]>([]);
   const [secondaryMap, setSecondaryMap] = useState<Record<string, SecondaryMeaningEntry>>({});
+  const [membershipMap, setMembershipMap] = useState<WordBookMembershipMap | null>(null);
   const [query, setQuery] = useState('');
   const [loadingShard, setLoadingShard] = useState(false);
   const [shardError, setShardError] = useState<string | null>(null);
@@ -62,6 +64,33 @@ export function LibraryPage({
     () => books.filter((b) => (b.stage ?? 'senior') === selectedStage),
     [books, selectedStage]
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadWordBookMembership().then((map) => {
+      if (!cancelled && map) setMembershipMap(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const learnedCountByBook = useMemo(() => {
+    const counts: Record<string, number> = {};
+    if (!membershipMap) return counts;
+    const { books: bookOrder, membership } = membershipMap;
+    for (const wordId of progressMap.keys()) {
+      const mask = membership[wordId];
+      if (!mask) continue;
+      for (let i = 0; i < bookOrder.length; i += 1) {
+        if ((mask & (1 << i)) !== 0) {
+          const bid = bookOrder[i];
+          counts[bid] = (counts[bid] || 0) + 1;
+        }
+      }
+    }
+    return counts;
+  }, [membershipMap, progressMap]);
 
   useEffect(() => {
     setSelectedUnitId(activeBook.units[0]?.id ?? 1);
@@ -245,6 +274,12 @@ export function LibraryPage({
         <div className={`grid gap-3 ${stageBooks.length >= 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : stageBooks.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
           {stageBooks.map((book) => {
             const active = book.id === activeBook.id;
+            const learnedInBook = learnedCountByBook[book.id] ?? 0;
+            const sharedWithActive = !active ? (book.overlaps?.[activeBook.id] ?? 0) : 0;
+            const sharedPct =
+              sharedWithActive > 0
+                ? Math.round((sharedWithActive * 100) / Math.max(1, book.wordCount))
+                : 0;
             return (
               <button
                 key={book.id}
@@ -270,6 +305,12 @@ export function LibraryPage({
                   </div>
                 </div>
                 <div className="mt-3 text-sm font-semibold text-[var(--ink)]">{book.title}</div>
+                <div className="mt-1 space-y-0.5 text-[11px] leading-snug text-[var(--muted)] tabular-nums">
+                  <div>已学 {learnedInBook} 词</div>
+                  {sharedWithActive > 0 && (
+                    <div>与当前重叠 {sharedWithActive} 词（{sharedPct}%）</div>
+                  )}
+                </div>
               </button>
             );
           })}
