@@ -628,3 +628,46 @@ export async function syncWithSupabase(
     };
   }
 }
+
+export interface DeleteCloudAccountResult {
+  cloudTablesCleared: boolean;
+  authAccountDeleted: boolean;
+  error?: string;
+}
+
+/**
+ * Delete all cloud-synced user rows across every table, then invoke `public.delete_my_account()`
+ * RPC to remove the auth.users record (gracefully degrading if RPC hasn't been deployed yet).
+ */
+export async function deleteCloudUserDataAndAccount(
+  client: SupabaseClient | null,
+  userId: string | null
+): Promise<DeleteCloudAccountResult> {
+  if (!client || !userId) {
+    return { cloudTablesCleared: false, authAccountDeleted: false, error: '当前未登录云端账号' };
+  }
+  try {
+    await Promise.all([
+      client.from('user_word_progress').delete().eq('user_id', userId),
+      client.from('user_vocab_book').delete().eq('user_id', userId),
+      client.from('user_study_logs').delete().eq('user_id', userId),
+      client.from('user_roleplay_configs').delete().eq('user_id', userId)
+    ]);
+
+    const { error: rpcErr } = await client.rpc('delete_my_account');
+    if (rpcErr) {
+      return {
+        cloudTablesCleared: true,
+        authAccountDeleted: false,
+        error: `云端学习数据已清空，但账号注销接口暂未启用（${extractSyncErrorMessage(rpcErr)}）。`
+      };
+    }
+    return { cloudTablesCleared: true, authAccountDeleted: true };
+  } catch (err) {
+    return {
+      cloudTablesCleared: false,
+      authAccountDeleted: false,
+      error: extractSyncErrorMessage(err)
+    };
+  }
+}

@@ -237,3 +237,27 @@ create policy "roleplay_config_update_own" on public.user_roleplay_configs
 drop policy if exists "roleplay_config_delete_own" on public.user_roleplay_configs;
 create policy "roleplay_config_delete_own" on public.user_roleplay_configs
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- 8. 自助注销账号与彻底清除云端数据 RPC（仅允许已认证用户注销本人账号）
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+  delete from public.user_word_progress where user_id = uid;
+  delete from public.user_vocab_book where user_id = uid;
+  delete from public.user_study_logs where user_id = uid;
+  delete from public.user_roleplay_configs where user_id = uid;
+  delete from auth.users where id = uid;
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

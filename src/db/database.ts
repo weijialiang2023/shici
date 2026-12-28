@@ -650,3 +650,53 @@ export async function migrateLegacyV1IfNeeded(database: ShiciDatabase = db): Pro
     return 0;
   }
 }
+
+/**
+ * Completely erase ALL local user data (learning history, media, settings, sessions,
+ * compliance preferences, safety logs) while keeping static read-only shard caches intact.
+ */
+export async function deleteAllLocalUserData(database: ShiciDatabase = db): Promise<void> {
+  await database.transaction(
+    'rw',
+    [
+      database.wordProgress,
+      database.vocabBook,
+      database.studyLogs,
+      database.word_media,
+      database.senseProgress,
+      database.reviewEvents,
+      database.appMeta
+    ],
+    async () => {
+      await Promise.all([
+        database.wordProgress.clear(),
+        database.vocabBook.clear(),
+        database.studyLogs.clear(),
+        database.word_media.clear(),
+        database.senseProgress.clear(),
+        database.reviewEvents.clear(),
+        database.appMeta.bulkDelete(['settings', 'lastSyncUserId', 'pendingCloudDeletes'])
+      ]);
+      await database.appMeta.put({ key: 'settings', value: { ...DEFAULT_SETTINGS } });
+    }
+  );
+  // Also wipe user-owned localStorage keys safely
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (
+        k &&
+        (k.startsWith('shici.session.') ||
+          k.startsWith('shici.roleplay.') ||
+          k.startsWith('shici.compliance.') ||
+          k.startsWith('shici.safety.'))
+      ) {
+        keysToRemove.push(k);
+      }
+    }
+    for (const k of keysToRemove) localStorage.removeItem(k);
+  } catch {
+    // ignore storage errors
+  }
+}
