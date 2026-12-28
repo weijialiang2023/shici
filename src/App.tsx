@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, BookOpen, Layers, Loader2, Mic, WifiOff } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   DEFAULT_SETTINGS,
   clearUserStateTables,
@@ -12,31 +12,22 @@ import {
   saveSettings,
   toggleFavorite
 } from './db/database';
-import { findWordById, loadManifest, loadSearchIndex, loadUnitShard } from './lib/vocab';
+import { loadManifest, loadSearchIndex } from './lib/vocab';
+import { DEFAULT_EXAM_MODE, getExamModesForBook, resolveExamMode } from './lib/examModes';
 import {
-  DEFAULT_EXAM_MODE,
-  getExamModesForBook,
-  getPriorityCandidateTuples,
-  loadExamExpressionPack,
-  rankBookWordsForExamMode,
-  resolveExamMode
-} from './lib/examModes';
-import { loadSecondaryMeaningsMap } from './lib/secondaryMeanings';
-import { loadVocabBands } from './lib/vocabEstimator';
-import { evaluateWordForGrade, isGradeEnabled, selectGradeOrderedTuples } from './lib/gradeOrder';
-import { computeDailyNewLimit, selectDailyReviews, toDateKey } from './lib/srs';
+  buildTodayQueueData,
+  computeDaysSinceLastStudy,
+  pickRoleplayChallengeWords,
+  type QueueItem
+} from './lib/queueBuilder';
+import { toDateKey } from './lib/srs';
 import type { QaDistractorEntry } from './lib/qaStudy';
 import { clearAllSavedSessions, clearSavedSession } from './lib/studySession';
 import { getSupabase, hasStoredSupabaseSession, isSupabaseConfigured } from './lib/supabase';
-import { formatAuthError } from './lib/auth';
-import {
-  deleteCloudUserDataAndAccount,
-  prepareLocalStoreForUser,
-  syncWithSupabase,
-  type SyncResult
-} from './lib/sync';
+import { applyTheme } from './lib/theme';
 import { speakWord } from './lib/tts';
 import { isWordWenyanQuizEligible } from './lib/wenyanReview';
+import type { SyncResult } from './lib/sync';
 import type {
   BookMeta,
   GradeLevel,
@@ -45,14 +36,14 @@ import type {
   ReviewUndoSnapshot,
   SenseProgressRecord,
   StudyLog,
-  ThemePreference,
   UserSettings,
   VocabBookEntry,
   VocabManifest,
   VocabWord,
   WordProgress
 } from './types/vocab';
-import { TodayPage, type QueueItem } from './pages/TodayPage';
+import { AppShell, type NavTab } from './components/AppShell';
+import { TodayPage } from './pages/TodayPage';
 
 const RoleplayPage = lazy(() =>
   import('./pages/RoleplayPage').then((m) => ({ default: m.RoleplayPage }))
@@ -73,23 +64,6 @@ const WordDetailModal = lazy(() =>
   import('./components/WordDetailModal').then((m) => ({ default: m.WordDetailModal }))
 );
 
-type NavTab = 'today' | 'roleplay' | 'library' | 'stats';
-
-function applyTheme(preference: ThemePreference) {
-  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-  const resolved = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
-  document.documentElement.dataset.theme = resolved;
-  document.documentElement.classList.toggle('dark', resolved === 'dark');
-  document.documentElement.style.colorScheme = resolved;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121417' : '#f6f5f1');
-  try {
-    localStorage.setItem('shici.theme.v2', preference);
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export function App() {
   const [tab, setTab] = useState<NavTab>('today');
   const [manifest, setManifest] = useState<VocabManifest | null>(null);
@@ -104,6 +78,7 @@ export function App() {
   const [deferredDueCount, setDeferredDueCount] = useState(0);
   const [newCountThrottled, setNewCountThrottled] = useState(false);
   const [loadingQueue, setLoadingQueue] = useState(true);
+  const [queueError, setQueueError] = useState<string | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
   const [appNotice, setAppNotice] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
@@ -194,6 +169,7 @@ export function App() {
       syncingRef.current = true;
       setSyncing(true);
       try {
+        const { syncWithSupabase } = await import('./lib/sync');
         const res = await syncWithSupabase(client, uid);
         setSyncResult(res);
         if (res.status === 'synced' && res.pulled > 0) {
@@ -233,7 +209,6 @@ export function App() {
     if (m) setManifest(m);
   }, [refreshLocalState]);
 
-  // Initial boot: migrate legacy v1 localStorage if present, load manifest & local Dexie state
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -244,13 +219,10 @@ export function App() {
     };
   }, [bootApp]);
 
-  // Track online/offline connectivity and automatically resume sync on reconnect (SEC-05)
   useEffect(() => {
     const onOnline = () => {
       setIsOnline(true);
-      if (isSupabaseConfigured && userId) {
-        scheduleBackgroundSync();
-      }
+      if (isSupabaseConfigured && userId) scheduleBackgroundSync();
     };
     const onOffline = () => setIsOnline(false);
     window.addEventListener('online', onOnline);
@@ -261,12 +233,10 @@ export function App() {
     };
   }, [scheduleBackgroundSync, userId]);
 
-  // Always reset scroll position when switching top-level tabs (Freshman UX #9)
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [tab]);
 
-  // Listen to system theme changes when preference is 'system'
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     if (!mq) return;
@@ -277,7 +247,6 @@ export function App() {
     return () => mq.removeEventListener?.('change', handler);
   }, [settings.theme]);
 
-  // Clean expired/failed Supabase email redirect fragments & surface helpful message
   useEffect(() => {
     const hash = window.location.hash;
     if (!hash || (!hash.includes('error_code=') && !hash.includes('error='))) return;
@@ -286,19 +255,20 @@ export function App() {
     const desc = params.get('error_description') || '';
     if (code || desc) {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
-      setSyncResult({
-        status: 'error',
-        pushed: 0,
-        pulled: 0,
-        syncedAt: null,
-        error: formatAuthError(`${code} ${desc}`)
+      void import('./lib/auth').then(({ formatAuthError }) => {
+        setSyncResult({
+          status: 'error',
+          pushed: 0,
+          pulled: 0,
+          syncedAt: null,
+          error: formatAuthError(`${code} ${desc}`)
+        });
       });
       setTab('stats');
       setAuthOpen(true);
     }
   }, []);
 
-  // Supabase auth session listener (lazy-loaded only if configured & active session or auth modal opened)
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     if (!hasStoredSupabaseSession() && !authOpen) return;
@@ -313,12 +283,14 @@ export function App() {
         if (user) {
           setUserId(user.id);
           setUserEmail(user.email ?? null);
-          void prepareLocalStoreForUser(user.id).then(async (action) => {
-            if (action === 'switched_account') await refreshLocalState();
-            await triggerSync(user.id);
-            const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
-            await syncRoleplayApiConfigFromCloud(client, user.id);
-          });
+          void import('./lib/sync').then(({ prepareLocalStoreForUser }) =>
+            prepareLocalStoreForUser(user.id).then(async (action) => {
+              if (action === 'switched_account') await refreshLocalState();
+              await triggerSync(user.id);
+              const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
+              await syncRoleplayApiConfigFromCloud(client, user.id);
+            })
+          );
         }
       });
       const { data: sub } = client.auth.onAuthStateChange((event, session) => {
@@ -326,12 +298,14 @@ export function App() {
         setUserId(user?.id ?? null);
         setUserEmail(user?.email ?? null);
         if (event === 'SIGNED_IN' && user) {
-          void prepareLocalStoreForUser(user.id).then(async (action) => {
-            if (action === 'switched_account') await refreshLocalState();
-            await triggerSync(user.id);
-            const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
-            await syncRoleplayApiConfigFromCloud(client, user.id);
-          });
+          void import('./lib/sync').then(({ prepareLocalStoreForUser }) =>
+            prepareLocalStoreForUser(user.id).then(async (action) => {
+              if (action === 'switched_account') await refreshLocalState();
+              await triggerSync(user.id);
+              const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
+              await syncRoleplayApiConfigFromCloud(client, user.id);
+            })
+          );
         }
       });
       unsubscribe = () => sub.subscription.unsubscribe();
@@ -341,9 +315,8 @@ export function App() {
       active = false;
       unsubscribe?.();
     };
-  }, [authOpen, triggerSync]);
+  }, [authOpen, refreshLocalState, triggerSync]);
 
-  // Build today's study queue lazily (loads only needed unit shards into Dexie!)
   const buildTodayQueue = useCallback(
     async (
       book: BookMeta,
@@ -355,299 +328,26 @@ export function App() {
       gradeLevel: GradeLevel = 'all'
     ) => {
       setLoadingQueue(true);
+      setQueueError(null);
       try {
-        const now = new Date();
-        const mode = resolveExamMode(book, examModeId);
-        const gradeActive = isGradeEnabled(gradeLevel);
-        const progById = new Map<string, WordProgress>();
-        for (const p of currentProgress) progById.set(p.wordId, p);
-
-        const items: QueueItem[] = [];
-        const usedIds = new Set<string>();
-        const needFullIndex = mode.kind === 'priority' || gradeActive;
-        let searchIdx: Awaited<ReturnType<typeof loadSearchIndex>> = [];
-        let bookIds = new Set<string>();
-        if (needFullIndex) {
-          try {
-            searchIdx = await loadSearchIndex(book);
-            bookIds = new Set(searchIdx.map((tuple) => tuple[0]));
-          } catch {
-            bookIds = new Set();
-          }
-        }
-
-        const baseNewCap = extraOnly ? 10 : Math.min(goal, 20);
-        let maxNewWords = baseNewCap;
-        let targetCount = baseNewCap;
-        setNewCountThrottled(false);
-
-        // Expression packs (作文词组句型 / 作文名句)
-        if (mode.kind === 'expression' && mode.packKey) {
-          const packWords = await loadExamExpressionPack(mode.packKey, book.subject);
-          const packById = new Map(packWords.map((w) => [w.id, w]));
-
-          if (!extraOnly) {
-            const exprProgress = currentProgress.filter((p) => packById.has(p.wordId));
-            const { selected: dueExpr, deferredCount } = selectDailyReviews(exprProgress, reviewCap, now);
-            setDeferredDueCount(deferredCount);
-            for (const p of dueExpr) {
-              const word = packById.get(p.wordId);
-              if (word && !usedIds.has(word.id)) {
-                usedIds.add(word.id);
-                items.push({ word, progress: p, kind: 'review' });
-              }
-            }
-          } else {
-            setDeferredDueCount(0);
-          }
-
-          for (const w of packWords) {
-            if (items.length >= targetCount) break;
-            if (usedIds.has(w.id)) continue;
-            if (!progById.has(w.id)) {
-              usedIds.add(w.id);
-              items.push({ word: w, progress: null, kind: 'new' });
-            }
-          }
-
-          // If user finished all expressions once and requests another round, allow reviewing from pack
-          if (items.length === 0 && packWords.length > 0 && extraOnly) {
-            for (const w of packWords.slice(0, targetCount)) {
-              items.push({ word: w, progress: progById.get(w.id) ?? null, kind: 'review' });
-            }
-          }
-
-          setQaMeaningPool(
-            packWords
-              .filter((w) => Boolean(w.meanings[0]))
-              .map((w) => ({ word: w.word, meaning: w.meanings[0], pos: w.pos }))
-          );
-          setQueue(items);
-          return;
-        }
-
-        const loadedWordById = new Map<string, VocabWord>();
-
-        let secondarySet: Set<string> | undefined;
-        const needSecondary =
-          (mode.kind === 'priority' && mode.useSecondaryBoost) ||
-          (gradeActive && book.subject === 'english' && (gradeLevel === 'g3a' || gradeLevel === 'g3b'));
-        if (needSecondary) {
-          try {
-            const secMap = await loadSecondaryMeaningsMap();
-            secondarySet = new Set(Object.keys(secMap));
-          } catch {
-            secondarySet = undefined;
-          }
-        }
-
-        let wordBandMap: Record<string, number> | undefined;
-        if (gradeActive) {
-          try {
-            const bands = await loadVocabBands();
-            wordBandMap =
-              book.subject === 'wenyan' ? bands?.wenyan.wordBand : bands?.english.wordBand;
-          } catch {
-            wordBandMap = undefined;
-          }
-        }
-
-        // 1. Collect prioritized due review words up to dailyReviewCap
-        if (!extraOnly) {
-          const bookProgress = currentProgress.filter((p) => {
-            if (bookIds.size > 0) return bookIds.has(p.wordId);
-            return (
-              p.bookId === book.id ||
-              (book.id === 'curated' && p.bookId === 'wenyan') ||
-              (book.id === 'wenyan' && p.bookId === 'curated')
-            );
-          });
-          const { selected: dueProgress, deferredCount } = selectDailyReviews(bookProgress, reviewCap, now);
-          setDeferredDueCount(deferredCount);
-
-          if (!extraOnly) {
-            const throttle = computeDailyNewLimit(
-              Math.min(goal, 20),
-              dueProgress.length,
-              deferredCount,
-              reviewCap
-            );
-            maxNewWords = throttle.targetNewCount;
-            targetCount = Math.max(dueProgress.length + maxNewWords, Math.min(goal, 20));
-            setNewCountThrottled(throttle.throttled);
-          }
-
-          const dueWords: { word: VocabWord; progress: WordProgress; gradeMatch?: boolean }[] = [];
-          for (const p of dueProgress) {
-            const word = await findWordById(book, p.wordId);
-            if (word) {
-              loadedWordById.set(word.id, word);
-              const gradeMatch = gradeActive
-                ? evaluateWordForGrade({
-                    wordText: word.word,
-                    subject: book.subject,
-                    gradeLevel,
-                    wordBand: wordBandMap?.[word.word.trim().toLowerCase()],
-                    isSecondary: secondarySet?.has(word.word.trim().toLowerCase())
-                  }).isTarget
-                : undefined;
-              dueWords.push({ word, progress: p, gradeMatch });
-            }
-          }
-
-          if (mode.kind === 'priority' && dueWords.length > 1) {
-            const orderedWords = rankBookWordsForExamMode(
-              dueWords.map((d) => d.word),
-              mode,
-              secondarySet
-            );
-            const lookup = new Map(dueWords.map((d) => [d.word.id, d]));
-            for (const word of orderedWords) {
-              if (usedIds.has(word.id)) continue;
-              const rec = lookup.get(word.id)!;
-              usedIds.add(word.id);
-              items.push({
-                word,
-                progress: rec.progress,
-                kind: 'review',
-                gradeMatch: rec.gradeMatch
-              });
-            }
-          } else {
-            const orderedDue = gradeActive
-              ? [...dueWords].sort((a, b) => Number(Boolean(b.gradeMatch)) - Number(Boolean(a.gradeMatch)))
-              : dueWords;
-            for (const d of orderedDue) {
-              if (!usedIds.has(d.word.id)) {
-                usedIds.add(d.word.id);
-                items.push({
-                  word: d.word,
-                  progress: d.progress,
-                  kind: 'review',
-                  gradeMatch: d.gradeMatch
-                });
-              }
-            }
-          }
-        }
-
-        let newAdded = 0;
-
-        // 2. Fill remaining slots with unseen words (respecting backlog throttling maxNewWords):
-        //    - If a grade/semester is selected, mix ~1:1 (selected grade : rest of book)
-        //    - Otherwise follow exam-mode priority or default book order
-        if (gradeActive && items.length < targetCount && newAdded < maxNewWords && searchIdx.length > 0) {
-          const unseenTuples = searchIdx.filter(([id]) => !usedIds.has(id) && !progById.has(id));
-          let examPriorityBonus: Map<string, number> | undefined;
-          if (mode.kind === 'priority') {
-            const rankedExam = getPriorityCandidateTuples(searchIdx, mode, secondarySet);
-            examPriorityBonus = new Map<string, number>();
-            rankedExam.slice(0, 120).forEach(([id], idx) => {
-              examPriorityBonus!.set(id, Math.max(4, 24 - Math.floor(idx / 6)));
-            });
-          }
-
-          const selected = selectGradeOrderedTuples({
-            unseenTuples,
-            subject: book.subject,
-            gradeLevel,
-            targetCount: Math.min(maxNewWords - newAdded, targetCount - items.length),
-            wordBandMap,
-            secondarySet,
-            examPriorityBonus,
-            primaryRatio: 0.5
-          });
-
-          const unitIdsNeeded = Array.from(new Set(selected.map((s) => s.tuple[4])));
-          for (const uid of unitIdsNeeded) {
-            const shard = await loadUnitShard(book, uid);
-            for (const w of shard.words) {
-              loadedWordById.set(w.id, w);
-            }
-          }
-
-          for (const { tuple, gradeMatch } of selected) {
-            if (items.length >= targetCount || newAdded >= maxNewWords) break;
-            const w = loadedWordById.get(tuple[0]);
-            if (!w || usedIds.has(w.id)) continue;
-            usedIds.add(w.id);
-            items.push({ word: w, progress: null, kind: 'new', gradeMatch });
-            newAdded += 1;
-          }
-        } else if (mode.kind === 'priority' && items.length < targetCount && newAdded < maxNewWords && searchIdx.length > 0) {
-          const rankedTuples = getPriorityCandidateTuples(searchIdx, mode, secondarySet);
-          const unseenTopTuples = rankedTuples
-            .filter(([id]) => !usedIds.has(id) && !progById.has(id))
-            .slice(0, Math.max(targetCount * 3, 45));
-
-          const unitIdsNeeded = Array.from(new Set(unseenTopTuples.map((t) => t[4])));
-          const candidatePool: VocabWord[] = [];
-          const unseenSet = new Set(unseenTopTuples.map((t) => t[0]));
-
-          for (const uid of unitIdsNeeded) {
-            const shard = await loadUnitShard(book, uid);
-            for (const w of shard.words) {
-              loadedWordById.set(w.id, w);
-              if (unseenSet.has(w.id)) candidatePool.push(w);
-            }
-          }
-
-          const rankedCandidates = rankBookWordsForExamMode(candidatePool, mode, secondarySet);
-          for (const w of rankedCandidates) {
-            if (items.length >= targetCount || newAdded >= maxNewWords) break;
-            if (usedIds.has(w.id)) continue;
-            usedIds.add(w.id);
-            items.push({ word: w, progress: null, kind: 'new' });
-            newAdded += 1;
-          }
-        }
-
-        // Fallback sequential scan if more words are needed
-        for (const u of book.units) {
-          if (items.length >= targetCount || newAdded >= maxNewWords) break;
-          const shard = await loadUnitShard(book, u.id);
-          for (const w of shard.words) {
-            loadedWordById.set(w.id, w);
-            if (items.length >= targetCount || newAdded >= maxNewWords) break;
-            if (usedIds.has(w.id)) continue;
-            if (!progById.has(w.id)) {
-              usedIds.add(w.id);
-              items.push({ word: w, progress: null, kind: 'new' });
-              newAdded += 1;
-            }
-          }
-        }
-
-        if (searchIdx.length > 0) {
-          const richPool: QaDistractorEntry[] = [];
-          for (const [id, wordText, , meaning] of searchIdx) {
-            const loaded = loadedWordById.get(id);
-            if (meaning) {
-              richPool.push({ word: wordText, meaning, pos: loaded?.pos });
-            }
-            if (loaded && loaded.coreMeanings[1] && loaded.coreMeanings[1] !== meaning) {
-              richPool.push({
-                word: loaded.word,
-                meaning: loaded.coreMeanings[1],
-                pos: loaded.pos
-              });
-            }
-          }
-          setQaMeaningPool(richPool);
-        } else {
-          const poolWords = loadedWordById.size > 0 ? Array.from(loadedWordById.values()) : items.map((it) => it.word);
-          setQaMeaningPool(
-            poolWords
-              .filter((w) => Boolean(w.coreMeanings[0] || w.meanings[0]))
-              .map((w) => ({
-                word: w.word,
-                meaning: w.coreMeanings[0] || w.meanings[0],
-                pos: w.pos
-              }))
-          );
-        }
-
-        setQueue(items);
+        const result = await buildTodayQueueData({
+          book,
+          currentProgress,
+          goal,
+          reviewCap,
+          examModeId,
+          extraOnly,
+          gradeLevel
+        });
+        setQueue(result.items);
+        setQaMeaningPool(result.qaMeaningPool);
+        setDeferredDueCount(result.deferredDueCount);
+        setNewCountThrottled(result.newCountThrottled);
+      } catch (err) {
+        const msg = err instanceof Error && err.name === 'AbortError'
+          ? '加载词书分片超时，请检查网络后重试。'
+          : '词书分片加载失败，请检查网络或稍后重试。';
+        setQueueError(msg);
       } finally {
         setLoadingQueue(false);
       }
@@ -736,7 +436,7 @@ export function App() {
     setUserId(uid);
     setUserEmail(data.user?.email ?? null);
     if (!uid) return;
-    // Account isolation guard (SEC-01): merge ONLY genuine guest rows; wipe if switching accounts
+    const { prepareLocalStoreForUser } = await import('./lib/sync');
     const action = await prepareLocalStoreForUser(uid);
     if (action === 'switched_account') {
       clearAllSavedSessions();
@@ -760,16 +460,15 @@ export function App() {
   async function handleSignOut() {
     const client = await getSupabase();
     if (!client) return;
-    // Flush any remaining dirty study changes before signing out if online (API keys are NOT auto-uploaded)
     if (userId && isOnline) {
       try {
+        const { syncWithSupabase } = await import('./lib/sync');
         await syncWithSupabase(client, userId);
       } catch {
         // Proceed with sign-out even if flush fails
       }
     }
     await client.auth.signOut();
-    // Wipe user-owned local tables & secrets to prevent cross-account leakage on shared devices (SEC-01 & SEC-03)
     await clearUserStateTables();
     clearAllSavedSessions();
     try {
@@ -802,7 +501,10 @@ export function App() {
     setQuizSession(null);
     setQueue((prev) => {
       const filtered = prev.filter((item) => item.word.id !== word.id);
-      return [{ word, progress: progressMap.get(word.id) ?? null, kind: progressMap.has(word.id) ? 'review' : 'new' }, ...filtered];
+      return [
+        { word, progress: progressMap.get(word.id) ?? null, kind: progressMap.has(word.id) ? 'review' : 'new' },
+        ...filtered
+      ];
     });
     setTab('today');
   }
@@ -844,178 +546,67 @@ export function App() {
     await handleStartQuizFromQueue(items, title);
   }
 
-  const roleplayChallengeWords = useMemo(() => {
-    const picked: string[] = [];
-    const addWord = (raw: string | undefined) => {
-      if (!raw) return;
-      const w = raw.trim();
-      if (/^[a-zA-Z]{4,16}$/.test(w) && !picked.includes(w)) picked.push(w);
-    };
+  const roleplayChallengeWords = useMemo(
+    () =>
+      pickRoleplayChallengeWords({
+        seedWords: roleplaySeedWords,
+        progressList,
+        vocabBookMap,
+        queue
+      }),
+    [progressList, queue, roleplaySeedWords, vocabBookMap]
+  );
 
-    // 1. Prioritize words from the just-completed study round
-    for (const w of roleplaySeedWords) {
-      addWord(w);
-      if (picked.length >= 4) return picked;
-    }
+  const daysSinceLastStudy = useMemo(() => computeDaysSinceLastStudy(logs), [logs]);
 
-    // 2. Prioritize mistake / recently reviewed English words in local progress
-    const byRecency = [...progressList]
-      .filter((p) => !p.wordId.startsWith('wy_') && /^[a-zA-Z]{4,16}$/.test(p.wordId))
-      .sort((a, b) => {
-        const errA = vocabBookMap.get(a.wordId)?.isMistake ? 1 : 0;
-        const errB = vocabBookMap.get(b.wordId)?.isMistake ? 1 : 0;
-        if (errB !== errA) return errB - errA;
-        if (b.lapses !== a.lapses) return b.lapses - a.lapses;
-        return Date.parse(b.lastReviewedAt || b.updatedAt) - Date.parse(a.lastReviewedAt || a.updatedAt);
-      });
-    for (const p of byRecency) {
-      addWord(p.wordId);
-      if (picked.length >= 4) return picked;
-    }
-
-    // 3. Fall back to today's English queue
-    for (const item of queue) {
-      if (item.word.subject === 'english') addWord(item.word.word);
-      if (picked.length >= 4) break;
-    }
-    return picked;
-  }, [progressList, queue, roleplaySeedWords, vocabBookMap]);
-
-  const daysSinceLastStudy = useMemo(() => {
-    const todayKey = toDateKey(new Date());
-    const pastKeys = logs
-      .filter((l) => l.dateKey < todayKey && l.learnedCount + l.reviewedCount > 0)
-      .map((l) => l.dateKey)
-      .sort();
-    const lastKey = pastKeys[pastKeys.length - 1];
-    if (!lastKey) return null;
-    const diffMs = Date.parse(`${todayKey}T00:00:00Z`) - Date.parse(`${lastKey}T00:00:00Z`);
-    const days = Math.floor(diffMs / (24 * 60 * 60 * 1000));
-    return days >= 2 ? days : null;
-  }, [logs]);
-
-  const navItems: { id: NavTab; label: string; mobileLabel: string; icon: typeof Layers }[] = [
-    { id: 'today', label: '今日背词', mobileLabel: '背词', icon: Layers },
-    { id: 'roleplay', label: '情景口语', mobileLabel: '口语', icon: Mic },
-    { id: 'library', label: '词书与生词本', mobileLabel: '词书', icon: BookOpen },
-    { id: 'stats', label: '统计与设置', mobileLabel: '统计', icon: BarChart3 }
-  ];
+  const rebuildActiveQueue = useCallback(
+    async (extraOnly = false) => {
+      const latest = await refreshLocalState();
+      if (!activeBook) return;
+      await buildTodayQueue(
+        activeBook,
+        latest.p,
+        latest.s.dailyGoal,
+        latest.s.dailyReviewCap,
+        latest.s.activeExamMode ?? 'all',
+        extraOnly,
+        latest.s.gradeLevel ?? 'all'
+      );
+    },
+    [activeBook, buildTodayQueue, refreshLocalState]
+  );
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] md:flex">
-      {/* Desktop Left Sidebar */}
-      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:flex md:w-56 md:flex-col md:border-r md:border-[var(--line)] md:bg-[var(--surface)] md:px-4 md:py-6">
-        <div className="flex items-center gap-2.5 px-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ink)] font-serif-display text-base font-semibold text-[var(--bg)]">
-            拾
-          </span>
-          <div className="text-base font-semibold tracking-tight text-[var(--ink)]">拾词</div>
-        </div>
-
-        <nav className="mt-8 flex-1 space-y-1" aria-label="主导航">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => {
-                  setQuizSession(null);
-                  setRoleplayFromStudy(false);
-                  setTab(item.id);
-                }}
-                className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-[0.985] ${
-                  active
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                    : 'text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
-          <div className="flex items-center justify-between px-2">
-            <span>今日进度</span>
-            <span className="font-medium text-[var(--ink)] tabular-nums">
-              {todayDone} / {settings.dailyGoal}
-            </span>
-          </div>
-        </div>
-      </aside>
-
-      {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[var(--line)] bg-[var(--bg)]/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur md:hidden">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--ink)] font-serif-display text-sm font-semibold text-[var(--bg)]">
-            拾
-          </span>
-          <span className="text-sm font-semibold text-[var(--ink)]">拾词</span>
-        </div>
-        <span className="text-xs text-[var(--muted)] tabular-nums">
-          今日 {todayDone} / {settings.dailyGoal} 词
-        </span>
-      </header>
-
-      {/* Main Content */}
-      <main className="min-w-0 flex-1 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-6 sm:px-8 md:ml-56 md:pb-12 md:pt-10">
-        {!isOnline && (
+    <AppShell
+      tab={tab}
+      onSelectTab={(nextTab) => {
+        setQuizSession(null);
+        if (nextTab !== 'roleplay') setRoleplayFromStudy(false);
+        setTab(nextTab);
+      }}
+      todayDone={todayDone}
+      dailyGoal={settings.dailyGoal}
+      isOnline={isOnline}
+      syncError={syncResult?.status === 'error' && userId ? syncResult.error ?? null : null}
+      onRetrySync={() => void triggerSync(userId)}
+      appNotice={appNotice}
+      onDismissNotice={() => setAppNotice(null)}
+      hideMobileNav={(tab === 'today' && studyingInToday) || (tab === 'roleplay' && inActiveRoleplay)}
+    >
+      <Suspense
+        fallback={
           <div
             role="status"
-            className="mx-auto mb-4 flex max-w-3xl items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs text-[var(--ink-soft)]"
+            aria-live="polite"
+            className="mx-auto max-w-3xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-[var(--shadow-card)]"
           >
-            <WifiOff className="h-3.5 w-3.5 shrink-0 text-[var(--amber)]" aria-hidden="true" />
-            <span>离线模式 · 已缓存词书与背词记录均可正常使用，联网后自动同步</span>
-          </div>
-        )}
-
-        {syncResult?.status === 'error' && userId && syncResult.error && (
-          <div
-            role="alert"
-            className="mx-auto mb-4 flex max-w-3xl items-center justify-between gap-2 rounded-xl border border-[var(--warn)]/35 bg-[var(--warn)]/10 px-3.5 py-2 text-xs text-[var(--warn)]"
-          >
-            <span>云同步失败：{syncResult.error}（本地记录已安全保存）</span>
-            <button
-              type="button"
-              onClick={() => void triggerSync(userId)}
-              className="shrink-0 font-medium underline"
-            >
-              重试
-            </button>
-          </div>
-        )}
-
-        {appNotice && (
-          <div
-            role="status"
-            className="mx-auto mb-4 flex max-w-3xl items-center justify-between gap-2 rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-3.5 py-2 text-xs text-[var(--amber)]"
-          >
-            <span>{appNotice}</span>
-            <button
-              type="button"
-              onClick={() => setAppNotice(null)}
-              className="shrink-0 font-medium underline"
-            >
-              知道了
-            </button>
-          </div>
-        )}
-
-        <Suspense
-          fallback={
-            <div className="mx-auto max-w-3xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-[var(--shadow-card)]">
-              <div className="flex items-center gap-2.5 text-sm text-[var(--ink-soft)]">
-                <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
-                <span>正在加载页面…</span>
-              </div>
+            <div className="flex items-center gap-2.5 text-sm text-[var(--ink-soft)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
+              <span>正在加载页面…</span>
             </div>
-          }
-        >
+          </div>
+        }
+      >
         {quizSession ? (
           <QuizSession
             items={quizSession.items}
@@ -1069,8 +660,11 @@ export function App() {
                 newCountThrottled={newCountThrottled}
                 daysSinceLastStudy={daysSinceLastStudy}
                 todayDone={todayDone}
+                isNewUser={progressList.length === 0 && todayDone === 0}
                 favoriteIds={favoriteIds}
                 loading={loadingQueue}
+                queueError={queueError}
+                onRetryQueue={() => void rebuildActiveQueue(false)}
                 onSwitchBook={(id) => void handleSwitchBook(id)}
                 onSwitchExamMode={(modeId) => void handleSwitchExamMode(modeId)}
                 onSwitchStudyMode={(mode) => void handleUpdateSettings({ studyMode: mode })}
@@ -1080,30 +674,8 @@ export function App() {
                 onRate={handleRate}
                 onRevertRate={handleRevertRate}
                 onToggleFavorite={handleToggleFavorite}
-                onLoadMoreNew={async () => {
-                  const latest = await refreshLocalState();
-                  await buildTodayQueue(
-                    activeBook,
-                    latest.p,
-                    settings.dailyGoal,
-                    settings.dailyReviewCap,
-                    settings.activeExamMode ?? 'all',
-                    true,
-                    settings.gradeLevel ?? 'all'
-                  );
-                }}
-                onSessionComplete={async () => {
-                  const latest = await refreshLocalState();
-                  await buildTodayQueue(
-                    activeBook,
-                    latest.p,
-                    settings.dailyGoal,
-                    settings.dailyReviewCap,
-                    settings.activeExamMode ?? 'all',
-                    false,
-                    settings.gradeLevel ?? 'all'
-                  );
-                }}
+                onLoadMoreNew={() => rebuildActiveQueue(true)}
+                onSessionComplete={() => rebuildActiveQueue(false)}
                 onStartQuiz={(items, title) => void handleStartQuizFromQueue(items, title)}
                 onOpenRoleplay={(words) => {
                   setRoleplaySeedWords(words.map((w) => w.word));
@@ -1155,37 +727,16 @@ export function App() {
                 onManualSync={() => triggerSync(userId)}
                 onDataImported={async () => {
                   clearAllSavedSessions();
-                  const latest = await refreshLocalState();
-                  if (activeBook) {
-                    await buildTodayQueue(
-                      activeBook,
-                      latest.p,
-                      latest.s.dailyGoal,
-                      latest.s.dailyReviewCap,
-                      latest.s.activeExamMode ?? 'all',
-                      false,
-                      latest.s.gradeLevel ?? 'all'
-                    );
-                  }
+                  await rebuildActiveQueue(false);
                 }}
                 onClearLocalData={async () => {
                   await deleteAllLocalUserData();
                   clearAllSavedSessions();
-                  const latest = await refreshLocalState();
-                  if (activeBook) {
-                    await buildTodayQueue(
-                      activeBook,
-                      latest.p,
-                      latest.s.dailyGoal,
-                      latest.s.dailyReviewCap,
-                      latest.s.activeExamMode ?? 'all',
-                      false,
-                      latest.s.gradeLevel ?? 'all'
-                    );
-                  }
+                  await rebuildActiveQueue(false);
                 }}
                 onDeleteAccount={async () => {
                   const client = await getSupabase();
+                  const { deleteCloudUserDataAndAccount } = await import('./lib/sync');
                   const res = await deleteCloudUserDataAndAccount(client, userId);
                   if (client) {
                     try {
@@ -1199,58 +750,14 @@ export function App() {
                   setUserId(null);
                   setUserEmail(null);
                   setSyncResult(null);
-                  const latest = await refreshLocalState();
-                  if (activeBook) {
-                    await buildTodayQueue(
-                      activeBook,
-                      latest.p,
-                      latest.s.dailyGoal,
-                      latest.s.dailyReviewCap,
-                      latest.s.activeExamMode ?? 'all',
-                      false,
-                      latest.s.gradeLevel ?? 'all'
-                    );
-                  }
+                  await rebuildActiveQueue(false);
                   return res.error ?? null;
                 }}
               />
             )}
           </>
         )}
-        </Suspense>
-      </main>
-
-      {/* Mobile Bottom 4-Tab Navigation (hidden while actively studying or chatting in a roleplay room) */}
-      {!(tab === 'today' && studyingInToday) && !(tab === 'roleplay' && inActiveRoleplay) && (
-      <nav
-        aria-label="移动端导航"
-        className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-4 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1 shadow-[var(--shadow-card)] backdrop-blur md:hidden"
-      >
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              aria-current={active ? 'page' : undefined}
-              onClick={() => {
-                setQuizSession(null);
-                setTab(item.id);
-              }}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-medium transition-[transform,background-color,color] duration-150 ease-out active:scale-95 ${
-                active
-                  ? 'bg-[var(--raised)] text-[var(--ink)]'
-                  : 'text-[var(--muted)]'
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{item.mobileLabel}</span>
-            </button>
-          );
-        })}
-      </nav>
-      )}
+      </Suspense>
 
       <Suspense fallback={null}>
         {authOpen && (
@@ -1266,13 +773,16 @@ export function App() {
             word={detailWord}
             isFavorite={favoriteIds.has(detailWord.id)}
             onClose={() => setDetailWord(null)}
-            onSpeak={(text) => speakWord(text, { gender: settings.voiceGender, rate: settings.voiceRate })}
+            onSpeak={(text) =>
+              speakWord(text, { gender: settings.voiceGender, rate: settings.voiceRate })
+            }
             onToggleFavorite={(id) => void handleToggleFavorite(id)}
             onStudySingle={handleStudySingle}
           />
         )}
       </Suspense>
-    </div>
+    </AppShell>
   );
 }
+
 export default App;

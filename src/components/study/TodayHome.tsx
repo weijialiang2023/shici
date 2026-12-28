@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, GraduationCap, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, GraduationCap, RefreshCw, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import type { BookMeta, ExamModeDefinition, GradeLevel, StudyMode, UserSettings } from '../../types/vocab';
-import { getGradeOption, GRADE_OPTIONS } from '../../lib/gradeOrder';
+import { getGradeOption, GRADE_OPTIONS } from '../../lib/gradeOptions';
 import type { SavedStudySession } from '../../lib/studySession';
 
 interface TodayHomeProps {
@@ -18,7 +18,10 @@ interface TodayHomeProps {
   newCountThrottled: boolean;
   daysSinceLastStudy?: number | null;
   todayDone: number;
+  isNewUser?: boolean;
   loading: boolean;
+  queueError?: string | null;
+  onRetryQueue?: () => void;
   savedSession: SavedStudySession | null;
   onSwitchBook: (bookId: string) => void;
   onSwitchExamMode: (modeId: string) => void;
@@ -44,7 +47,10 @@ export function TodayHome({
   newCountThrottled,
   daysSinceLastStudy = null,
   todayDone,
+  isNewUser = false,
   loading,
+  queueError = null,
+  onRetryQueue,
   savedSession,
   onSwitchBook,
   onSwitchExamMode,
@@ -56,6 +62,22 @@ export function TodayHome({
   onStartQuiz
 }: TodayHomeProps) {
   const [toolsExpanded, setToolsExpanded] = useState(false);
+  const [onboardingDismissed, setOnboardingDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('shici.onboarding.dismissed.v1') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  function dismissOnboarding() {
+    setOnboardingDismissed(true);
+    try {
+      localStorage.setItem('shici.onboarding.dismissed.v1', '1');
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const activeGrade: GradeLevel = settings.gradeLevel ?? 'all';
   const activeGradeOption = getGradeOption(activeGrade);
@@ -168,6 +190,23 @@ export function TodayHome({
             </div>
             <div className="h-[52px] animate-pulse rounded-xl bg-[var(--raised)]" />
             <p className="text-xs text-[var(--muted)]">正在准备今日词单…</p>
+          </div>
+        ) : queueError ? (
+          <div
+            role="alert"
+            className="mt-5 space-y-3 rounded-xl border border-[var(--warn)]/35 bg-[var(--warn)]/10 p-4 text-center"
+          >
+            <p className="text-xs leading-relaxed text-[var(--warn)]">{queueError}</p>
+            {onRetryQueue && (
+              <button
+                type="button"
+                onClick={onRetryQueue}
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                重试加载
+              </button>
+            )}
           </div>
         ) : (
           <>
@@ -372,6 +411,91 @@ export function TodayHome({
           </div>
         </div>
       </section>
+
+      {/* Non-blocking 3-step quick start guide for brand-new users (keeps main CTA above fold) */}
+      {isNewUser && !savedSession && !onboardingDismissed && !loading && !queueError && (
+        <section
+          aria-label="新手 3 步快速开始"
+          className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:p-5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold text-[var(--ink)]">新手 3 步开始</h2>
+            <button
+              type="button"
+              onClick={dismissOnboarding}
+              aria-label="跳过新手引导"
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 text-xs text-[var(--muted)] hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+            >
+              跳过
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+          <ol className="mt-3 space-y-2.5 text-xs">
+            <li className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[11px] font-semibold text-[var(--accent)]">
+                1
+              </span>
+              <span className="text-[var(--ink-soft)]">选年级：</span>
+              {(['g1a', 'g2a', 'g3a', 'j3a', 'all'] as GradeLevel[]).map((g) => {
+                const label = g === 'all' ? '不限' : getGradeOption(g).shortLabel;
+                const active = activeGrade === g;
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onSwitchGrade(g)}
+                    className={`min-h-[36px] rounded-lg border px-2.5 py-1 transition-colors ${
+                      active
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                        : 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink-soft)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </li>
+            <li className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[11px] font-semibold text-[var(--accent)]">
+                2
+              </span>
+              <span className="text-[var(--ink-soft)]">选词书：</span>
+              {quickBooks.map((b) => {
+                const active = b.id === activeBook.id;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onSwitchBook(b.id)}
+                    className={`min-h-[36px] rounded-lg border px-2.5 py-1 transition-colors ${
+                      active
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                        : 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink-soft)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {b.shortTitle}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={onOpenLibrary}
+                className="min-h-[36px] rounded-lg border border-dashed border-[var(--line-strong)] px-2.5 py-1 text-[var(--ink-soft)] hover:text-[var(--ink)]"
+              >
+                更多词书
+              </button>
+            </li>
+            <li className="flex items-center gap-2">
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[11px] font-semibold text-[var(--accent)]">
+                3
+              </span>
+              <span className="text-[var(--ink-soft)]">点击上方「开始背词」完成第 1 个词。</span>
+            </li>
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

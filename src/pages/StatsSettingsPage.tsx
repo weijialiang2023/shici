@@ -19,7 +19,7 @@ import type {
   UserSettings,
   WordProgress
 } from '../types/vocab';
-import { GRADE_OPTIONS } from '../lib/gradeOrder';
+import { GRADE_OPTIONS } from '../lib/gradeOptions';
 import type { SyncResult } from '../lib/sync';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { exportBackupJson, importBackupJson } from '../lib/backup';

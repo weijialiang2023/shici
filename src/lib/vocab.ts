@@ -24,6 +24,18 @@ function assetUrl(relPath: string): string {
   return `${normalizedBase}${cleanRel}`;
 }
 
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 12000): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`Request failed (${res.status}): ${url}`);
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function clearVocabMemoryCaches(): void {
   shardMemCache.clear();
   searchMemCache.clear();
@@ -59,9 +71,7 @@ export async function loadManifest(database: ShiciDatabase = db): Promise<VocabM
       }
 
       try {
-        const res = await fetch(assetUrl('data/manifest.json'));
-        if (!res.ok) throw new Error(`Manifest load failed: ${res.status}`);
-        const manifest = (await res.json()) as VocabManifest;
+        const manifest = await fetchJsonWithTimeout<VocabManifest>(assetUrl('data/manifest.json'));
         cacheSyncPromise = syncReadOnlyShardVersion(manifest.generatedAt || manifest.version, database);
         await cacheSyncPromise;
         try {
@@ -89,8 +99,7 @@ export async function loadManifest(database: ShiciDatabase = db): Promise<VocabM
 
 export async function loadWordBookMembership(): Promise<WordBookMembershipMap | null> {
   if (!membershipPromise) {
-    membershipPromise = fetch(assetUrl('data/word-book-map.json'))
-      .then((res) => (res.ok ? (res.json() as Promise<WordBookMembershipMap>) : null))
+    membershipPromise = fetchJsonWithTimeout<WordBookMembershipMap>(assetUrl('data/word-book-map.json'))
       .catch(() => {
         membershipPromise = null;
         return null;
@@ -120,9 +129,7 @@ export async function loadUnitShard(
     return { bookId: book.id, unitId, title: `单元 ${unitId}`, subtitle: '', words: [] };
   }
 
-  const res = await fetch(assetUrl(unitMeta.shard));
-  if (!res.ok) throw new Error(`Shard load failed: ${unitMeta.shard}`);
-  const shard = (await res.json()) as UnitShard;
+  const shard = await fetchJsonWithTimeout<UnitShard>(assetUrl(unitMeta.shard));
   shardMemCache.set(key, shard);
   await database.bookShards.put({
     key,
@@ -154,9 +161,7 @@ export async function loadSearchIndex(
     // ignore IndexedDB cache read error
   }
 
-  const res = await fetch(assetUrl(book.searchIndex));
-  if (!res.ok) throw new Error(`Search index load failed: ${book.searchIndex}`);
-  const list = (await res.json()) as SearchTuple[];
+  const list = await fetchJsonWithTimeout<SearchTuple[]>(assetUrl(book.searchIndex));
   searchMemCache.set(book.id, list);
   try {
     await database.bookShards.put({

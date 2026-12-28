@@ -168,6 +168,7 @@ export interface ExamModeDefinition {
   label: string;
   kind: ExamModeKind;
   packKey?: string;
+  priorityListKey?: string;
   priorityWords?: string[];
   useSecondaryBoost?: boolean;
   grammarFilter?: 'tongjia' | 'huoyong' | 'all_tags';

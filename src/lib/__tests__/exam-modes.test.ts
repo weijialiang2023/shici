@@ -5,6 +5,7 @@ import {
   convertPackItemToVocabWord,
   getExamModesForBook,
   getPriorityCandidateTuples,
+  hydrateExamModePriority,
   rankBookWordsForExamMode,
   resolveExamMode
 } from '../examModes';
@@ -21,7 +22,7 @@ describe('book-specific exam question-type modes', () => {
     fs.readFileSync(path.join(ROOT, 'public/data/exam-packs.json'), 'utf8')
   ) as Record<string, ExamPackItem[]>;
 
-  it('defines all + 3 tailored exam modes for every book in manifest', () => {
+  it('defines all + 3 tailored exam modes for every book in manifest', async () => {
     expect(manifest.books.length).toBe(11);
     for (const book of manifest.books) {
       const modes = getExamModesForBook(book);
@@ -34,6 +35,11 @@ describe('book-specific exam question-type modes', () => {
         expect(seenIds.has(m.id)).toBe(false);
         seenIds.add(m.id);
         expect(m.label.trim().length).toBeGreaterThan(0);
+        if (m.kind === 'priority') {
+          expect(m.priorityListKey).toBeTruthy();
+          const hydrated = await hydrateExamModePriority(m);
+          expect(hydrated.priorityWords && hydrated.priorityWords.length).toBeGreaterThan(0);
+        }
         if (m.kind === 'expression') {
           expect(m.packKey).toBeTruthy();
           expect(examPacks[m.packKey!]).toBeDefined();
@@ -62,9 +68,9 @@ describe('book-specific exam question-type modes', () => {
     }
   });
 
-  it('prioritizes gaokao cloze & reading words ahead of everyday concrete nouns', () => {
+  it('prioritizes gaokao cloze & reading words ahead of everyday concrete nouns', async () => {
     const gaokao = manifest.books.find((b) => b.id === 'gaokao')!;
-    const clozeMode = resolveExamMode(gaokao, 'cloze');
+    const clozeMode = await hydrateExamModePriority(resolveExamMode(gaokao, 'cloze'));
 
     const sampleWords: VocabWord[] = [
       {
@@ -116,9 +122,9 @@ describe('book-specific exam question-type modes', () => {
     expect(rankedTuples[0][1]).toBe('abandon');
   });
 
-  it('prioritizes wenyan tongjia & multi-pronunciation words for tongjia mode and converts expression items cleanly', () => {
+  it('prioritizes wenyan tongjia & multi-pronunciation words for tongjia mode and converts expression items cleanly', async () => {
     const curated = manifest.books.find((b) => b.id === 'curated')!;
-    const tongjiaMode = resolveExamMode(curated, 'tongjia');
+    const tongjiaMode = await hydrateExamModePriority(resolveExamMode(curated, 'tongjia'));
 
     const wenyanWords: VocabWord[] = [
       {

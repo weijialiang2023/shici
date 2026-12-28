@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import type {
   BookMeta,
   ExamModeDefinition,
@@ -13,7 +14,7 @@ import type {
 } from '../types/vocab';
 import { previewIntervals } from '../lib/srs';
 import { buildQaOptions, evaluateQaOutcome, type QaDistractorInput } from '../lib/qaStudy';
-import { getGradeOption, isGradeEnabled } from '../lib/gradeOrder';
+import { getGradeOption, isGradeEnabled } from '../lib/gradeOptions';
 import {
   clearSavedSession,
   computeResumeIndex,
@@ -32,7 +33,10 @@ import { pickTargetSenseIndex } from '../db/database';
 import { isWordWenyanQuizEligible } from '../lib/wenyanReview';
 import { speakWord, stopSpeaking } from '../lib/tts';
 import { TodayHome } from '../components/study/TodayHome';
-import { StudySessionView } from '../components/study/StudySessionView';
+
+const loadStudySessionView = () =>
+  import('../components/study/StudySessionView').then((m) => ({ default: m.StudySessionView }));
+const StudySessionView = lazy(loadStudySessionView);
 
 export interface QueueItem {
   word: VocabWord;
@@ -54,8 +58,11 @@ interface TodayPageProps {
   newCountThrottled: boolean;
   daysSinceLastStudy?: number | null;
   todayDone: number;
+  isNewUser?: boolean;
   favoriteIds: Set<string>;
   loading: boolean;
+  queueError?: string | null;
+  onRetryQueue?: () => void;
   onSwitchBook: (bookId: string) => void;
   onSwitchExamMode: (modeId: string) => void;
   onSwitchStudyMode: (mode: StudyMode) => void;
@@ -99,8 +106,11 @@ export function TodayPage({
   newCountThrottled,
   daysSinceLastStudy,
   todayDone,
+  isNewUser = false,
   favoriteIds,
   loading,
+  queueError = null,
+  onRetryQueue,
   onSwitchBook,
   onSwitchExamMode,
   onSwitchStudyMode,
@@ -260,6 +270,20 @@ export function TodayPage({
     settings.voiceRate,
     studyMode
   ]);
+
+  // Prefetch StudySessionView chunk lazily after initial home paint
+  useEffect(() => {
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(() => void loadStudySessionView(), { timeout: 2500 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => void loadStudySessionView(), 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     return () => stopSpeaking();
@@ -648,6 +672,20 @@ export function TodayPage({
     const cardModeLabel = cardModeParts.length > 0 ? cardModeParts.join(' · ') : undefined;
 
     return (
+      <Suspense
+        fallback={
+          <div
+            role="status"
+            aria-live="polite"
+            className="mx-auto max-w-2xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-[var(--shadow-card)]"
+          >
+            <div className="flex items-center gap-2.5 text-sm text-[var(--ink-soft)]">
+              <Loader2 className="h-4 w-4 animate-spin text-[var(--accent)]" aria-hidden="true" />
+              <span>正在准备背词界面…</span>
+            </div>
+          </div>
+        }
+      >
       <StudySessionView
         activeBook={activeBook}
         modeSuffix={modeSuffix}
@@ -706,6 +744,7 @@ export function TodayPage({
             : undefined
         }
       />
+      </Suspense>
     );
   }
 
@@ -724,7 +763,10 @@ export function TodayPage({
       newCountThrottled={newCountThrottled}
       daysSinceLastStudy={daysSinceLastStudy}
       todayDone={todayDone}
+      isNewUser={isNewUser}
       loading={loading}
+      queueError={queueError}
+      onRetryQueue={onRetryQueue}
       savedSession={savedSession}
       onSwitchBook={onSwitchBook}
       onSwitchExamMode={onSwitchExamMode}

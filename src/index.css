@@ -17,8 +17,8 @@
   --accent-soft: #e7eef2;
   --accent-ink: #ffffff;
   --ok: #2e6b4f;
-  --warn: #a65437;
-  --amber: #885f20;
+  --warn: #9e4427;
+  --amber: #7a5216;
   --shadow-card: 0 1px 2px rgba(28, 33, 39, 0.04), 0 8px 24px -16px rgba(28, 33, 39, 0.12);
 }
 
@@ -28,7 +28,7 @@
   --raised: #22262b;
   --ink: #edf1f4;
   --ink-soft: #aeb8c2;
-  --muted: #8f9ba8;
+  --muted: #9aa6b3;
   --line: rgba(237, 241, 244, 0.09);
   --line-strong: rgba(237, 241, 244, 0.18);
   --cta-bg: #eef0f2;
