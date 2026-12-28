@@ -5,6 +5,10 @@ import {
   validateEnglishIpa,
   validateWenyanPinyin
 } from '../../../scripts/lib/vocab-qc-core.mjs';
+import {
+  inspectWenyanCrossBookConsistency,
+  inspectWenyanEntry
+} from '../../../scripts/lib/wenyan-validator.mjs';
 
 describe('vocab QC engine (scripts/lib/vocab-qc-core.mjs)', () => {
   it('matches English regular, irregular, compound, spelling-variant, and phrasal inflections', () => {
@@ -107,5 +111,87 @@ describe('vocab QC engine (scripts/lib/vocab-qc-core.mjs)', () => {
     expect(wyRes.warnings.filter((w: { id: string }) => w.id === 'wy_龙').length).toBeGreaterThanOrEqual(2);
     // wy_帅 has leaked English gloss [shawl] -> definite error
     expect(wyRes.errors.some((e: { id: string; rule: string }) => e.id === 'wy_帅' && e.rule === 'corrupted_content')).toBe(true);
+  });
+
+  it('catches Wenyan Stage 1 errors: duplicate sense examples, garbled （如：, Shuowen citations, missing fields, and cross-book drift', () => {
+    const badJia = inspectWenyanEntry('curated', 'data/books/curated.json', {
+      id: 'wy_假',
+      word: '假',
+      meanings: ['借，借用', '假如，如果', '虚假，不真实'],
+      senseExamples: [
+        {
+          meaning: '借，借用',
+          example: '假舟楫者，非能水也，而绝江河。',
+          translation: '借助船只的人。',
+          sourceTitle: '《劝学》',
+          author: '荀子',
+          originSource: '统编高中语文教材',
+          reviewStatus: 'machine_reviewed'
+        },
+        {
+          meaning: '假如，如果',
+          example: '乃悟前狼假寐，盖以诱敌。',
+          translation: '',
+          sourceTitle: '',
+          originSource: '统编初中语文教材',
+          reviewStatus: 'machine_reviewed'
+        },
+        {
+          meaning: '虚假，不真实',
+          example: '乃悟前狼假寐，盖以诱敌。',
+          translation: '假装睡觉。',
+          sourceTitle: '《狼》',
+          originSource: '统编初中语文教材',
+          reviewStatus: 'machine_reviewed'
+        }
+      ]
+    });
+    const jiaRules = new Set(badJia.errors.map((e) => e.rule));
+    expect(jiaRules.has('wenyan_duplicate_sense_example')).toBe(true);
+    expect(jiaRules.has('wenyan_incomplete_sense')).toBe(true);
+
+    const badText = inspectWenyanEntry('wenyan', 'data/books/wenyan.json', {
+      id: 'wy_潜',
+      word: '潜',
+      meanings: ['隐蔽，隐（如：藏的潜伏）'],
+      senseExamples: [
+        {
+          meaning: '潜伏',
+          example: '潜,涉水也。',
+          translation: '潜就是涉水。',
+          sourceTitle: '《说文》',
+          originSource: '公版古籍定本',
+          reviewStatus: 'machine_reviewed'
+        }
+      ]
+    });
+    const textRules = new Set(badText.errors.map((e) => e.rule));
+    expect(textRules.has('wenyan_garbled_text')).toBe(true);
+    expect(textRules.has('wenyan_shuowen_example')).toBe(true);
+
+    const mismatch = inspectWenyanCrossBookConsistency(
+      { words: [{ id: 'wy_假', word: '假', senseExamples: [{ meaning: 'a', example: '假x' }] }] },
+      { words: [{ id: 'wy_假', word: '假', senseExamples: [{ meaning: 'b', example: '假y' }] }] },
+      { words: [{ id: 'wy_假', word: '假', unit: 3, senseExamples: [{ meaning: 'a', example: '假x' }] }] }
+    );
+    expect(mismatch.some((e) => e.rule === 'wenyan_cross_book_mismatch')).toBe(true);
+
+    // Modern Chinese cue inside a reviewed sense fails hard; inside unseparated unreviewed sense warns
+    const modernReviewed = inspectWenyanEntry('wenyan', 'data/books/wenyan.json', {
+      id: 'wy_高',
+      word: '高',
+      meanings: ['敬词有何高见？请问高寿？'],
+      senseExamples: [
+        {
+          meaning: '敬词有何高见？请问高寿？',
+          example: '请问高寿？',
+          translation: '请问年纪多大了？',
+          sourceTitle: '《现代》',
+          originSource: '自检',
+          reviewStatus: 'machine_reviewed'
+        }
+      ]
+    });
+    expect(modernReviewed.errors.some((e) => e.rule === 'wenyan_modern_sense_mixed')).toBe(true);
   });
 });

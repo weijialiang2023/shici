@@ -14,6 +14,8 @@
  *  - warnings：待人工核对（仅记录报告，不导致 CI 失败）
  */
 
+import { inspectWenyanEntry } from './wenyan-validator.mjs';
+
 export const ENGLISH_BOOKS = new Set([
   'gaokao',
   'zhongkao',
@@ -676,16 +678,22 @@ export function inspectBookData(bookId, relativeFile, rawData) {
       }
     }
 
-    // 7. Wenyan per-sense citation review markers
-    if (isWenyan && Array.isArray(w.senseExamples)) {
-      for (const se of w.senseExamples) {
-        if (!se || !se.example || !se.source || se.source === '待人工核对') {
-          pushWarning(
-            id || `#${i}`,
-            word,
-            'pending_sense_citation',
-            `义项「${se?.meaning || ''}」尚缺课内定本例句或出处`
-          );
+    // 7. Wenyan per-sense citation & structured validation rules
+    if (isWenyan) {
+      const wyRes = inspectWenyanEntry(bookId, relativeFile, w);
+      errors.push(...wyRes.errors);
+      warnings.push(...wyRes.warnings);
+
+      if (Array.isArray(w.senseExamples)) {
+        for (const se of w.senseExamples) {
+          if (!se || !se.example || (!se.source && !se.sourceTitle) || se.source === '待人工核对') {
+            pushWarning(
+              id || `#${i}`,
+              word,
+              'pending_sense_citation',
+              `义项「${se?.meaning || ''}」尚缺课内定本例句或出处`
+            );
+          }
         }
       }
     }

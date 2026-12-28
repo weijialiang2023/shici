@@ -3,7 +3,7 @@
 - 扫描词书数：11
 - 扫描总词条：16572
 - **确定错误（导致 CI 失败）**：**0** 条
-- **待人工核对（不阻断 CI）**：**4825** 条
+- **待人工核对（不阻断 CI）**：**7486** 条
 
 > 原则：严禁编造例句与古文出处；「确定错误」需查证权威来源修正后方可合并，「待人工核对」需人工按教材/词典核定。
 
@@ -15,13 +15,13 @@
 | `data/books/cambridge_pet.json` | cambridge_pet | 1500 | 0 | 299 |
 | `data/books/cet4.json` | cet4 | 1162 | 0 | 219 |
 | `data/books/cet6.json` | cet6 | 1228 | 0 | 274 |
-| `data/books/curated.json` | curated | 120 | 0 | 40 |
+| `data/books/curated.json` | curated | 120 | 0 | 45 |
 | `data/books/gaokao.json` | gaokao | 3663 | 0 | 768 |
 | `data/books/ielts.json` | ielts | 3426 | 0 | 1056 |
 | `data/books/toefl.json` | toefl | 1081 | 0 | 242 |
-| `data/books/wenyan.json` | wenyan | 1200 | 0 | 1216 |
+| `data/books/wenyan.json` | wenyan | 1200 | 0 | 3870 |
 | `data/books/zhongkao.json` | zhongkao | 1600 | 0 | 337 |
-| `data/books/zhongkao_wenyan.json` | zhongkao_wenyan | 80 | 0 | 22 |
+| `data/books/zhongkao_wenyan.json` | zhongkao_wenyan | 80 | 0 | 24 |
 
 ## 二、确定错误（需修复，触发 CI 失败）
 
@@ -33,12 +33,12 @@
 
 - **疑似短语/残缺例句**（`fragment_example`）：3333 条
 - **疑似模板例句**（`template_example`）：214 条
-- **文言义项缺课内定本例句或出处**（`pending_sense_citation`）：263 条
+- **文言义项缺课内定本例句或出处**（`pending_sense_citation`）：2924 条
 - **拓展库译文为空**（`empty_extension_translation`）：996 条
 - **文言例句未见简体目标字**（`wenyan_variant_or_missing_target`）：15 条
 - **拓展库缺例句**（`missing_extension_example`）：4 条
 
-### 重点待核对清单（共 496 条，展示前 200 条）
+### 重点待核对清单（共 3157 条，展示前 200 条）
 
 | 文件 | 词条 ID | 词头 | 类别 | 理由 |
 |---|---|---|---|---|
@@ -73,46 +73,51 @@
 | `data/books/cambridge_ielts.json` | `sweater` | sweater | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “sweater” in a sentence. |
 | `data/books/cambridge_ielts.json` | `take` | take | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “take some”. |
 | `data/books/cambridge_ielts.json` | `via` | via | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “via” in a sentence. |
-| `data/books/curated.json` | `wy_被` | 被 | 文言义项缺课内定本例句或出处 | 义项「覆盖」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_病` | 病 | 文言义项缺课内定本例句或出处 | 义项「严重的病」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_非` | 非 | 文言义项缺课内定本例句或出处 | 义项「责怪，非难」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_负` | 负 | 文言义项缺课内定本例句或出处 | 义项「依仗，凭借」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_盖` | 盖 | 文言义项缺课内定本例句或出处 | 义项「伞盖，遮盖物」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_胡` | 胡 | 文言义项缺课内定本例句或出处 | 义项「胡须」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_患` | 患 | 文言义项缺课内定本例句或出处 | 义项「疾病」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_即` | 即 | 文言义项缺课内定本例句或出处 | 义项「靠近，接近」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_间` | 间 | 文言义项缺课内定本例句或出处 | 义项「间隙，空子」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_见` | 见 | 文言义项缺课内定本例句或出处 | 义项「看见」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_解` | 解 | 文言义项缺课内定本例句或出处 | 义项「解除，解围」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_就` | 就 | 文言义项缺课内定本例句或出处 | 义项「就任，赴任」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_举` | 举 | 文言义项缺课内定本例句或出处 | 义项「举起，抬起」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_类` | 类 | 文言义项缺课内定本例句或出处 | 义项「种类」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_怜` | 怜 | 文言义项缺课内定本例句或出处 | 义项「怜悯，同情」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_弥` | 弥 | 文言义项缺课内定本例句或出处 | 义项「满，遍」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_内` | 内 | 文言义项缺课内定本例句或出处 | 义项「内心」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_奇` | 奇 | 文言义项缺课内定本例句或出处 | 义项「出人意料」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_迁` | 迁 | 文言义项缺课内定本例句或出处 | 义项「贬谪，放逐」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_请` | 请 | 文言义项缺课内定本例句或出处 | 义项「拜访，邀请」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_穷` | 穷 | 文言义项缺课内定本例句或出处 | 义项「穷究，追究」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_去` | 去 | 文言义项缺课内定本例句或出处 | 义项「除去，去掉」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_却` | 却 | 文言义项缺课内定本例句或出处 | 义项「后退，退却」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_少` | 少 | 文言义项缺课内定本例句或出处 | 义项「数量少」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_涉` | 涉 | 文言义项缺课内定本例句或出处 | 义项「渡过，趟水」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_是` | 是 | 文言义项缺课内定本例句或出处 | 义项「表判断，是」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_书` | 书 | 文言义项缺课内定本例句或出处 | 义项「书写，记录」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_却` | 却 | 文言义项缺课内定本例句或出处 | 义项「推辞，拒绝」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_涉` | 涉 | 文言义项缺课内定本例句或出处 | 义项「经历，经过」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_识` | 识 | 文言义项缺课内定本例句或出处 | 义项「见识，识别」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_适` | 适 | 文言义项缺课内定本例句或出处 | 义项「恰好，正好」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_数` | 数 | 文言义项缺课内定本例句或出处 | 义项「数目，数量」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_率` | 率 | 文言义项缺课内定本例句或出处 | 义项「标准，规格」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_私` | 私 | 文言义项缺课内定本例句或出处 | 义项「私情，私利」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_素` | 素 | 文言义项缺课内定本例句或出处 | 义项「朴素，不加装饰」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_汤` | 汤 | 文言义项缺课内定本例句或出处 | 义项「商汤」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_涕` | 涕 | 文言义项缺课内定本例句或出处 | 义项「鼻涕」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_王` | 王 | 文言义项缺课内定本例句或出处 | 义项「君主，帝王」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_王` | 王 | 文言义项缺课内定本例句或出处 | 义项「封王」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_望` | 望 | 文言义项缺课内定本例句或出处 | 义项「远看，眺望」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_望` | 望 | 文言义项缺课内定本例句或出处 | 义项「农历十五」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_恶` | 恶 | 文言义项缺课内定本例句或出处 | 义项「罪恶，坏事」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_微` | 微 | 文言义项缺课内定本例句或出处 | 义项「隐约，暗暗地」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_相` | 相 | 文言义项缺课内定本例句或出处 | 义项「观察，察看」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_兴` | 兴 | 文言义项缺课内定本例句或出处 | 义项「兴办，发动」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_幸` | 幸 | 文言义项缺课内定本例句或出处 | 义项「希望，期望」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_修` | 修 | 文言义项缺课内定本例句或出处 | 义项「修养，学习」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_阳` | 阳 | 文言义项缺课内定本例句或出处 | 义项「表面上，假装」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_遗` | 遗 | 文言义项缺课内定本例句或出处 | 义项「丢失，遗漏」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_要` | 要 | 文言义项缺课内定本例句或出处 | 义项「重要，关键」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_要` | 要 | 文言义项缺课内定本例句或出处 | 义项「要挟，强迫」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_宜` | 宜 | 文言义项缺课内定本例句或出处 | 义项「合适，适宜」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_易` | 易 | 文言义项缺课内定本例句或出处 | 义项「改变，更改」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_右` | 右 | 文言义项缺课内定本例句或出处 | 义项「帮助，辅助」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_再` | 再 | 文言义项缺课内定本例句或出处 | 义项「再一次」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_造` | 造 | 文言义项缺课内定本例句或出处 | 义项「制造，建造」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_造` | 造 | 文言义项缺课内定本例句或出处 | 义项「成就，造成」尚缺课内定本例句或出处 |
 | `data/books/curated.json` | `wy_知` | 知 | 文言义项缺课内定本例句或出处 | 义项「主持，管理」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_卒` | 卒 | 文言义项缺课内定本例句或出处 | 义项「士兵」尚缺课内定本例句或出处 |
-| `data/books/curated.json` | `wy_左` | 左 | 文言义项缺课内定本例句或出处 | 义项「左边」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_致` | 致 | 文言义项缺课内定本例句或出处 | 义项「情致，意态」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_质` | 质 | 文言义项缺课内定本例句或出处 | 义项「本质，质地」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_贼` | 贼 | 文言义项缺课内定本例句或出处 | 义项「杀害，伤害」尚缺课内定本例句或出处 |
+| `data/books/curated.json` | `wy_左` | 左 | 文言义项缺课内定本例句或出处 | 义项「东面」尚缺课内定本例句或出处 |
 | `data/books/ielts.json` | `accessory` | accessory | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “accessory equipment”. |
 | `data/books/ielts.json` | `addict` | addict | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “drug addict”. |
 | `data/books/ielts.json` | `afflict` | afflict | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “afflict” in a sentence. |
@@ -237,11 +242,6 @@
 | `data/books/ielts.json` | `perishable` | perishable | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “perishable goods”. |
 | `data/books/ielts.json` | `perplexity` | perplexity | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “perplexity” in a sentence. |
 | `data/books/ielts.json` | `perspire` | perspire | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “perspire” in a sentence. |
-| `data/books/ielts.json` | `piracy` | piracy | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “software piracy”. |
-| `data/books/ielts.json` | `plagiarize` | plagiarize | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “plagiarize” in a sentence. |
-| `data/books/ielts.json` | `plough` | plough | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：In class, we practiced the expression “disc plough”. |
-| `data/books/ielts.json` | `postscript` | postscript | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “postscript” in a sentence. |
-| `data/books/ielts.json` | `presumably` | presumably | 疑似模板例句 | 例句为通用模板句，建议查证权威语料替换：Our teacher asked us to use “presumably” in a sentence. |
 
 ### 批量待补全/短语抽样（共 4329 条，展示前 80 条）
 

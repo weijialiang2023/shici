@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGLISH_BOOKS, WENYAN_BOOKS, inspectBookData } from './lib/vocab-qc-core.mjs';
+import { inspectWenyanCrossBookConsistency } from './lib/wenyan-validator.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -38,7 +39,15 @@ const RULE_LABELS = {
   wenyan_variant_or_missing_target: '文言例句未见简体目标字',
   template_example: '疑似模板例句',
   fragment_example: '疑似短语/残缺例句',
-  pending_sense_citation: '文言义项缺课内定本例句或出处'
+  pending_sense_citation: '文言义项缺课内定本例句或出处',
+  wenyan_garbled_text: '文言释义文本粘连/腰斩残片',
+  wenyan_incomplete_sense: '文言已审义项缺必填字段',
+  wenyan_shuowen_example: '文言误用《说文》作语境例句',
+  wenyan_modern_sense_mixed: '文言已审义项混入现代汉语用法',
+  wenyan_modern_sense_unseparated: '文言未审义项疑似现代汉语用法',
+  wenyan_missing_target_in_sense: '文言已审义项例句缺目标字',
+  wenyan_duplicate_sense_example: '文言同字不同义项复用同一例句',
+  wenyan_cross_book_mismatch: '文言跨词书同 ID 数据不一致'
 };
 
 function renderMarkdownReport(bookResults, allErrors, allWarnings) {
@@ -137,6 +146,14 @@ function main() {
   const bookResults = [];
   const allErrors = [];
   const allWarnings = [];
+  const parsedWenyanBooks = {};
+  const wenyanSummary = {
+    coreHumanVerifiedSenses: 0,
+    coreMachineReviewedSenses: 0,
+    coreUnreviewedSenses: 0,
+    extendedUnreviewedSenses: 0,
+    modernSeparatedSenses: 0
+  };
 
   for (const file of files) {
     const bookId = file.replace(/\.json$/, '');
@@ -174,6 +191,42 @@ function main() {
     bookResults.push(res);
     allErrors.push(...res.errors);
     allWarnings.push(...res.warnings);
+
+    if (WENYAN_BOOKS.has(bookId)) {
+      parsedWenyanBooks[bookId] = parsed;
+      if (bookId === 'curated') {
+        for (const w of parsed.words || []) {
+          for (const se of w.senseExamples || []) {
+            if (se.reviewStatus === 'human_verified') wenyanSummary.coreHumanVerifiedSenses += 1;
+            else if (se.reviewStatus === 'machine_reviewed') wenyanSummary.coreMachineReviewedSenses += 1;
+            else wenyanSummary.coreUnreviewedSenses += 1;
+          }
+        }
+      } else if (bookId === 'wenyan') {
+        for (const w of parsed.words || []) {
+          if (Array.isArray(w.modernMeanings)) {
+            wenyanSummary.modernSeparatedSenses += w.modernMeanings.length;
+          }
+          if (Number(w.unit) > 6) {
+            for (const se of w.senseExamples || []) {
+              if (!se.reviewStatus || se.reviewStatus === 'unreviewed') {
+                wenyanSummary.extendedUnreviewedSenses += 1;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Cross-book consistency check for curated / zhongkao_wenyan / wenyan Units 1–6
+  if (parsedWenyanBooks.curated && parsedWenyanBooks.zhongkao_wenyan && parsedWenyanBooks.wenyan) {
+    const crossErrors = inspectWenyanCrossBookConsistency(
+      parsedWenyanBooks.curated,
+      parsedWenyanBooks.zhongkao_wenyan,
+      parsedWenyanBooks.wenyan
+    );
+    allErrors.push(...crossErrors);
   }
 
   if (!noWrite) {
@@ -199,6 +252,9 @@ function main() {
   } else {
     console.log(
       `[vocab-qc] 扫描完成：${bookResults.length} 本词书，共 ${bookResults.reduce((s, r) => s + r.totalWords, 0)} 词 | 确定错误: ${allErrors.length} | 待人工核对: ${allWarnings.length}`
+    );
+    console.log(
+      `[vocab-qc] 文言状态：核心120已审定(human)=${wenyanSummary.coreHumanVerifiedSenses}，机审(machine)=${wenyanSummary.coreMachineReviewedSenses}，待审(unreviewed)=${wenyanSummary.coreUnreviewedSenses} | 拓展待审义项=${wenyanSummary.extendedUnreviewedSenses} | 已分离现代义=${wenyanSummary.modernSeparatedSenses}`
     );
     if (!noWrite) {
       console.log(`[vocab-qc] 详细报告已写入：${path.relative(ROOT, REPORT_PATH)}`);
