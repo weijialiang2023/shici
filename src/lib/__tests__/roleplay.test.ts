@@ -684,9 +684,10 @@ describe('slimmed vocab-driven roleplay modules', () => {
     } as unknown as Parameters<typeof syncRoleplayApiConfigFromCloud>[0];
 
     clearRoleplayApiConfig();
-    const restored = await syncRoleplayApiConfigFromCloud(fakeSupabase, 'user-123');
-    expect(restored?.apiKey).toBe('sk-cloud-restored-key-999');
-    expect(loadRoleplayApiConfig().apiKey).toBe('sk-cloud-restored-key-999');
+    const legacyRes = await syncRoleplayApiConfigFromCloud(fakeSupabase, 'user-123');
+    expect(legacyRes.status).toBe('legacy_plaintext');
+    expect(legacyRes.config?.apiKey).toBe('sk-cloud-restored-key-999');
+    expect(loadRoleplayApiConfig().apiKey).toBe('');
   });
 
   it('ships 20 balanced 5-minute scenarios with auto-end pacing, voice mappings, and rich contextual reports', async () => {
