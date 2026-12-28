@@ -5143,21 +5143,28 @@
       "id": "cover",
       "word": "cover",
       "ipa": "/ˈkʌvə(r)/",
-      "pos": "v.",
+      "pos": "v. / n.",
       "meanings": [
-        "报道"
+        "覆盖，遮盖",
+        "包括，涉及",
+        "封面，盖子",
+        "采访，报道"
       ],
       "unit": 2,
       "example": "I’d just returned from covering the Cambodian war.",
       "translation": "我刚报道完柬埔寨战争回来。",
       "collocations": [
         "from cover to cover 从头至尾",
-        "under cover 隐藏着；秘密地"
+        "under cover 秘密地，掩护下"
       ],
       "coreMeanings": [
-        "报道"
+        "覆盖，遮盖",
+        "包括，涉及"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "封面，盖子",
+        "采访，报道"
+      ]
     },
     {
       "id": "coverage",
@@ -11879,21 +11886,26 @@
       "id": "initial",
       "word": "initial",
       "ipa": "/ɪˈnɪʃəl/",
-      "pos": "adj.",
+      "pos": "adj. / n.",
       "meanings": [
-        "初步的，最初的"
+        "最初的，开始的",
+        "姓名的首字母",
+        "签名首字母于"
       ],
       "unit": 4,
       "example": "an initial investment of £5,000",
       "translation": "5,000英镑的初始投资",
       "collocations": [
-        "initial stage 原始期",
-        "initial value 初始值；原始价值；基础资料"
+        "initial stage 初期阶段",
+        "initial value 初始值"
       ],
       "coreMeanings": [
-        "初步的，最初的"
+        "最初的，开始的",
+        "姓名的首字母"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "签名首字母于"
+      ]
     },
     {
       "id": "initiative",
@@ -14792,19 +14804,21 @@
       "id": "novel",
       "word": "novel",
       "ipa": "/ˈnɒv(ə)l/",
-      "pos": "adj.",
+      "pos": "n. / adj.",
       "meanings": [
-        "新颖的"
+        "小说",
+        "新奇的，新颖的"
       ],
       "unit": 5,
       "example": "Protesters found a novel way of demonstrating against steeply rising oil prices.",
       "translation": "抗议者们找到一种新奇的示威方式来反对石油价格的飙升。",
       "collocations": [
         "historical novel 历史小说",
-        "gothic novel 哥特小说；哥特式小说"
+        "a novel idea 新颖的想法"
       ],
       "coreMeanings": [
-        "新颖的"
+        "小说",
+        "新奇的，新颖的"
       ],
       "extendedMeanings": []
     },
@@ -16548,21 +16562,26 @@
       "id": "present",
       "word": "present",
       "ipa": "/ˈpreznt/",
-      "pos": "v.",
+      "pos": "adj. / n. / v.",
       "meanings": [
-        "呈现，给予"
+        "现在的，出席的",
+        "礼物",
+        "颁发，呈现，介绍"
       ],
       "unit": 6,
       "example": "She was presented with an award.",
       "translation": "她被授予一个奖项。",
       "collocations": [
-        "present oneself 出席",
-        "at present 目前，现在"
+        "at present 目前，现在",
+        "be present at 出席"
       ],
       "coreMeanings": [
-        "呈现，给予"
+        "现在的，出席的",
+        "礼物"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "颁发，呈现，介绍"
+      ]
     },
     {
       "id": "presentation",
@@ -17071,19 +17090,21 @@
       "id": "prompt",
       "word": "prompt",
       "ipa": "/prɒmpt/",
-      "pos": "v.",
+      "pos": "adj. / v.",
       "meanings": [
-        "敦促"
+        "敏捷的，及时的",
+        "敦促，促使"
       ],
       "unit": 6,
       "example": "Japan's recession has prompted consumers to cut back on buying cars.",
       "translation": "日本的经济衰退已促使消费者们削减购车花销。",
       "collocations": [
-        "prompt delivery 限时专送",
+        "prompt action 及时行动",
         "command prompt 命令提示符"
       ],
       "coreMeanings": [
-        "敦促"
+        "敏捷的，及时的",
+        "敦促，促使"
       ],
       "extendedMeanings": []
     },

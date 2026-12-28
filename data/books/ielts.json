@@ -409,7 +409,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -789,18 +790,15 @@
         "使沉迷，使嗜好"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “drug addict”.",
-      "translation": "课堂上，我们练习了“drug addict”这个表达。",
+      "example": "Meanwhile, Walt's meth-business partner, the addict Jesse, is still recovering from the drug-related death of his girlfriend Jane at the end of last season.",
+      "translation": "而沃特的制毒搭档——瘾君子杰西还未从女朋友之死的痛苦中恢复过来。 他的女朋友简在上一季结尾时死于毒品。",
       "collocations": [
         "drug addict 吸毒者；滥用药物者"
       ],
       "coreMeanings": [
         "使沉迷，使嗜好"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "address",
@@ -1290,7 +1288,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -1393,7 +1392,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -1840,7 +1840,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -1852,8 +1853,8 @@
         "孤独的"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “let alone”.",
-      "translation": "课堂上，我们练习了“let alone”这个表达。",
+      "example": "You shouldn’t leave a child alone in the house.",
+      "translation": "你不应该把小孩独自留在家里。",
       "collocations": [
         "let alone 更不必说；听任；不打扰",
         "all alone 独立地，独自地"
@@ -1861,10 +1862,7 @@
       "coreMeanings": [
         "孤独的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "alongside",
@@ -2071,7 +2069,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -2192,7 +2191,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -2291,7 +2291,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -2332,7 +2333,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -2590,7 +2592,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -2631,7 +2634,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -2972,7 +2976,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -3270,7 +3275,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -3756,8 +3762,8 @@
         "与...形成对照"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “as well”.",
-      "translation": "课堂上，我们练习了“as well”这个表达。",
+      "example": "I saw Peter as I was getting off the bus.",
+      "translation": "我下公共汽车的时候看见了彼得。",
       "collocations": [
         "as well 也；同样地；还不如",
         "as well as 也；和…一样；不但…而且"
@@ -3765,10 +3771,7 @@
       "coreMeanings": [
         "与...形成对照"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "ascend",
@@ -3903,7 +3906,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -3975,8 +3979,8 @@
         "维护"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “assert oneself”.",
-      "translation": "课堂上，我们练习了“assert oneself”这个表达。",
+      "example": "French cooking, she asserted, is the best in the world.",
+      "translation": "她坚称法国菜是世界上最好的。",
       "collocations": [
         "assert oneself 坚持自己的权利或意见"
       ],
@@ -3984,10 +3988,7 @@
         "宣称",
         "维护"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "assess",
@@ -4291,7 +4292,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -4338,7 +4340,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -4388,8 +4391,8 @@
         "照顾"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “attend a meeting”.",
-      "translation": "课堂上，我们练习了“attend a meeting”这个表达。",
+      "example": "Only 12 people attended the meeting.",
+      "translation": "只有12个人出席了会议。",
       "collocations": [
         "attend a meeting 参加会议",
         "attend school 上学；去上学"
@@ -4398,10 +4401,7 @@
         "专心",
         "照顾"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "attendance",
@@ -4670,7 +4670,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -4794,7 +4795,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -6390,23 +6392,31 @@
       "id": "charge",
       "word": "charge",
       "ipa": "/tʃɑːdʒ/",
-      "pos": "v.",
+      "pos": "n. / v.",
       "meanings": [
-        "指控",
-        "控告"
+        "收费，费用",
+        "充电",
+        "负责，掌管",
+        "指控"
       ],
       "unit": 2,
       "example": "Even local nurseries charge $150 a week.",
       "translation": "即便当地的托儿所每周也要收$150的费用。",
       "collocations": [
-        "in charge 负责，主管；在…看管下",
-        "in charge of 负责；主管"
+        "in charge of 负责，主管",
+        "at no charge 免费"
       ],
       "coreMeanings": [
-        "指控",
-        "控告"
+        "收费，费用",
+        "充电"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "负责，掌管",
+        "指控"
+      ],
+      "obscureMeanings": [
+        "电荷（物理）"
+      ]
     },
     {
       "id": "charity",
@@ -6691,7 +6701,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -6711,7 +6722,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -7638,7 +7650,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -7827,8 +7840,8 @@
         "把译成密码"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “code” in a sentence.",
-      "translation": "老师请我们用“code”（规则）造一个句子。",
+      "example": "The spy sent his message in code.",
+      "translation": "这个间谍用密码发送情报。",
       "collocations": [],
       "coreMeanings": [
         "规则",
@@ -7836,9 +7849,6 @@
       ],
       "extendedMeanings": [
         "把译成密码"
-      ],
-      "contentFlags": [
-        "fallback-example"
       ]
     },
     {
@@ -8688,7 +8698,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -8954,7 +8965,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -9277,7 +9289,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -10291,7 +10304,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -10377,7 +10391,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -10737,7 +10752,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -11345,7 +11361,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -12244,7 +12261,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -12548,7 +12566,8 @@
         "乘船巡游"
       ],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -12759,7 +12778,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -13295,7 +13315,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -14007,20 +14028,23 @@
       "pos": "v. / n.",
       "meanings": [
         "拖欠，违约",
+        "默认（设置）",
         "不出庭"
       ],
       "unit": 2,
       "example": "the risk of default by borrowers",
       "translation": "借款人不偿还欠款的风险",
       "collocations": [
-        "by default 【体育】由于弃权而输掉；由于对方弃权而获胜",
-        "in default 违约，辅助动作；失职"
+        "by default 默认地；（体育）因对方弃权",
+        "in default 违约，失职"
       ],
       "coreMeanings": [
         "拖欠，违约",
-        "不出庭"
+        "默认（设置）"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "不出庭"
+      ]
     },
     {
       "id": "defeat",
@@ -14260,7 +14284,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -14348,7 +14373,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -14689,7 +14715,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -14860,7 +14887,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -14880,7 +14908,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -15302,7 +15331,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -16617,7 +16647,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -17056,16 +17087,13 @@
         "消遣，娱乐，精神涣散"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “distraction” in a sentence.",
-      "translation": "老师请我们用“distraction”（消遣，娱乐，精神涣散）造一个句子。",
+      "example": "I study in the library as there are too many distractions at home.",
+      "translation": "我在图书馆学习，家里分心的事太多。",
       "collocations": [],
       "coreMeanings": [
         "消遣，娱乐，精神涣散"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "distress",
@@ -17356,7 +17384,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -17379,7 +17408,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -17653,8 +17683,8 @@
         "在城市的商业区"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “downtown area”.",
-      "translation": "课堂上，我们练习了“downtown area”这个表达。",
+      "example": "By day he worked downtown for American Standard.",
+      "translation": "白天，他在市中心为美国标准公司工作。",
       "collocations": [
         "downtown area 市中心",
         "go downtown 到市区"
@@ -17662,10 +17692,7 @@
       "coreMeanings": [
         "在城市的商业区"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "doze",
@@ -17686,7 +17713,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -17991,7 +18019,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -18260,7 +18289,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -18280,7 +18310,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -18554,7 +18585,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -18745,7 +18777,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -20018,7 +20051,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -20111,18 +20145,15 @@
         "企业家, 演出承包人 \""
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “entrepreneur spirit”.",
-      "translation": "课堂上，我们练习了“entrepreneur spirit”这个表达。",
+      "example": "“You have to be an optimist to be an inventor or entrepreneur, ” he concludes.",
+      "translation": "要成为一位发明家或企业家，你必须得是个乐天派。",
       "collocations": [
         "entrepreneur spirit 企业家精神；事业心"
       ],
       "coreMeanings": [
         "企业家, 演出承包人 \""
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "entry",
@@ -20253,8 +20284,8 @@
         "(疾病)流行性的，传染的"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “epidemic situation”.",
-      "translation": "课堂上，我们练习了“epidemic situation”这个表达。",
+      "example": "Over 500 people died during last year’s flu epidemic.",
+      "translation": "去年流感大暴发期间有五百多人死亡。",
       "collocations": [
         "epidemic situation 疫情",
         "epidemic prevention 防疫；疫病防治；流行病预防"
@@ -20262,10 +20293,7 @@
       "coreMeanings": [
         "(疾病)流行性的，传染的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "episode",
@@ -20626,7 +20654,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -21174,7 +21203,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -21474,7 +21504,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -21556,7 +21587,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -22011,8 +22043,8 @@
         "广度，长度，程度"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “some extent”.",
-      "translation": "课堂上，我们练习了“some extent”这个表达。",
+      "example": "Things are not yet carried to that extent.",
+      "translation": "事情还没有发展到那种程度。",
       "collocations": [
         "some extent 有几分，在某种程度上；在一定程度上",
         "a certain extent 一定程度上"
@@ -22020,10 +22052,7 @@
       "coreMeanings": [
         "广度，长度，程度"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "exterior",
@@ -22301,7 +22330,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -22323,7 +22353,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -24055,7 +24086,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -24352,7 +24384,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -24722,7 +24755,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -24868,7 +24902,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -25746,7 +25781,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -26276,7 +26312,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -26529,7 +26566,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -26801,8 +26839,8 @@
         "长外衣"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “wedding gown”.",
-      "translation": "课堂上，我们练习了“wedding gown”这个表达。",
+      "example": "a hospital gown",
+      "translation": "医院手术服",
       "collocations": [
         "wedding gown 结婚礼服；新娘礼服",
         "evening gown n. 女子夜礼服"
@@ -26811,10 +26849,7 @@
         "长袍",
         "长外衣"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "grab",
@@ -27171,7 +27206,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -27423,7 +27459,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -28422,7 +28459,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -28782,7 +28820,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -28980,7 +29019,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -30149,8 +30189,8 @@
         "贯彻，履行"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “implement plan”.",
-      "translation": "课堂上，我们练习了“implement plan”这个表达。",
+      "example": "The government promised to implement a new system to control financial loan institutions.",
+      "translation": "政府许诺要实施新的制度来控制金融贷款机构。",
       "collocations": [
         "implement plan 执行计划，实施计划",
         "stone implement 石器；石器用具"
@@ -30159,10 +30199,7 @@
         "工具，器具",
         "贯彻，履行"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "implicit",
@@ -30260,7 +30297,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -30453,7 +30491,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -30543,18 +30582,15 @@
         "结合，合并，组成公司"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “incorporate with”.",
-      "translation": "课堂上，我们练习了“incorporate with”这个表达。",
+      "example": "It allows you to harness existing technologies and incorporate them into one application.",
+      "translation": "它允许您利用现有的技术并将它们合并到同一个应用程序中。",
       "collocations": [
         "incorporate with 合并；混合"
       ],
       "coreMeanings": [
         "结合，合并，组成公司"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "incredible",
@@ -30866,7 +30902,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -31167,7 +31204,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -31327,20 +31365,20 @@
       "ipa": "/ɪˈnɪʃəl/",
       "pos": "adj. / n.",
       "meanings": [
-        "最初的",
-        "人名的首字母",
+        "最初的，开始的",
+        "姓名的首字母",
         "签名首字母于"
       ],
       "unit": 4,
       "example": "an initial investment of £5,000",
       "translation": "5,000英镑的初始投资",
       "collocations": [
-        "initial stage 原始期",
-        "initial value 初始值；原始价值；基础资料"
+        "initial stage 初期阶段",
+        "initial value 初始值"
       ],
       "coreMeanings": [
-        "最初的",
-        "人名的首字母"
+        "最初的，开始的",
+        "姓名的首字母"
       ],
       "extendedMeanings": [
         "签名首字母于"
@@ -31705,16 +31743,16 @@
       "ipa": "/ɪnˈstɔːl/",
       "pos": "v.",
       "meanings": [
-        "任命",
-        "安装，安置"
+        "安装，安置",
+        "任命"
       ],
       "unit": 4,
       "example": "They’ve installed the new computer network at last.",
       "translation": "他们终于安装了新电脑网络。",
       "collocations": [],
       "coreMeanings": [
-        "任命",
-        "安装，安置"
+        "安装，安置",
+        "任命"
       ],
       "extendedMeanings": []
     },
@@ -32069,7 +32107,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -32101,8 +32140,8 @@
         "干预，干涉，触犯，妨碍"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “interact with”.",
-      "translation": "课堂上，我们练习了“interact with”这个表达。",
+      "example": "While the other children interacted and played together, Ted ignored them.",
+      "translation": "当其他孩子们相互交往、一起玩耍时，泰德却不理他们。",
       "collocations": [
         "interact with 与……相互作用",
         "interact on 作用；影响；制约"
@@ -32110,10 +32149,7 @@
       "coreMeanings": [
         "干预，干涉，触犯，妨碍"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "interim",
@@ -34183,7 +34219,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -34953,8 +34990,8 @@
         "借"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “on loan”.",
-      "translation": "课堂上，我们练习了“on loan”这个表达。",
+      "example": "We obtained a loan from the government.",
+      "translation": "我们得了一笔政府贷款。",
       "collocations": [
         "on loan 借用；借贷；借调",
         "bank loan 银行贷款"
@@ -34965,9 +35002,6 @@
       ],
       "extendedMeanings": [
         "借"
-      ],
-      "contentFlags": [
-        "fallback-example"
       ]
     },
     {
@@ -35029,7 +35063,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -35309,8 +35344,8 @@
         "懒洋洋的姿势"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “lobby lounge”.",
-      "translation": "课堂上，我们练习了“lobby lounge”这个表达。",
+      "example": "the television lounge",
+      "translation": "电视放映室",
       "collocations": [
         "lobby lounge 大堂酒廊；大堂酒吧",
         "cocktail lounge 餐馆；鸡尾酒会"
@@ -35321,9 +35356,6 @@
       ],
       "extendedMeanings": [
         "懒洋洋的姿势"
-      ],
-      "contentFlags": [
-        "fallback-example"
       ]
     },
     {
@@ -35571,7 +35603,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -35642,7 +35675,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -36144,7 +36178,8 @@
         "使调动"
       ],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -36772,23 +36807,26 @@
       "id": "match",
       "word": "match",
       "ipa": "/mætʃ/",
-      "pos": "n.",
+      "pos": "n. / v.",
       "meanings": [
-        "火柴",
-        "比赛"
+        "比赛，竞赛",
+        "相配，匹配",
+        "火柴"
       ],
       "unit": 5,
       "example": "It’s our last match of the season.",
       "translation": "这是我们本赛季最后一场比赛。",
       "collocations": [
-        "football match 足球赛；足球比赛",
-        "match with 使和……相匹配"
+        "football match 足球赛",
+        "match with 与…相匹配"
       ],
       "coreMeanings": [
-        "火柴",
-        "比赛"
+        "比赛，竞赛",
+        "相配，匹配"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "火柴"
+      ]
     },
     {
       "id": "maternal",
@@ -37043,7 +37081,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -37213,7 +37252,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -37749,7 +37789,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -37771,7 +37812,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -37815,7 +37857,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -37868,8 +37911,8 @@
         "照顾，给予帮助"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “prime minister”.",
-      "translation": "课堂上，我们练习了“prime minister”这个表达。",
+      "example": "a senior Cabinet minister",
+      "translation": "资深的内阁部长",
       "collocations": [
         "prime minister 首相，总理",
         "foreign minister 外交部长"
@@ -37877,10 +37920,7 @@
       "coreMeanings": [
         "照顾，给予帮助"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "minority",
@@ -38367,7 +38407,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -38973,8 +39014,8 @@
         "最多的"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “most important”.",
-      "translation": "课堂上，我们练习了“most important”这个表达。",
+      "example": "She’s one of the most experienced teachers in the district.",
+      "translation": "她是该地区最有经验的教师之一。",
       "collocations": [
         "most important 最重要的；首要的；最关键的",
         "most of 大部分，大多数的；绝大多数"
@@ -38983,10 +39024,7 @@
         "大多数，最",
         "最多的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "motel",
@@ -39243,8 +39281,8 @@
         "增加，增多"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “multiply by”.",
-      "translation": "课堂上，我们练习了“multiply by”这个表达。",
+      "example": "Children will learn to multiply in the second grade.",
+      "translation": "儿童在二年级学习乘法。",
       "collocations": [
         "multiply by 乘以；乘上"
       ],
@@ -39252,10 +39290,7 @@
         "乘",
         "增加，增多"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "multitude",
@@ -39421,7 +39456,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -39695,7 +39731,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -40070,7 +40107,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -40391,7 +40429,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -40466,21 +40505,21 @@
       "id": "novel",
       "word": "novel",
       "ipa": "/ˈnɒv(ə)l/",
-      "pos": "adj. / n.",
+      "pos": "n. / adj.",
       "meanings": [
-        "新奇的",
-        "小说"
+        "小说",
+        "新奇的，新颖的"
       ],
       "unit": 5,
       "example": "Protesters found a novel way of demonstrating against steeply rising oil prices.",
       "translation": "抗议者们找到一种新奇的示威方式来反对石油价格的飙升。",
       "collocations": [
         "historical novel 历史小说",
-        "gothic novel 哥特小说；哥特式小说"
+        "a novel idea 新颖的想法"
       ],
       "coreMeanings": [
-        "新奇的",
-        "小说"
+        "小说",
+        "新奇的，新颖的"
       ],
       "extendedMeanings": []
     },
@@ -40692,7 +40731,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -41142,7 +41182,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -41184,7 +41225,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -41225,7 +41267,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -41247,7 +41290,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -41387,7 +41431,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -41559,7 +41604,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -41941,7 +41987,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -42309,7 +42356,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -42333,7 +42381,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -42461,7 +42510,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -42553,8 +42603,8 @@
         "不一致"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “out of”.",
-      "translation": "课堂上，我们练习了“out of”这个表达。",
+      "example": "Many of the homeless have been sleeping out for years.",
+      "translation": "许多无家可归者常年露宿街头。",
       "collocations": [
         "out of 由于；缺乏；自…离开；用…（材料）",
         "out for 寻求；（口）力图要；决心要获得"
@@ -42565,9 +42615,6 @@
       ],
       "extendedMeanings": [
         "不一致"
-      ],
-      "contentFlags": [
-        "fallback-example"
       ]
     },
     {
@@ -43166,7 +43213,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -44336,7 +44384,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -44733,7 +44782,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -44884,7 +44934,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -44966,7 +45017,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -45131,7 +45183,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -45301,7 +45354,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -46139,7 +46193,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -46279,7 +46334,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -46630,8 +46686,8 @@
         "犁地"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “disc plough”.",
-      "translation": "课堂上，我们练习了“disc plough”这个表达。",
+      "example": "There are new tractors and new ploughs in the machinery lot.",
+      "translation": "机器设备场里有新拖拉机和新耕犁。",
       "collocations": [
         "disc plough 圆盘犁"
       ],
@@ -46639,10 +46695,7 @@
         "犁，犁形器具",
         "犁地"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "plug",
@@ -47428,7 +47481,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -48320,7 +48374,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -49167,19 +49222,19 @@
       "ipa": "/prɒm(p)t/",
       "pos": "adj. / v.",
       "meanings": [
-        "迅速的",
-        "敦促"
+        "敏捷的，及时的",
+        "敦促，促使"
       ],
       "unit": 6,
       "example": "Prompt action must be taken.",
       "translation": "必须立即采取行动。",
       "collocations": [
-        "prompt delivery 限时专送",
+        "prompt action 及时行动",
         "command prompt 命令提示符"
       ],
       "coreMeanings": [
-        "迅速的",
-        "敦促"
+        "敏捷的，及时的",
+        "敦促，促使"
       ],
       "extendedMeanings": []
     },
@@ -49389,7 +49444,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -49610,7 +49666,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -49997,7 +50054,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -50395,7 +50453,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -50672,8 +50731,8 @@
         "无目的的，任意的"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “at random”.",
-      "translation": "课堂上，我们练习了“at random”这个表达。",
+      "example": "The company has introduced random drug testing of its employees.",
+      "translation": "公司已实行对雇员的随机毒品测试。",
       "collocations": [
         "at random 胡乱地；随便地；任意地",
         "random sampling 随机抽样；随意采样"
@@ -50682,10 +50741,7 @@
         "随便",
         "无目的的，任意的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "range",
@@ -50746,7 +50802,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -50835,7 +50892,8 @@
         "热情赞扬"
       ],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -51025,7 +51083,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -51173,7 +51232,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -51705,7 +51765,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -51808,7 +51869,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -51891,7 +51953,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -52061,7 +52124,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -52305,7 +52369,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -54131,7 +54196,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -54336,7 +54402,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -55097,7 +55164,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -55720,7 +55788,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -56792,7 +56861,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -57323,7 +57393,8 @@
         "改变"
       ],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -58021,7 +58092,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -58279,8 +58351,8 @@
         "编造故事"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “electron spin”.",
-      "translation": "课堂上，我们练习了“electron spin”这个表达。",
+      "example": "The plane’s propellers were spinning.",
+      "translation": "飞机的螺旋桨在快速旋转。",
       "collocations": [
         "electron spin 电子自旋",
         "spin out 消磨；拖延时间"
@@ -58289,10 +58361,7 @@
         "纺纱，编结",
         "编造故事"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "spiral",
@@ -58595,7 +58664,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -58624,25 +58694,27 @@
       "id": "spring",
       "word": "spring",
       "ipa": "/sprɪŋ/",
-      "pos": "v. / n. / n.",
+      "pos": "n. / v.",
       "meanings": [
-        "跳，发芽",
-        "春季",
-        "泉"
+        "春天",
+        "泉，泉水",
+        "弹簧",
+        "跳跃，涌出"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “spring festival”.",
-      "translation": "课堂上，我们练习了“spring festival”这个表达。",
+      "example": "Warm spring weather brings fresh flowers to the park.",
+      "translation": "温暖的春季天气给公园带来了盛开的鲜花。",
       "collocations": [
-        "spring festival 春节（中国农历正月初一）",
-        "in spring 在春天"
+        "in spring 在春天",
+        "Spring Festival 春节"
       ],
       "coreMeanings": [
-        "跳，发芽",
-        "春季"
+        "春天",
+        "泉，泉水"
       ],
       "extendedMeanings": [
-        "泉"
+        "弹簧",
+        "跳跃，涌出"
       ],
       "contentFlags": [
         "fallback-example"
@@ -59287,7 +59359,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -59347,7 +59420,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -59379,18 +59453,15 @@
         "驾驶"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “steer clear of”.",
-      "translation": "课堂上，我们练习了“steer clear of”这个表达。",
+      "example": "He was steering with only one hand.",
+      "translation": "他只用一只手在驾驶。",
       "collocations": [
         "steer clear of 避开；绕开"
       ],
       "coreMeanings": [
         "驾驶"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "stem",
@@ -59607,8 +59678,8 @@
         "鼓励"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “economic stimulus”.",
-      "translation": "课堂上，我们练习了“economic stimulus”这个表达。",
+      "example": "Tax cuts provided the stimulus which the slow economy needed.",
+      "translation": "减税为不景气的经济带来了其所需的刺激。",
       "collocations": [
         "economic stimulus 经济刺激",
         "stimulus package 刺激计划"
@@ -59617,10 +59688,7 @@
         "刺激物",
         "鼓励"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "sting",
@@ -59641,7 +59709,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -59740,8 +59809,8 @@
         "仓库，货栈"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “data storage”.",
-      "translation": "课堂上，我们练习了“data storage”这个表达。",
+      "example": "the storage of highly radioactive material",
+      "translation": "高放射性材料的存放",
       "collocations": [
         "data storage 数据存储",
         "storage system 存储系统；存储器存储系统"
@@ -59749,10 +59818,7 @@
       "coreMeanings": [
         "仓库，货栈"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "storey",
@@ -61180,7 +61246,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -61263,7 +61330,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -61733,16 +61801,13 @@
         "厚运行衫，毛线衫"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “sweater” in a sentence.",
-      "translation": "老师请我们用“sweater”（厚运行衫，毛线衫）造一个句子。",
+      "example": "Somebody pinched my sweater.",
+      "translation": "有人偷了我的运动衫。",
       "collocations": [],
       "coreMeanings": [
         "厚运行衫，毛线衫"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "sweep",
@@ -62242,8 +62307,8 @@
         "紧跟，尾随"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “take some”.",
-      "translation": "课堂上，我们练习了“take some”这个表达。",
+      "example": "When he refused to give his name, he was taken into custody.",
+      "translation": "他拒绝说出自己的名字，于是就被拘留了。",
       "collocations": [
         "take some 不大容易",
         "take care of oneself 照顾自己；颐养"
@@ -62251,10 +62316,7 @@
       "coreMeanings": [
         "紧跟，尾随"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "talented",
@@ -62507,7 +62569,8 @@
         "破坏安宁"
       ],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -62608,7 +62671,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -62653,7 +62717,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -63454,7 +63519,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -64079,7 +64145,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -64734,7 +64801,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -64796,7 +64864,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -65307,7 +65376,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -65562,7 +65632,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -65722,7 +65793,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -66051,7 +66123,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -66308,7 +66381,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -66647,7 +66721,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -66901,7 +66976,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -67804,16 +67880,13 @@
         "径，由"
       ],
       "unit": 8,
-      "example": "Our teacher asked us to use “via” in a sentence.",
-      "translation": "老师请我们用“via”（径，由）造一个句子。",
+      "example": "We flew to Athens via Paris.",
+      "translation": "我们经由巴黎飞往雅典。",
       "collocations": [],
       "coreMeanings": [
         "径，由"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "viable",
@@ -67851,7 +67924,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -68563,7 +68637,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -68607,7 +68682,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -68633,9 +68709,11 @@
       "id": "warehouse",
       "word": "warehouse",
       "ipa": "/ˈweəhaʊs/",
-      "pos": "n.",
+      "pos": "n. / v.",
       "meanings": [
-        "仓库"
+        "仓库",
+        "货栈",
+        "储入仓库"
       ],
       "unit": 8,
       "example": "Books are sorted in a central warehouse before shipping to schools.",
@@ -68645,9 +68723,15 @@
         "warehouse management 仓库管理，仓储管理；仓库治理"
       ],
       "coreMeanings": [
-        "仓库"
+        "仓库",
+        "货栈"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "储入仓库"
+      ],
+      "obscureMeanings": [
+        "以他人名义购进（旧商贸义）"
+      ]
     },
     {
       "id": "warranty",
@@ -69527,7 +69611,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {
@@ -69551,7 +69636,8 @@
       ],
       "extendedMeanings": [],
       "contentFlags": [
-        "fallback-example"
+        "fallback-example",
+        "template-example-pending"
       ]
     },
     {

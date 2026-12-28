@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "generatedAt": "2026-12-28T15:30:51.992Z",
+  "generatedAt": "2026-12-28T15:37:41.094Z",
   "totalWords": 16572,
   "books": [
     {
@@ -65,7 +65,12 @@
           "count": 136,
           "shard": "data/shards/zhongkao/unit-7.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "gaokao": 1600,
+        "cambridge_pet": 743,
+        "cet4": 107
+      }
     },
     {
       "id": "zhongkao_wenyan",
@@ -108,7 +113,11 @@
           "count": 20,
           "shard": "data/shards/zhongkao_wenyan/unit-4.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "curated": 80,
+        "wenyan": 80
+      }
     },
     {
       "id": "gaokao",
@@ -119,7 +128,7 @@
       "stage": "senior",
       "category": "高中英语",
       "coverMark": "英",
-      "description": "覆盖高考英语课标核心词汇，含音标、高频释义、真题例句与熟词生义标注。",
+      "description": "覆盖高考英语课标核心词汇，含音标、高频释义、语境例句与熟词生义标注。",
       "wordCount": 3663,
       "searchIndex": "data/search/gaokao.json",
       "units": [
@@ -179,7 +188,16 @@
           "count": 284,
           "shard": "data/shards/gaokao/unit-8.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "zhongkao": 1600,
+        "cambridge_pet": 1500,
+        "cambridge_ielts": 870,
+        "ielts": 870,
+        "toefl": 185,
+        "cet4": 511,
+        "cet6": 332
+      }
     },
     {
       "id": "curated",
@@ -236,7 +254,11 @@
           "count": 20,
           "shard": "data/shards/curated/unit-6.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "zhongkao_wenyan": 80,
+        "wenyan": 120
+      }
     },
     {
       "id": "wenyan",
@@ -482,7 +504,11 @@
           "count": 40,
           "shard": "data/shards/wenyan/unit-33.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "zhongkao_wenyan": 80,
+        "curated": 120
+      }
     },
     {
       "id": "cambridge_pet",
@@ -546,18 +572,25 @@
           "count": 118,
           "shard": "data/shards/cambridge_pet/unit-7.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "zhongkao": 743,
+        "gaokao": 1500,
+        "cambridge_ielts": 293,
+        "ielts": 293,
+        "cet4": 154
+      }
     },
     {
       "id": "cambridge_ielts",
-      "title": "剑桥雅思真题高频词",
-      "shortTitle": "剑桥雅思高频",
+      "title": "雅思核心交叉词",
+      "shortTitle": "雅思核心词",
       "subject": "english",
       "tier": "extension",
       "stage": "cambridge",
       "category": "剑桥雅思",
-      "coverMark": "真",
-      "description": "精选剑桥雅思真题听力与阅读高频复现词汇，直击 6.5–7.5 分核心障。",
+      "coverMark": "核",
+      "description": "由雅思全库与高考、四六级词表的交集整理而成，适合优先掌握（非官方考试机构真题频次统计）。",
       "wordCount": 1512,
       "searchIndex": "data/search/cambridge_ielts.json",
       "units": [
@@ -610,7 +643,15 @@
           "count": 76,
           "shard": "data/shards/cambridge_ielts/unit-7.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "gaokao": 870,
+        "cambridge_pet": 293,
+        "ielts": 1512,
+        "toefl": 654,
+        "cet4": 572,
+        "cet6": 654
+      }
     },
     {
       "id": "ielts",
@@ -681,7 +722,15 @@
           "count": 178,
           "shard": "data/shards/ielts/unit-8.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "gaokao": 870,
+        "cambridge_pet": 293,
+        "cambridge_ielts": 1512,
+        "toefl": 654,
+        "cet4": 572,
+        "cet6": 654
+      }
     },
     {
       "id": "toefl",
@@ -745,7 +794,14 @@
           "count": 63,
           "shard": "data/shards/toefl/unit-7.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "gaokao": 185,
+        "cambridge_ielts": 654,
+        "ielts": 654,
+        "cet4": 310,
+        "cet6": 1081
+      }
     },
     {
       "id": "cet4",
@@ -816,7 +872,16 @@
           "count": 48,
           "shard": "data/shards/cet4/unit-8.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "zhongkao": 107,
+        "gaokao": 511,
+        "cambridge_pet": 154,
+        "cambridge_ielts": 572,
+        "ielts": 572,
+        "toefl": 310,
+        "cet6": 382
+      }
     },
     {
       "id": "cet6",
@@ -887,7 +952,14 @@
           "count": 73,
           "shard": "data/shards/cet6/unit-8.json"
         }
-      ]
+      ],
+      "overlaps": {
+        "gaokao": 332,
+        "cambridge_ielts": 654,
+        "ielts": 654,
+        "toefl": 1081,
+        "cet4": 382
+      }
     }
   ]
 }

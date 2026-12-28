@@ -8156,21 +8156,26 @@
       "ipa": "/beə/",
       "pos": "v. / n.",
       "meanings": [
-        "结果实，开花",
-        "熊"
+        "忍受，承受",
+        "熊",
+        "承担",
+        "结果实"
       ],
       "unit": 1,
       "example": "As the plants grow and start to bear fruit they will need a lot of water.",
       "translation": "随着植物的生长及开始结果，它们将需要大量的水分。",
       "collocations": [
-        "bear oneself 举止，表现；为人处事",
-        "bear in mind vi. 记住；考虑到"
+        "bear in mind 记住",
+        "bear fruit 结果实"
       ],
       "coreMeanings": [
-        "结果实，开花",
+        "忍受，承受",
         "熊"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "承担",
+        "结果实"
+      ]
     },
     {
       "id": "beard",
@@ -9324,24 +9329,24 @@
       "ipa": "/bɪl/",
       "pos": "n. / v.",
       "meanings": [
+        "账单",
+        "纸币，钞票",
         "法案",
-        "广告",
-        "宣布",
         "开账单"
       ],
       "unit": 1,
       "example": "Have you paid the phone bill?",
       "translation": "电话费你付了吗？",
       "collocations": [
-        "bill gates 比尔盖兹（微软主席兼总裁）",
+        "pay the bill 付账单",
         "bill of lading 提货单"
       ],
       "coreMeanings": [
-        "法案",
-        "广告"
+        "账单",
+        "纸币，钞票"
       ],
       "extendedMeanings": [
-        "宣布",
+        "法案",
         "开账单"
       ]
     },
@@ -10198,24 +10203,24 @@
       "pos": "n. / v.",
       "meanings": [
         "书籍",
-        "卷",
         "预订",
-        "登记"
+        "登记",
+        "卷，册"
       ],
       "unit": 1,
       "example": "I’ve just started reading a book by Graham Greene.",
       "translation": "我刚开始看格雷厄姆·格林写的一本书。",
       "collocations": [
-        "in the book （美国英语）记录在案的；为人所知的，所熟悉的，所通晓的",
-        "book on 有关…的书"
+        "book a room 预订房间",
+        "book on 关于…的书"
       ],
       "coreMeanings": [
         "书籍",
-        "卷"
+        "预订"
       ],
       "extendedMeanings": [
-        "预订",
-        "登记"
+        "登记",
+        "卷，册"
       ]
     },
     {
@@ -14654,25 +14659,28 @@
       "ipa": "/tʃɑːdʒ/",
       "pos": "n. / v.",
       "meanings": [
-        "费用",
-        "电荷",
-        "使充电",
-        "使承担"
+        "收费，费用",
+        "充电",
+        "负责，掌管",
+        "指控"
       ],
       "unit": 2,
       "example": "Guided tours are provided at no charge.",
       "translation": "免费提供有导游带队的观光游览。",
       "collocations": [
-        "in charge 负责，主管；在…看管下",
-        "in charge of 负责；主管"
+        "in charge of 负责，主管",
+        "at no charge 免费"
       ],
       "coreMeanings": [
-        "费用",
-        "电荷"
+        "收费，费用",
+        "充电"
       ],
       "extendedMeanings": [
-        "使充电",
-        "使承担"
+        "负责，掌管",
+        "指控"
+      ],
+      "obscureMeanings": [
+        "电荷（物理）"
       ]
     },
     {
@@ -14934,21 +14942,21 @@
       "id": "chemical",
       "word": "chemical",
       "ipa": "/ˈkemɪk(ə)l/",
-      "pos": "n. / adj.",
+      "pos": "adj. / n.",
       "meanings": [
-        "化学制品，化学药品",
-        "化学的"
+        "化学的",
+        "化学制品"
       ],
       "unit": 2,
       "example": "the organic chemicals industry",
       "translation": "有机化学工业",
       "collocations": [
         "chemical industry 化学工业",
-        "chemical composition 化学成分；化学组成"
+        "chemical composition 化学成分"
       ],
       "coreMeanings": [
-        "化学制品，化学药品",
-        "化学的"
+        "化学的",
+        "化学制品"
       ],
       "extendedMeanings": []
     },
@@ -19859,25 +19867,25 @@
       "ipa": "/ˈkʌvə/",
       "pos": "v. / n.",
       "meanings": [
-        "包括",
-        "采访，报导",
-        "封面，封皮",
-        "盖子"
+        "覆盖，遮盖",
+        "包括，涉及",
+        "封面，盖子",
+        "采访，报道"
       ],
       "unit": 2,
       "example": "a course covering business law",
       "translation": "一门包括商业法的课程",
       "collocations": [
         "from cover to cover 从头至尾",
-        "under cover 隐藏着；秘密地"
+        "under cover 秘密地，掩护下"
       ],
       "coreMeanings": [
-        "包括",
-        "采访，报导"
+        "覆盖，遮盖",
+        "包括，涉及"
       ],
       "extendedMeanings": [
-        "封面，封皮",
-        "盖子"
+        "封面，盖子",
+        "采访，报道"
       ]
     },
     {
@@ -30210,25 +30218,26 @@
       "ipa": "/faɪn/",
       "pos": "adj. / n.",
       "meanings": [
-        "好的",
-        "优良的",
+        "好的，晴朗的",
         "罚款",
-        "澄清"
+        "精细的"
       ],
       "unit": 3,
       "example": "Fine weather allowed the geography class to finish the field survey.",
       "translation": "晴朗的天气让地理班顺利完成了野外调研。",
       "collocations": [
-        "in fine 最后；总而言之",
-        "fine chemicals 精细化学品"
+        "fine weather 晴朗的天气",
+        "pay a fine 缴罚款"
       ],
       "coreMeanings": [
-        "好的",
-        "优良的"
+        "好的，晴朗的",
+        "罚款"
       ],
       "extendedMeanings": [
-        "罚款",
-        "澄清"
+        "精细的"
+      ],
+      "obscureMeanings": [
+        "澄清（较少用）"
       ]
     },
     {
@@ -35383,10 +35392,9 @@
       "id": "ha",
       "word": "ha",
       "ipa": "/hɑː/",
-      "pos": "int. / abbr.",
+      "pos": "int.",
       "meanings": [
-        "哈！",
-        "一种元素"
+        "哈！（表示惊讶、得意或恍然大悟）"
       ],
       "unit": 4,
       "example": "Ha! I thought it might be you hiding there!",
@@ -35395,10 +35403,12 @@
         "ha ha n. 哈哈的笑声"
       ],
       "coreMeanings": [
-        "哈！",
-        "一种元素"
+        "哈！（表示惊讶、得意或恍然大悟）"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [],
+      "obscureMeanings": [
+        "一种元素"
+      ]
     },
     {
       "id": "habit",
@@ -39337,27 +39347,25 @@
       "id": "initial",
       "word": "initial",
       "ipa": "/ɪˈnɪʃəl/",
-      "pos": "adj. / v.",
+      "pos": "adj. / n.",
       "meanings": [
-        "最初的",
-        "字首的",
-        "用姓名的首字母签名",
-        "词首大写字母"
+        "最初的，开始的",
+        "姓名的首字母",
+        "签名首字母于"
       ],
       "unit": 4,
       "example": "an initial investment of £5,000",
       "translation": "5,000英镑的初始投资",
       "collocations": [
-        "initial stage 原始期",
-        "initial value 初始值；原始价值；基础资料"
+        "initial stage 初期阶段",
+        "initial value 初始值"
       ],
       "coreMeanings": [
-        "最初的",
-        "字首的"
+        "最初的，开始的",
+        "姓名的首字母"
       ],
       "extendedMeanings": [
-        "用姓名的首字母签名",
-        "词首大写字母"
+        "签名首字母于"
       ]
     },
     {
@@ -41830,22 +41838,22 @@
       "pos": "n. / v.",
       "meanings": [
         "劳动力，人工",
-        "分娩",
-        "劳动"
+        "劳动",
+        "分娩"
       ],
       "unit": 4,
       "example": "The garage charges £30 an hour for labour.",
       "translation": "汽车修理厂收取每小时30英镑的人工费。",
       "collocations": [
-        "labour force n. 劳动力",
-        "surplus labour 【政治经济学】剩余劳动(力)"
+        "labour force 劳动力",
+        "surplus labour 剩余劳动（力）（政治经济学）"
       ],
       "coreMeanings": [
         "劳动力，人工",
-        "分娩"
+        "劳动"
       ],
       "extendedMeanings": [
-        "劳动"
+        "分娩"
       ]
     },
     {
@@ -45381,27 +45389,25 @@
       "id": "match",
       "word": "match",
       "ipa": "/mætʃ/",
-      "pos": "v. / n.",
+      "pos": "n. / v.",
       "meanings": [
-        "使比赛",
-        "使相配",
         "比赛，竞赛",
-        "匹配"
+        "相配，匹配",
+        "火柴"
       ],
       "unit": 5,
       "example": "We painted the cabinets green to match the rug.",
       "translation": "我们把柜子刷成绿色，和地毯相配。",
       "collocations": [
-        "football match 足球赛；足球比赛",
-        "match with 使和……相匹配"
+        "football match 足球赛",
+        "match with 与…相匹配"
       ],
       "coreMeanings": [
-        "使比赛",
-        "使相配"
+        "比赛，竞赛",
+        "相配，匹配"
       ],
       "extendedMeanings": [
-        "比赛，竞赛",
-        "匹配"
+        "火柴"
       ]
     },
     {
@@ -49999,7 +50005,7 @@
       "pos": "n. / v.",
       "meanings": [
         "笔记",
-        "音符",
+        "便条，纸币",
         "注意",
         "记录"
       ],
@@ -50007,16 +50013,19 @@
       "example": "Can I borrow your lecture notes?",
       "translation": "我能不能借用一下你的课堂笔记？",
       "collocations": [
-        "please note 清注意",
-        "of note 著名的，有名的"
+        "please note 请注意",
+        "take notes 记笔记"
       ],
       "coreMeanings": [
         "笔记",
-        "音符"
+        "便条，纸币"
       ],
       "extendedMeanings": [
         "注意",
         "记录"
+      ],
+      "obscureMeanings": [
+        "音符"
       ]
     },
     {
@@ -50099,26 +50108,23 @@
       "id": "novel",
       "word": "novel",
       "ipa": "/ˈnɒv(ə)l/",
-      "pos": "adj. / n.",
+      "pos": "n. / adj.",
       "meanings": [
-        "新奇的",
-        "异常的",
-        "小说"
+        "小说",
+        "新奇的，新颖的"
       ],
       "unit": 5,
       "example": "Protesters found a novel way of demonstrating against steeply rising oil prices.",
       "translation": "抗议者们找到一种新奇的示威方式来反对石油价格的飙升。",
       "collocations": [
         "historical novel 历史小说",
-        "gothic novel 哥特小说；哥特式小说"
+        "a novel idea 新颖的想法"
       ],
       "coreMeanings": [
-        "新奇的",
-        "异常的"
+        "小说",
+        "新奇的，新颖的"
       ],
-      "extendedMeanings": [
-        "小说"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "novelist",
@@ -55203,25 +55209,23 @@
       "ipa": "/plɑːnt/",
       "pos": "n. / v.",
       "meanings": [
-        "工厂，车间",
         "植物",
-        "种植",
-        "培养"
+        "种植，栽种",
+        "工厂，车间"
       ],
       "unit": 6,
       "example": "Don’t forget to water the plants.",
       "translation": "别忘记给植物浇水。",
       "collocations": [
-        "plant oneself 站立不动，处于固定位置",
-        "power plant 发电厂；动力装置"
+        "water the plants 给植物浇水",
+        "power plant 发电厂"
       ],
       "coreMeanings": [
-        "工厂，车间",
-        "植物"
+        "植物",
+        "种植，栽种"
       ],
       "extendedMeanings": [
-        "种植",
-        "培养"
+        "工厂，车间"
       ]
     },
     {
@@ -57197,27 +57201,25 @@
       "id": "present",
       "word": "present",
       "ipa": "/ˈprez(ə)nt/",
-      "pos": "v. / adj.",
+      "pos": "adj. / n. / v.",
       "meanings": [
-        "提出",
-        "介绍",
-        "现在的",
-        "出席的"
+        "现在的，出席的",
+        "礼物",
+        "颁发，呈现，介绍"
       ],
       "unit": 6,
       "example": "She was presented with an award.",
       "translation": "她被授予一个奖项。",
       "collocations": [
-        "present oneself 出席",
-        "at present 目前，现在"
+        "at present 目前，现在",
+        "be present at 出席"
       ],
       "coreMeanings": [
-        "提出",
-        "介绍"
+        "现在的，出席的",
+        "礼物"
       ],
       "extendedMeanings": [
-        "现在的",
-        "出席的"
+        "颁发，呈现，介绍"
       ]
     },
     {
@@ -59317,25 +59319,26 @@
       "ipa": "/reɪs/",
       "pos": "n. / v.",
       "meanings": [
-        "属，种",
+        "比赛，赛跑",
         "种族，人种",
-        "使参加比赛",
         "和…竞赛"
       ],
       "unit": 6,
       "example": "The school welcomes children of all races.",
       "translation": "该校欢迎各种族的学生就读。",
       "collocations": [
-        "in the race 在比赛中；有成功的可能",
+        "in the race 在比赛中",
         "human race 人类"
       ],
       "coreMeanings": [
-        "属，种",
+        "比赛，赛跑",
         "种族，人种"
       ],
       "extendedMeanings": [
-        "使参加比赛",
         "和…竞赛"
+      ],
+      "obscureMeanings": [
+        "属，种（生物分类）"
       ]
     },
     {
@@ -65153,25 +65156,23 @@
       "ipa": "/ˈsiːz(ə)n/",
       "pos": "n. / v.",
       "meanings": [
-        "时期",
         "季节",
-        "给…调味",
-        "使适应"
+        "时期，旺季",
+        "给…调味"
       ],
       "unit": 7,
       "example": "the effect on plants as the seasons start to change",
       "translation": "换季对植物的影响",
       "collocations": [
-        "in season 应时的；当令",
+        "in season 应时的，当令",
         "rainy season 雨季"
       ],
       "coreMeanings": [
-        "时期",
-        "季节"
+        "季节",
+        "时期，旺季"
       ],
       "extendedMeanings": [
-        "给…调味",
-        "使适应"
+        "给…调味"
       ]
     },
     {
@@ -65759,8 +65760,7 @@
       "ipa": "/ˈsent(ə)ns/",
       "pos": "n. / v.",
       "meanings": [
-        "句子，命题",
-        "宣判，判决",
+        "句子",
         "判决，宣判"
       ],
       "unit": 7,
@@ -65768,12 +65768,10 @@
       "translation": "到句子结尾处，他压低了嗓音。",
       "collocations": [],
       "coreMeanings": [
-        "句子，命题",
-        "宣判，判决"
-      ],
-      "extendedMeanings": [
+        "句子",
         "判决，宣判"
-      ]
+      ],
+      "extendedMeanings": []
     },
     {
       "id": "separate",
@@ -70934,27 +70932,27 @@
       "id": "spring",
       "word": "spring",
       "ipa": "/sprɪŋ/",
-      "pos": "n. / adj.",
+      "pos": "n. / v.",
       "meanings": [
         "春天",
+        "泉，泉水",
         "弹簧",
-        "春天的",
-        "生长"
+        "跳跃，涌出"
       ],
       "unit": 7,
-      "example": "spring flowers",
-      "translation": "春花",
+      "example": "Warm spring weather brings fresh flowers to the park.",
+      "translation": "温暖的春季天气给公园带来了盛开的鲜花。",
       "collocations": [
-        "spring festival 春节（中国农历正月初一）",
-        "in spring 在春天"
+        "in spring 在春天",
+        "Spring Festival 春节"
       ],
       "coreMeanings": [
         "春天",
-        "弹簧"
+        "泉，泉水"
       ],
       "extendedMeanings": [
-        "春天的",
-        "生长"
+        "弹簧",
+        "跳跃，涌出"
       ]
     },
     {
@@ -71438,25 +71436,23 @@
       "ipa": "/steɪt/",
       "pos": "n. / v.",
       "meanings": [
-        "国家",
-        "州",
-        "规定",
-        "声明"
+        "状态，状况",
+        "国家，州",
+        "陈述，声明"
       ],
       "unit": 7,
       "example": "She was in an extremely confused state of mind.",
       "translation": "她思绪纷乱。",
       "collocations": [
-        "state council 国务院",
-        "in a state （口语）"
+        "state of mind 心境，状态",
+        "State Council 国务院"
       ],
       "coreMeanings": [
-        "国家",
-        "州"
+        "状态，状况",
+        "国家，州"
       ],
       "extendedMeanings": [
-        "规定",
-        "声明"
+        "陈述，声明"
       ]
     },
     {
@@ -73294,25 +73290,22 @@
       "id": "sunburnt",
       "word": "sunburnt",
       "ipa": "/ˈsʌnbɜːnt/",
-      "pos": "adj. / v.",
+      "pos": "adj.",
       "meanings": [
         "晒黑的",
-        "有晒斑的",
-        "晒黑"
+        "晒伤的"
       ],
       "unit": 7,
       "example": "Ground zero is The Thatch, the village pub joined, via its beer garden, to the even rowdier Billy Budds, rammed to the rafters with sunburnt revellers living the dream.",
-      "translation": "Thatch酒吧，这家乡村酒馆通过自己的啤酒花园，加入到了吵闹的比利巴德的行列，晒得黝黑、活在梦中的狂欢者的喧哗声充满着整个酒吧。",
+      "translation": "那家乡村酒馆通过啤酒花园聚集了热闹的人群，空气中充满晒得黝黑的狂欢者的喧哗声。",
       "collocations": [
-        "get sunburnt 晒伤 （等于be sunburnt）"
+        "get sunburnt 晒伤"
       ],
       "coreMeanings": [
         "晒黑的",
-        "有晒斑的"
+        "晒伤的"
       ],
-      "extendedMeanings": [
-        "晒黑"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "sunday",
@@ -77124,8 +77117,8 @@
       "example": "My shoes were so tight that I could hardly walk.",
       "translation": "鞋子很紧，我几乎不能走路。",
       "collocations": [
-        "sit tight 稳坐不动；坚持主张；静待事态的发展",
-        "in the tight 【英式橄榄球】在密集阵式中"
+        "sit tight 稳坐不动，静待时机",
+        "a tight schedule 紧凑的日程"
       ],
       "coreMeanings": [
         "紧的",
@@ -82666,8 +82659,7 @@
       "meanings": [
         "仓库",
         "货栈",
-        "储入仓库",
-        "以他人名义购进"
+        "储入仓库"
       ],
       "unit": 8,
       "example": "Books are sorted in a central warehouse before shipping to schools.",
@@ -82681,10 +82673,12 @@
         "货栈"
       ],
       "extendedMeanings": [
-        "储入仓库",
-        "以他人名义购进"
+        "储入仓库"
       ],
-      "contentFlags": []
+      "contentFlags": [],
+      "obscureMeanings": [
+        "以他人名义购进（旧商贸义）"
+      ]
     },
     {
       "id": "warm",
@@ -85932,7 +85926,8 @@
       "example": "Hi, Kelly. How are you?",
       "translation": "嗨，凯利，你好吗？",
       "collocations": [
-        "as you were 【军事】（用作操练口令）原地不动，还原，复原(指恢复原来的姿势)"
+        "thank you 谢谢你",
+        "see you later 回头见"
       ],
       "coreMeanings": [
         "你",

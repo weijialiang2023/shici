@@ -2069,7 +2069,7 @@
       ],
       "unit": 1,
       "example": "There is long-distance medical system in the boat, aviate board has near one thousand square meters, can help many model copters rise and drop.",
-      "translation": "飞行甲板面积近千平方米，可供多种型号的直升机起降；",
+      "translation": "船上配备远程医疗系统，飞行甲板面积近千平方米，可供多种型号的直升机起降。",
       "collocations": [],
       "coreMeanings": [
         "驾驶飞机"
@@ -3248,19 +3248,21 @@
       "id": "chemical",
       "word": "chemical",
       "ipa": "/ˈkemikəl/",
-      "pos": "adj.",
+      "pos": "adj. / n.",
       "meanings": [
-        "化学的 n. 化学制品"
+        "化学的",
+        "化学制品"
       ],
       "unit": 2,
       "example": "the chemical composition of bleach",
       "translation": "漂白剂的化学成分",
       "collocations": [
         "chemical industry 化学工业",
-        "chemical composition 化学成分；化学组成"
+        "chemical composition 化学成分"
       ],
       "coreMeanings": [
-        "化学的 n. 化学制品"
+        "化学的",
+        "化学制品"
       ],
       "extendedMeanings": []
     },
@@ -9439,22 +9441,30 @@
       "id": "fine",
       "word": "fine",
       "ipa": "/faɪn/",
-      "pos": "v.",
+      "pos": "adj. / n.",
       "meanings": [
-        "罚款"
+        "好的，晴朗的",
+        "罚款",
+        "精细的"
       ],
       "unit": 3,
       "example": "Fine weather allowed the geography class to finish the field survey.",
       "translation": "晴朗的天气让地理班顺利完成了野外调研。",
       "collocations": [
-        "in fine 最后；总而言之",
-        "fine chemicals 精细化学品"
+        "fine weather 晴朗的天气",
+        "pay a fine 缴罚款"
       ],
       "coreMeanings": [
+        "好的，晴朗的",
         "罚款"
       ],
-      "extendedMeanings": [],
-      "contentFlags": []
+      "extendedMeanings": [
+        "精细的"
+      ],
+      "contentFlags": [],
+      "obscureMeanings": [
+        "澄清（较少用）"
+      ]
     },
     {
       "id": "fitness",
@@ -10819,14 +10829,14 @@
       "ipa": "/ˈhɒspɪtəlaɪz/",
       "pos": "v.",
       "meanings": [
-        "就医"
+        "住院治疗，送医收治"
       ],
       "unit": 4,
       "example": "When patients with SARS hospitalize massively, the department of nursing administration should take some measures to deploy timely, add and adjust nursing resource flexibly.",
-      "translation": "大规模收治SARS病人时医院护理部采取及时计划部署，灵活调整补充人力；",
+      "translation": "大规模收治 SARS 病人时，医院护理部及时部署计划，灵活调整并补充人力。",
       "collocations": [],
       "coreMeanings": [
-        "就医"
+        "住院治疗，送医收治"
       ],
       "extendedMeanings": []
     },
@@ -12090,14 +12100,16 @@
       "ipa": "/ɪnˈstɔːl/",
       "pos": "v.",
       "meanings": [
-        "安装"
+        "安装，安置",
+        "任命"
       ],
       "unit": 4,
       "example": "They’ve installed the new computer network at last.",
       "translation": "他们终于安装了新电脑网络。",
       "collocations": [],
       "coreMeanings": [
-        "安装"
+        "安装，安置",
+        "任命"
       ],
       "extendedMeanings": []
     },
@@ -15618,21 +15630,26 @@
       "id": "plant",
       "word": "plant",
       "ipa": "/plɑːnt/",
-      "pos": "n.",
+      "pos": "n. / v.",
       "meanings": [
-        "工厂"
+        "植物",
+        "种植，栽种",
+        "工厂，车间"
       ],
       "unit": 6,
       "example": "a huge chemical plant",
       "translation": "一座大型化工厂",
       "collocations": [
-        "plant oneself 站立不动，处于固定位置",
-        "power plant 发电厂；动力装置"
+        "water the plants 给植物浇水",
+        "power plant 发电厂"
       ],
       "coreMeanings": [
-        "工厂"
+        "植物",
+        "种植，栽种"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "工厂，车间"
+      ]
     },
     {
       "id": "plastic",
@@ -16619,21 +16636,21 @@
       "id": "prompt",
       "word": "prompt",
       "ipa": "/prɒmpt/",
-      "pos": "adj.",
+      "pos": "adj. / v.",
       "meanings": [
-        "敏捷的",
-        "v. 敦促"
+        "敏捷的，及时的",
+        "敦促，促使"
       ],
       "unit": 6,
       "example": "Prompt action must be taken.",
       "translation": "必须立即采取行动。",
       "collocations": [
-        "prompt delivery 限时专送",
+        "prompt action 及时行动",
         "command prompt 命令提示符"
       ],
       "coreMeanings": [
-        "敏捷的",
-        "v. 敦促"
+        "敏捷的，及时的",
+        "敦促，促使"
       ],
       "extendedMeanings": []
     },
@@ -19253,16 +19270,18 @@
       "id": "sentence",
       "word": "sentence",
       "ipa": "/ˈsentəns/",
-      "pos": "v. / n.",
+      "pos": "n. / v.",
       "meanings": [
-        "判决"
+        "句子",
+        "判决，宣判"
       ],
       "unit": 7,
       "example": "She received an eight-year prison sentence.",
       "translation": "她被判八年徒刑。",
       "collocations": [],
       "coreMeanings": [
-        "判决"
+        "句子",
+        "判决，宣判"
       ],
       "extendedMeanings": []
     },
