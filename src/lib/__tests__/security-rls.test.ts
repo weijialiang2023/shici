@@ -148,16 +148,34 @@ describe('Stage 4 security: AES-GCM encryption, RLS policy audit & cross-tenant 
       }
     }
 
-    // Internal quota & budget alert tables must block anon AND authenticated completely
-    for (const tbl of ['voice_quota_daily', 'voice_budget_alerts']) {
+    // Internal quota, budget alert & redemption code tables must block anon AND authenticated completely
+    for (const tbl of [
+      'voice_quota_daily',
+      'voice_budget_alerts',
+      'redemption_codes',
+      'roleplay_chat_quota_daily'
+    ]) {
       expect(sql).toContain(`alter table public.${tbl} enable row level security`);
       expect(sql).toContain(`revoke all on public.${tbl} from public, anon, authenticated`);
     }
 
+    // Membership & redemption history tables must be strictly read-only for authenticated users (no client INSERT/UPDATE/DELETE)
+    for (const tbl of ['user_subscriptions', 'redemption_history']) {
+      expect(sql).toContain(`alter table public.${tbl} enable row level security`);
+      expect(sql).toContain(`revoke all on public.${tbl} from public, anon, authenticated`);
+      expect(sql).toContain(`grant select on public.${tbl} to authenticated`);
+      expect(sql).not.toMatch(new RegExp(`on public\\.${tbl}\\s+for (insert|update|delete) to authenticated`, 'i'));
+    }
+
     // RPC privileges
     expect(sql).toContain('revoke all on function public.delete_my_account() from public, anon');
+    expect(sql).toContain('revoke all on function public.get_my_membership_status() from public, anon');
+    expect(sql).toContain('revoke all on function public.redeem_membership_code(text) from public, anon');
     expect(sql).toContain(
       'revoke all on function public.consume_voice_session_quota(uuid, integer, integer, integer, integer) from public, anon, authenticated'
+    );
+    expect(sql).toContain(
+      'revoke all on function public.consume_roleplay_chat_quota(uuid, text, integer, integer, integer, integer) from public, anon, authenticated'
     );
     expect(sql).toContain('pg_advisory_xact_lock');
   });

@@ -52,7 +52,18 @@ export const TIER_POLICIES: Readonly<Record<SubscriptionTier, TierPolicy>> = {
 const CORE_SET = new Set<FeatureFlagKey>(CORE_FEATURE_KEYS);
 
 export function getCurrentTier(): SubscriptionTier {
-  return 'free';
+  try {
+    if (typeof localStorage === 'undefined') return 'free';
+    const raw = localStorage.getItem('shici.membership.v1');
+    if (!raw) return 'free';
+    const parsed = JSON.parse(raw) as { tier?: string; isPro?: boolean; expiresAt?: string | null };
+    if (!parsed?.isPro) return 'free';
+    if (parsed.expiresAt && Date.parse(parsed.expiresAt) <= Date.now()) return 'free';
+    if (parsed.tier === 'pro' || parsed.tier === 'school_class') return parsed.tier;
+    return 'free';
+  } catch {
+    return 'free';
+  }
 }
 
 export interface FeatureAccessDecision {

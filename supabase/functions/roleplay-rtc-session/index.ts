@@ -138,7 +138,7 @@ async function consumePersistentHostedQuota(
     };
   }
 
-  const userLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_SESSIONS_PER_USER') || '10'));
+  const userLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_SESSIONS_PER_USER') || '2'));
   const globalLimit = Math.max(1, Number(Deno.env.get('MAX_GLOBAL_DAILY_SESSIONS') || '200'));
   const costCents = Math.max(1, Number(Deno.env.get('ESTIMATED_SESSION_COST_CENTS') || '15'));
   const globalBudgetCents = Math.max(costCents, Number(Deno.env.get('MAX_GLOBAL_DAILY_BUDGET_CENTS') || '2000'));
@@ -174,8 +174,8 @@ async function consumePersistentHostedQuota(
         status: 'denied',
         message:
           result.reason === 'global_budget'
-            ? '今日平台托管实时语音预算已达上限，已触发自动熔断；明天再来或在 API 设置填入个人百炼 Key。'
-            : '今日免费实时语音通话次数已达上限，明天再来或在 API 设置填入个人百炼 Key。'
+            ? '今日平台实时语音预算已达上限，已触发自动熔断；请明天再来或先使用标准对话模式。'
+            : '今日实时语音通话次数已达上限，开通拾词 Pro 可享每日 15 场实时通话。'
       };
     }
     return { status: 'ok' };

@@ -1,0 +1,422 @@
+/**
+ * Supabase Edge Function: roleplay-chat
+ *
+ * Server-side hosted AI proxy for 拾词 情景口语.
+ * - Keeps the owner's API key (GEMINI_API_KEY or optional DASHSCOPE_API_KEY)
+ *   strictly in encrypted Supabase Edge Function Secrets — NEVER exposed to clients.
+ * - Enforces atomic daily quotas per tier inside Postgres:
+ *     - Guest (not signed in): 6 turns/day
+ *     - Free member (signed in): 15 turns/day
+ *     - Pro member (active subscription / redeemed code): 150 turns/day
+ * - Supports:
+ *     - action: 'chat'       (OpenAI-compatible chat completions + JSON formatting)
+ *     - action: 'audio_turn' (Gemini native audio understanding -> structured JSON reply)
+ *     - action: 'tts'        (Gemini native neural TTS audio with graceful fallback)
+ */
+
+const DEFAULT_ALLOWED_ORIGINS = [
+  'https://weijialiang2023.github.io',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:4191',
+  'tauri://localhost',
+  'http://tauri.localhost'
+];
+
+const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const GEMINI_CHAT_MODEL = (Deno.env.get('HOSTED_CHAT_MODEL') || 'gemini-3.5-flash-lite').trim();
+const GEMINI_FALLBACK_MODEL = 'gemini-3.1-flash-lite';
+const GEMINI_TTS_MODEL = (Deno.env.get('HOSTED_TTS_MODEL') || 'gemini-3.8-flash-lite-tts').trim();
+
+function getAllowedOrigins(): string[] {
+  const raw = (Deno.env.get('ALLOWED_ORIGINS') || '').trim();
+  if (!raw) return DEFAULT_ALLOWED_ORIGINS;
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function buildCorsHeaders(origin: string | null): Record<string, string> {
+  const allowed = getAllowedOrigins();
+  const matched =
+    origin && (allowed.includes('*') || allowed.includes(origin))
+      ? origin
+      : allowed[0] || '*';
+  return {
+    'Access-Control-Allow-Origin': matched,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin'
+  };
+}
+
+function jsonResponse(
+  status: number,
+  body: Record<string, unknown>,
+  corsHeaders: Record<string, string>
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders,
+      'Content-Type': 'application/json; charset=utf-8'
+    }
+  });
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  const data = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function verifySupabaseUser(authHeader: string): Promise<string | null> {
+  const supabaseUrl = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
+  const supabaseAnonKey = (Deno.env.get('SUPABASE_ANON_KEY') || '').trim();
+  if (!supabaseUrl || !supabaseAnonKey) return null;
+  if (!/^Bearer\s+.+/i.test(authHeader)) return null;
+
+  try {
+    const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: 'GET',
+      headers: {
+        Authorization: authHeader,
+        apikey: supabaseAnonKey
+      }
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { id?: string };
+    return typeof data.id === 'string' && data.id ? data.id : null;
+  } catch {
+    return null;
+  }
+}
+
+interface ChatQuotaResult {
+  allowed: boolean;
+  reason: string;
+  tier: 'guest' | 'free' | 'pro';
+  used: number;
+  limit: number;
+  global_used: number;
+  global_limit: number;
+}
+
+async function consumeChatQuota(
+  userId: string | null,
+  guestKey: string
+): Promise<{ status: 'ok'; quota: ChatQuotaResult } | { status: 'denied'; quota: ChatQuotaResult } | { status: 'unavailable'; message: string }> {
+  const supabaseUrl = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
+  const serviceKey = (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '').trim();
+  if (!supabaseUrl || !serviceKey) {
+    return { status: 'unavailable', message: '服务端配额服务暂未就绪，请稍后重试。' };
+  }
+
+  const freeLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_CHAT_FREE') || '15'));
+  const proLimit = Math.max(freeLimit, Number(Deno.env.get('MAX_DAILY_CHAT_PRO') || '150'));
+  const guestLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_CHAT_GUEST') || '6'));
+  const globalLimit = Math.max(10, Number(Deno.env.get('MAX_GLOBAL_DAILY_CHAT') || '3000'));
+
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_roleplay_chat_quota`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_user_id: userId,
+        p_guest_key: userId ? null : guestKey,
+        p_free_limit: freeLimit,
+        p_pro_limit: proLimit,
+        p_guest_limit: guestLimit,
+        p_global_limit: globalLimit
+      })
+    });
+    if (!res.ok) {
+      return { status: 'unavailable', message: '配额校验失败，请稍后再试。' };
+    }
+    const quota = (await res.json()) as ChatQuotaResult;
+    if (!quota.allowed) return { status: 'denied', quota };
+    return { status: 'ok', quota };
+  } catch {
+    return { status: 'unavailable', message: '配额服务连接异常，请稍后重试。' };
+  }
+}
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get('origin');
+  const corsHeaders = buildCorsHeaders(origin);
+
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders });
+  }
+  if (req.method !== 'POST') {
+    return jsonResponse(405, { error: 'Method Not Allowed' }, corsHeaders);
+  }
+
+  const allowedOrigins = getAllowedOrigins();
+  if (origin && !allowedOrigins.includes('*') && !allowedOrigins.includes(origin)) {
+    return jsonResponse(403, { error: 'Origin not allowed' }, corsHeaders);
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return jsonResponse(400, { error: '无法解析请求内容' }, corsHeaders);
+  }
+
+  const action = String(body.action || 'chat').trim();
+  if (!['chat', 'audio_turn', 'tts', 'evaluate'].includes(action)) {
+    return jsonResponse(400, { error: '不支持的操作类型' }, corsHeaders);
+  }
+
+  const geminiKey = (Deno.env.get('GEMINI_API_KEY') || '').trim();
+  const dashscopeKey = (Deno.env.get('DASHSCOPE_API_KEY') || '').trim();
+  const preferBailian = (Deno.env.get('HOSTED_CHAT_PROVIDER') || '').trim().toLowerCase() === 'bailian';
+
+  if (!geminiKey && !dashscopeKey) {
+    return jsonResponse(503, { error: '平台口语服务正在维护中，请稍后再试。' }, corsHeaders);
+  }
+
+  // Authenticate optional Supabase JWT; fall back to hashed IP guest trial
+  const authHeader = req.headers.get('authorization') || '';
+  const userId = await verifySupabaseUser(authHeader);
+  const ipRaw =
+    req.headers.get('cf-connecting-ip') ||
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    req.headers.get('x-real-ip') ||
+    'unknown';
+  const guestKey = (await sha256Hex(`shici_guest:${ipRaw}`)).slice(0, 32);
+
+  // Charge quota only on core conversation turns ('chat' / 'audio_turn')
+  let quotaInfo: ChatQuotaResult | null = null;
+  if (action === 'chat' || action === 'audio_turn') {
+    const check = await consumeChatQuota(userId, guestKey);
+    if (check.status === 'unavailable') {
+      return jsonResponse(503, { error: check.message }, corsHeaders);
+    }
+    if (check.status === 'denied') {
+      const q = check.quota;
+      const msg =
+        q.reason === 'global_limit'
+          ? '今日平台口语练习人数已达上限，请明天再来。'
+          : q.tier === 'guest'
+            ? `今日免登录试练（${q.limit} 轮）已用完，登录账号免费升至每日 15 轮，或开通 Pro 享每日 150 轮。`
+            : q.tier === 'free'
+              ? `今日免费版口语额度（${q.limit} 轮）已用完，开通拾词 Pro 立即解锁每日 150 轮与实时语音。`
+              : `今日 Pro 口语额度（${q.limit} 轮）已用完，明天零点自动重置。`;
+      return jsonResponse(
+        429,
+        {
+          error: msg,
+          code: 'QUOTA_EXCEEDED',
+          tier: q.tier,
+          used: q.used,
+          limit: q.limit
+        },
+        corsHeaders
+      );
+    }
+    quotaInfo = check.quota;
+  }
+
+  // ── 1) Neural TTS (best-effort; returns fallback: true when unavailable) ──
+  if (action === 'tts') {
+    const text = String(body.text || '').trim().slice(0, 500);
+    if (!text) return jsonResponse(400, { error: '朗读文本为空' }, corsHeaders);
+    if (!geminiKey) return jsonResponse(200, { fallback: true }, corsHeaders);
+
+    const voiceName = String(body.voiceName || 'Puck').trim();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12_000);
+    try {
+      const res = await fetch(
+        `${GEMINI_API_BASE}/models/${encodeURIComponent(GEMINI_TTS_MODEL)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName }
+                }
+              }
+            }
+          })
+        }
+      );
+      if (!res.ok) return jsonResponse(200, { fallback: true }, corsHeaders);
+      const data = (await res.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }> };
+        }>;
+      };
+      const inline = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
+      if (!inline?.data) return jsonResponse(200, { fallback: true }, corsHeaders);
+      return jsonResponse(
+        200,
+        {
+          audioBase64: inline.data,
+          mimeType: inline.mimeType || 'audio/L16;rate=24000'
+        },
+        corsHeaders
+      );
+    } catch {
+      return jsonResponse(200, { fallback: true }, corsHeaders);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // ── 2) Direct Audio Turn (Gemini native multimodal audio -> JSON) ──
+  if (action === 'audio_turn') {
+    const audioBase64 = String(body.audioBase64 || '').trim();
+    const mimeType = String(body.mimeType || 'audio/webm').split(';')[0].trim();
+    const systemPrompt = String(body.systemPrompt || '').trim();
+    const userInstruction = String(body.userInstruction || '').trim();
+    if (!audioBase64 || audioBase64.length > 4_000_000) {
+      return jsonResponse(400, { error: '语音数据为空或过大' }, corsHeaders);
+    }
+    if (!geminiKey) {
+      return jsonResponse(503, { error: '当前服务端未开启原声直听，请切换打字模式。' }, corsHeaders);
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 22_000);
+    try {
+      const res = await fetch(
+        `${GEMINI_API_BASE}/models/${encodeURIComponent(GEMINI_CHAT_MODEL)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            systemInstruction: systemPrompt ? { parts: [{ text: systemPrompt }] } : undefined,
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { text: userInstruction || 'Listen to the user speaking English and respond in JSON.' },
+                  { inlineData: { mimeType, data: audioBase64 } }
+                ]
+              }
+            ],
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 900,
+              responseMimeType: 'application/json'
+            }
+          })
+        }
+      );
+      if (!res.ok) {
+        return jsonResponse(502, { error: `语音理解服务暂不可用（HTTP ${res.status}）` }, corsHeaders);
+      }
+      const data = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const content = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (!content) return jsonResponse(502, { error: '模型返回内容为空，请重试。' }, corsHeaders);
+      return jsonResponse(200, { content, quota: quotaInfo }, corsHeaders);
+    } catch {
+      return jsonResponse(504, { error: '语音识别响应超时，请稍后重试。' }, corsHeaders);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // ── 3) Chat / Evaluation (OpenAI-compatible upstream) ──
+  const messages = Array.isArray(body.messages) ? body.messages : null;
+  if (!messages || messages.length === 0 || messages.length > 40) {
+    return jsonResponse(400, { error: '对话消息格式无效' }, corsHeaders);
+  }
+
+  const temperature = typeof body.temperature === 'number' ? Math.max(0, Math.min(1.5, body.temperature)) : 0.7;
+  const maxTokens = typeof body.max_tokens === 'number' ? Math.max(32, Math.min(2000, Math.round(body.max_tokens))) : 900;
+  const expectJson = Boolean(body.expectJson);
+
+  const useBailian = preferBailian ? Boolean(dashscopeKey) : !geminiKey;
+  const upstreamUrl = useBailian
+    ? 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'
+    : `${GEMINI_API_BASE}/openai/chat/completions`;
+  const upstreamKey = useBailian ? dashscopeKey : geminiKey;
+  const modelsToTry = useBailian
+    ? [String(Deno.env.get('HOSTED_BAILIAN_MODEL') || 'qwen-flash')]
+    : [GEMINI_CHAT_MODEL, GEMINI_FALLBACK_MODEL];
+
+  for (let i = 0; i < modelsToTry.length; i += 1) {
+    const model = modelsToTry[i];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20_000);
+    try {
+      const payload: Record<string, unknown> = {
+        model,
+        messages,
+        temperature,
+        max_tokens: useBailian ? maxTokens : Math.max(maxTokens, 1000)
+      };
+      if (!useBailian) payload.reasoning_effort = 'low';
+      if (expectJson) payload.response_format = { type: 'json_object' };
+
+      let res = await fetch(upstreamUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${upstreamKey}`
+        },
+        signal: controller.signal,
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok && res.status === 400 && (payload.response_format || payload.reasoning_effort)) {
+        delete payload.response_format;
+        delete payload.reasoning_effort;
+        res = await fetch(upstreamUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${upstreamKey}`
+          },
+          signal: controller.signal,
+          body: JSON.stringify(payload)
+        });
+      }
+
+      if (!res.ok) {
+        if (i + 1 < modelsToTry.length && (res.status === 404 || res.status === 429 || res.status === 503)) {
+          continue;
+        }
+        return jsonResponse(
+          res.status === 429 ? 429 : 502,
+          { error: res.status === 429 ? '平台口语服务当前繁忙，请稍后再试。' : `模型服务暂不可用（HTTP ${res.status}）` },
+          corsHeaders
+        );
+      }
+
+      const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const content = data.choices?.[0]?.message?.content || '';
+      if (!content) return jsonResponse(502, { error: '模型返回内容为空，请重试。' }, corsHeaders);
+      return jsonResponse(200, { content, quota: quotaInfo }, corsHeaders);
+    } catch {
+      if (i + 1 < modelsToTry.length) continue;
+      return jsonResponse(504, { error: 'AI 响应超时，请稍后重试。' }, corsHeaders);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return jsonResponse(502, { error: '口语服务暂时不可用，请稍后重试。' }, corsHeaders);
+});

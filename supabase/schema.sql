@@ -255,6 +255,8 @@ begin
   delete from public.user_vocab_book where user_id = uid;
   delete from public.user_study_logs where user_id = uid;
   delete from public.user_roleplay_configs where user_id = uid;
+  delete from public.redemption_history where user_id = uid;
+  delete from public.user_subscriptions where user_id = uid;
   delete from auth.users where id = uid;
 end;
 $$;
@@ -294,7 +296,7 @@ alter table public.voice_budget_alerts enable row level security;
 -- 原子性扣减单用户与全局每日语音会话配额，并写入去重预算告警（使用事务级 advisory lock 防止并发超发）
 create or replace function public.consume_voice_session_quota(
   p_user_id uuid,
-  p_user_limit integer default 10,
+  p_user_limit integer default 2,
   p_global_limit integer default 200,
   p_cost_cents integer default 15,
   p_global_budget_cents integer default 2000
@@ -312,11 +314,26 @@ declare
   v_user_cost integer := 0;
   v_global_count integer := 0;
   v_global_cost integer := 0;
+  v_is_pro boolean := false;
+  v_effective_limit integer := p_user_limit;
   v_alert_level text := null;
   v_alert_msg text := null;
 begin
   if p_user_id is null then
     raise exception 'p_user_id is required';
+  end if;
+
+  -- Check active Pro / School membership inside Postgres (cannot be forged by client)
+  select exists (
+    select 1 from public.user_subscriptions
+    where user_id = p_user_id
+      and tier in ('pro', 'school_class')
+      and status = 'active'
+      and (expires_at is null or expires_at > now())
+  ) into v_is_pro;
+
+  if v_is_pro then
+    v_effective_limit := greatest(p_user_limit, 15);
   end if;
 
   -- Serialize same-day quota checks atomically across Edge Function isolates
@@ -332,7 +349,7 @@ begin
   select session_count, estimated_cost_cents into v_global_count, v_global_cost
     from public.voice_quota_daily where day = v_day and scope_key = v_global_key for update;
 
-  if v_user_count >= p_user_limit then
+  if v_user_count >= v_effective_limit then
     v_alert_level := 'cap_100';
     v_alert_msg := '单用户今日托管语音配额已达上限';
     insert into public.voice_budget_alerts (day, alert_level, scope, scope_key, used_sessions, estimated_cost_cents, message)
@@ -340,7 +357,8 @@ begin
       on conflict (day, alert_level, scope_key) do nothing;
     return jsonb_build_object(
       'allowed', false, 'reason', 'user_limit',
-      'user_count', v_user_count, 'user_limit', p_user_limit,
+      'user_count', v_user_count, 'user_limit', v_effective_limit,
+      'is_pro', v_is_pro,
       'global_count', v_global_count, 'global_limit', p_global_limit,
       'global_cost_cents', v_global_cost, 'global_budget_cents', p_global_budget_cents,
       'alert_level', v_alert_level, 'alert_message', v_alert_msg
@@ -355,7 +373,8 @@ begin
       on conflict (day, alert_level, scope_key) do nothing;
     return jsonb_build_object(
       'allowed', false, 'reason', 'global_budget',
-      'user_count', v_user_count, 'user_limit', p_user_limit,
+      'user_count', v_user_count, 'user_limit', v_effective_limit,
+      'is_pro', v_is_pro,
       'global_count', v_global_count, 'global_limit', p_global_limit,
       'global_cost_cents', v_global_cost, 'global_budget_cents', p_global_budget_cents,
       'alert_level', v_alert_level, 'alert_message', v_alert_msg
@@ -385,7 +404,8 @@ begin
 
   return jsonb_build_object(
     'allowed', true, 'reason', 'ok',
-    'user_count', v_user_count, 'user_limit', p_user_limit,
+    'user_count', v_user_count, 'user_limit', v_effective_limit,
+    'is_pro', v_is_pro,
     'global_count', v_global_count, 'global_limit', p_global_limit,
     'global_cost_cents', v_global_cost, 'global_budget_cents', p_global_budget_cents,
     'alert_level', v_alert_level, 'alert_message', v_alert_msg
@@ -394,3 +414,329 @@ end;
 $$;
 
 revoke all on function public.consume_voice_session_quota(uuid, integer, integer, integer, integer) from public, anon, authenticated;
+
+-- 10. 商业化会员体系、激活码兑换与托管 AI 对话分级原子配额
+create table if not exists public.user_subscriptions (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  tier text not null default 'free' check (tier in ('free', 'pro', 'school_class')),
+  plan_id text not null default 'free' check (plan_id in ('free', 'pro_monthly', 'pro_semester', 'pro_yearly', 'school_class')),
+  status text not null default 'active' check (status in ('active', 'expired', 'cancelled')),
+  started_at timestamptz not null default now(),
+  expires_at timestamptz,
+  source text not null default 'redeem_code',
+  updated_at timestamptz not null default now()
+);
+
+-- 客户端对会员表严格只读（禁止用户自行篡改会员等级或到期时间）
+revoke all on public.user_subscriptions from public, anon, authenticated;
+grant select on public.user_subscriptions to authenticated;
+alter table public.user_subscriptions enable row level security;
+
+drop policy if exists "sub_select_own" on public.user_subscriptions;
+create policy "sub_select_own" on public.user_subscriptions
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+create table if not exists public.redemption_codes (
+  code text primary key check (char_length(code) between 6 and 64),
+  plan_id text not null check (plan_id in ('pro_monthly', 'pro_semester', 'pro_yearly', 'school_class')),
+  tier text not null default 'pro' check (tier in ('pro', 'school_class')),
+  duration_days integer not null check (duration_days between 1 and 1095),
+  max_uses integer not null default 1 check (max_uses >= 1),
+  used_count integer not null default 0 check (used_count >= 0),
+  expires_at timestamptz,
+  note text not null default '',
+  created_at timestamptz not null default now()
+);
+
+revoke all on public.redemption_codes from public, anon, authenticated;
+alter table public.redemption_codes enable row level security;
+
+create table if not exists public.redemption_history (
+  id bigserial primary key,
+  code text not null references public.redemption_codes(code) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  plan_id text not null,
+  duration_days integer not null,
+  redeemed_at timestamptz not null default now(),
+  unique (code, user_id)
+);
+
+revoke all on public.redemption_history from public, anon, authenticated;
+grant select on public.redemption_history to authenticated;
+alter table public.redemption_history enable row level security;
+
+drop policy if exists "redemption_history_select_own" on public.redemption_history;
+create policy "redemption_history_select_own" on public.redemption_history
+  for select to authenticated using ((select auth.uid()) = user_id);
+
+create table if not exists public.roleplay_chat_quota_daily (
+  day date not null,
+  scope_key text not null,
+  turn_count integer not null default 0 check (turn_count >= 0),
+  updated_at timestamptz not null default now(),
+  primary key (day, scope_key)
+);
+
+revoke all on public.roleplay_chat_quota_daily from public, anon, authenticated;
+alter table public.roleplay_chat_quota_daily enable row level security;
+
+-- 查询当前登录用户的会员状态与今日托管 AI 剩余额度
+create or replace function public.get_my_membership_status()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+  v_day date := (now() at time zone 'utc')::date;
+  v_user_key text;
+  v_sub record;
+  v_is_pro boolean := false;
+  v_tier text := 'free';
+  v_plan_id text := 'free';
+  v_status text := 'active';
+  v_expires_at timestamptz := null;
+  v_voice_used integer := 0;
+  v_chat_used integer := 0;
+  v_voice_limit integer := 2;
+  v_chat_limit integer := 15;
+begin
+  if uid is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  v_user_key := 'user:' || uid::text;
+
+  select tier, plan_id, status, expires_at into v_sub
+    from public.user_subscriptions
+    where user_id = uid;
+
+  if found then
+    v_expires_at := v_sub.expires_at;
+    if v_sub.tier in ('pro', 'school_class')
+       and v_sub.status = 'active'
+       and (v_sub.expires_at is null or v_sub.expires_at > now()) then
+      v_is_pro := true;
+      v_tier := v_sub.tier;
+      v_plan_id := v_sub.plan_id;
+      v_status := 'active';
+      v_voice_limit := case when v_sub.tier = 'school_class' then 10 else 15 end;
+      v_chat_limit := case when v_sub.tier = 'school_class' then 100 else 150 end;
+    else
+      v_status := case when v_sub.expires_at is not null and v_sub.expires_at <= now() then 'expired' else v_sub.status end;
+    end if;
+  end if;
+
+  select coalesce(session_count, 0) into v_voice_used
+    from public.voice_quota_daily
+    where day = v_day and scope_key = v_user_key;
+
+  select coalesce(turn_count, 0) into v_chat_used
+    from public.roleplay_chat_quota_daily
+    where day = v_day and scope_key = v_user_key;
+
+  return jsonb_build_object(
+    'tier', v_tier,
+    'plan_id', v_plan_id,
+    'status', v_status,
+    'expires_at', v_expires_at,
+    'is_pro', v_is_pro,
+    'daily_voice_used', coalesce(v_voice_used, 0),
+    'daily_voice_limit', v_voice_limit,
+    'daily_chat_used', coalesce(v_chat_used, 0),
+    'daily_chat_limit', v_chat_limit
+  );
+end;
+$$;
+
+revoke all on function public.get_my_membership_status() from public, anon;
+grant execute on function public.get_my_membership_status() to authenticated;
+
+-- 原子性兑换会员激活码（支持叠加时长、防并发刷码、防重复使用）
+create or replace function public.redeem_membership_code(p_code text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+  v_code text := upper(trim(coalesce(p_code, '')));
+  v_row record;
+  v_existing record;
+  v_base_time timestamptz := now();
+  v_new_expires timestamptz;
+begin
+  if uid is null then
+    return jsonb_build_object('ok', false, 'error', '请先登录账号后再兑换会员激活码。');
+  end if;
+
+  if char_length(v_code) < 6 then
+    return jsonb_build_object('ok', false, 'error', '激活码格式不正确，请检查后重试。');
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('redeem_' || v_code));
+
+  select code, plan_id, tier, duration_days, max_uses, used_count, expires_at
+    into v_row
+    from public.redemption_codes
+    where code = v_code
+    for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'error', '激活码不存在，请核对是否输入有误。');
+  end if;
+
+  if v_row.expires_at is not null and v_row.expires_at <= now() then
+    return jsonb_build_object('ok', false, 'error', '该激活码已过期。');
+  end if;
+
+  if v_row.used_count >= v_row.max_uses then
+    return jsonb_build_object('ok', false, 'error', '该激活码已被使用完毕。');
+  end if;
+
+  if exists (
+    select 1 from public.redemption_history where code = v_code and user_id = uid
+  ) then
+    return jsonb_build_object('ok', false, 'error', '你已兑换过该激活码，无需重复使用。');
+  end if;
+
+  select tier, expires_at, status into v_existing
+    from public.user_subscriptions
+    where user_id = uid
+    for update;
+
+  if found and v_existing.status = 'active' and v_existing.expires_at is not null and v_existing.expires_at > now() then
+    v_base_time := v_existing.expires_at;
+  end if;
+
+  v_new_expires := v_base_time + make_interval(days => v_row.duration_days);
+
+  update public.redemption_codes
+    set used_count = used_count + 1
+    where code = v_code;
+
+  insert into public.redemption_history (code, user_id, plan_id, duration_days)
+    values (v_code, uid, v_row.plan_id, v_row.duration_days);
+
+  insert into public.user_subscriptions (user_id, tier, plan_id, status, started_at, expires_at, source, updated_at)
+    values (uid, v_row.tier, v_row.plan_id, 'active', now(), v_new_expires, 'redeem_code', now())
+    on conflict (user_id) do update set
+      tier = excluded.tier,
+      plan_id = excluded.plan_id,
+      status = 'active',
+      expires_at = excluded.expires_at,
+      source = 'redeem_code',
+      updated_at = now();
+
+  return jsonb_build_object(
+    'ok', true,
+    'tier', v_row.tier,
+    'plan_id', v_row.plan_id,
+    'duration_days', v_row.duration_days,
+    'expires_at', v_new_expires
+  );
+end;
+$$;
+
+revoke all on function public.redeem_membership_code(text) from public, anon;
+grant execute on function public.redeem_membership_code(text) to authenticated;
+
+-- 原子性扣减托管口语对话轮次配额（仅 service_role / Edge Function 调用）
+create or replace function public.consume_roleplay_chat_quota(
+  p_user_id uuid default null,
+  p_guest_key text default null,
+  p_free_limit integer default 15,
+  p_pro_limit integer default 150,
+  p_guest_limit integer default 6,
+  p_global_limit integer default 3000
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_day date := (now() at time zone 'utc')::date;
+  v_scope_key text;
+  v_global_key text := 'global';
+  v_tier text := 'guest';
+  v_limit integer := p_guest_limit;
+  v_used integer := 0;
+  v_global_used integer := 0;
+  v_is_pro boolean := false;
+begin
+  if p_user_id is not null then
+    v_scope_key := 'user:' || p_user_id::text;
+    select exists (
+      select 1 from public.user_subscriptions
+      where user_id = p_user_id
+        and tier in ('pro', 'school_class')
+        and status = 'active'
+        and (expires_at is null or expires_at > now())
+    ) into v_is_pro;
+
+    if v_is_pro then
+      v_tier := 'pro';
+      v_limit := p_pro_limit;
+    else
+      v_tier := 'free';
+      v_limit := p_free_limit;
+    end if;
+  elsif coalesce(trim(p_guest_key), '') <> '' then
+    v_scope_key := 'guest:' || left(trim(p_guest_key), 64);
+    v_tier := 'guest';
+    v_limit := p_guest_limit;
+  else
+    raise exception 'p_user_id or p_guest_key is required';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('chat_quota_' || v_day::text));
+
+  insert into public.roleplay_chat_quota_daily (day, scope_key, turn_count)
+    values (v_day, v_scope_key, 0), (v_day, v_global_key, 0)
+    on conflict (day, scope_key) do nothing;
+
+  select turn_count into v_used
+    from public.roleplay_chat_quota_daily where day = v_day and scope_key = v_scope_key for update;
+
+  select turn_count into v_global_used
+    from public.roleplay_chat_quota_daily where day = v_day and scope_key = v_global_key for update;
+
+  if v_used >= v_limit then
+    return jsonb_build_object(
+      'allowed', false, 'reason', 'user_limit',
+      'tier', v_tier, 'used', v_used, 'limit', v_limit,
+      'global_used', v_global_used, 'global_limit', p_global_limit
+    );
+  end if;
+
+  if v_global_used >= p_global_limit then
+    return jsonb_build_object(
+      'allowed', false, 'reason', 'global_limit',
+      'tier', v_tier, 'used', v_used, 'limit', v_limit,
+      'global_used', v_global_used, 'global_limit', p_global_limit
+    );
+  end if;
+
+  v_used := v_used + 1;
+  v_global_used := v_global_used + 1;
+
+  update public.roleplay_chat_quota_daily
+    set turn_count = v_used, updated_at = now()
+    where day = v_day and scope_key = v_scope_key;
+
+  update public.roleplay_chat_quota_daily
+    set turn_count = v_global_used, updated_at = now()
+    where day = v_day and scope_key = v_global_key;
+
+  return jsonb_build_object(
+    'allowed', true, 'reason', 'ok',
+    'tier', v_tier, 'used', v_used, 'limit', v_limit,
+    'global_used', v_global_used, 'global_limit', p_global_limit
+  );
+end;
+$$;
+
+revoke all on function public.consume_roleplay_chat_quota(uuid, text, integer, integer, integer, integer) from public, anon, authenticated;
