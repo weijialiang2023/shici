@@ -6,7 +6,7 @@ import type {
   VocabWord
 } from '../../types/vocab';
 import type { QueueItem } from '../../pages/TodayPage';
-import type { AdaptivePromptType } from '../../lib/studyProgression';
+import type { AdaptivePromptType, KeyWordReason } from '../../lib/studyProgression';
 import type { QaQuestion } from '../../lib/qaStudy';
 import type { QaDistractorInput } from '../../lib/qaStudy';
 import { EnglishCard } from '../EnglishCard';
@@ -38,6 +38,8 @@ interface StudySessionViewProps {
   sessionMistakes: VocabWord[];
   // Adaptive / QA state
   adaptivePromptType: AdaptivePromptType;
+  isKeyWord?: boolean;
+  keyWordReason?: KeyWordReason;
   targetSenseIndex: number;
   qaQuestion: QaQuestion | null;
   qaPool: QaDistractorInput[];
@@ -53,12 +55,13 @@ interface StudySessionViewProps {
   onUndo: () => void;
   onReveal: () => void;
   onGrade: (grade: ReviewRating) => void;
-  onSpeak: (text: string) => void;
+  onSpeak: (text: string, rateOverride?: number) => void;
   onToggleFavorite: (wordId: string) => void;
   onQaToggleOption: (idx: number) => void;
   onQaSubmitMulti: () => void;
   onQaGiveUp: () => void;
-  onAdaptiveComplete: (passed: boolean) => void;
+  onAdaptiveComplete: (passed: boolean, ratingOverride?: ReviewRating) => void;
+  onOverrideAdaptivePass?: () => void;
   onNext: () => void;
   onRestartNextSet: () => void;
   onPracticeMistakes: () => void;
@@ -80,6 +83,8 @@ export function StudySessionView({
   completedCount,
   sessionMistakes,
   adaptivePromptType,
+  isKeyWord = false,
+  keyWordReason,
   targetSenseIndex,
   qaQuestion,
   qaPool,
@@ -100,6 +105,7 @@ export function StudySessionView({
   onQaSubmitMulti,
   onQaGiveUp,
   onAdaptiveComplete,
+  onOverrideAdaptivePass,
   onNext,
   onRestartNextSet,
   onPracticeMistakes,
@@ -304,11 +310,12 @@ export function StudySessionView({
           />
         ) : (
           <AdaptiveRecallCard
-            key={`adp-${index}-${currentItem.word.id}-${targetSenseIndex}`}
+            key={`adp-${index}-${currentItem.word.id}-${targetSenseIndex}-${adaptivePromptType}`}
             word={currentItem.word}
             promptType={
-              adaptivePromptType === 'en-meaning' ? 'en-recall-word' : adaptivePromptType
+              adaptivePromptType === 'en-meaning' ? 'en-translate' : adaptivePromptType
             }
+            keyWordReason={keyWordReason}
             targetSenseIndex={targetSenseIndex}
             pool={qaPool}
             isFavorite={favoriteIds.has(currentItem.word.id)}
@@ -319,8 +326,9 @@ export function StudySessionView({
             passed={qaOutcomeKind !== 'wrong'}
             nextIntervalLabel={qaNextInterval}
             onComplete={onAdaptiveComplete}
+            onOverridePass={onOverrideAdaptivePass}
             onNext={onNext}
-            onSpeak={() => onSpeak(currentItem.word.word)}
+            onSpeak={(rateOverride) => onSpeak(currentItem.word.word, rateOverride)}
             onToggleFavorite={() => onToggleFavorite(currentItem.word.id)}
           />
         )
@@ -332,6 +340,8 @@ export function StudySessionView({
           isReview={currentItem.kind === 'review'}
           bookLabel={activeBook.shortTitle}
           modeLabel={cardModeLabel}
+          isKeyWord={isKeyWord}
+          keyWordReason={keyWordReason}
           targetSenseIndex={targetSenseIndex}
           hideInlineReveal
           onReveal={onReveal}

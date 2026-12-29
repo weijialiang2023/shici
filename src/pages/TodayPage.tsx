@@ -23,12 +23,14 @@ import {
   type SavedStudySession
 } from '../lib/studySession';
 import {
+  evaluateKeyEnglishWord,
   gradeForAdaptiveOutcome,
   insertRequeueWithGap,
   resolveAdaptivePromptType,
   shouldAutoSpeakStudyCard,
   shouldSuppressAudioForPrompt
 } from '../lib/studyProgression';
+import { loadSecondaryMeaningsMap } from '../lib/secondaryMeanings';
 import { pickTargetSenseIndex } from '../db/database';
 import { isWordWenyanQuizEligible } from '../lib/wenyanReview';
 import { speakWord, stopSpeaking } from '../lib/tts';
@@ -60,6 +62,7 @@ interface TodayPageProps {
   todayDone: number;
   isNewUser?: boolean;
   favoriteIds: Set<string>;
+  mistakeWordIds?: Set<string>;
   loading: boolean;
   queueError?: string | null;
   onRetryQueue?: () => void;
@@ -108,6 +111,7 @@ export function TodayPage({
   todayDone,
   isNewUser = false,
   favoriteIds,
+  mistakeWordIds,
   loading,
   queueError = null,
   onRetryQueue,
@@ -146,10 +150,48 @@ export function TodayPage({
   const [qaOutcomeKind, setQaOutcomeKind] = useState<'perfect' | 'partial' | 'wrong' | null>(null);
   const [qaVerdict, setQaVerdict] = useState<string | null>(null);
   const [qaNextInterval, setQaNextInterval] = useState<string | null>(null);
+  const [secondaryKeySet, setSecondaryKeySet] = useState<Set<string>>(() => new Set());
+  const [priorityWordSet, setPriorityWordSet] = useState<Set<string>>(() => new Set());
 
   const cardShownAtRef = useRef<number>(Date.now());
   const spokenKeyRef = useRef<string>('');
   const studyMode: StudyMode = settings.studyMode === 'qa' ? 'qa' : 'flashcard';
+
+  // Lazily load key-word dictionaries (Gaokao secondary meanings + book exam high-frequency words)
+  useEffect(() => {
+    if (activeBook.subject !== 'english') {
+      setSecondaryKeySet(new Set());
+      setPriorityWordSet(new Set());
+      return;
+    }
+    let cancelled = false;
+    void loadSecondaryMeaningsMap().then((map) => {
+      if (!cancelled) {
+        setSecondaryKeySet(new Set(Object.keys(map).map((k) => k.toLowerCase())));
+      }
+    });
+    void import('../lib/examPriorityWords').then(({ EXAM_PRIORITY_LISTS }) => {
+      if (cancelled) return;
+      const keysByBook: Record<string, (keyof typeof EXAM_PRIORITY_LISTS)[]> = {
+        gaokao: ['gaokao_cloze', 'gaokao_reading'],
+        zhongkao: ['zhongkao_cloze', 'zhongkao_grammar'],
+        cambridge_pet: ['cambridge_pet_reading', 'cambridge_pet_listening'],
+        ielts: ['academic_reading_synonyms', 'ielts_listening'],
+        toefl: ['academic_reading_synonyms', 'toefl_listening'],
+        cet4: ['cet_translation', 'academic_reading_synonyms'],
+        cet6: ['cet_translation', 'academic_reading_synonyms']
+      };
+      const keys = keysByBook[activeBook.id] ?? ['gaokao_cloze'];
+      const merged = new Set<string>();
+      for (const k of keys) {
+        for (const w of EXAM_PRIORITY_LISTS[k] ?? []) merged.add(w.toLowerCase());
+      }
+      setPriorityWordSet(merged);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBook.id, activeBook.subject]);
 
   useEffect(() => {
     onStudyingChange?.(studying && !sessionDone);
@@ -224,10 +266,24 @@ export function TodayPage({
     return pickTargetSenseIndex(currentItem.word, senseProgressList);
   }, [currentItem, senseProgressList]);
 
+  const keyWordInfo = useMemo(() => {
+    if (!currentItem) return { isKey: false as const };
+    return evaluateKeyEnglishWord(currentItem.word, {
+      isFavorite: favoriteIds.has(currentItem.word.id),
+      isMistake: mistakeWordIds?.has(currentItem.word.id) ?? false,
+      progress: currentItem.progress,
+      secondaryKeySet,
+      priorityWordSet
+    });
+  }, [currentItem, favoriteIds, mistakeWordIds, priorityWordSet, secondaryKeySet]);
+
   const adaptivePromptType = useMemo(() => {
     if (!currentItem) return 'en-meaning' as const;
-    return resolveAdaptivePromptType(currentItem.word, currentItem.progress);
-  }, [currentItem]);
+    return resolveAdaptivePromptType(currentItem.word, currentItem.progress, {
+      index,
+      isKeyWord: keyWordInfo.isKey
+    });
+  }, [currentItem, index, keyWordInfo.isKey]);
 
   const intervals = useMemo(
     () => (currentItem ? previewIntervals(currentItem.progress) : null),
@@ -512,19 +568,58 @@ export function TodayPage({
   );
 
   const handleAdaptiveComplete = useCallback(
-    async (passed: boolean) => {
+    async (passed: boolean, ratingOverride?: ReviewRating) => {
       if (!currentItem || qaAnswered) return;
       const elapsedSec = Math.max(1, Math.round((Date.now() - cardShownAtRef.current) / 1000));
-      const rating = gradeForAdaptiveOutcome(passed, adaptivePromptType, elapsedSec);
-      await applyInteractiveOutcome(
-        rating,
-        passed ? 'perfect' : 'wrong',
-        passed ? '提取成功' : '已加入错词',
-        elapsedSec
-      );
+      const rating = ratingOverride ?? gradeForAdaptiveOutcome(passed, adaptivePromptType, elapsedSec);
+      const outcomeKind = rating === 1 ? 'wrong' : rating === 2 ? 'partial' : 'perfect';
+      const verdictLabel =
+        rating === 1
+          ? '已加入错词，稍后再练'
+          : rating === 2
+            ? '有点模糊，已缩短复习间隔'
+            : adaptivePromptType === 'en-translate'
+              ? '英译中过关'
+              : '回答正确';
+      await applyInteractiveOutcome(rating, outcomeKind, verdictLabel, elapsedSec);
     },
     [adaptivePromptType, applyInteractiveOutcome, currentItem, qaAnswered]
   );
+
+  const handleOverrideAdaptivePass = useCallback(async () => {
+    if (!currentItem || !lastUndo) return;
+    await onRevertRate(lastUndo.undo);
+    setSessionQueue(lastUndo.prevQueue);
+    setReinsertCounts(lastUndo.prevReinsertCounts);
+    setMistakeIds(lastUndo.prevMistakeIds);
+    setCompletedCount(lastUndo.prevCompletedCount);
+
+    const senseTarget =
+      currentItem.word.meanings.length >= 2
+        ? {
+            senseIndex: targetSenseIndex,
+            meaning: currentItem.word.meanings[targetSenseIndex] || currentItem.word.meanings[0] || ''
+          }
+        : undefined;
+    const elapsedSec = Math.max(1, Math.round((Date.now() - cardShownAtRef.current) / 1000));
+    const result = await onRate(currentItem.word.id, 3, elapsedSec, senseTarget);
+    if (result?.undo) {
+      setLastUndo({
+        undo: result.undo,
+        prevIndex: index,
+        prevQueue: lastUndo.prevQueue,
+        prevRevealed: false,
+        prevReinsertCounts: lastUndo.prevReinsertCounts,
+        prevMistakeIds: lastUndo.prevMistakeIds,
+        prevCompletedCount: lastUndo.prevCompletedCount
+      });
+    }
+    setCompletedCount(lastUndo.prevCompletedCount + 1);
+    setQaOutcomeKind('perfect');
+    setQaVerdict('已按「认识」记录');
+    setQaNextInterval(previewIntervals(currentItem.progress)[3]);
+    syncSavedProgress(index, lastUndo.prevQueue, sprintMode, true);
+  }, [currentItem, index, lastUndo, onRate, onRevertRate, sprintMode, syncSavedProgress, targetSenseIndex]);
 
   const handleQaToggleOption = useCallback(
     (idx: number) => {
@@ -701,6 +796,8 @@ export function TodayPage({
         completedCount={completedCount}
         sessionMistakes={sessionMistakes}
         adaptivePromptType={adaptivePromptType}
+        isKeyWord={keyWordInfo.isKey}
+        keyWordReason={keyWordInfo.reason}
         targetSenseIndex={targetSenseIndex}
         qaQuestion={qaQuestion}
         qaPool={qaMeaningPool}
@@ -715,12 +812,20 @@ export function TodayPage({
         onUndo={() => void handleUndo()}
         onReveal={() => setRevealed(true)}
         onGrade={(g) => void handleGrade(g)}
-        onSpeak={(txt) => speakWord(txt, { gender: settings.voiceGender, rate: settings.voiceRate })}
+        onSpeak={(txt, rateOverride) =>
+          speakWord(txt, {
+            gender: settings.voiceGender,
+            rate: rateOverride ?? settings.voiceRate
+          })
+        }
         onToggleFavorite={(id) => void onToggleFavorite(id)}
         onQaToggleOption={handleQaToggleOption}
         onQaSubmitMulti={() => void submitQaAnswer(qaSelectedIndices, false)}
         onQaGiveUp={() => void submitQaAnswer([], true)}
-        onAdaptiveComplete={(passed) => void handleAdaptiveComplete(passed)}
+        onAdaptiveComplete={(passed, ratingOverride) =>
+          void handleAdaptiveComplete(passed, ratingOverride)
+        }
+        onOverrideAdaptivePass={() => void handleOverrideAdaptivePass()}
         onNext={handleQaNext}
         onRestartNextSet={() => {
           setStudying(false);
@@ -782,7 +887,9 @@ export function TodayPage({
       onStartQuiz={() =>
         onStartQuiz(
           queue.slice(0, 15),
-          `${activeBook.shortTitle}${modeSuffix} · 拼写与语境测验`
+          activeBook.subject === 'wenyan'
+            ? `${activeBook.shortTitle}${modeSuffix} · 语境测验`
+            : `${activeBook.shortTitle}${modeSuffix} · 英译中测验`
         )
       }
     />

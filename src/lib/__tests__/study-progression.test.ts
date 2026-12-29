@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildRecallWordOptions,
+  buildEnglishContextQuestion,
   buildWenyanContextQuestion,
+  checkChineseTranslationMatch,
+  evaluateKeyEnglishWord,
+  gradeForAdaptiveOutcome,
   insertRequeueWithGap,
+  promptTypeLabel,
   resolveAdaptivePromptType,
   shouldAutoSpeakStudyCard,
   shouldSuppressAudioForPrompt
@@ -25,8 +29,8 @@ const sampleEn: VocabWord = {
   collocations: [],
   family: '',
   tip: '',
-  level: 2,
-  category: 'core'
+  level: 1,
+  category: ''
 };
 
 const sampleWy: VocabWord = {
@@ -52,26 +56,102 @@ const sampleWy: VocabWord = {
   ]
 };
 
-describe('adaptive study progression & spaced requeue', () => {
-  it('upgrades English prompt difficulty by reps and prioritizes context for Wenyan', () => {
-    expect(resolveAdaptivePromptType(sampleEn, null)).toBe('en-meaning');
-    expect(resolveAdaptivePromptType(sampleEn, { reps: 1, lapses: 0 })).toBe('en-recall-word');
-    expect(resolveAdaptivePromptType(sampleEn, { reps: 2, lapses: 0 })).toBe('en-spelling');
-    expect(resolveAdaptivePromptType(sampleEn, { reps: 1, lapses: 1 })).toBe('en-meaning');
-    expect(resolveAdaptivePromptType(sampleWy, { reps: 3, lapses: 0 })).toBe('wenyan-context');
+describe('English->Chinese multi-format progression & key-word 英译中', () => {
+  it('eliminates all 中译英 modes and rotates non-key English words across 3 English->Chinese formats', () => {
+    const f0 = resolveAdaptivePromptType(sampleEn, null, { index: 0, isKeyWord: false });
+    const f1 = resolveAdaptivePromptType(sampleEn, null, { index: 1, isKeyWord: false });
+    const f2 = resolveAdaptivePromptType(sampleEn, null, { index: 2, isKeyWord: false });
+    expect([f0, f1, f2]).toEqual(['en-meaning', 'en-context-meaning', 'en-listen-meaning']);
+
+    // Expressions skip listening-only and alternate meaning / context-meaning
+    const phrase: VocabWord = { ...sampleEn, word: 'give up', category: 'expression' };
+    expect(resolveAdaptivePromptType(phrase, null, { index: 0 })).toBe('en-meaning');
+    expect(resolveAdaptivePromptType(phrase, null, { index: 1 })).toBe('en-context-meaning');
+
+    // Wenyan always stays context-based
+    expect(resolveAdaptivePromptType(sampleWy, { reps: 3, lapses: 0 }, { index: 2 })).toBe('wenyan-context');
+
+    // Labels are crisp and contain no spelling/recall-word copy
+    expect(promptTypeLabel('en-translate')).toBe('重点英译中');
+    expect(promptTypeLabel('en-context-meaning')).toBe('语境判义');
+    expect(promptTypeLabel('en-listen-meaning')).toBe('听音辨义');
+    expect(promptTypeLabel('en-meaning')).toBe('看词选义');
   });
 
-  it('builds 4 plausible recall-word options and sense-aligned Wenyan context questions', () => {
+  it('routes key English words to en-translate (重点英译中) by clear priority reason', () => {
+    const sec = new Set(['address', 'cover']);
+    const prio = new Set(['abandon', 'develop']);
+
+    expect(
+      evaluateKeyEnglishWord(sampleEn, {
+        isMistake: true,
+        isFavorite: true,
+        secondaryKeySet: sec,
+        priorityWordSet: prio
+      })
+    ).toEqual({ isKey: true, reason: '错词' });
+
+    expect(
+      evaluateKeyEnglishWord(sampleEn, {
+        isFavorite: true,
+        priorityWordSet: prio
+      })
+    ).toEqual({ isKey: true, reason: '收藏' });
+
+    expect(
+      evaluateKeyEnglishWord(
+        { ...sampleEn, word: 'address' },
+        { secondaryKeySet: sec, priorityWordSet: prio }
+      )
+    ).toEqual({ isKey: true, reason: '熟词生义' });
+
+    expect(
+      evaluateKeyEnglishWord(sampleEn, { priorityWordSet: prio })
+    ).toEqual({ isKey: true, reason: '高频重点' });
+
+    expect(
+      evaluateKeyEnglishWord({ ...sampleEn, word: 'apple', level: 1, category: '' }, { priorityWordSet: prio })
+    ).toEqual({ isKey: false });
+
+    // Key word overrides normal rotation with en-translate
+    expect(resolveAdaptivePromptType(sampleEn, null, { index: 1, isKeyWord: true })).toBe('en-translate');
+    expect(gradeForAdaptiveOutcome(true, 'en-translate', 4)).toBe(4);
+    expect(gradeForAdaptiveOutcome(true, 'en-translate', 10)).toBe(3);
+    expect(gradeForAdaptiveOutcome(false, 'en-translate', 3)).toBe(1);
+  });
+
+  it('matches typed Chinese translations accurately (including secondary meanings)', () => {
+    expect(checkChineseTranslationMatch('放弃', sampleEn).matched).toBe(true);
+    expect(checkChineseTranslationMatch('遗弃', sampleEn).matched).toBe(true);
+    expect(checkChineseTranslationMatch('v. 中止', sampleEn).matched).toBe(true);
+    expect(checkChineseTranslationMatch('快乐，开心', sampleEn).matched).toBe(false);
+    expect(checkChineseTranslationMatch('   ', sampleEn).matched).toBe(false);
+
+    // Accepts Gaokao secondary meaning for key words
+    const addressWord: VocabWord = {
+      ...sampleEn,
+      word: 'address',
+      meanings: ['n. 地址'],
+      coreMeanings: ['n. 地址']
+    };
+    const secEntry = { commonMeaning: '地址；演说', secondaryMeaning: '解决，处理（问题）' };
+    expect(checkChineseTranslationMatch('解决', addressWord, secEntry).matched).toBe(true);
+    expect(checkChineseTranslationMatch('处理问题', addressWord, secEntry).matched).toBe(true);
+    expect(checkChineseTranslationMatch('跑步', addressWord, secEntry).matched).toBe(false);
+  });
+
+  it('builds 4 distinct Chinese options for English context and Wenyan context questions', () => {
     const pool = [
-      { word: 'absorb', meaning: '吸收', pos: 'v.' },
-      { word: 'accept', meaning: '接受', pos: 'v.' },
-      { word: 'adapt', meaning: '适应', pos: 'v.' },
-      { word: 'avoid', meaning: '避免', pos: 'v.' }
+      { word: 'absorb', meaning: '吸收，吸引', pos: 'v.' },
+      { word: 'accept', meaning: '接受，认可', pos: 'v.' },
+      { word: 'adapt', meaning: '适应，调整', pos: 'v.' },
+      { word: 'avoid', meaning: '避免，躲开', pos: 'v.' }
     ];
-    const q = buildRecallWordOptions(sampleEn, pool, 0, () => 0.1);
-    expect(q.options).toHaveLength(4);
-    expect(q.options).toContain('abandon');
-    expect(q.targetMeaning).toBe('放弃，中止');
+    const enQ = buildEnglishContextQuestion(sampleEn, 0, pool, () => 0.15);
+    expect(enQ.options).toHaveLength(4);
+    expect(new Set(enQ.options).size).toBe(4);
+    expect(enQ.options[enQ.correctIndex]).toBe(enQ.correctAnswer);
+    expect(enQ.sentence).toBe(sampleEn.example);
 
     const wyQ = buildWenyanContextQuestion(sampleWy, 1, ['离开', '拜见'], () => 0.2);
     expect(wyQ).not.toBeNull();
@@ -79,7 +159,6 @@ describe('adaptive study progression & spaced requeue', () => {
     expect(wyQ!.correctAnswer).toBe('怎么，哪里');
     expect(wyQ!.options).toContain('安逸，安乐');
 
-    // Unreviewed Wenyan entry must return null so it never enters scored quizzes
     const unreviewedWy: VocabWord = {
       ...sampleWy,
       id: 'wy_潜',
@@ -119,23 +198,19 @@ describe('adaptive study progression & spaced requeue', () => {
   });
 
   it('masters Gaokao core meanings first before rotating to extended polysemy senses', () => {
-    // Initially targets core sense 0
     expect(pickTargetSenseIndex(sampleWy, [])).toBe(0);
 
-    // After passing sense 0, still finishes core sense 1 before extended sense 2
     const afterCore0: SenseProgressRecord[] = [
       { key: 'wy_安#0', wordId: 'wy_安', senseIndex: 0, meaning: '安逸，安乐', reps: 1, lapses: 0, lastResult: 'ok', updatedAt: '' }
     ];
     expect(pickTargetSenseIndex(sampleWy, afterCore0)).toBe(1);
 
-    // After passing both core senses (0 & 1), rotates to extended sense 2
     const afterCore01: SenseProgressRecord[] = [
       ...afterCore0,
       { key: 'wy_安#1', wordId: 'wy_安', senseIndex: 1, meaning: '怎么，哪里', reps: 1, lapses: 0, lastResult: 'ok', updatedAt: '' }
     ];
     expect(pickTargetSenseIndex(sampleWy, afterCore01)).toBe(2);
 
-    // If core sense 0 is forgotten later, returns to core sense 0 first
     const core0Relapsed: SenseProgressRecord[] = [
       { key: 'wy_安#0', wordId: 'wy_安', senseIndex: 0, meaning: '安逸，安乐', reps: 0, lapses: 1, lastResult: 'wrong', updatedAt: '' },
       { key: 'wy_安#1', wordId: 'wy_安', senseIndex: 1, meaning: '怎么，哪里', reps: 2, lapses: 0, lastResult: 'ok', updatedAt: '' }
@@ -143,28 +218,28 @@ describe('adaptive study progression & spaced requeue', () => {
     expect(pickTargetSenseIndex(sampleWy, core0Relapsed)).toBe(0);
   });
 
-  it('suppresses auto-speak and speaker controls on hidden-word recall/spelling cards', () => {
-    expect(shouldSuppressAudioForPrompt('en-spelling')).toBe(true);
-    expect(shouldSuppressAudioForPrompt('en-recall-word')).toBe(true);
+  it('never suppresses audio since all English prompts are English->Chinese, and always speaks listen-meaning', () => {
     expect(shouldSuppressAudioForPrompt('en-meaning')).toBe(false);
-    expect(shouldSuppressAudioForPrompt('wenyan-context')).toBe(false);
+    expect(shouldSuppressAudioForPrompt('en-context-meaning')).toBe(false);
+    expect(shouldSuppressAudioForPrompt('en-listen-meaning')).toBe(false);
+    expect(shouldSuppressAudioForPrompt('en-translate')).toBe(false);
 
     expect(
       shouldAutoSpeakStudyCard({
-        autoSpeak: true,
+        autoSpeak: false,
         subject: 'english',
         studyMode: 'qa',
-        promptType: 'en-spelling'
+        promptType: 'en-listen-meaning'
       })
-    ).toBe(false);
+    ).toBe(true);
     expect(
       shouldAutoSpeakStudyCard({
         autoSpeak: true,
         subject: 'english',
         studyMode: 'qa',
-        promptType: 'en-recall-word'
+        promptType: 'en-translate'
       })
-    ).toBe(false);
+    ).toBe(true);
     expect(
       shouldAutoSpeakStudyCard({
         autoSpeak: true,
@@ -173,30 +248,5 @@ describe('adaptive study progression & spaced requeue', () => {
         promptType: 'wenyan-context'
       })
     ).toBe(false);
-    expect(
-      shouldAutoSpeakStudyCard({
-        autoSpeak: false,
-        subject: 'english',
-        studyMode: 'flashcard',
-        promptType: 'en-meaning'
-      })
-    ).toBe(false);
-
-    expect(
-      shouldAutoSpeakStudyCard({
-        autoSpeak: true,
-        subject: 'english',
-        studyMode: 'flashcard',
-        promptType: 'en-meaning'
-      })
-    ).toBe(true);
-    expect(
-      shouldAutoSpeakStudyCard({
-        autoSpeak: true,
-        subject: 'english',
-        studyMode: 'qa',
-        promptType: 'en-meaning'
-      })
-    ).toBe(true);
   });
 });

@@ -442,4 +442,76 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
 
     assertCleanRuntime(monitor);
   });
+
+  test('7. 多样测练（无中译英）：多形式英译中轮换与重点词英译中及专项英译中测验', async ({
+    context,
+    page
+  }) => {
+    const monitor = await attachTestGuards(context, page);
+    await page.goto('./', { waitUntil: 'networkidle' });
+
+    // Switch to 多样测练 mode and start session
+    await page.locator('button:has-text("多样测练")').click();
+    await page.locator('button:has-text("开始背词"):visible').first().click();
+
+    const seenFormats = new Set<string>();
+
+    for (let step = 0; step < 5; step += 1) {
+      await expect(page.locator('article').first()).toBeVisible();
+      // Zero 中译英 / spelling prompts allowed anywhere
+      await expect(page.getByText('看义想词')).toBeHidden();
+      await expect(page.getByText('语境拼写')).toBeHidden();
+      await expect(page.locator('input[placeholder*="输入英文拼写"]')).toBeHidden();
+
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1
+      );
+      expect(hasOverflow, `多样测练第 ${step + 1} 题不应横向溢出`).toBe(false);
+
+      const isTranslate = (await page.locator('article').getByText('重点英译中', { exact: true }).count()) > 0;
+      const isContext = (await page.locator('article').getByText('语境判义', { exact: true }).count()) > 0;
+      const isListen = (await page.locator('article').getByText('听音辨义', { exact: true }).count()) > 0;
+
+      if (isTranslate) {
+        seenFormats.add('en-translate');
+        await page.locator('button:has-text("已想出中文，核对释义")').click();
+        await page.locator('button:has-text("想对了")').click();
+      } else if (isContext) {
+        seenFormats.add('en-context-meaning');
+        await page.locator('article button', { hasText: /^[ABCD]/ }).first().click();
+      } else if (isListen) {
+        seenFormats.add('en-listen-meaning');
+        await page.locator('article button', { hasText: /^[ABCD]/ }).first().click();
+      } else {
+        seenFormats.add('en-meaning');
+        const multiSubmit = page.locator('button:has-text("确认答案")');
+        await page.locator('div[aria-label="词义选项"] button').first().click();
+        if (await multiSubmit.isVisible().catch(() => false)) {
+          await multiSubmit.click();
+        }
+      }
+
+      const nextBtn = page.locator('button:has-text("下一题")');
+      await expect(nextBtn).toBeVisible();
+      await nextBtn.click();
+    }
+
+    expect(
+      seenFormats.size,
+      `5 题内应出现多种不同的英→中形式，实际出现：${[...seenFormats].join(', ')}`
+    ).toBeGreaterThanOrEqual(2);
+
+    // Exit back to home and open 专项英译中测验
+    await page.locator('button:has-text("← 返回")').click();
+    await page.locator('button:has-text("题型筛选与专项练习")').click();
+    const quizBtn = page.locator('button:has-text("专项英译中测验")');
+    await expect(quizBtn).toBeVisible();
+    await expect(page.getByText('专项拼写测验')).toBeHidden();
+    await quizBtn.click();
+    await expect(page.getByText(/英译中测验/)).toBeVisible();
+    await expect(page.locator('input[placeholder*="输入英文拼写"]')).toBeHidden();
+    await expect(page.getByText('例句挖空拼写')).toBeHidden();
+
+    assertCleanRuntime(monitor);
+  });
 });

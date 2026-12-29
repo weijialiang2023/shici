@@ -287,7 +287,7 @@ export function TodayHome({
                             : 'text-[var(--muted)] hover:text-[var(--ink)]'
                         }`}
                       >
-                        渐进测练
+                        多样测练
                       </button>
                     </div>
                   </div>
@@ -383,7 +383,7 @@ export function TodayHome({
                             onClick={onStartQuiz}
                             className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
                           >
-                            {activeBook.subject === 'wenyan' ? '专项语境测验' : '专项拼写测验'}
+                            {activeBook.subject === 'wenyan' ? '专项语境测验' : '专项英译中测验'}
                           </button>
                         )}
                       </div>

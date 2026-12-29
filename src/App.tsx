@@ -106,7 +106,9 @@ export function App() {
   const [quizSession, setQuizSession] = useState<{
     items: QueueItem[];
     title: string;
-    distractorPool: string[];
+    distractorPool: QaDistractorEntry[];
+    secondaryKeySet: Set<string>;
+    priorityWordSet: Set<string>;
   } | null>(null);
 
   // Supabase Auth, Sync & Commercial Membership state
@@ -154,6 +156,12 @@ export function App() {
   const favoriteIds = useMemo(() => {
     const s = new Set<string>();
     for (const v of vocabBookList) if (v.isFavorite) s.add(v.wordId);
+    return s;
+  }, [vocabBookList]);
+
+  const mistakeWordIds = useMemo(() => {
+    const s = new Set<string>();
+    for (const v of vocabBookList) if (v.isMistake) s.add(v.wordId);
     return s;
   }, [vocabBookList]);
 
@@ -562,16 +570,49 @@ export function App() {
       setAppNotice(`已自动跳过 ${items.length - eligibleItems.length} 个「待审核」文言词条，仅对已审核义项计分测验。`);
     }
 
-    let distractorPool: string[] = [];
-    if (activeBook.subject === 'wenyan') {
+    let distractorPool: QaDistractorEntry[] = [];
+    let secondaryKeySet = new Set<string>();
+    let priorityWordSet = new Set<string>();
+
+    try {
+      const idx = await loadSearchIndex(activeBook);
+      distractorPool = idx
+        .filter((tuple) => Boolean(tuple[3]))
+        .map((tuple) => ({ word: tuple[1], meaning: tuple[3] }));
+    } catch {
+      distractorPool = eligibleItems.flatMap((it) =>
+        it.word.meanings.map((meaning) => ({ word: it.word.word, meaning }))
+      );
+    }
+
+    if (activeBook.subject === 'english') {
       try {
-        const idx = await loadSearchIndex(activeBook);
-        distractorPool = idx.map((tuple) => tuple[3]).filter(Boolean);
+        const [{ loadSecondaryMeaningsMap }, { EXAM_PRIORITY_LISTS }] = await Promise.all([
+          import('./lib/secondaryMeanings'),
+          import('./lib/examPriorityWords')
+        ]);
+        const secMap = await loadSecondaryMeaningsMap();
+        secondaryKeySet = new Set(Object.keys(secMap).map((k) => k.toLowerCase()));
+        const keysByBook: Record<string, (keyof typeof EXAM_PRIORITY_LISTS)[]> = {
+          gaokao: ['gaokao_cloze', 'gaokao_reading'],
+          zhongkao: ['zhongkao_cloze', 'zhongkao_grammar'],
+          cambridge_pet: ['cambridge_pet_reading', 'cambridge_pet_listening'],
+          ielts: ['academic_reading_synonyms', 'ielts_listening'],
+          toefl: ['academic_reading_synonyms', 'toefl_listening'],
+          cet4: ['cet_translation', 'academic_reading_synonyms'],
+          cet6: ['cet_translation', 'academic_reading_synonyms']
+        };
+        const merged = new Set<string>();
+        for (const k of keysByBook[activeBook.id] ?? ['gaokao_cloze']) {
+          for (const w of EXAM_PRIORITY_LISTS[k] ?? []) merged.add(w.toLowerCase());
+        }
+        priorityWordSet = merged;
       } catch {
-        distractorPool = eligibleItems.flatMap((it) => it.word.meanings);
+        // non-fatal
       }
     }
-    setQuizSession({ items: eligibleItems, title, distractorPool });
+
+    setQuizSession({ items: eligibleItems, title, distractorPool, secondaryKeySet, priorityWordSet });
   }
 
   async function handleStartQuizFromWords(words: VocabWord[], title: string) {
@@ -653,6 +694,9 @@ export function App() {
             title={quizSession.title}
             settings={settings}
             favoriteIds={favoriteIds}
+            mistakeWordIds={mistakeWordIds}
+            secondaryKeySet={quizSession.secondaryKeySet}
+            priorityWordSet={quizSession.priorityWordSet}
             onRate={handleQuizRate}
             onToggleFavorite={handleToggleFavorite}
             onExit={() => setQuizSession(null)}
@@ -701,6 +745,7 @@ export function App() {
                 todayDone={todayDone}
                 isNewUser={progressList.length === 0 && todayDone === 0}
                 favoriteIds={favoriteIds}
+                mistakeWordIds={mistakeWordIds}
                 loading={loadingQueue}
                 queueError={queueError}
                 onRetryQueue={() => void rebuildActiveQueue(false)}

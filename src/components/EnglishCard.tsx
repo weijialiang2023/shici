@@ -12,6 +12,8 @@ interface EnglishCardProps {
   isReview: boolean;
   bookLabel?: string;
   modeLabel?: string;
+  isKeyWord?: boolean;
+  keyWordReason?: string;
   targetSenseIndex?: number;
   hideInlineReveal?: boolean;
   onReveal: () => void;
@@ -26,6 +28,8 @@ export function EnglishCard({
   isReview,
   bookLabel,
   modeLabel,
+  isKeyWord = false,
+  keyWordReason,
   targetSenseIndex = 0,
   hideInlineReveal = false,
   onReveal,
@@ -67,10 +71,17 @@ export function EnglishCard({
   return (
     <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-medium text-[var(--muted)]">
-          {bookLabel || '英语'}
-          {modeLabel ? ` · ${modeLabel}` : ''} · {isReview ? '复习' : '新词'}
-        </span>
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+          <span className="text-xs font-medium text-[var(--muted)]">
+            {bookLabel || '英语'}
+            {modeLabel ? ` · ${modeLabel}` : ''} · {isReview ? '复习' : '新词'}
+          </span>
+          {isKeyWord && (
+            <span className="rounded-md border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-1.5 py-0.5 text-[11px] font-medium text-[var(--amber)]">
+              {keyWordReason ? `重点 · ${keyWordReason}` : '重点 · 英译中'}
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -117,6 +128,14 @@ export function EnglishCard({
             </span>
           )}
         </div>
+        {!revealed && isKeyWord && word.example && (
+          <div className="mt-5 rounded-xl border border-[var(--line)] bg-[var(--raised)]/80 px-4 py-3 text-left">
+            <div className="text-[11px] font-medium text-[var(--muted)]">语境英译中</div>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--ink)]">
+              {highlightWordInText(word.example, word.word)}
+            </p>
+          </div>
+        )}
       </div>
 
       {!revealed ? (
