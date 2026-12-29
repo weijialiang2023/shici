@@ -2,6 +2,7 @@ import type { RoleplayApiConfig } from '../types/roleplay';
 import { callHostedRoleplayApi } from './hostedRoleplayClient';
 import { isHostedAiAvailable } from './membership';
 import { buildEndpointUrl, normalizeBaseUrl } from './roleplayConfig';
+import { getEdgeTtsUrl } from './siteConfig';
 import { speakUtterance, stopSpeaking } from './tts';
 
 export type AccentLang = 'en-US' | 'en-GB' | 'en-AU';
@@ -191,6 +192,90 @@ const inFlightSyntheses = new Map<string, Promise<SynthAttemptResult>>();
 let activePrefetchAbort: AbortController | null = null;
 const MAX_AUDIO_CACHE = 40;
 
+// Persistent browser Cache API store for neural MP3 clips (survives page reloads)
+const PERSISTENT_TTS_CACHE_NAME = 'shici-neural-tts-v1';
+const MAX_PERSISTENT_TTS_ENTRIES = 80;
+
+// Per-engine session circuit breakers (2 consecutive failures -> open for 90s)
+const BREAKER_FAILURE_THRESHOLD = 2;
+const BREAKER_OPEN_MS = 90_000;
+const circuitBreakers: Record<'edge' | 'hosted', { failures: number; openUntil: number }> = {
+  edge: { failures: 0, openUntil: 0 },
+  hosted: { failures: 0, openUntil: 0 }
+};
+
+function isCircuitClosed(engine: 'edge' | 'hosted'): boolean {
+  const state = circuitBreakers[engine];
+  if (state.openUntil > 0 && Date.now() < state.openUntil) return false;
+  if (state.openUntil > 0 && Date.now() >= state.openUntil) {
+    state.failures = 0;
+    state.openUntil = 0;
+  }
+  return true;
+}
+
+function recordEngineSuccess(engine: 'edge' | 'hosted'): void {
+  circuitBreakers[engine].failures = 0;
+  circuitBreakers[engine].openUntil = 0;
+}
+
+function recordEngineFailure(engine: 'edge' | 'hosted'): void {
+  const state = circuitBreakers[engine];
+  state.failures += 1;
+  if (state.failures >= BREAKER_FAILURE_THRESHOLD) {
+    state.openUntil = Date.now() + BREAKER_OPEN_MS;
+  }
+}
+
+export function resetTtsCircuitBreakers(): void {
+  circuitBreakers.edge = { failures: 0, openUntil: 0 };
+  circuitBreakers.hosted = { failures: 0, openUntil: 0 };
+  neuralAudioCache.clear();
+  inFlightSyntheses.clear();
+}
+
+function toPersistentCacheUrl(cacheKey: string): string {
+  return `https://shici-tts-local.cache/${encodeURIComponent(cacheKey)}`;
+}
+
+async function readPersistentTtsCache(cacheKey: string): Promise<Blob | null> {
+  try {
+    if (typeof caches === 'undefined') return null;
+    const cache = await caches.open(PERSISTENT_TTS_CACHE_NAME);
+    const match = await cache.match(toPersistentCacheUrl(cacheKey));
+    if (!match) return null;
+    const blob = await match.blob();
+    return blob.size > 256 ? blob : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writePersistentTtsCache(cacheKey: string, blob: Blob): Promise<void> {
+  try {
+    if (typeof caches === 'undefined' || blob.size <= 256) return;
+    const cache = await caches.open(PERSISTENT_TTS_CACHE_NAME);
+    await cache.put(
+      toPersistentCacheUrl(cacheKey),
+      new Response(blob, {
+        headers: {
+          'Content-Type': blob.type || 'audio/mpeg',
+          'Cache-Control': 'public, max-age=604800'
+        }
+      })
+    );
+    const keys = await cache.keys();
+    if (keys.length > MAX_PERSISTENT_TTS_ENTRIES) {
+      const overflow = keys.length - MAX_PERSISTENT_TTS_ENTRIES;
+      for (let i = 0; i < overflow; i += 1) {
+        await cache.delete(keys[i]);
+      }
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
 interface SynthAttemptResult {
   blob: Blob | null;
   reason?: string;
@@ -241,8 +326,8 @@ export function resolveGeminiNativeBaseUrl(baseUrl?: string): string {
 
 export function canUseNeuralTts(config?: RoleplayApiConfig): boolean {
   if (!config || config.useApiTts === false) return false;
-  if (!config.apiKey.trim()) return isHostedAiAvailable();
-  return isGeminiApiConfig(config) || config.providerId === 'openai';
+  if (!config.apiKey.trim()) return Boolean(getEdgeTtsUrl()) || isHostedAiAvailable();
+  return isGeminiApiConfig(config) || config.providerId === 'openai' || Boolean(getEdgeTtsUrl());
 }
 
 export function canUseDirectAudioInput(config?: RoleplayApiConfig): boolean {
@@ -560,6 +645,51 @@ async function synthesizeOpenAiNeuralAudio(
   }
 }
 
+const EDGE_TTS_TIMEOUT_MS = 5_500;
+const HOSTED_TTS_TIMEOUT_MS = 6_000;
+
+async function synthesizeEdgeNeuralAudio(
+  text: string,
+  voiceName: string,
+  scenarioId: string | undefined,
+  lang: AccentLang,
+  outerSignal?: AbortSignal
+): Promise<SynthAttemptResult> {
+  const edgeUrl = getEdgeTtsUrl();
+  if (!edgeUrl) return { blob: null, reason: '边缘语音未启用' };
+
+  const attempt = createAttemptSignal(outerSignal, EDGE_TTS_TIMEOUT_MS);
+  try {
+    const res = await fetch(edgeUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text,
+        voiceName,
+        scenarioId: scenarioId || '',
+        lang
+      }),
+      signal: attempt.signal
+    });
+    if (!res.ok) {
+      return { blob: null, reason: `边缘语音暂不可用（HTTP ${res.status}）` };
+    }
+    const blob = await res.blob();
+    if (!blob || blob.size <= 256) {
+      return { blob: null, reason: '边缘语音返回空音频' };
+    }
+    return { blob: blob.type ? blob : new Blob([blob], { type: 'audio/mpeg' }) };
+  } catch {
+    if (outerSignal?.aborted) return { blob: null };
+    return {
+      blob: null,
+      reason: attempt.didTimeout() ? '边缘语音响应超时（>5.5s）' : '边缘语音网络连接失败'
+    };
+  } finally {
+    attempt.cleanup();
+  }
+}
+
 async function synthesizeHostedNeuralAudio(
   text: string,
   voiceName: string,
@@ -573,7 +703,7 @@ async function synthesizeHostedNeuralAudio(
       mimeType?: string;
     }>(
       { action: 'tts', text, voiceName },
-      { timeoutMs: 12_000, signal: outerSignal }
+      { timeoutMs: HOSTED_TTS_TIMEOUT_MS, signal: outerSignal }
     );
     if (res.proOnly) {
       return { blob: null, reason: 'PRO_ONLY_TTS' };
@@ -595,12 +725,80 @@ async function synthesizeHostedNeuralAudio(
   }
 }
 
-function buildCacheKey(config: RoleplayApiConfig, voiceName: string, lang: AccentLang, text: string): string {
-  if (!config.apiKey.trim() && isHostedAiAvailable()) {
-    return `hosted:${voiceName}:${lang}:${text}`;
+function buildCacheKey(
+  config: RoleplayApiConfig,
+  voiceName: string,
+  lang: AccentLang,
+  text: string,
+  scenarioId?: string
+): string {
+  if (!config.apiKey.trim()) {
+    return `edge:${scenarioId || 'default'}:${voiceName}:${lang}:${text}`;
   }
   const baseTag = normalizeBaseUrl(config.baseUrl || '');
   return `${config.providerId}:${baseTag}:${voiceName}:${lang}:${text}`;
+}
+
+async function runResilientNeuralSynthesis(
+  text: string,
+  config: RoleplayApiConfig,
+  voiceName: string,
+  lang: AccentLang,
+  scenarioId: string | undefined,
+  signal?: AbortSignal
+): Promise<SynthAttemptResult> {
+  const edgeUrl = getEdgeTtsUrl();
+  const hasByokKey = Boolean(config.apiKey.trim());
+  let lastReason: string | undefined;
+
+  if (!hasByokKey) {
+    // 1) Primary: Cloudflare Edge Deepgram Aura-2 Neural TTS (zero Google dependency, fast China route)
+    if (edgeUrl && isCircuitClosed('edge')) {
+      const edgeRes = await synthesizeEdgeNeuralAudio(text, voiceName, scenarioId, lang, signal);
+      if (signal?.aborted) return { blob: null };
+      if (edgeRes.blob) {
+        recordEngineSuccess('edge');
+        return edgeRes;
+      }
+      recordEngineFailure('edge');
+      lastReason = edgeRes.reason;
+    }
+
+    // 2) Secondary: Hosted Supabase TTS (Aliyun Bailian Qwen-TTS / Gemini multi-model)
+    if (isHostedAiAvailable() && isCircuitClosed('hosted')) {
+      const hostedRes = await synthesizeHostedNeuralAudio(text, voiceName, signal);
+      if (signal?.aborted) return { blob: null };
+      if (hostedRes.blob) {
+        recordEngineSuccess('hosted');
+        return hostedRes;
+      }
+      if (hostedRes.reason === 'PRO_ONLY_TTS') {
+        return { blob: null, reason: lastReason || 'PRO_ONLY_TTS' };
+      }
+      recordEngineFailure('hosted');
+      lastReason = hostedRes.reason || lastReason;
+    }
+
+    return { blob: null, reason: lastReason || '已自动切换本机自然语音' };
+  }
+
+  // BYOK path: try user-configured Gemini/OpenAI first, then fall back to Edge TTS before browser TTS
+  const byokRes = isGeminiApiConfig(config)
+    ? await synthesizeGeminiNeuralAudio(text, config, voiceName, lang, signal)
+    : await synthesizeOpenAiNeuralAudio(text, config, signal);
+  if (signal?.aborted || byokRes.blob) return byokRes;
+
+  if (edgeUrl && isCircuitClosed('edge')) {
+    const edgeRes = await synthesizeEdgeNeuralAudio(text, voiceName, scenarioId, lang, signal);
+    if (signal?.aborted) return { blob: null };
+    if (edgeRes.blob) {
+      recordEngineSuccess('edge');
+      return edgeRes;
+    }
+    recordEngineFailure('edge');
+  }
+
+  return byokRes;
 }
 
 function fetchOrReuseNeuralAudio(
@@ -608,32 +806,33 @@ function fetchOrReuseNeuralAudio(
   config: RoleplayApiConfig,
   voiceName: string,
   lang: AccentLang,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  scenarioId?: string
 ): Promise<SynthAttemptResult> {
-  const cacheKey = buildCacheKey(config, voiceName, lang, text);
+  const cacheKey = buildCacheKey(config, voiceName, lang, text, scenarioId);
   const cached = neuralAudioCache.get(cacheKey);
   if (cached) return Promise.resolve({ blob: cached });
 
   const existing = inFlightSyntheses.get(cacheKey);
   if (existing) return existing;
 
-  const useHosted = !config.apiKey.trim() && isHostedAiAvailable();
-  const task = (
-    useHosted
-      ? synthesizeHostedNeuralAudio(text, voiceName, signal)
-      : isGeminiApiConfig(config)
-        ? synthesizeGeminiNeuralAudio(text, config, voiceName, lang, signal)
-        : synthesizeOpenAiNeuralAudio(text, config, signal)
-  )
-    .then((result) => {
-      if (result.blob) cacheAudioBlob(cacheKey, result.blob);
-      return result;
-    })
-    .finally(() => {
-      if (inFlightSyntheses.get(cacheKey) === task) {
-        inFlightSyntheses.delete(cacheKey);
-      }
-    });
+  const task = (async () => {
+    const persisted = await readPersistentTtsCache(cacheKey);
+    if (persisted) {
+      cacheAudioBlob(cacheKey, persisted);
+      return { blob: persisted };
+    }
+    const result = await runResilientNeuralSynthesis(text, config, voiceName, lang, scenarioId, signal);
+    if (result.blob) {
+      cacheAudioBlob(cacheKey, result.blob);
+      void writePersistentTtsCache(cacheKey, result.blob);
+    }
+    return result;
+  })().finally(() => {
+    if (inFlightSyntheses.get(cacheKey) === task) {
+      inFlightSyntheses.delete(cacheKey);
+    }
+  });
 
   inFlightSyntheses.set(cacheKey, task);
   return task;
@@ -656,15 +855,15 @@ export function prefetchRoleplayLine(
   const voiceName = pickScenarioVoiceName(options.scenarioId, options.voiceName || config.ttsVoice);
   const sentences = splitSpeakableSentences(clean);
   const firstChunk = sentences[0] || clean;
-  const cacheKey = buildCacheKey(config, voiceName, lang, firstChunk);
+  const cacheKey = buildCacheKey(config, voiceName, lang, firstChunk, options.scenarioId);
   if (neuralAudioCache.has(cacheKey) || inFlightSyntheses.has(cacheKey)) return;
 
   const controller = new AbortController();
   activePrefetchAbort = controller;
-  void fetchOrReuseNeuralAudio(firstChunk, config, voiceName, lang, controller.signal).then(() => {
+  void fetchOrReuseNeuralAudio(firstChunk, config, voiceName, lang, controller.signal, options.scenarioId).then(() => {
     if (controller.signal.aborted || sentences.length <= 1) return;
     // Also warm chunk 1 if opening line was split
-    void fetchOrReuseNeuralAudio(sentences[1], config, voiceName, lang, controller.signal);
+    void fetchOrReuseNeuralAudio(sentences[1], config, voiceName, lang, controller.signal, options.scenarioId);
   });
 }
 
@@ -807,11 +1006,13 @@ export async function speakRoleplayLine(
     activeTtsAbort = controller;
 
     // Kick off all sentence syntheses immediately in parallel so chunk 1 is ready before chunk 0 finishes!
-    const firstCached = neuralAudioCache.has(buildCacheKey(config, voiceName, lang, sentences[0]));
+    const firstCached = neuralAudioCache.has(
+      buildCacheKey(config, voiceName, lang, sentences[0], opts.scenarioId)
+    );
     if (!firstCached) opts.onSynthesizing?.();
 
     const chunkPromises = sentences.map((sentence) =>
-      fetchOrReuseNeuralAudio(sentence, config, voiceName, lang, controller.signal)
+      fetchOrReuseNeuralAudio(sentence, config, voiceName, lang, controller.signal, opts.scenarioId)
     );
 
     let startedAny = false;

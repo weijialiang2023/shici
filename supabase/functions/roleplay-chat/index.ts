@@ -285,6 +285,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // ── 1) Neural TTS (Pro-only to protect API margins; non-Pro falls back gracefully) ──
+  // Supports China-native Aliyun Bailian Qwen-TTS and Gemini multi-model fallback.
   if (action === 'tts') {
     const text = String(body.text || '').trim().slice(0, 500);
     if (!text) return jsonResponse(400, { error: '朗读文本为空' }, corsHeaders);
@@ -292,52 +293,140 @@ Deno.serve(async (req: Request) => {
     if (!isPro) {
       return jsonResponse(200, { fallback: true, proOnly: true }, corsHeaders);
     }
-    if (!geminiKey) return jsonResponse(200, { fallback: true }, corsHeaders);
 
     const voiceName = String(body.voiceName || 'Puck').trim();
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12_000);
-    try {
-      const res = await fetch(
-        `${GEMINI_API_BASE}/models/${encodeURIComponent(GEMINI_TTS_MODEL)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text }] }],
-            generationConfig: {
-              responseModalities: ['AUDIO'],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName }
+    const preferBailianTts =
+      (Deno.env.get('HOSTED_TTS_PROVIDER') || '').trim().toLowerCase() === 'bailian';
+
+    // 1a) Aliyun Bailian Qwen-TTS (fast direct route for mainland China users)
+    if (dashscopeKey && (preferBailianTts || !geminiKey)) {
+      const bailianVoiceMap: Record<string, string> = {
+        Charon: 'Ethan',
+        Fenrir: 'Ethan',
+        Puck: 'Ethan',
+        Zephyr: 'Ethan',
+        Ethan: 'Ethan',
+        Kore: 'Serena',
+        Serena: 'Serena',
+        Aoede: 'Cherry',
+        Leda: 'Cherry',
+        Cherry: 'Cherry',
+        Chelsie: 'Chelsie',
+        Tina: 'Cherry'
+      };
+      const bailianVoice = bailianVoiceMap[voiceName] || 'Cherry';
+      const bailianTtsModel = (Deno.env.get('HOSTED_BAILIAN_TTS_MODEL') || 'qwen-tts').trim();
+      const bCtrl = new AbortController();
+      const bTimer = setTimeout(() => bCtrl.abort(), 8_000);
+      try {
+        const res = await fetch(
+          'https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation',
+          {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${dashscopeKey}`,
+              'Content-Type': 'application/json'
+            },
+            signal: bCtrl.signal,
+            body: JSON.stringify({
+              model: bailianTtsModel,
+              input: { text, voice: bailianVoice }
+            })
+          }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            output?: { audio?: { url?: string; data?: string } };
+          };
+          const audioUrl = data.output?.audio?.url;
+          const inlineData = data.output?.audio?.data;
+          if (inlineData) {
+            return jsonResponse(
+              200,
+              { audioBase64: inlineData, mimeType: 'audio/wav', engine: 'bailian' },
+              corsHeaders
+            );
+          }
+          if (audioUrl && /^https:\/\//i.test(audioUrl)) {
+            const audioRes = await fetch(audioUrl, { signal: bCtrl.signal });
+            if (audioRes.ok) {
+              const bytes = new Uint8Array(await audioRes.arrayBuffer());
+              let binary = '';
+              for (let i = 0; i < bytes.length; i += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+              }
+              return jsonResponse(
+                200,
+                {
+                  audioBase64: btoa(binary),
+                  mimeType: audioRes.headers.get('content-type') || 'audio/wav',
+                  engine: 'bailian'
+                },
+                corsHeaders
+              );
+            }
+          }
+        }
+      } catch {
+        // Fall through to Gemini fallback if configured
+      } finally {
+        clearTimeout(bTimer);
+      }
+    }
+
+    if (!geminiKey) return jsonResponse(200, { fallback: true }, corsHeaders);
+
+    // 1b) Gemini TTS multi-model fallback (8s cap per model)
+    const geminiTtsModels = Array.from(
+      new Set([GEMINI_TTS_MODEL, 'gemini-2.5-flash-preview-tts'])
+    );
+    for (const model of geminiTtsModels) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8_000);
+      try {
+        const res = await fetch(
+          `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName }
+                  }
                 }
               }
-            }
-          })
-        }
-      );
-      if (!res.ok) return jsonResponse(200, { fallback: true }, corsHeaders);
-      const data = (await res.json()) as {
-        candidates?: Array<{
-          content?: { parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }> };
-        }>;
-      };
-      const inline = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
-      if (!inline?.data) return jsonResponse(200, { fallback: true }, corsHeaders);
-      return jsonResponse(
-        200,
-        {
-          audioBase64: inline.data,
-          mimeType: inline.mimeType || 'audio/L16;rate=24000'
-        },
-        corsHeaders
-      );
-    } catch {
-      return jsonResponse(200, { fallback: true }, corsHeaders);
-    } finally {
-      clearTimeout(timer);
+            })
+          }
+        );
+        if (!res.ok) continue;
+        const data = (await res.json()) as {
+          candidates?: Array<{
+            content?: { parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }> };
+          }>;
+        };
+        const inline = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
+        if (!inline?.data) continue;
+        return jsonResponse(
+          200,
+          {
+            audioBase64: inline.data,
+            mimeType: inline.mimeType || 'audio/L16;rate=24000',
+            engine: 'gemini'
+          },
+          corsHeaders
+        );
+      } catch {
+        continue;
+      } finally {
+        clearTimeout(timer);
+      }
     }
+    return jsonResponse(200, { fallback: true }, corsHeaders);
   }
 
   // ── 2) Direct Audio Turn (Gemini native multimodal audio -> JSON) ──

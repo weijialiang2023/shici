@@ -23,6 +23,41 @@ export function getLegalPageUrl(
   return `${normalizedBase}legal/${page}.html`;
 }
 
+export interface EdgeTtsLocationLike {
+  hostname?: string;
+}
+
+/**
+ * Resolve the Cloudflare Pages Edge Neural TTS endpoint (`/api/tts`).
+ * - Returns `''` on localhost/127.0.0.1 so local dev and Playwright E2E stay 100% network-isolated.
+ * - Uses same-origin `'/api/tts'` on the primary Cloudflare Pages domain (zero CORS preflight).
+ * - Uses absolute `${SITE_ORIGIN}/api/tts` on Capacitor iOS, Tauri, and GitHub Pages.
+ */
+export function getEdgeTtsUrl(
+  locationLike: EdgeTtsLocationLike | undefined = typeof window !== 'undefined' ? window.location : undefined,
+  options?: { override?: string; siteDomain?: string; siteOrigin?: string }
+): string {
+  const envOverride =
+    options?.override !== undefined
+      ? options.override
+      : (import.meta.env.VITE_EDGE_TTS_URL as string | undefined);
+  if (envOverride !== undefined) {
+    return envOverride.trim();
+  }
+
+  const host = (locationLike?.hostname || '').toLowerCase();
+  if (host === '127.0.0.1' || host === 'localhost') {
+    return '';
+  }
+
+  const domain = (options?.siteDomain ?? SITE_DOMAIN).trim().toLowerCase();
+  const origin = (options?.siteOrigin ?? SITE_ORIGIN).trim().replace(/\/+$/, '');
+  if (host && host === domain) {
+    return '/api/tts';
+  }
+  return `${origin}/api/tts`;
+}
+
 export interface RouteLocationLike {
   hash?: string;
   search?: string;

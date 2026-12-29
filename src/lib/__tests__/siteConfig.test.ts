@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getLegalPageUrl, shouldEnterAppImmediately, SITE_ORIGIN } from '../siteConfig';
+import {
+  getEdgeTtsUrl,
+  getLegalPageUrl,
+  shouldEnterAppImmediately,
+  SITE_ORIGIN
+} from '../siteConfig';
 
 describe('siteConfig helpers', () => {
   it('resolves legal page URLs for web sub-path, web root, and iOS native app', () => {
@@ -32,5 +37,46 @@ describe('siteConfig helpers', () => {
     expect(shouldEnterAppImmediately({ hash: '#access_token=abc', search: '' }, false, false)).toBe(true);
     expect(shouldEnterAppImmediately({ hash: '#error_code=otp_expired', search: '' }, false, false)).toBe(true);
     expect(shouldEnterAppImmediately({ hash: '#type=recovery', search: '' }, false, false)).toBe(true);
+  });
+
+  it('resolves Edge TTS URL safely for pages.dev, iOS Capacitor, GitHub Pages, and localhost', () => {
+    expect(
+      getEdgeTtsUrl(
+        { hostname: 'shici-7ma.pages.dev' },
+        { siteDomain: 'shici-7ma.pages.dev', siteOrigin: 'https://shici-7ma.pages.dev' }
+      )
+    ).toBe('/api/tts');
+
+    expect(
+      getEdgeTtsUrl(
+        { hostname: 'localhost' },
+        { siteDomain: 'shici-7ma.pages.dev', siteOrigin: 'https://shici-7ma.pages.dev' }
+      )
+    ).toBe('');
+
+    expect(
+      getEdgeTtsUrl(
+        { hostname: '127.0.0.1' },
+        { siteDomain: 'shici-7ma.pages.dev', siteOrigin: 'https://shici-7ma.pages.dev' }
+      )
+    ).toBe('');
+
+    expect(
+      getEdgeTtsUrl(
+        { hostname: 'weijialiang2023.github.io' },
+        { siteDomain: 'shici-7ma.pages.dev', siteOrigin: 'https://shici-7ma.pages.dev' }
+      )
+    ).toBe('https://shici-7ma.pages.dev/api/tts');
+
+    expect(
+      getEdgeTtsUrl(
+        { hostname: '' },
+        { siteDomain: 'shici-7ma.pages.dev', siteOrigin: 'https://shici-7ma.pages.dev' }
+      )
+    ).toBe('https://shici-7ma.pages.dev/api/tts');
+
+    expect(
+      getEdgeTtsUrl({ hostname: 'shici-7ma.pages.dev' }, { override: '' })
+    ).toBe('');
   });
 });
