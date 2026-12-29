@@ -376,6 +376,17 @@ export function App() {
     settings.dailyReviewCap
   ]);
 
+  // Silent best-effort prefetch of active book's search index + first 3 units for instant offline resilience
+  useEffect(() => {
+    if (!activeBook) return;
+    const timer = window.setTimeout(() => {
+      void import('./lib/offlinePacks').then(({ prefetchActiveBookEssentials }) =>
+        prefetchActiveBookEssentials(activeBook)
+      );
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [activeBook?.id]);
+
   const todayDone = useMemo(() => {
     const todayLog = logs.find((l) => l.dateKey === toDateKey());
     return todayLog ? todayLog.learnedCount + todayLog.reviewedCount : 0;
@@ -714,6 +725,7 @@ export function App() {
 
             {tab === 'stats' && (
               <StatsSettingsPage
+                books={manifest?.books ?? []}
                 settings={settings}
                 logs={logs}
                 progressList={progressList}

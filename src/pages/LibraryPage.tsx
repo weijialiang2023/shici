@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Bookmark, BookOpen, ClipboardCheck, Loader2, Search, Star } from 'lucide-react';
+import { AlertCircle, ArrowRight, Bookmark, BookOpen, CheckCircle2, ClipboardCheck, Download, Loader2, Search, Star } from 'lucide-react';
 import type {
   BookMeta,
   BookStage,
@@ -14,6 +14,7 @@ import type {
 import { findWordById, loadSearchIndex, loadUnitShard, loadWordBookMembership } from '../lib/vocab';
 import { loadSecondaryMeaningsMap } from '../lib/secondaryMeanings';
 import { getWordReviewStatus } from '../lib/wenyanReview';
+import { downloadBookOffline, getBookOfflineStatus, type OfflineBookStatus } from '../lib/offlinePacks';
 
 const STAGE_TABS: { id: BookStage; label: string }[] = [
   { id: 'junior', label: '初中 / 中考' },
@@ -59,6 +60,10 @@ export function LibraryPage({
   const [indexError, setIndexError] = useState<string | null>(null);
   const [launchingQuiz, setLaunchingQuiz] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
+  const [offlineStatus, setOfflineStatus] = useState<OfflineBookStatus | null>(null);
+  const [downloadingBook, setDownloadingBook] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<{ done: number; total: number } | null>(null);
+  const [offlineMsg, setOfflineMsg] = useState<string | null>(null);
 
   const stageBooks = useMemo(
     () => books.filter((b) => (b.stage ?? 'senior') === selectedStage),
@@ -126,6 +131,40 @@ export function LibraryPage({
       cancelled = true;
     };
   }, [activeBook]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setOfflineMsg(null);
+    setDownloadProgress(null);
+    void getBookOfflineStatus(activeBook).then((st) => {
+      if (!cancelled) setOfflineStatus(st);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBook]);
+
+  async function handleDownloadActiveBook() {
+    if (downloadingBook) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setOfflineMsg('当前处于离线状态，联网后可一键缓存整本词书。');
+      return;
+    }
+    setDownloadingBook(true);
+    setOfflineMsg(null);
+    setDownloadProgress({ done: 0, total: activeBook.units.length + 1 });
+    try {
+      const st = await downloadBookOffline(activeBook, (done, total) => {
+        setDownloadProgress({ done, total });
+      });
+      setOfflineStatus(st);
+      setOfflineMsg(`已完整缓存「${activeBook.shortTitle}」（断网也可自由浏览、搜索与背词）`);
+    } catch {
+      setOfflineMsg('部分分片缓存失败，请检查网络后重试。');
+    } finally {
+      setDownloadingBook(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -220,17 +259,56 @@ export function LibraryPage({
     <div className="mx-auto max-w-4xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-balance text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">词书与生词本</h1>
-        {onGoToToday && (
-          <button
-            type="button"
-            onClick={onGoToToday}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
-          >
-            去背「{activeBook.shortTitle}」
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {offlineStatus?.isComplete ? (
+            <span className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--ok)]/30 bg-[var(--ok)]/10 px-3 py-1.5 text-xs font-medium text-[var(--ok)]">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              已离线可用
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={downloadingBook}
+              onClick={() => void handleDownloadActiveBook()}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)] disabled:opacity-60"
+            >
+              {downloadingBook ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" aria-hidden="true" />
+                  <span className="tabular-nums">
+                    正在缓存 {downloadProgress?.done ?? 0}/{downloadProgress?.total ?? activeBook.units.length + 1}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                  离线缓存整本
+                </>
+              )}
+            </button>
+          )}
+          {onGoToToday && (
+            <button
+              type="button"
+              onClick={onGoToToday}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+            >
+              去背「{activeBook.shortTitle}」
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
+
+      {offlineMsg && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs text-[var(--ink-soft)]"
+        >
+          {offlineMsg}
+        </div>
+      )}
 
       {/* Prominent Top Search Box (Freshman UX #7) */}
       <div className="relative">

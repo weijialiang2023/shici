@@ -1,10 +1,12 @@
-import { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Cloud,
   CloudOff,
   Download,
+  HardDriveDownload,
   Keyboard,
+  Loader2,
   LogOut,
   RefreshCw,
   ShieldCheck,
@@ -13,6 +15,7 @@ import {
   Volume2
 } from 'lucide-react';
 import type {
+  BookMeta,
   GradeLevel,
   ReviewEventRecord,
   StudyLog,
@@ -34,6 +37,10 @@ import {
   getLocalUsageStore,
   type RetentionStatus
 } from '../lib/telemetry';
+import {
+  downloadAllBooksOffline,
+  getAllBooksOfflineStatus
+} from '../lib/offlinePacks';
 import type { ComplianceTab } from '../components/ComplianceModal';
 
 const VocabEstimatorCard = lazy(() =>
@@ -44,6 +51,7 @@ const ComplianceModal = lazy(() =>
 );
 
 interface StatsSettingsPageProps {
+  books?: BookMeta[];
   settings: UserSettings;
   logs: StudyLog[];
   progressList: WordProgress[];
@@ -61,6 +69,7 @@ interface StatsSettingsPageProps {
 }
 
 export function StatsSettingsPage({
+  books = [],
   settings,
   logs,
   progressList,
@@ -86,6 +95,45 @@ export function StatsSettingsPage({
   const [dangerMsg, setDangerMsg] = useState<string | null>(null);
   const [clientErrors, setClientErrors] = useState(() => getClientErrors());
   const [showErrorsList, setShowErrorsList] = useState(false);
+  const [cachedBooksCount, setCachedBooksCount] = useState(0);
+  const [cachingAll, setCachingAll] = useState(false);
+  const [cacheAllProgress, setCacheAllProgress] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (books.length === 0) return;
+    let cancelled = false;
+    void getAllBooksOfflineStatus(books).then((map) => {
+      if (cancelled) return;
+      setCachedBooksCount(Object.values(map).filter((s) => s.isComplete).length);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [books]);
+
+  async function handleCacheAllBooks() {
+    if (cachingAll || books.length === 0) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setCacheAllProgress('当前处于离线状态，联网后可一键缓存全部词书。');
+      return;
+    }
+    setCachingAll(true);
+    setCacheAllProgress(`准备缓存 0/${books.length} 本…`);
+    try {
+      const res = await downloadAllBooksOffline(books, (bIdx, bTotal, title, uDone, uTotal) => {
+        setCacheAllProgress(`正在缓存（${bIdx}/${bTotal}）${title} · ${uDone}/${uTotal}`);
+      });
+      const updated = await getAllBooksOfflineStatus(books);
+      setCachedBooksCount(Object.values(updated).filter((s) => s.isComplete).length);
+      if (res.failedBooks.length === 0) {
+        setCacheAllProgress(`全部 ${res.completedBooks} 本词书已完整离线缓存，断网也可随时背词。`);
+      } else {
+        setCacheAllProgress(`已完成 ${res.completedBooks} 本，未完成：${res.failedBooks.join('、')}`);
+      }
+    } finally {
+      setCachingAll(false);
+    }
+  }
 
   const retentionSummary = useMemo(() => {
     const usage = getLocalUsageStore();
@@ -604,6 +652,44 @@ export function StatsSettingsPage({
           </div>
         </div>
       </section>
+
+      {/* Offline Full-Catalog Pack Downloader */}
+      {books.length > 0 && (
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <HardDriveDownload className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <h2 className="text-sm font-semibold text-[var(--ink)]">离线词库包（无网络也能背）</h2>
+            </div>
+            <span className="text-xs text-[var(--muted)] tabular-nums">
+              已完整缓存 {cachedBooksCount} / {books.length} 本
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+            提前把全部 11 本词书与辅助释义保存到本机 IndexedDB，地铁、教室或飞行模式下无需联网即可零等待背词与搜索。
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={cachingAll}
+              onClick={() => void handleCacheAllBooks()}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-60"
+            >
+              {cachingAll ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {cachingAll ? '正在缓存全部词书…' : cachedBooksCount >= books.length ? '校验并更新全部离线包' : '一键缓存全部 11 本离线包'}
+            </button>
+            {cacheAllProgress && (
+              <span role="status" aria-live="polite" className="text-xs text-[var(--ink-soft)] tabular-nums">
+                {cacheAllProgress}
+              </span>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Local Anonymous Retention & Error Monitor */}
       <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)] sm:p-6">

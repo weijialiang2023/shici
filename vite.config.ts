@@ -48,13 +48,13 @@ export default defineConfig(({ command, mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,png}'],
           runtimeCaching: [
             {
-              urlPattern: /data\/(manifest\.json|wenyan-etymology\.json|gaokao-secondary-meanings\.json|vocab-bands\.json|shards\/.*\.json|search\/.*\.json)$/,
+              urlPattern: /data\/(manifest\.json|wenyan-etymology\.json|gaokao-secondary-meanings\.json|vocab-bands\.json|exam-packs\.json|word-book-map\.json|shards\/.*\.json|search\/.*\.json)$/,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'shici-vocab-shards',
                 expiration: {
-                  maxEntries: 120,
-                  maxAgeSeconds: 60 * 60 * 24 * 30
+                  maxEntries: 350,
+                  maxAgeSeconds: 60 * 60 * 24 * 90
                 }
               }
             }
