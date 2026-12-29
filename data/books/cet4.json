@@ -8319,9 +8319,10 @@
       "id": "estimate",
       "word": "estimate",
       "ipa": "/ˈestɪmeɪt/",
-      "pos": "v.",
+      "pos": "v. / n.",
       "meanings": [
-        "估计"
+        "估计，估价",
+        "评价，判断"
       ],
       "unit": 3,
       "example": "Try to estimate how many steps it will take to get to a close object.",
@@ -8331,7 +8332,8 @@
         "cost estimate 成本估算，成本估计"
       ],
       "coreMeanings": [
-        "估计"
+        "估计，估价",
+        "评价，判断"
       ],
       "extendedMeanings": []
     },

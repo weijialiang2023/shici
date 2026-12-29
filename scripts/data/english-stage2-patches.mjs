@@ -157,5 +157,95 @@ export const ENGLISH_STAGE2_PATCHES = {
     meanings: ['晒黑的', '晒伤的'],
     translation: '那家乡村酒馆通过啤酒花园聚集了热闹的人群，空气中充满晒得黝黑的狂欢者的喧哗声。',
     collocations: ['get sunburnt 晒伤']
+  },
+  comprise: {
+    pos: 'v.',
+    meanings: ['包含，包括', '由…组成']
+  },
+  enthusiasm: {
+    pos: 'n.',
+    meanings: ['热情，热忱', '热衷的事物']
+  },
+  overrun: {
+    pos: 'v. / n.',
+    meanings: ['蔓延，泛滥', '超过（预算/时间）', '超出额']
+  },
+  undercharge: {
+    pos: 'v.',
+    meanings: ['少收（费用），低估要价']
+  },
+  accountable: {
+    pos: 'adj.',
+    meanings: ['负有责任的，应作解释的']
+  },
+  be: {
+    pos: 'v.',
+    meanings: ['是，存在', '成为，处于（某种状态）']
+  },
+  go: {
+    pos: 'v.',
+    meanings: ['去，走', '进行，运转', '变成']
+  },
+  in: {
+    pos: 'prep. / adv.',
+    meanings: ['在…里面', '在…期间', '穿着，用（某种方式）']
+  },
+  out: {
+    pos: 'adv. / prep.',
+    meanings: ['在外面，向外', '熄灭，结束', '出版，公开']
+  },
+  snap: {
+    pos: 'v. / n.',
+    meanings: ['突然折断', '啪地关上', '厉声说', '快照']
+  },
+  estimate: {
+    pos: 'v. / n.',
+    meanings: ['估计，估价', '评价，判断']
+  },
+  loll: {
+    pos: 'v.',
+    meanings: ['懒洋洋地倚靠', '（舌头等）垂下']
+  },
+  amidst: {
+    pos: 'prep.',
+    meanings: ['在…当中，在…期间（同 amid）']
+  },
+  naught: {
+    pos: 'n.',
+    meanings: ['无，零，毫无价值']
+  },
+  whilst: {
+    pos: 'conj.',
+    meanings: ['当…的时候，然而（同 while）']
+  },
+  ample: {
+    pos: 'adj.',
+    meanings: ['充足的，充裕的', '宽敞的'],
+    example: 'We have ample time to review all key concepts before the exam.',
+    translation: '我们在考试前有充足的时间复习所有核心概念。'
+  },
+  chiche: {
+    pos: 'n.',
+    meanings: ['陈词滥调，老生常谈（常见拼写为 cliché）'],
+    example: 'Good writing avoids any tired chiche (standard spelling: cliché) and favors original imagery.',
+    translation: '优秀的写作会避免陈词滥调（标准拼写 cliché），转而采用独创的意象。'
+  },
+  groa: {
+    pos: 'v. / n.',
+    meanings: ['呻吟，叹息（常见拼写为 groan）'],
+    example: 'He let out a low groan (mistyped as groa in old word lists) when lifting the heavy box.',
+    translation: '当他抬起那箱沉重的书时，发出了一声低沉的呻吟（标准拼写 groan）。'
+  },
+  aupair: {
+    pos: 'n. / adj.',
+    meanings: ['互惠生（帮忙料理家务以换取食宿的青年）'],
+    example: 'She spent a year in London working as an aupair (au pair) while improving her English.',
+    translation: '她在伦敦做了一年互惠生（标准拼写 au pair），帮助照料家务的同时提升了英语水平。'
+  },
+  fling: {
+    pos: 'v. / n.',
+    meanings: ['掷，抛，扔'],
+    example: 'Tired after the match, he decided to fling his backpack onto the sofa.',
+    translation: '比赛后疲惫不堪，他把背包扔到了沙发上。'
   }
 };

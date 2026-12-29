@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGLISH_STAGE2_PATCHES } from './data/english-stage2-patches.mjs';
+import { IELTS_CURATED_EXAMPLES } from './data/ielts-curated-examples.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -62,11 +63,28 @@ function applyWordPatch(word, patch) {
   return next;
 }
 
+function cleanMeaningNoise(m) {
+  return String(m || '')
+    .replace(/"+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function sanitizeEnglishWord(word) {
   let next = { ...word };
   const patch = ENGLISH_STAGE2_PATCHES[next.id];
   if (patch) {
     next = applyWordPatch(next, patch);
+  }
+
+  // Strip stray double quotes and excess whitespace from meanings across all books
+  if (Array.isArray(next.meanings)) {
+    const cleanedMeanings = next.meanings.map(cleanMeaningNoise).filter(Boolean);
+    if (cleanedMeanings.join('\n') !== next.meanings.join('\n')) {
+      next.meanings = cleanedMeanings;
+      next.coreMeanings = cleanedMeanings.slice(0, 2);
+      next.extendedMeanings = cleanedMeanings.slice(2);
+    }
   }
 
   // Deduplicate exact repeated meanings while preserving order
@@ -128,14 +146,19 @@ function main() {
       const before = JSON.stringify(w);
       let next = sanitizeEnglishWord(w);
 
-      // Handle template placeholder examples honestly (reuse verified example if available, else flag pending)
-      if (TEMPLATE_RE.test(String(next.example || ''))) {
-        const donor = donorExamples.get(next.id);
-        if (donor) {
-          next.example = donor.example;
-          next.translation = donor.translation;
+      // Replace template placeholder examples with curated or donor authentic examples
+      const curatedEx = IELTS_CURATED_EXAMPLES[next.id];
+      const hasTemplateFlag =
+        Array.isArray(next.contentFlags) && next.contentFlags.includes('template-example-pending');
+      if (TEMPLATE_RE.test(String(next.example || '')) || (hasTemplateFlag && curatedEx)) {
+        const replacement = curatedEx || donorExamples.get(next.id);
+        if (replacement) {
+          next.example = replacement.example;
+          next.translation = replacement.translation;
           if (Array.isArray(next.contentFlags)) {
-            next.contentFlags = next.contentFlags.filter((f) => f !== 'template-example-pending' && f !== 'fallback-example');
+            next.contentFlags = next.contentFlags.filter(
+              (f) => f !== 'template-example-pending' && f !== 'fallback-example'
+            );
             if (next.contentFlags.length === 0) delete next.contentFlags;
           }
           reusedTemplates += 1;
@@ -163,13 +186,18 @@ function main() {
     const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
     const updatedWords = (raw.words || []).map((w) => {
       let next = sanitizeEnglishWord(w);
-      if (TEMPLATE_RE.test(String(next.example || ''))) {
-        const donor = donorExamples.get(next.id);
-        if (donor) {
-          next.example = donor.example;
-          next.translation = donor.translation;
+      const curatedEx = IELTS_CURATED_EXAMPLES[next.id];
+      const hasTemplateFlag =
+        Array.isArray(next.contentFlags) && next.contentFlags.includes('template-example-pending');
+      if (TEMPLATE_RE.test(String(next.example || '')) || (hasTemplateFlag && curatedEx)) {
+        const replacement = curatedEx || donorExamples.get(next.id);
+        if (replacement) {
+          next.example = replacement.example;
+          next.translation = replacement.translation;
           if (Array.isArray(next.contentFlags)) {
-            next.contentFlags = next.contentFlags.filter((f) => f !== 'template-example-pending' && f !== 'fallback-example');
+            next.contentFlags = next.contentFlags.filter(
+              (f) => f !== 'template-example-pending' && f !== 'fallback-example'
+            );
             if (next.contentFlags.length === 0) delete next.contentFlags;
           }
         } else {

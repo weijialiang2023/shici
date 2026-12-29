@@ -397,8 +397,8 @@
         "附件"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “accessory equipment”.",
-      "translation": "课堂上，我们练习了“accessory equipment”这个表达。",
+      "example": "The police charged him as an accessory to the robbery.",
+      "translation": "警方指控他是这起抢劫案的同谋。",
       "collocations": [
         "accessory equipment 辅助设备",
         "accessory nerve 副神经"
@@ -407,11 +407,7 @@
         "同谋者",
         "附件"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "accommodate",
@@ -526,8 +522,7 @@
       "ipa": "/əˈkaʊntəb(ə)l/",
       "pos": "adj.",
       "meanings": [
-        "for",
-        "应付责任"
+        "负有责任的，应作解释的"
       ],
       "unit": 1,
       "example": "But I also believe that everyone who comments here should be accountable: in other words that the rest of us should be able to see who they are.",
@@ -536,8 +531,7 @@
         "accountable for 负责，对…应付责任"
       ],
       "coreMeanings": [
-        "for",
-        "应付责任"
+        "负有责任的，应作解释的"
       ],
       "extendedMeanings": []
     },
@@ -1280,17 +1274,13 @@
         "使痛苦，使苦恼"
       ],
       "unit": 1,
-      "example": "Our teacher asked us to use “afflict” in a sentence.",
-      "translation": "老师请我们用“afflict”（使痛苦，使苦恼）造一个句子。",
+      "example": "Severe droughts continue to afflict farmers across the southern region.",
+      "translation": "严重的干旱持续困扰着南部地区的农民。",
       "collocations": [],
       "coreMeanings": [
         "使痛苦，使苦恼"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "afford",
@@ -1381,8 +1371,8 @@
         "共计，合计"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “in the aggregate”.",
-      "translation": "课堂上，我们练习了“in the aggregate”这个表达。",
+      "example": "The aggregate cost of the project exceeded our initial budget by ten percent.",
+      "translation": "该项目的总成本超出了我们最初预算的百分之十。",
       "collocations": [
         "in the aggregate 总计；总共，作为总体",
         "on aggregate 总共，总计，作为总体，作为整体"
@@ -1390,11 +1380,7 @@
       "coreMeanings": [
         "共计，合计"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "aggressive",
@@ -1829,8 +1815,8 @@
         "结盟"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “ally with”.",
-      "translation": "课堂上，我们练习了“ally with”这个表达。",
+      "example": "She proved to be a loyal ally during the most difficult negotiations.",
+      "translation": "在最艰难的谈判中，她证明了自己是一位忠诚的盟友。",
       "collocations": [
         "ally with 与…结盟"
       ],
@@ -1838,11 +1824,7 @@
         "同盟者，伙伴",
         "结盟"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "alone",
@@ -2057,8 +2039,8 @@
         "多义词句"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “ambiguity function”.",
-      "translation": "课堂上，我们练习了“ambiguity function”这个表达。",
+      "example": "The contract was rewritten to remove any ambiguity in the payment terms.",
+      "translation": "合同被重新修订，以消除付款条款中的任何模棱两可之处。",
       "collocations": [
         "ambiguity function 模糊度函数；含糊函数",
         "role ambiguity 角色模糊；角色不明"
@@ -2067,11 +2049,7 @@
         "模棱两可",
         "多义词句"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "ambiguous",
@@ -2181,19 +2159,15 @@
         "(pl)赔偿，道歉"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “make amends”.",
-      "translation": "课堂上，我们练习了“make amends”这个表达。",
+      "example": "He offered a sincere apology to make amends for his earlier mistake.",
+      "translation": "他诚恳地道歉，以弥补自己先前的错误。",
       "collocations": [
         "make amends 赔偿（损失等）；道歉；赎罪"
       ],
       "coreMeanings": [
         "(pl)赔偿，道歉"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "amid",
@@ -2218,16 +2192,14 @@
       "ipa": "/əˈmɪdst/",
       "pos": "prep.",
       "meanings": [
-        "=amid",
-        "当中"
+        "在…当中，在…期间（同 amid）"
       ],
       "unit": 1,
       "example": "During some trials, an audible tone was played through the headphones, either amidst white noise or on its own, and afterwards the participants were asked if they had noticed it.",
       "translation": "在一些测试中，耳机里会播放一些可被听见的声音，该声音或混杂于白噪音中，或单独播放，之后，参与者将被问及是否注意到这些声音。",
       "collocations": [],
       "coreMeanings": [
-        "=amid",
-        "当中"
+        "在…当中，在…期间（同 amid）"
       ],
       "extendedMeanings": []
     },
@@ -2282,18 +2254,14 @@
         "水陆两用飞机和车辆"
       ],
       "unit": 1,
-      "example": "Our teacher asked us to use “amphibian” in a sentence.",
-      "translation": "老师请我们用“amphibian”（两栖动物）造一个句子。",
+      "example": "The frog is a classic amphibian that lives both in water and on land.",
+      "translation": "青蛙是典型的两栖动物，既能在水中生活，也能在陆地上生存。",
       "collocations": [],
       "coreMeanings": [
         "两栖动物",
         "水陆两用飞机和车辆"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "ample",
@@ -2301,16 +2269,18 @@
       "ipa": "/ˈæmp(ə)l/",
       "pos": "adj.",
       "meanings": [
-        "宽敞的，丰富的"
+        "充足的，充裕的",
+        "宽敞的"
       ],
       "unit": 1,
-      "example": "an ample bosom",
-      "translation": "丰满的胸部",
+      "example": "We have ample time to review all key concepts before the exam.",
+      "translation": "我们在考试前有充足的时间复习所有核心概念。",
       "collocations": [
         "ample evidence 充分证据"
       ],
       "coreMeanings": [
-        "宽敞的，丰富的"
+        "充足的，充裕的",
+        "宽敞的"
       ],
       "extendedMeanings": []
     },
@@ -2324,18 +2294,14 @@
         "引申"
       ],
       "unit": 1,
-      "example": "Our teacher asked us to use “amplify” in a sentence.",
-      "translation": "老师请我们用“amplify”（详述）造一个句子。",
+      "example": "The professor paused to amplify her main argument with a concrete case study.",
+      "translation": "教授停顿下来，用一个具体案例来详述她的核心论点。",
       "collocations": [],
       "coreMeanings": [
         "详述",
         "引申"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "amuse",
@@ -2584,17 +2550,13 @@
         "反对，不喜欢"
       ],
       "unit": 1,
-      "example": "Our teacher asked us to use “antagonism” in a sentence.",
-      "translation": "老师请我们用“antagonism”（反对，不喜欢）造一个句子。",
+      "example": "Years of border disputes created deep antagonism between the two communities.",
+      "translation": "多年的边界争端在两个社区之间造成了深厚的敌意。",
       "collocations": [],
       "coreMeanings": [
         "反对，不喜欢"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "antecedent",
@@ -2624,19 +2586,15 @@
         "赞美诗，圣歌"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “national anthem”.",
-      "translation": "课堂上，我们练习了“national anthem”这个表达。",
+      "example": "The entire stadium stood in silence as the national anthem began to play.",
+      "translation": "国歌奏响时，整个体育场的人都肃立默哀。",
       "collocations": [
         "national anthem 国歌"
       ],
       "coreMeanings": [
         "赞美诗，圣歌"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "anthology",
@@ -2965,8 +2923,8 @@
         "用具，设备，装置"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “home appliance”.",
-      "translation": "课堂上，我们练习了“home appliance”这个表达。",
+      "example": "Every modern kitchen relies on at least one energy-saving appliance.",
+      "translation": "每个现代厨房都至少依赖一件节能电器。",
       "collocations": [
         "home appliance 家电产品；家用电器",
         "electric appliance 家用电器；耗电器具"
@@ -2974,11 +2932,7 @@
       "coreMeanings": [
         "用具，设备，装置"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "applicant",
@@ -3263,8 +3217,8 @@
         "能力"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “aptitude test”.",
-      "translation": "课堂上，我们练习了“aptitude test”这个表达。",
+      "example": "Even at a young age, Maya showed a remarkable aptitude for mathematics.",
+      "translation": "玛雅很小的时候就展现出了非凡的数学才能。",
       "collocations": [
         "aptitude test 能力倾向测验；才能测验；能力测试",
         "have an aptitude for 有…的才能；有…的天性，有…的自然倾向"
@@ -3273,11 +3227,7 @@
         "才能",
         "能力"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "aquarium",
@@ -3896,19 +3846,15 @@
         "渴望"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “aspire after v.”.",
-      "translation": "课堂上，我们练习了“aspire after v.”这个表达。",
+      "example": "Many young graduates aspire to build careers in renewable energy.",
+      "translation": "许多年轻毕业生渴望在可再生能源领域开启职业生涯。",
       "collocations": [
         "aspire after v. 渴望"
       ],
       "coreMeanings": [
         "渴望"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "assassination",
@@ -4281,8 +4227,8 @@
         "图表集"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “atlas mountains”.",
-      "translation": "课堂上，我们练习了“atlas mountains”这个表达。",
+      "example": "We opened an old world atlas to trace the ancient Silk Road routes.",
+      "translation": "我们翻开一本旧世界地图册，追寻古代丝绸之路的路线。",
       "collocations": [
         "atlas mountains 阿特拉斯山脉（阿尔卑斯山系的一部分）"
       ],
@@ -4290,11 +4236,7 @@
         "地图册",
         "图表集"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "attach",
@@ -4328,8 +4270,8 @@
         "非难"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “heart attack”.",
-      "translation": "课堂上，我们练习了“heart attack”这个表达。",
+      "example": "The cyber team stopped the attack before any private data leaked.",
+      "translation": "网络安全团队在任何隐私数据泄露前阻止了这次攻击。",
       "collocations": [
         "heart attack 心脏病发作",
         "attack on 攻击"
@@ -4338,11 +4280,7 @@
         "攻击",
         "非难"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "attain",
@@ -4657,22 +4595,18 @@
       "id": "aupair",
       "word": "aupair",
       "ipa": "/ˌəʊˈpeə/",
-      "pos": "adj.",
+      "pos": "n. / adj.",
       "meanings": [
-        "国外来的(姑娘)帮助料理家务换取住宿的"
+        "互惠生（帮忙料理家务以换取食宿的青年）"
       ],
       "unit": 1,
-      "example": "Our teacher asked us to use “aupair” in a sentence.",
-      "translation": "老师请我们用“aupair”（国外来的(姑娘)帮助料理家务换取住宿的）造一个句子。",
+      "example": "She spent a year in London working as an aupair (au pair) while improving her English.",
+      "translation": "她在伦敦做了一年互惠生（标准拼写 au pair），帮助照料家务的同时提升了英语水平。",
       "collocations": [],
       "coreMeanings": [
-        "国外来的(姑娘)帮助料理家务换取住宿的"
+        "互惠生（帮忙料理家务以换取食宿的青年）"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "authentic",
@@ -4784,8 +4718,8 @@
         "自动化，自动操作"
       ],
       "unit": 1,
-      "example": "In class, we practiced the expression “industrial automation”.",
-      "translation": "课堂上，我们练习了“industrial automation”这个表达。",
+      "example": "Factory automation has increased production speed while changing job requirements.",
+      "translation": "工厂自动化提高了生产速度，同时也改变了岗位要求。",
       "collocations": [
         "industrial automation 工业自动化",
         "office automation 办公自动化"
@@ -4793,11 +4727,7 @@
       "coreMeanings": [
         "自动化，自动操作"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "automobile",
@@ -5062,10 +4992,8 @@
       "ipa": "/biː/",
       "pos": "v.",
       "meanings": [
-        "at",
-        "odds",
-        "with",
-        "有争执"
+        "是，存在",
+        "成为，处于（某种状态）"
       ],
       "unit": 1,
       "example": "They’ve been asking a lot of questions.",
@@ -5075,13 +5003,10 @@
         "let be 听任；不干涉，不打扰"
       ],
       "coreMeanings": [
-        "at",
-        "odds"
+        "是，存在",
+        "成为，处于（某种状态）"
       ],
-      "extendedMeanings": [
-        "with",
-        "有争执"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "candidate",
@@ -6693,17 +6618,13 @@
         "漂亮(的)，时式"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “chic” in a sentence.",
-      "translation": "老师请我们用“chic”（漂亮(的)，时式）造一个句子。",
+      "example": "The boutique hotel combines classic stone walls with chic minimalist furniture.",
+      "translation": "这家精品酒店将古典石墙与时髦的极简家具融为一体。",
       "collocations": [],
       "coreMeanings": [
         "漂亮(的)，时式"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "chiche",
@@ -6711,20 +6632,16 @@
       "ipa": "/ʃiːʃ/",
       "pos": "n.",
       "meanings": [
-        "陈腐思想，陈词滥调"
+        "陈词滥调，老生常谈（常见拼写为 cliché）"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “chiche” in a sentence.",
-      "translation": "老师请我们用“chiche”（陈腐思想，陈词滥调）造一个句子。",
+      "example": "Good writing avoids any tired chiche (standard spelling: cliché) and favors original imagery.",
+      "translation": "优秀的写作会避免陈词滥调（标准拼写 cliché），转而采用独创的意象。",
       "collocations": [],
       "coreMeanings": [
-        "陈腐思想，陈词滥调"
+        "陈词滥调，老生常谈（常见拼写为 cliché）"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "chief",
@@ -6796,7 +6713,7 @@
       "meanings": [
         "片屑，薄片",
         "集成电路",
-        "削,铲,形成缺口\""
+        "削,铲,形成缺口"
       ],
       "unit": 2,
       "example": "the age of the silicon chip",
@@ -6810,7 +6727,7 @@
         "集成电路"
       ],
       "extendedMeanings": [
-        "削,铲,形成缺口\""
+        "削,铲,形成缺口"
       ]
     },
     {
@@ -7640,19 +7557,15 @@
         "小储藏室"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “water closet”.",
-      "translation": "课堂上，我们练习了“water closet”这个表达。",
+      "example": "He hung his winter coats neatly inside the hallway closet.",
+      "translation": "他把冬大衣整齐地挂在走廊的壁橱里。",
       "collocations": [
         "water closet 厕所；抽水马桶"
       ],
       "coreMeanings": [
         "小储藏室"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "clue",
@@ -8688,19 +8601,15 @@
         "乘公交车辆上下班者"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “commuter train”.",
-      "translation": "课堂上，我们练习了“commuter train”这个表达。",
+      "example": "The morning train was packed with commuters heading into the city center.",
+      "translation": "早班列车上挤满了前往市中心的通勤者。",
       "collocations": [
         "commuter train 市郊往返列车"
       ],
       "coreMeanings": [
         "乘公交车辆上下班者"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "compact",
@@ -8954,8 +8863,8 @@
         "比赛的"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “competitive advantage”.",
-      "translation": "课堂上，我们练习了“competitive advantage”这个表达。",
+      "example": "Admission to the engineering program has become increasingly competitive.",
+      "translation": "这个工程项目的录取竞争变得越来越激烈。",
       "collocations": [
         "competitive advantage 竞争优势",
         "competitive power 竞争能力"
@@ -8963,11 +8872,7 @@
       "coreMeanings": [
         "比赛的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "compile",
@@ -9274,24 +9179,22 @@
       "id": "comprise",
       "word": "comprise",
       "ipa": "/kəmˈpraɪz/",
-      "pos": "n.",
+      "pos": "v.",
       "meanings": [
-        "(止血用)敷布"
+        "包含，包括",
+        "由…组成"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “be comprised of”.",
-      "translation": "课堂上，我们练习了“be comprised of”这个表达。",
+      "example": "The committee comprises experts from education, medicine, and public policy.",
+      "translation": "该委员会由教育、医学和公共政策领域的专家组成。",
       "collocations": [
         "be comprised of 由…组成"
       ],
       "coreMeanings": [
-        "(止血用)敷布"
+        "包含，包括",
+        "由…组成"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "compromise",
@@ -10293,8 +10196,8 @@
         "公立艺术学校"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “conservatory of music”.",
-      "translation": "课堂上，我们练习了“conservatory of music”这个表达。",
+      "example": "Rare tropical orchids thrive inside the glass conservatory all winter.",
+      "translation": "稀有的热带兰花整个冬天都在玻璃温室里茁壮成长。",
       "collocations": [
         "conservatory of music 音乐学院"
       ],
@@ -10302,11 +10205,7 @@
         "温室",
         "公立艺术学校"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "conserve",
@@ -10382,18 +10281,14 @@
         "交付"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “consign” in a sentence.",
-      "translation": "老师请我们用“consign”（运送）造一个句子。",
+      "example": "The museum decided to consign the fragile paintings to climate-controlled storage.",
+      "translation": "博物馆决定把这些脆弱的画作送往恒温恒湿库房保存。",
       "collocations": [],
       "coreMeanings": [
         "运送",
         "交付"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "consist",
@@ -10743,18 +10638,14 @@
         "注视"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “contemplate” in a sentence.",
-      "translation": "老师请我们用“contemplate”（仔细考虑）造一个句子。",
+      "example": "She sat by the window to contemplate her next move after graduation.",
+      "translation": "她坐在窗边，仔细思量自己毕业后的下一步打算。",
       "collocations": [],
       "coreMeanings": [
         "仔细考虑",
         "注视"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "contemporary",
@@ -11351,19 +11242,15 @@
         "合作，协作"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “cooperate with”.",
-      "translation": "课堂上，我们练习了“cooperate with”这个表达。",
+      "example": "Scientists from six countries agreed to cooperate on the ocean survey.",
+      "translation": "来自六个国家的科学家同意在海洋调查项目上展开合作。",
       "collocations": [
         "cooperate with 与…合作"
       ],
       "coreMeanings": [
         "合作，协作"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "coordinate",
@@ -12249,8 +12136,8 @@
         "缓慢移行"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “creep deformation”.",
-      "translation": "课堂上，我们练习了“creep deformation”这个表达。",
+      "example": "Morning fog began to creep quietly across the valley.",
+      "translation": "晨雾开始悄无声息地在山谷间蔓延爬行。",
       "collocations": [
         "creep deformation 蠕变",
         "creep test 蠕变试验；耐蠕变试验"
@@ -12259,11 +12146,7 @@
         "爬行",
         "缓慢移行"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "crevice",
@@ -12552,8 +12435,8 @@
         "乘船巡游"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “tom cruise”.",
-      "translation": "课堂上，我们练习了“tom cruise”这个表达。",
+      "example": "The ship will cruise along the Norwegian coast for seven days.",
+      "translation": "这艘船将沿着挪威海岸巡航七天。",
       "collocations": [
         "tom cruise 汤姆·克鲁斯（美国著名影星）",
         "cruise missile n. 巡航导弹"
@@ -12564,10 +12447,6 @@
       ],
       "extendedMeanings": [
         "乘船巡游"
-      ],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
       ]
     },
     {
@@ -12768,19 +12647,15 @@
         "使达高潮，使结束"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “culminate in”.",
-      "translation": "课堂上，我们练习了“culminate in”这个表达。",
+      "example": "Months of rehearsal will culminate in a live concert this Friday.",
+      "translation": "数月的排练将在本周五的现场音乐会达到高潮。",
       "collocations": [
         "culminate in 达到顶点；以…告终"
       ],
       "coreMeanings": [
         "使达高潮，使结束"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "cultivate",
@@ -13304,8 +13179,8 @@
         "牛奶及乳品店，牛奶场"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “dairy industry”.",
-      "translation": "课堂上，我们练习了“dairy industry”这个表达。",
+      "example": "Fresh milk and cheese from the local dairy are delivered every morning.",
+      "translation": "当地乳品场的新鲜牛奶和奶酪每天早晨都会送到。",
       "collocations": [
         "dairy industry 乳品业，乳品加工业；乳制品行业",
         "dairy product 乳制品"
@@ -13313,11 +13188,7 @@
       "coreMeanings": [
         "牛奶及乳品店，牛奶场"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "dam",
@@ -14276,17 +14147,13 @@
         "使(轮胎)瘪下去 降低重要性"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “deflate” in a sentence.",
-      "translation": "老师请我们用“deflate”（使(轮胎)瘪下去 降低重要性）造一个句子。",
+      "example": "One sharp remark was enough to deflate his overconfident mood.",
+      "translation": "一句尖锐的评论就足以让他过度自信的情绪瞬间泄气。",
       "collocations": [],
       "coreMeanings": [
         "使(轮胎)瘪下去 降低重要性"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "deflect",
@@ -14365,17 +14232,13 @@
         "堕落(的)，颓废"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “degenerate” in a sentence.",
-      "translation": "老师请我们用“degenerate”（堕落(的)，颓废）造一个句子。",
+      "example": "Without clear rules, an online debate can quickly degenerate into insults.",
+      "translation": "如果没有明确规则，网络辩论很快就会堕落成互相辱骂。",
       "collocations": [],
       "coreMeanings": [
         "堕落(的)，颓废"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "degrade",
@@ -14707,17 +14570,13 @@
         "命名 取名 单位"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “denomination” in a sentence.",
-      "translation": "老师请我们用“denomination”（命名 取名 单位）造一个句子。",
+      "example": "The bank machine only dispenses notes in a single denomination.",
+      "translation": "这台银行取款机只吐出一种面额的纸币。",
       "collocations": [],
       "coreMeanings": [
         "命名 取名 单位"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "denote",
@@ -14798,7 +14657,7 @@
       "ipa": "/dɪˈnaɪ/",
       "pos": "v.",
       "meanings": [
-        "否认, 否定，拒绝一项要求\""
+        "否认, 否定，拒绝一项要求"
       ],
       "unit": 2,
       "example": "No one can deny the power of steady daily practice.",
@@ -14808,7 +14667,7 @@
         "deny something to someone deny someone something 拒绝给予"
       ],
       "coreMeanings": [
-        "否认, 否定，拒绝一项要求\""
+        "否认, 否定，拒绝一项要求"
       ],
       "extendedMeanings": [],
       "contentFlags": []
@@ -14876,8 +14735,8 @@
         "取尽，用尽"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “ozone depletion”.",
-      "translation": "课堂上，我们练习了“ozone depletion”这个表达。",
+      "example": "Overfishing has led to the rapid depletion of coastal fish stocks.",
+      "translation": "过度捕捞导致近海鱼类资源迅速枯竭。",
       "collocations": [
         "ozone depletion 臭氧消耗；臭氧枯竭",
         "depletion region （电）耗尽区；势垒区；阻挡层"
@@ -14885,11 +14744,7 @@
       "coreMeanings": [
         "取尽，用尽"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "deplore",
@@ -14897,20 +14752,16 @@
       "ipa": "/dɪˈplɔː/",
       "pos": "v.",
       "meanings": [
-        "哀悼, 非难\""
+        "哀悼, 非难"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “deplore” in a sentence.",
-      "translation": "老师请我们用“deplore”（哀悼, 非难\"）造一个句子。",
+      "example": "International leaders gathered to deplore the destruction of historic sites.",
+      "translation": "国际领导人聚在一起，对历史遗迹遭到破坏表示痛惜与谴责。",
       "collocations": [],
       "coreMeanings": [
-        "哀悼, 非难\""
+        "哀悼, 非难"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "deposit",
@@ -15322,18 +15173,14 @@
         "预定"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “destine” in a sentence.",
-      "translation": "老师请我们用“destine”（命中注定）造一个句子。",
+      "example": "Their bold scientific discovery seemed destined to reshape modern medicine.",
+      "translation": "他们大胆的科学发现似乎注定要重塑现代医学。",
       "collocations": [],
       "coreMeanings": [
         "命中注定",
         "预定"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "destiny",
@@ -15535,14 +15382,14 @@
       "ipa": "/dɪˈtest/",
       "pos": "v.",
       "meanings": [
-        "痛恨, 憎恶\""
+        "痛恨, 憎恶"
       ],
       "unit": 2,
       "example": "The two men detested each other.",
       "translation": "两个男人互相厌恶。",
       "collocations": [],
       "coreMeanings": [
-        "痛恨, 憎恶\""
+        "痛恨, 憎恶"
       ],
       "extendedMeanings": []
     },
@@ -16576,14 +16423,14 @@
       "ipa": "/dɪsˈdeɪn; -z-/",
       "pos": "v. / n.",
       "meanings": [
-        "蔑视, 轻视 \""
+        "蔑视, 轻视"
       ],
       "unit": 2,
       "example": "a look of complete disdain",
       "translation": "极为鄙视的样子",
       "collocations": [],
       "coreMeanings": [
-        "蔑视, 轻视 \""
+        "蔑视, 轻视"
       ],
       "extendedMeanings": []
     },
@@ -16638,18 +16485,14 @@
         "惊愕"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “dismay” in a sentence.",
-      "translation": "老师请我们用“dismay”（灰心丧气）造一个句子。",
+      "example": "To her dismay, the last ferry back to the island had already departed.",
+      "translation": "令她沮丧的是，返回小岛的最后一班渡轮已经开走了。",
       "collocations": [],
       "coreMeanings": [
         "灰心丧气",
         "惊愕"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "dismiss",
@@ -17376,17 +17219,13 @@
         "躲闪，躲开"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “dodge” in a sentence.",
-      "translation": "老师请我们用“dodge”（躲闪，躲开）造一个句子。",
+      "example": "The cyclist swerved sharply to dodge a pothole in the road.",
+      "translation": "骑车人猛地拐弯，躲开了路面上的一个坑洞。",
       "collocations": [],
       "coreMeanings": [
         "躲闪，躲开"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "dole",
@@ -17397,8 +17236,8 @@
         "施舍，悲哀"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “dole out”.",
-      "translation": "课堂上，我们练习了“dole out”这个表达。",
+      "example": "Emergency relief funds were doled out to families affected by the flood.",
+      "translation": "应急救济资金被发放给了受洪水影响的家庭。",
       "collocations": [
         "dole out 少量发放",
         "on the dole 领取救济金"
@@ -17406,11 +17245,7 @@
       "coreMeanings": [
         "施舍，悲哀"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "domain",
@@ -17703,19 +17538,15 @@
         "打盹儿，小睡"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “doze off”.",
-      "translation": "课堂上，我们练习了“doze off”这个表达。",
+      "example": "He began to doze in his armchair while listening to the soft rain.",
+      "translation": "他在听着轻柔的雨声时，在扶手椅上打起了盹儿。",
       "collocations": [
         "doze off 打瞌睡；困倦"
       ],
       "coreMeanings": [
         "打盹儿，小睡"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "draft",
@@ -18011,17 +17842,13 @@
         "瞌睡"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “drowse” in a sentence.",
-      "translation": "老师请我们用“drowse”（瞌睡）造一个句子。",
+      "example": "The warm afternoon breeze made the cat drowse peacefully on the porch.",
+      "translation": "温暖的午后微风让猫在门廊上安详地昏昏欲睡。",
       "collocations": [],
       "coreMeanings": [
         "瞌睡"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "drudgery",
@@ -18277,8 +18104,8 @@
         "详述"
       ],
       "unit": 2,
-      "example": "In class, we practiced the expression “dwell on”.",
-      "translation": "课堂上，我们练习了“dwell on”这个表达。",
+      "example": "There is no point trying to dwell on mistakes you cannot change.",
+      "translation": "总是纠结于无法改变的错误没有任何意义。",
       "collocations": [
         "dwell on 详述；细想",
         "dwell time 保压时间；停延时间"
@@ -18287,11 +18114,7 @@
         "居住",
         "详述"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "dwindle",
@@ -18299,20 +18122,16 @@
       "ipa": "/ˈdwɪnd(ə)l/",
       "pos": "v.",
       "meanings": [
-        "缩小, 减小\""
+        "缩小, 减小"
       ],
       "unit": 2,
-      "example": "Our teacher asked us to use “dwindle” in a sentence.",
-      "translation": "老师请我们用“dwindle”（缩小, 减小\"）造一个句子。",
+      "example": "Public support for the outdated policy continued to dwindle each month.",
+      "translation": "公众对这项过时政策的支持率每个月都在持续缩小。",
       "collocations": [],
       "coreMeanings": [
-        "缩小, 减小\""
+        "缩小, 减小"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "dynamic",
@@ -18574,8 +18393,8 @@
         "漩涡"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “eddy current”.",
-      "translation": "课堂上，我们练习了“eddy current”这个表达。",
+      "example": "Fallen leaves spun slowly inside a small eddy near the riverbank.",
+      "translation": "落叶在河岸边一个小漩涡里缓缓打转。",
       "collocations": [
         "eddy current 涡流；（电学）涡电流",
         "eddy current testing 涡流检测；涡流探伤"
@@ -18583,11 +18402,7 @@
       "coreMeanings": [
         "漩涡"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "edge",
@@ -18766,8 +18581,8 @@
         "放长"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “eke out v.”.",
-      "translation": "课堂上，我们练习了“eke out v.”这个表达。",
+      "example": "Many families struggled to eke out a living during the harsh winter.",
+      "translation": "许多家庭在严寒的冬天里勉强维持生计。",
       "collocations": [
         "eke out v. 竭力维持；弥补…的不足"
       ],
@@ -18775,11 +18590,7 @@
         "增加",
         "放长"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "elaborate",
@@ -20037,23 +19848,21 @@
       "ipa": "/ɪnˈθjuːzɪæz(ə)m; en-/",
       "pos": "n.",
       "meanings": [
-        "娱乐，招待，表演"
+        "热情，热忱",
+        "热衷的事物"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “enthusiasm for”.",
-      "translation": "课堂上，我们练习了“enthusiasm for”这个表达。",
+      "example": "Her genuine enthusiasm for literature inspired the whole classroom.",
+      "translation": "她对文学真诚的热情感染了全班同学。",
       "collocations": [
         "enthusiasm for 热爱……",
         "with enthusiasm 热情洋溢；狂热地"
       ],
       "coreMeanings": [
-        "娱乐，招待，表演"
+        "热情，热忱",
+        "热衷的事物"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "enthusiastic",
@@ -20142,7 +19951,7 @@
       "ipa": "/ˌɒntrəprəˈnɜː(r)/",
       "pos": "n.",
       "meanings": [
-        "企业家, 演出承包人 \""
+        "企业家, 演出承包人"
       ],
       "unit": 3,
       "example": "“You have to be an optimist to be an inventor or entrepreneur, ” he concludes.",
@@ -20151,7 +19960,7 @@
         "entrepreneur spirit 企业家精神；事业心"
       ],
       "coreMeanings": [
-        "企业家, 演出承包人 \""
+        "企业家, 演出承包人"
       ],
       "extendedMeanings": []
     },
@@ -20646,17 +20455,13 @@
         "升级，逐渐发展"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “escalate” in a sentence.",
-      "translation": "老师请我们用“escalate”（升级，逐渐发展）造一个句子。",
+      "example": "Minor disagreements can escalate into serious conflicts without early dialogue.",
+      "translation": "如果缺乏早期沟通，小分歧可能升级为严重冲突。",
       "collocations": [],
       "coreMeanings": [
         "升级，逐渐发展"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "escalator",
@@ -20823,11 +20628,10 @@
       "id": "estimate",
       "word": "estimate",
       "ipa": "/ˈestɪmeɪt/",
-      "pos": "n. / v.",
+      "pos": "v. / n.",
       "meanings": [
-        "n.",
         "估计，估价",
-        "评价，估量"
+        "评价，判断"
       ],
       "unit": 3,
       "example": "We just need an estimate of the number of people who will come.",
@@ -20837,12 +20641,10 @@
         "cost estimate 成本估算，成本估计"
       ],
       "coreMeanings": [
-        "n.",
-        "估计，估价"
+        "估计，估价",
+        "评价，判断"
       ],
-      "extendedMeanings": [
-        "评价，估量"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "eternal",
@@ -20892,14 +20694,14 @@
       "ipa": "/ˈetɪket; etɪˈket/",
       "pos": "n.",
       "meanings": [
-        "礼仪, 礼节 \""
+        "礼仪, 礼节"
       ],
       "unit": 3,
       "example": "strict rules of professional etiquette",
       "translation": "严格的行规",
       "collocations": [],
       "coreMeanings": [
-        "礼仪, 礼节 \""
+        "礼仪, 礼节"
       ],
       "extendedMeanings": []
     },
@@ -20926,7 +20728,7 @@
       "ipa": "/ɪˈveɪd/",
       "pos": "v.",
       "meanings": [
-        "回避, 躲避\""
+        "回避, 躲避"
       ],
       "unit": 3,
       "example": "I could tell that he was trying to evade the issue.",
@@ -20935,7 +20737,7 @@
         "evade tax 逃税"
       ],
       "coreMeanings": [
-        "回避, 躲避\""
+        "回避, 躲避"
       ],
       "extendedMeanings": []
     },
@@ -21192,20 +20994,16 @@
       "ipa": "/ɪkˈsiːdɪŋlɪ; ek-/",
       "pos": "adv.",
       "meanings": [
-        "非常, 极端地\""
+        "非常, 极端地"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “exceedingly” in a sentence.",
-      "translation": "老师请我们用“exceedingly”（非常, 极端地\"）造一个句子。",
+      "example": "The final physics question proved exceedingly difficult for most students.",
+      "translation": "最后一道物理题对大多数学生来说极其困难。",
       "collocations": [],
       "coreMeanings": [
-        "非常, 极端地\""
+        "非常, 极端地"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "excel",
@@ -21496,17 +21294,13 @@
         "举例说明，作为的例证"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “exemplify” in a sentence.",
-      "translation": "老师请我们用“exemplify”（举例说明，作为的例证）造一个句子。",
+      "example": "Her patient teaching methods exemplify what effective mentoring looks like.",
+      "translation": "她耐心的教学方法正是高效指导的典型例证。",
       "collocations": [],
       "coreMeanings": [
         "举例说明，作为的例证"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "exempt",
@@ -21579,17 +21373,13 @@
         "使振奋，使高兴"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “exhilarate” in a sentence.",
-      "translation": "老师请我们用“exhilarate”（使振奋，使高兴）造一个句子。",
+      "example": "Reaching the mountain summit at sunrise exhilarated the entire climbing team.",
+      "translation": "日出时分登上山顶让整支登山队振奋不已。",
       "collocations": [],
       "coreMeanings": [
         "使振奋，使高兴"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "exhort",
@@ -21944,14 +21734,14 @@
       "ipa": "/ɪkˈspəʊz; ek-/",
       "pos": "v.",
       "meanings": [
-        "揭发, 使暴露，使曝光\""
+        "揭发, 使暴露，使曝光"
       ],
       "unit": 3,
       "example": "The film exposes the utter horror of war.",
       "translation": "这部电影揭示了战争的极端恐怖。",
       "collocations": [],
       "coreMeanings": [
-        "揭发, 使暴露，使曝光\""
+        "揭发, 使暴露，使曝光"
       ],
       "extendedMeanings": []
     },
@@ -22322,17 +22112,13 @@
         "装配，制造，捏造"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “fabricate” in a sentence.",
-      "translation": "老师请我们用“fabricate”（装配，制造，捏造）造一个句子。",
+      "example": "The reporter was dismissed after admitting he had fabricated the interview.",
+      "translation": "那名记者在承认伪造了采访内容后被解雇了。",
       "collocations": [],
       "coreMeanings": [
         "装配，制造，捏造"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "fabulous",
@@ -22344,18 +22130,14 @@
         "惊人的，难以置信的"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “fabulous” in a sentence.",
-      "translation": "老师请我们用“fabulous”（寓言般的）造一个句子。",
+      "example": "The coastal village is famous for its fabulous views of the sunset.",
+      "translation": "这座海滨村庄以美妙绝伦的日落景色而闻名。",
       "collocations": [],
       "coreMeanings": [
         "寓言般的",
         "惊人的，难以置信的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "face",
@@ -23068,7 +22850,7 @@
       "ipa": "/fedəˈreɪʃ(ə)n/",
       "pos": "n.",
       "meanings": [
-        "联邦, 联盟, 同盟 \""
+        "联邦, 联盟, 同盟"
       ],
       "unit": 3,
       "example": "the National Federation of Women’s Institutes",
@@ -23078,7 +22860,7 @@
         "women's federation 妇女联合会"
       ],
       "coreMeanings": [
-        "联邦, 联盟, 同盟 \""
+        "联邦, 联盟, 同盟"
       ],
       "extendedMeanings": []
     },
@@ -23991,14 +23773,14 @@
       "ipa": "/ˈfliːtɪŋ/",
       "pos": "adj.",
       "meanings": [
-        "飞逝的, 短暂的 \""
+        "飞逝的, 短暂的"
       ],
       "unit": 3,
       "example": "Time is fleeting.; Time flies.",
       "translation": "时光飞逝。",
       "collocations": [],
       "coreMeanings": [
-        "飞逝的, 短暂的 \""
+        "飞逝的, 短暂的"
       ],
       "extendedMeanings": []
     },
@@ -24070,25 +23852,19 @@
       "ipa": "/flɪŋ/",
       "pos": "v. / n.",
       "meanings": [
-        "掷，抛",
-        "猛烈地移动"
+        "掷，抛，扔"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “fling off”.",
-      "translation": "课堂上，我们练习了“fling off”这个表达。",
+      "example": "Tired after the match, he decided to fling his backpack onto the sofa.",
+      "translation": "比赛后疲惫不堪，他把背包扔到了沙发上。",
       "collocations": [
         "fling off 发出；甩掉；挫败",
         "at one fling 一举，一鼓作气地，一气呵成地"
       ],
       "coreMeanings": [
-        "掷，抛",
-        "猛烈地移动"
+        "掷，抛，扔"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "flip",
@@ -24372,8 +24148,8 @@
         "流"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “heat flux”.",
-      "translation": "课堂上，我们练习了“heat flux”这个表达。",
+      "example": "The job market remains in a state of constant flux due to new technology.",
+      "translation": "受新技术影响，就业市场始终处于不断变动之中。",
       "collocations": [
         "heat flux 热流，热通量",
         "magnetic flux 磁通量"
@@ -24382,11 +24158,7 @@
         "流动",
         "流"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "flyover",
@@ -24746,18 +24518,14 @@
         "增强"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “fortify” in a sentence.",
-      "translation": "老师请我们用“fortify”（设防于）造一个句子。",
+      "example": "Engineers built higher seawalls to fortify the harbor against typhoons.",
+      "translation": "工程师修建了更高的海堤，以加固港口抵御台风。",
       "collocations": [],
       "coreMeanings": [
         "设防于",
         "增强"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "fortnight",
@@ -24890,8 +24658,8 @@
         "片断"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “volume fraction”.",
-      "translation": "课堂上，我们练习了“volume fraction”这个表达。",
+      "example": "Solar panels now generate a growing fraction of the town’s electricity.",
+      "translation": "太阳能电池板如今贡献了该镇日益增长的一部分电力。",
       "collocations": [
         "volume fraction 体积分率，体积分数；容积率",
         "a fraction of 一小部分；一部分；零点几"
@@ -24900,11 +24668,7 @@
         "小部分",
         "片断"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "fracture",
@@ -25773,17 +25537,13 @@
         "监狱，监禁"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “gaol” in a sentence.",
-      "translation": "老师请我们用“gaol”（监狱，监禁）造一个句子。",
+      "example": "In historical British texts, the word gaol refers to a local prison.",
+      "translation": "在英式历史文献中，“gaol”指当地的监狱。",
       "collocations": [],
       "coreMeanings": [
         "监狱，监禁"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "gape",
@@ -26304,17 +26064,13 @@
         "咯咯地笑，傻笑"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “giggle” in a sentence.",
-      "translation": "老师请我们用“giggle”（咯咯地笑，傻笑）造一个句子。",
+      "example": "The children tried not to giggle during the quiet library tour.",
+      "translation": "在安静的图书馆参观途中，孩子们努力忍住不咯咯发笑。",
       "collocations": [],
       "coreMeanings": [
         "咯咯地笑，傻笑"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "gist",
@@ -26554,8 +26310,8 @@
         "综合的"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “global economy”.",
-      "translation": "课堂上，我们练习了“global economy”这个表达。",
+      "example": "Climate change is a global challenge that requires coordinated action.",
+      "translation": "气候变化是一项需要协同应对的全球性挑战。",
       "collocations": [
         "global economy 全球经济",
         "global warming 全球变暖"
@@ -26564,11 +26320,7 @@
         "全世界的，全球的",
         "综合的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "gloomy",
@@ -26707,8 +26459,9 @@
       "ipa": "/gəʊ/",
       "pos": "v.",
       "meanings": [
-        "without",
-        "的情况下勉强对付"
+        "去，走",
+        "进行，运转",
+        "变成"
       ],
       "unit": 3,
       "example": "Let us go through the grammar notes once more before the quiz.",
@@ -26718,10 +26471,12 @@
         "go home 回家"
       ],
       "coreMeanings": [
-        "without",
-        "的情况下勉强对付"
+        "去，走",
+        "进行，运转"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "变成"
+      ]
     },
     {
       "id": "goad",
@@ -26857,7 +26612,7 @@
       "ipa": "/græb/",
       "pos": "v. / n.",
       "meanings": [
-        "掠夺, 攫取, 抓取\""
+        "掠夺, 攫取, 抓取"
       ],
       "unit": 3,
       "example": "I grabbed my bag and ran off.",
@@ -26867,7 +26622,7 @@
         "grab a bite 吃点东西（非正式语）；随便吃几口；先吃点东西垫垫肚子"
       ],
       "coreMeanings": [
-        "掠夺, 攫取, 抓取\""
+        "掠夺, 攫取, 抓取"
       ],
       "extendedMeanings": []
     },
@@ -27195,8 +26950,8 @@
         "放牧"
       ],
       "unit": 3,
-      "example": "In class, we practiced the expression “graze on”.",
-      "translation": "课堂上，我们练习了“graze on”这个表达。",
+      "example": "Flocks of sheep quietly graze on the green hillside every afternoon.",
+      "translation": "羊群每天下午都在翠绿的山坡上安静地吃草。",
       "collocations": [
         "graze on 吃（牛羊等吃草）"
       ],
@@ -27204,11 +26959,7 @@
         "(牲畜)吃草",
         "放牧"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "grease",
@@ -27444,24 +27195,18 @@
       "id": "groa",
       "word": "groa",
       "ipa": "/ɡrəʊ/",
-      "pos": "n.",
+      "pos": "v. / n.",
       "meanings": [
-        "呻吟，呻吟着表示",
-        "承受重压发出的声音"
+        "呻吟，叹息（常见拼写为 groan）"
       ],
       "unit": 3,
-      "example": "Our teacher asked us to use “groa” in a sentence.",
-      "translation": "老师请我们用“groa”（呻吟，呻吟着表示）造一个句子。",
+      "example": "He let out a low groan (mistyped as groa in old word lists) when lifting the heavy box.",
+      "translation": "当他抬起那箱沉重的书时，发出了一声低沉的呻吟（标准拼写 groan）。",
       "collocations": [],
       "coreMeanings": [
-        "呻吟，呻吟着表示",
-        "承受重压发出的声音"
+        "呻吟，叹息（常见拼写为 groan）"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "grope",
@@ -27673,7 +27418,7 @@
       "ipa": "/gaɪ/",
       "pos": "n.",
       "meanings": [
-        "家伙, 人 \""
+        "家伙, 人"
       ],
       "unit": 3,
       "example": "Dave’s a nice guy when you get to know him.",
@@ -27683,7 +27428,7 @@
         "good guy 好家伙（电影鬼娃新娘中的玩偶）"
       ],
       "coreMeanings": [
-        "家伙, 人 \""
+        "家伙, 人"
       ],
       "extendedMeanings": []
     },
@@ -27898,14 +27643,14 @@
       "ipa": "/ˈhærəs; həˈræs/",
       "pos": "v.",
       "meanings": [
-        "使烦恼, 折磨，骚扰\""
+        "使烦恼, 折磨，骚扰"
       ],
       "unit": 4,
       "example": "A number of black youths have complained of being harassed by the police.",
       "translation": "一些黑人青年投诉称受到警察骚扰。",
       "collocations": [],
       "coreMeanings": [
-        "使烦恼, 折磨，骚扰\""
+        "使烦恼, 折磨，骚扰"
       ],
       "extendedMeanings": []
     },
@@ -28447,8 +28192,8 @@
         "障碍"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “hedge fund”.",
-      "translation": "课堂上，我们练习了“hedge fund”这个表达。",
+      "example": "A neatly trimmed hedge separates our garden from the sidewalk.",
+      "translation": "一道修剪整齐的树篱把我们的花园和人行道隔开。",
       "collocations": [
         "hedge fund 避险基金；套保基金",
         "hedge against 避免损失的措施"
@@ -28457,11 +28202,7 @@
         "围树篱",
         "障碍"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "heighten",
@@ -28808,8 +28549,8 @@
         "给安铰链,随而定"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “plastic hinge”.",
-      "translation": "课堂上，我们练习了“plastic hinge”这个表达。",
+      "example": "The success of the whole plan hinges on timely communication.",
+      "translation": "整个计划能否成功，关键取决于及时的沟通。",
       "collocations": [
         "plastic hinge 塑性铰",
         "hinge on 以…为转移，靠…转动"
@@ -28818,11 +28559,7 @@
         "合页，铰链，关键",
         "给安铰链,随而定"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "hint",
@@ -29011,17 +28748,13 @@
         "大破坏"
       ],
       "unit": 4,
-      "example": "Our teacher asked us to use “holocaust” in a sentence.",
-      "translation": "老师请我们用“holocaust”（大破坏）造一个句子。",
+      "example": "The documentary warned against the devastation of a nuclear holocaust.",
+      "translation": "这部纪录片警示人们警惕核浩劫带来的毁灭性破坏。",
       "collocations": [],
       "coreMeanings": [
         "大破坏"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "homestay",
@@ -30288,18 +30021,14 @@
         "即兴的"
       ],
       "unit": 4,
-      "example": "Our teacher asked us to use “impromptu” in a sentence.",
-      "translation": "老师请我们用“impromptu”（无准备的）造一个句子。",
+      "example": "She delivered a surprisingly confident impromptu speech at the ceremony.",
+      "translation": "她在典礼上发表了一场令人意外地自信的即兴演讲。",
       "collocations": [],
       "coreMeanings": [
         "无准备的",
         "即兴的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "improvise",
@@ -30342,10 +30071,11 @@
       "id": "in",
       "word": "in",
       "ipa": "/ɪn/",
-      "pos": "prep.",
+      "pos": "prep. / adv.",
       "meanings": [
-        "favour",
-        "为收款人"
+        "在…里面",
+        "在…期间",
+        "穿着，用（某种方式）"
       ],
       "unit": 4,
       "example": "a room furnished in the modern style",
@@ -30355,10 +30085,12 @@
         "in between 在中间"
       ],
       "coreMeanings": [
-        "favour",
-        "为收款人"
+        "在…里面",
+        "在…期间"
       ],
-      "extendedMeanings": []
+      "extendedMeanings": [
+        "穿着，用（某种方式）"
+      ]
     },
     {
       "id": "inapt",
@@ -30482,18 +30214,14 @@
         "煽动"
       ],
       "unit": 4,
-      "example": "Our teacher asked us to use “incite” in a sentence.",
-      "translation": "老师请我们用“incite”（激励）造一个句子。",
+      "example": "The court ruled that the pamphlet was intended to incite public unrest.",
+      "translation": "法院裁定这本小册子意图煽动公共骚乱。",
       "collocations": [],
       "coreMeanings": [
         "激励",
         "煽动"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "inclination",
@@ -30894,17 +30622,13 @@
         "不适当的"
       ],
       "unit": 4,
-      "example": "Our teacher asked us to use “inept” in a sentence.",
-      "translation": "老师请我们用“inept”（不适当的）造一个句子。",
+      "example": "An inept response to the customer complaint only made the situation worse.",
+      "translation": "对客户投诉笨拙不当的回应只会让情况变得更糟。",
       "collocations": [],
       "coreMeanings": [
         "不适当的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "inert",
@@ -31030,7 +30754,7 @@
       "ipa": "/ˈɪnf(ə)r(ə)ns/",
       "pos": "n.",
       "meanings": [
-        "推论, 推断 \""
+        "推论, 推断"
       ],
       "unit": 4,
       "example": "There were two inferences to be drawn from her letter.",
@@ -31040,7 +30764,7 @@
         "statistical inference （统）统计推断"
       ],
       "coreMeanings": [
-        "推论, 推断 \""
+        "推论, 推断"
       ],
       "extendedMeanings": []
     },
@@ -31051,7 +30775,7 @@
       "pos": "n. / adj.",
       "meanings": [
         "地位(能力)低的人",
-        "劣质的,差的,下等的\""
+        "劣质的,差的,下等的"
       ],
       "unit": 4,
       "example": "It was a gentleman's duty always to be civil, even to his inferiors.",
@@ -31062,7 +30786,7 @@
       ],
       "coreMeanings": [
         "地位(能力)低的人",
-        "劣质的,差的,下等的\""
+        "劣质的,差的,下等的"
       ],
       "extendedMeanings": []
     },
@@ -31194,19 +30918,15 @@
         "汇集，流入"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “water influx”.",
-      "translation": "课堂上，我们练习了“water influx”这个表达。",
+      "example": "Summer brings a large influx of tourists to the historic lakeside town.",
+      "translation": "夏天为这座湖畔古镇带来了大量涌入的游客。",
       "collocations": [
         "water influx 水侵；水侵量"
       ],
       "coreMeanings": [
         "汇集，流入"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "infringe",
@@ -32098,18 +31818,14 @@
         "加剧"
       ],
       "unit": 4,
-      "example": "Our teacher asked us to use “intensify” in a sentence.",
-      "translation": "老师请我们用“intensify”（加强）造一个句子。",
+      "example": "Competition for top research grants is expected to intensify next year.",
+      "translation": "预计明年顶尖科研经费的竞争将会进一步加剧。",
       "collocations": [],
       "coreMeanings": [
         "加强",
         "加剧"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "intent",
@@ -32525,14 +32241,14 @@
       "ipa": "/ɪnˈvæljʊ(ə)b(ə)l/",
       "pos": "adj.",
       "meanings": [
-        "无价的, 无法估价的 \""
+        "无价的, 无法估价的"
       ],
       "unit": 4,
       "example": "The internet is an invaluable source of information.",
       "translation": "因特网是十分有价值的信息来源。",
       "collocations": [],
       "coreMeanings": [
-        "无价的, 无法估价的 \""
+        "无价的, 无法估价的"
       ],
       "extendedMeanings": []
     },
@@ -33174,7 +32890,7 @@
       "ipa": "/dʒuːˈdɪʃ(ə)l/",
       "pos": "adj.",
       "meanings": [
-        "法庭(官)的, 审判的 \""
+        "法庭(官)的, 审判的"
       ],
       "unit": 4,
       "example": "...an independent judicial system.",
@@ -33184,7 +32900,7 @@
         "judicial system 司法制度；法院系统"
       ],
       "coreMeanings": [
-        "法庭(官)的, 审判的 \""
+        "法庭(官)的, 审判的"
       ],
       "extendedMeanings": []
     },
@@ -34207,8 +33923,8 @@
         "租约"
       ],
       "unit": 4,
-      "example": "In class, we practiced the expression “lease contract”.",
-      "translation": "课堂上，我们练习了“lease contract”这个表达。",
+      "example": "The startup signed a two-year lease on a small office near the subway.",
+      "translation": "这家初创公司在地铁附近签了一间小办公室的两年租约。",
       "collocations": [
         "lease contract 租契；租赁契约",
         "lease term 租赁期"
@@ -34217,11 +33933,7 @@
         "出租",
         "租约"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "leave",
@@ -34457,7 +34169,7 @@
       "ipa": "/ˈlevɪ/",
       "pos": "n. / v.",
       "meanings": [
-        "征收, 征税\""
+        "征收, 征税"
       ],
       "unit": 4,
       "example": "...an annual levy on all drivers.",
@@ -34467,7 +34179,7 @@
         "levy on 征税；扣押"
       ],
       "coreMeanings": [
-        "征收, 征税\""
+        "征收, 征税"
       ],
       "extendedMeanings": []
     },
@@ -35055,17 +34767,13 @@
         "地区，地方"
       ],
       "unit": 4,
-      "example": "Our teacher asked us to use “locality” in a sentence.",
-      "translation": "老师请我们用“locality”（地区，地方）造一个句子。",
+      "example": "Rainfall patterns vary widely depending on the exact locality.",
+      "translation": "降水分布因具体地区而有很大差异。",
       "collocations": [],
       "coreMeanings": [
         "地区，地方"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "lock",
@@ -35238,14 +34946,16 @@
       "ipa": "/lɒl/",
       "pos": "v.",
       "meanings": [
-        "懒洋洋地倚靠,(头等)垂下n游手好闲的人\""
+        "懒洋洋地倚靠",
+        "（舌头等）垂下"
       ],
       "unit": 4,
       "example": "He was lolling on the sofa in the shadows near the fire.",
       "translation": "他懒洋洋地躺在炉火边一个背光的沙发上。",
       "collocations": [],
       "coreMeanings": [
-        "懒洋洋地倚靠,(头等)垂下n游手好闲的人\""
+        "懒洋洋地倚靠",
+        "（舌头等）垂下"
       ],
       "extendedMeanings": []
     },
@@ -35594,18 +35304,14 @@
         "苹果计算机的一种型号"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “mackintosh” in a sentence.",
-      "translation": "老师请我们用“mackintosh”（(英国英语)雨衣）造一个句子。",
+      "example": "She pulled on her waterproof mackintosh before stepping out into the drizzle.",
+      "translation": "在踏入毛毛细雨前，她穿上了防水雨衣。",
       "collocations": [],
       "coreMeanings": [
         "(英国英语)雨衣",
         "苹果计算机的一种型号"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "madden",
@@ -35667,17 +35373,13 @@
         "达官，显贵"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “magnate” in a sentence.",
-      "translation": "老师请我们用“magnate”（达官，显贵）造一个句子。",
+      "example": "The shipping magnate donated millions to build a public maritime museum.",
+      "translation": "这位航运大亨捐赠了数百万元，用于建设一座公共海事博物馆。",
       "collocations": [],
       "coreMeanings": [
         "达官，显贵"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "magnetic",
@@ -36167,8 +35869,8 @@
         "使调动"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “maneuver” in a sentence.",
-      "translation": "老师请我们用“maneuver”（调动，机动）造一个句子。",
+      "example": "The pilot executed a smooth maneuver to avoid the incoming storm clouds.",
+      "translation": "飞行员完成了一个平稳的机动动作，避开了前方的风暴云团。",
       "collocations": [],
       "coreMeanings": [
         "调动，机动",
@@ -36176,10 +35878,6 @@
       ],
       "extendedMeanings": [
         "使调动"
-      ],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
       ]
     },
     {
@@ -37070,8 +36768,8 @@
         "干涉"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “meddle in”.",
-      "translation": "课堂上，我们练习了“meddle in”这个表达。",
+      "example": "He promised not to meddle in decisions that belonged to the project team.",
+      "translation": "他承诺不再干涉属于项目团队的决定。",
       "collocations": [
         "meddle in 干涉，干预",
         "meddle with 瞎弄；乱动"
@@ -37079,11 +36777,7 @@
       "coreMeanings": [
         "干涉"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "mediate",
@@ -37243,18 +36937,14 @@
         "歌曲"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “melody” in a sentence.",
-      "translation": "老师请我们用“melody”（音律）造一个句子。",
+      "example": "The simple piano melody stayed in everyone’s mind long after the show.",
+      "translation": "演出结束后许久，那段简单的钢琴旋律仍萦绕在大家脑海里。",
       "collocations": [],
       "coreMeanings": [
         "音律",
         "歌曲"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "memorandum",
@@ -37777,8 +37467,8 @@
         "太平盛世"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “millennium development goals”.",
-      "translation": "课堂上，我们练习了“millennium development goals”这个表达。",
+      "example": "Archaeologists discovered pottery dating back more than a millennium.",
+      "translation": "考古学家发现了距今超过一千年的陶器。",
       "collocations": [
         "millennium development goals 千年发展目标（millennium development goal的复数）",
         "millennium bug 千年虫；千禧虫"
@@ -37787,11 +37477,7 @@
         "一千年，千禧年",
         "太平盛世"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "mimic",
@@ -37802,19 +37488,15 @@
         "假装的，模仿的，草拟的"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “mimic warfare”.",
-      "translation": "课堂上，我们练习了“mimic warfare”这个表达。",
+      "example": "Young birds often mimic the calls of older members in the flock.",
+      "translation": "幼鸟经常模仿鸟群中成年成员的叫声。",
       "collocations": [
         "mimic warfare 模拟战争"
       ],
       "coreMeanings": [
         "假装的，模仿的，草拟的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "mind",
@@ -37846,8 +37528,8 @@
         "交往"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “mingle with”.",
-      "translation": "课堂上，我们练习了“mingle with”这个表达。",
+      "example": "Guests were encouraged to mingle and share ideas during the coffee break.",
+      "translation": "茶歇期间，主办方鼓励来宾互相交流、分享想法。",
       "collocations": [
         "mingle with 和…混合"
       ],
@@ -37855,11 +37537,7 @@
         "使混合",
         "交往"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "minimal",
@@ -37887,7 +37565,7 @@
       "pos": "n. / adj.",
       "meanings": [
         "最少量",
-        "最低限度\""
+        "最低限度"
       ],
       "unit": 5,
       "example": "At a minimum, we must recruit two new teachers.",
@@ -37898,7 +37576,7 @@
       ],
       "coreMeanings": [
         "最少量",
-        "最低限度\""
+        "最低限度"
       ],
       "extendedMeanings": []
     },
@@ -38374,7 +38052,7 @@
       "pos": "v.",
       "meanings": [
         "误用, 滥用",
-        "虐待\""
+        "虐待"
       ],
       "unit": 5,
       "example": "Even harmless drugs can be misused.",
@@ -38384,7 +38062,7 @@
       ],
       "coreMeanings": [
         "误用, 滥用",
-        "虐待\""
+        "虐待"
       ],
       "extendedMeanings": []
     },
@@ -38398,18 +38076,14 @@
         "使镇静"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “mitigate” in a sentence.",
-      "translation": "老师请我们用“mitigate”（使缓和）造一个句子。",
+      "example": "Planting urban trees helps mitigate the heat island effect in summer.",
+      "translation": "种植城市树木有助于缓解夏季的热岛效应。",
       "collocations": [],
       "coreMeanings": [
         "使缓和",
         "使镇静"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "mobile",
@@ -39445,8 +39119,8 @@
         "变化，变异，转变"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “gene mutation”.",
-      "translation": "课堂上，我们练习了“gene mutation”这个表达。",
+      "example": "A rare genetic mutation enabled the plant to survive in salty soil.",
+      "translation": "一种罕见的基因变异使这种植物能够在盐碱土壤中存活。",
       "collocations": [
         "gene mutation 基因突变",
         "mutation breeding 诱变育种"
@@ -39454,11 +39128,7 @@
       "coreMeanings": [
         "变化，变异，转变"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "mutter",
@@ -39718,22 +39388,18 @@
       "ipa": "/nɔːt/",
       "pos": "n.",
       "meanings": [
-        "=naught无，零"
+        "无，零，毫无价值"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “come to naught”.",
-      "translation": "课堂上，我们练习了“come to naught”这个表达。",
+      "example": "All their careful preparations came to naught when the flight was cancelled.",
+      "translation": "航班取消后，他们所有精心的准备都化为了泡影。",
       "collocations": [
         "come to naught 失败"
       ],
       "coreMeanings": [
-        "=naught无，零"
+        "无，零，毫无价值"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "nausea",
@@ -40097,19 +39763,15 @@
         "细微的区别及差异"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “to a nicety”.",
-      "translation": "课堂上，我们练习了“to a nicety”这个表达。",
+      "example": "Lawyers often spend hours debating a subtle nicety in the wording.",
+      "translation": "律师们常常花数小时争论措辞中一个细微的差别。",
       "collocations": [
         "to a nicety 恰到好处地；精确地"
       ],
       "coreMeanings": [
         "细微的区别及差异"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "nickel",
@@ -40418,8 +40080,8 @@
         "通知，报告"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “notify party”.",
-      "translation": "课堂上，我们练习了“notify party”这个表达。",
+      "example": "The school will notify parents immediately if the schedule changes.",
+      "translation": "如果日程有变，学校会立即通知家长。",
       "collocations": [
         "notify party 到货受通知人",
         "also notify 另请通知"
@@ -40427,11 +40089,7 @@
       "coreMeanings": [
         "通知，报告"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "notion",
@@ -40723,17 +40381,13 @@
         "数学基础好的"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “numerate” in a sentence.",
-      "translation": "老师请我们用“numerate”（数学基础好的）造一个句子。",
+      "example": "Modern employers look for graduates who are both literate and numerate.",
+      "translation": "现代雇主寻找既具读写能力又有扎实数学基础的毕业生。",
       "collocations": [],
       "coreMeanings": [
         "数学基础好的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "numerical",
@@ -41171,8 +40825,8 @@
         "费解的vt使阴暗,使难解"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “obscure glass”.",
-      "translation": "课堂上，我们练习了“obscure glass”这个表达。",
+      "example": "Thick clouds began to obscure the mountain peak by mid-afternoon.",
+      "translation": "午后时分，厚厚的云层开始遮蔽山峰，使其模糊不清。",
       "collocations": [
         "obscure glass 不透茫璃；毛玻璃"
       ],
@@ -41180,11 +40834,7 @@
         "暗的，不清楚的",
         "费解的vt使阴暗,使难解"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "observance",
@@ -41214,8 +40864,8 @@
         "天文台，气象台，了望台"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “astronomical observatory”.",
-      "translation": "课堂上，我们练习了“astronomical observatory”这个表达。",
+      "example": "Students visited the hilltop observatory to watch the meteor shower.",
+      "translation": "学生们参观了山顶天文台以观看流星雨。",
       "collocations": [
         "astronomical observatory 天文台",
         "meteorological observatory 气象台；气象观测所"
@@ -41223,11 +40873,7 @@
       "coreMeanings": [
         "天文台，气象台，了望台"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "observe",
@@ -41259,17 +40905,13 @@
         "使着迷，使烦扰"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “obsess” in a sentence.",
-      "translation": "老师请我们用“obsess”（使着迷，使烦扰）造一个句子。",
+      "example": "Try not to obsess over a single exam score at the expense of steady progress.",
+      "translation": "尽量不要过度执着于一次考试成绩而忽视了稳步进步。",
       "collocations": [],
       "coreMeanings": [
         "使着迷，使烦扰"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "obsession",
@@ -41281,18 +40923,14 @@
         "观念固执，死脑筋"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “obsession” in a sentence.",
-      "translation": "老师请我们用“obsession”（缠住，被困扰）造一个句子。",
+      "example": "Checking social media every minute quickly turned into an unhealthy obsession.",
+      "translation": "每分钟都刷社交媒体很快演变成了一种不健康的执念。",
       "collocations": [],
       "coreMeanings": [
         "缠住，被困扰",
         "观念固执，死脑筋"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "obsolete",
@@ -41420,8 +41058,8 @@
         "占"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “occupy in”.",
-      "translation": "课堂上，我们练习了“occupy in”这个表达。",
+      "example": "Small independent bookshops now occupy the ground floor of the building.",
+      "translation": "几家小型独立书店如今占据了这栋建筑的一楼。",
       "collocations": [
         "occupy in 从事"
       ],
@@ -41429,11 +41067,7 @@
         "居住",
         "占"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "occur",
@@ -41593,8 +41227,8 @@
         "冒犯"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “offend against”.",
-      "translation": "课堂上，我们练习了“offend against”这个表达。",
+      "example": "He had no intention to offend anyone with his honest feedback.",
+      "translation": "他坦诚的反馈绝无冒犯任何人的意思。",
       "collocations": [
         "offend against 违犯；犯罪"
       ],
@@ -41602,11 +41236,7 @@
         "犯罪",
         "冒犯"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "offer",
@@ -41976,8 +41606,8 @@
         "机会"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “seize the opportunity”.",
-      "translation": "课堂上，我们练习了“seize the opportunity”这个表达。",
+      "example": "Studying abroad gave her a rare opportunity to experience a new culture.",
+      "translation": "出国留学给了她一个体验新文化的难得机会。",
       "collocations": [
         "seize the opportunity 抓住机遇，抓住机会",
         "rare opportunity 稀有机会，难得机会"
@@ -41985,11 +41615,7 @@
       "coreMeanings": [
         "机会"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "oppose",
@@ -42344,8 +41970,8 @@
         "东方人"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “oriental pearl”.",
-      "translation": "课堂上，我们练习了“oriental pearl”这个表达。",
+      "example": "The gallery hosts an annual exhibition of classical oriental calligraphy.",
+      "translation": "这家美术馆每年都会举办一次古典东方书法展。",
       "collocations": [
         "oriental pearl 东方明珠；东方之珠；东方珍珠",
         "new oriental 新东方（专业的培训机构）"
@@ -42354,11 +41980,7 @@
         "东方的",
         "东方人"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "orientate",
@@ -42370,8 +41992,8 @@
         "给定位"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “orientate oneself”.",
-      "translation": "课堂上，我们练习了“orientate oneself”这个表达。",
+      "example": "New students took a campus tour to orientate themselves before classes began.",
+      "translation": "新生们在开学前参加了校园导览，以便熟悉方向和环境。",
       "collocations": [
         "orientate oneself 使认清形势"
       ],
@@ -42379,11 +42001,7 @@
         "定位",
         "给定位"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "origin",
@@ -42501,18 +42119,14 @@
         "踌躇，犹豫"
       ],
       "unit": 5,
-      "example": "Our teacher asked us to use “oscillate” in a sentence.",
-      "translation": "老师请我们用“oscillate”（摆动，振动）造一个句子。",
+      "example": "Market prices tend to oscillate widely during periods of uncertainty.",
+      "translation": "在不确定时期，市场价格往往会大幅波动。",
       "collocations": [],
       "coreMeanings": [
         "摆动，振动",
         "踌躇，犹豫"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "ostensible",
@@ -42596,11 +42210,11 @@
       "id": "out",
       "word": "out",
       "ipa": "/aʊt/",
-      "pos": "adv.",
+      "pos": "adv. / prep.",
       "meanings": [
-        "of",
-        "line",
-        "不一致"
+        "在外面，向外",
+        "熄灭，结束",
+        "出版，公开"
       ],
       "unit": 5,
       "example": "Many of the homeless have been sleeping out for years.",
@@ -42610,11 +42224,11 @@
         "out for 寻求；（口）力图要；决心要获得"
       ],
       "coreMeanings": [
-        "of",
-        "line"
+        "在外面，向外",
+        "熄灭，结束"
       ],
       "extendedMeanings": [
-        "不一致"
+        "出版，公开"
       ]
     },
     {
@@ -43198,23 +42812,24 @@
       "id": "overrun",
       "word": "overrun",
       "ipa": "/əʊvəˈrʌn/",
-      "pos": "v.",
+      "pos": "v. / n.",
       "meanings": [
-        "否决，驳回"
+        "蔓延，泛滥",
+        "超过（预算/时间）",
+        "超出额"
       ],
       "unit": 5,
-      "example": "In class, we practiced the expression “overrun oneself”.",
-      "translation": "课堂上，我们练习了“overrun oneself”这个表达。",
+      "example": "Construction costs threatened to overrun the city’s annual transport budget.",
+      "translation": "施工成本有可能超出该市的年度交通预算。",
       "collocations": [
         "overrun oneself 奔跑过度而伤害身体"
       ],
       "coreMeanings": [
-        "否决，驳回"
+        "蔓延，泛滥",
+        "超过（预算/时间）"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
+      "extendedMeanings": [
+        "超出额"
       ]
     },
     {
@@ -44376,17 +43991,13 @@
         "天井"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “patio” in a sentence.",
-      "translation": "老师请我们用“patio”（天井）造一个句子。",
+      "example": "In the evening, the family gathered for dinner on the brick patio.",
+      "translation": "傍晚时分，一家人聚在砖砌露台上吃晚饭。",
       "collocations": [],
       "coreMeanings": [
         "天井"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "patriotism",
@@ -44770,8 +44381,8 @@
         "震动"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “percussion instrument”.",
-      "translation": "课堂上，我们练习了“percussion instrument”这个表达。",
+      "example": "Drums and xylophones belong to the percussion section of the orchestra.",
+      "translation": "鼓和木琴属于管弦乐队的打击乐声部。",
       "collocations": [
         "percussion instrument 打击乐器",
         "percussion drilling 冲击钻探，冲魂；冲唤钻眼，冲魂井"
@@ -44780,11 +44391,7 @@
         "碰撞",
         "震动"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "perennial",
@@ -44793,7 +44400,7 @@
       "pos": "n.",
       "meanings": [
         "终年的,四季不断的,持久的",
-        "多年生植物\""
+        "多年生植物"
       ],
       "unit": 6,
       "example": "...a low-growing perennial.",
@@ -44804,7 +44411,7 @@
       ],
       "coreMeanings": [
         "终年的,四季不断的,持久的",
-        "多年生植物\""
+        "多年生植物"
       ],
       "extendedMeanings": []
     },
@@ -44926,17 +44533,13 @@
         "偶然地，定期地"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “periodically” in a sentence.",
-      "translation": "老师请我们用“periodically”（偶然地，定期地）造一个句子。",
+      "example": "You should back up your study records periodically to prevent data loss.",
+      "translation": "你应该定期备份学习记录，以防数据丢失。",
       "collocations": [],
       "coreMeanings": [
         "偶然地，定期地"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "periphery",
@@ -45002,24 +44605,20 @@
       "pos": "adj. / n.",
       "meanings": [
         "(尤指食物)易坏的,易腐烂的",
-        "易坏之物\""
+        "易坏之物"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “perishable goods”.",
-      "translation": "课堂上，我们练习了“perishable goods”这个表达。",
+      "example": "Perishable foods such as milk and berries must be kept refrigerated.",
+      "translation": "牛奶和浆果等易腐坏的食物必须冷藏保存。",
       "collocations": [
         "perishable goods 易腐货物；易损物品",
         "perishable food 容易腐坏的食品；易腐食品"
       ],
       "coreMeanings": [
         "(尤指食物)易坏的,易腐烂的",
-        "易坏之物\""
+        "易坏之物"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "permanent",
@@ -45175,17 +44774,13 @@
         "(正式用语)困惑，窘困，令人困惑的事或物"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “perplexity” in a sentence.",
-      "translation": "老师请我们用“perplexity”（(正式用语)困惑，窘困，令人困惑的事或物）造一个句子。",
+      "example": "A look of genuine perplexity crossed his face when the equation failed.",
+      "translation": "公式算不通时，他脸上闪过一丝真切的困惑。",
       "collocations": [],
       "coreMeanings": [
         "(正式用语)困惑，窘困，令人困惑的事或物"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "persecute",
@@ -45346,17 +44941,13 @@
         "出汗，流汗"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “perspire” in a sentence.",
-      "translation": "老师请我们用“perspire”（出汗，流汗）造一个句子。",
+      "example": "Runners begin to perspire heavily during the humid summer marathon.",
+      "translation": "在潮湿的夏季马拉松比赛中，跑步者开始大量出汗。",
       "collocations": [],
       "coreMeanings": [
         "出汗，流汗"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "pertain",
@@ -46182,8 +45773,8 @@
         "侵犯版权"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “software piracy”.",
-      "translation": "课堂上，我们练习了“software piracy”这个表达。",
+      "example": "Strict copyright laws aim to reduce digital piracy across the industry.",
+      "translation": "严格的版权法旨在减少整个行业的数字盗版行为。",
       "collocations": [
         "software piracy 软件盗版"
       ],
@@ -46191,11 +45782,7 @@
         "海上掠夺",
         "侵犯版权"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "piston",
@@ -46326,17 +45913,13 @@
         "剽窃，抄袭"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “plagiarize” in a sentence.",
-      "translation": "老师请我们用“plagiarize”（剽窃，抄袭）造一个句子。",
+      "example": "Universities expel students who knowingly plagiarize published research.",
+      "translation": "大学会开除故意剽窃已发表研究成果的学生。",
       "collocations": [],
       "coreMeanings": [
         "剽窃，抄袭"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "plague",
@@ -47473,17 +47056,13 @@
         "信件中附笔，附言"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “postscript” in a sentence.",
-      "translation": "老师请我们用“postscript”（信件中附笔，附言）造一个句子。",
+      "example": "She added a brief postscript at the bottom of the letter with her phone number.",
+      "translation": "她在信尾加上了一段简短的附言，留下了自己的电话号码。",
       "collocations": [],
       "coreMeanings": [
         "信件中附笔，附言"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "posture",
@@ -47640,7 +47219,7 @@
       "pos": "v.",
       "meanings": [
         "(液体)倒,注,灌",
-        "流入，流出\""
+        "流入，流出"
       ],
       "unit": 6,
       "example": "She poured coffee for everyone.",
@@ -47651,7 +47230,7 @@
       ],
       "coreMeanings": [
         "(液体)倒,注,灌",
-        "流入，流出\""
+        "流入，流出"
       ],
       "extendedMeanings": []
     },
@@ -48365,18 +47944,14 @@
         "也许"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “presumably” in a sentence.",
-      "translation": "老师请我们用“presumably”（假定地）造一个句子。",
+      "example": "The lights are off, so they have presumably already gone to sleep.",
+      "translation": "灯都关了，他们大概已经睡下了。",
       "collocations": [],
       "coreMeanings": [
         "假定地",
         "也许"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "presumption",
@@ -49433,8 +49008,8 @@
         "正当"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “with propriety”.",
-      "translation": "课堂上，我们练习了“with propriety”这个表达。",
+      "example": "Diplomats are trained to handle tense meetings with dignity and propriety.",
+      "translation": "外交官受过训练，能够得体而庄重地处理紧张的会议。",
       "collocations": [
         "with propriety 按照礼节；正当，适当"
       ],
@@ -49442,11 +49017,7 @@
         "正当行为",
         "正当"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "propulsion",
@@ -49657,18 +49228,14 @@
         "伸出"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “protrude” in a sentence.",
-      "translation": "老师请我们用“protrude”（突出）造一个句子。",
+      "example": "Sharp rocks protrude from the cliff face along the narrow hiking trail.",
+      "translation": "锋利的岩石沿着狭窄的徒步小径从悬崖壁上凸出。",
       "collocations": [],
       "coreMeanings": [
         "突出",
         "伸出"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "provided",
@@ -50043,8 +49610,8 @@
         "净化，洗清"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “purge gas”.",
-      "translation": "课堂上，我们练习了“purge gas”这个表达。",
+      "example": "The engineer worked overnight to purge corrupted records from the archive.",
+      "translation": "工程师连夜工作，清除档案库中已损坏的记录。",
       "collocations": [
         "purge gas 净化气体；吹扫用的气体",
         "purge of 清洗，清除"
@@ -50052,11 +49619,7 @@
       "coreMeanings": [
         "净化，洗清"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "purity",
@@ -50442,8 +50005,8 @@
         "行李架"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “on the rack”.",
-      "translation": "课堂上，我们练习了“on the rack”这个表达。",
+      "example": "Please place your carry-on bag securely in the overhead luggage rack.",
+      "translation": "请将您的随身行李稳妥地放在头顶的行李架上。",
       "collocations": [
         "on the rack 十分痛苦",
         "rack with 遭受（痛苦等）；受…的折磨"
@@ -50451,11 +50014,7 @@
       "coreMeanings": [
         "行李架"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "racket",
@@ -50791,8 +50350,8 @@
         "非常地，难得"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “rarely if ever”.",
-      "translation": "课堂上，我们练习了“rarely if ever”这个表达。",
+      "example": "Because of careful planning, the team rarely misses an important deadline.",
+      "translation": "由于计划周密，这个团队很少错过重要的截止日期。",
       "collocations": [
         "rarely if ever 几乎从不",
         "rarely or never 几乎从来不；非常难得"
@@ -50800,11 +50359,7 @@
       "coreMeanings": [
         "非常地，难得"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "ratio",
@@ -50878,8 +50433,8 @@
         "热情赞扬"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “rave about”.",
-      "translation": "课堂上，我们练习了“rave about”这个表达。",
+      "example": "Critics raved about the young violinist’s emotional debut performance.",
+      "translation": "评论家们对这位年轻小提琴手饱含深情的首演赞不绝口。",
       "collocations": [
         "rave about 对…倾倒；热情地谈论；激愤地说",
         "rave review 哄动热烈的好评；狂热褒评"
@@ -50890,10 +50445,6 @@
       ],
       "extendedMeanings": [
         "热情赞扬"
-      ],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
       ]
     },
     {
@@ -51072,8 +50623,8 @@
         "向后倾斜"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “recede from v.”.",
-      "translation": "课堂上，我们练习了“recede from v.”这个表达。",
+      "example": "As evening fell, the floodwaters slowly began to recede from the street.",
+      "translation": "夜幕降临时，洪水开始缓缓从街道上退去。",
       "collocations": [
         "recede from v. 收回；撤回"
       ],
@@ -51081,11 +50632,7 @@
         "后退",
         "向后倾斜"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "receipt",
@@ -51223,18 +50770,14 @@
         "演奏会"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “recital” in a sentence.",
-      "translation": "老师请我们用“recital”（详述）造一个句子。",
+      "example": "Her graduation piano recital attracted more than two hundred listeners.",
+      "translation": "她的毕业钢琴独奏会吸引了两百多位听众。",
       "collocations": [],
       "coreMeanings": [
         "详述",
         "演奏会"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "recite",
@@ -51754,8 +51297,8 @@
         "新生，更新"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “regeneration capacity”.",
-      "translation": "课堂上，我们练习了“regeneration capacity”这个表达。",
+      "example": "Urban regeneration turned the abandoned dockyards into public parks.",
+      "translation": "城市更新改造将废弃的船坞变成了公共公园。",
       "collocations": [
         "regeneration capacity 再生能力",
         "regeneration unit 再生装置"
@@ -51763,11 +51306,7 @@
       "coreMeanings": [
         "新生，更新"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "regime",
@@ -51860,18 +51399,14 @@
         "使残疾者恢复正常的生活"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “rehabilitate” in a sentence.",
-      "translation": "老师请我们用“rehabilitate”（恢复地位）造一个句子。",
+      "example": "The center works to rehabilitate injured seabirds before releasing them.",
+      "translation": "该中心致力于救治并帮助受伤的海鸟恢复健康后再放归自然。",
       "collocations": [],
       "coreMeanings": [
         "恢复地位",
         "使残疾者恢复正常的生活"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "reign",
@@ -51942,8 +51477,8 @@
         "欣喜，高兴"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “rejoice in”.",
-      "translation": "课堂上，我们练习了“rejoice in”这个表达。",
+      "example": "Villagers rejoiced when clean drinking water finally reached the valley.",
+      "translation": "清洁的饮用水终于通进山谷时，村民们欢欣鼓舞。",
       "collocations": [
         "rejoice in 因…感到欣喜；享有",
         "rejoice at 因…而高兴"
@@ -51951,11 +51486,7 @@
       "coreMeanings": [
         "欣喜，高兴"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "relapse",
@@ -52115,18 +51646,14 @@
         "撤回"
       ],
       "unit": 6,
-      "example": "Our teacher asked us to use “relinquish” in a sentence.",
-      "translation": "老师请我们用“relinquish”（放弃）造一个句子。",
+      "example": "He was reluctant to relinquish control of the family business.",
+      "translation": "他不情愿放弃对家族企业的控制权。",
       "collocations": [],
       "coreMeanings": [
         "放弃",
         "撤回"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "reluctant",
@@ -52358,8 +51885,8 @@
         "修理，恢复"
       ],
       "unit": 6,
-      "example": "In class, we practiced the expression “technical renovation”.",
-      "translation": "课堂上，我们练习了“technical renovation”这个表达。",
+      "example": "The historic library will close for two months during roof renovation.",
+      "translation": "这座历史悠久的图书馆将在屋顶翻修期间闭馆两个月。",
       "collocations": [
         "technical renovation 技术革新",
         "renovation project 改造项目"
@@ -52367,11 +51894,7 @@
       "coreMeanings": [
         "修理，恢复"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "renowned",
@@ -54184,8 +53707,8 @@
         "鞍状山脊"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “in the saddle”.",
-      "translation": "课堂上，我们练习了“in the saddle”这个表达。",
+      "example": "The rider adjusted the leather saddle before guiding the horse forward.",
+      "translation": "骑手调整好皮马鞍后，牵着马匹向前走去。",
       "collocations": [
         "in the saddle 掌权；在职",
         "saddle point 鞍点"
@@ -54194,11 +53717,7 @@
         "马鞍，鞍座",
         "鞍状山脊"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "safeguard",
@@ -54393,18 +53912,14 @@
         "使满，使饱和"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “saturate” in a sentence.",
-      "translation": "老师请我们用“saturate”（浸透，浸湿）造一个句子。",
+      "example": "Three days of heavy rain began to saturate the soil across the farmland.",
+      "translation": "连续三天的暴雨开始使农田里的土壤完全浸透。",
       "collocations": [],
       "coreMeanings": [
         "浸透，浸湿",
         "使满，使饱和"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "sauce",
@@ -54936,7 +54451,7 @@
       "ipa": "/skreɪp/",
       "pos": "v. / n.",
       "meanings": [
-        "刮, 擦\""
+        "刮, 擦"
       ],
       "unit": 7,
       "example": "Scrape the carrots and slice them thinly.",
@@ -54946,7 +54461,7 @@
         "scrape up vt. 积攒；积蓄；凑集"
       ],
       "coreMeanings": [
-        "刮, 擦\""
+        "刮, 擦"
       ],
       "extendedMeanings": []
     },
@@ -55155,18 +54670,14 @@
         "使孤立，使隐退"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “seclude” in a sentence.",
-      "translation": "老师请我们用“seclude”（使隔离）造一个句子。",
+      "example": "The writer chose to seclude herself in a quiet cabin to finish her novel.",
+      "translation": "这位作家选择隐居在一间安静的小木屋里完成她的小说。",
       "collocations": [],
       "coreMeanings": [
         "使隔离",
         "使孤立，使隐退"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "secondary",
@@ -55779,18 +55290,14 @@
         "贫民区"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “shanty” in a sentence.",
-      "translation": "老师请我们用“shanty”（小屋，棚屋）造一个句子。",
+      "example": "A weathered wooden shanty stood alone near the edge of the fishing port.",
+      "translation": "一座饱经风霜的木棚屋孤零零地立在渔港边缘。",
       "collocations": [],
       "coreMeanings": [
         "小屋，棚屋",
         "贫民区"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "shatter",
@@ -56850,8 +56357,8 @@
         "矿渣，炉渣，熔渣"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “steel slag”.",
-      "translation": "课堂上，我们练习了“steel slag”这个表达。",
+      "example": "Industrial slag from the furnace is now recycled into road construction materials.",
+      "translation": "高炉产生的工业矿渣如今被回收用于道路建筑材料。",
       "collocations": [
         "steel slag 钢渣",
         "blast furnace slag 高炉矿渣"
@@ -56859,11 +56366,7 @@
       "coreMeanings": [
         "矿渣，炉渣，熔渣"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "slam",
@@ -57370,31 +56873,27 @@
       "id": "snap",
       "word": "snap",
       "ipa": "/snæp/",
-      "pos": "v.",
+      "pos": "v. / n.",
       "meanings": [
-        "out",
-        "of",
-        "中迅速恢复过来",
-        "改变"
+        "突然折断",
+        "啪地关上",
+        "厉声说",
+        "快照"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “in a snap”.",
-      "translation": "课堂上，我们练习了“in a snap”这个表达。",
+      "example": "The dry branch snapped cleanly beneath his boots in the freezing forest.",
+      "translation": "在冰冷的森林里，一根枯枝在他靴子下“咔嚓”一声折断了。",
       "collocations": [
         "in a snap 马上，立刻",
         "snap up 抢购，匆匆吃下，抢先弄到手；锁键调节式"
       ],
       "coreMeanings": [
-        "out",
-        "of"
+        "突然折断",
+        "啪地关上"
       ],
       "extendedMeanings": [
-        "中迅速恢复过来",
-        "改变"
-      ],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
+        "厉声说",
+        "快照"
       ]
     },
     {
@@ -58081,8 +57580,8 @@
         "特长"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “speciality store”.",
-      "translation": "课堂上，我们练习了“speciality store”这个表达。",
+      "example": "Fresh handmade noodles are the local speciality of this small town.",
+      "translation": "新鲜手工面条是这座小镇的当地特色。",
       "collocations": [
         "speciality store 专业店，专卖店"
       ],
@@ -58090,11 +57589,7 @@
         "特性",
         "特长"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "specialize",
@@ -58653,8 +58148,8 @@
         "城市无计划扩张"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “urban sprawl”.",
-      "translation": "课堂上，我们练习了“urban sprawl”这个表达。",
+      "example": "Rapid urban sprawl is gradually replacing farmland around the capital.",
+      "translation": "城市无序扩张正在逐渐取代首都周边的农田。",
       "collocations": [
         "urban sprawl 城市扩张；都市向郊区扩张的现象"
       ],
@@ -58662,11 +58157,7 @@
         "植物蔓生",
         "城市无计划扩张"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "spray",
@@ -58788,7 +58279,7 @@
       "meanings": [
         "正方形的",
         "直角的",
-        "正方形,广场,平方\""
+        "正方形,广场,平方"
       ],
       "unit": 7,
       "example": "a large square room",
@@ -58802,7 +58293,7 @@
         "直角的"
       ],
       "extendedMeanings": [
-        "正方形,广场,平方\""
+        "正方形,广场,平方"
       ]
     },
     {
@@ -59348,20 +58839,16 @@
       "ipa": "/ˈstedfɑːst; -fəst/",
       "pos": "adj.",
       "meanings": [
-        "坚定的, 不变的，不动摇的 \""
+        "坚定的, 不变的，不动摇的"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “steadfast” in a sentence.",
-      "translation": "老师请我们用“steadfast”（坚定的, 不变的，不动摇的 \"）造一个句子。",
+      "example": "She remained steadfast in her commitment to fair education for all children.",
+      "translation": "她坚定不移地信守着让所有儿童享有公平教育的承诺。",
       "collocations": [],
       "coreMeanings": [
-        "坚定的, 不变的，不动摇的 \""
+        "坚定的, 不变的，不动摇的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "steady",
@@ -59412,17 +58899,13 @@
         "汽锅，汽船，轮船"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “steamer” in a sentence.",
-      "translation": "老师请我们用“steamer”（汽锅，汽船，轮船）造一个句子。",
+      "example": "A bamboo steamer filled with warm dumplings sat on the kitchen counter.",
+      "translation": "一只装满热腾腾饺子的竹蒸笼放在厨房台面上。",
       "collocations": [],
       "coreMeanings": [
         "汽锅，汽船，轮船"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "steep",
@@ -59700,18 +59183,14 @@
         "刺痛"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “sting” in a sentence.",
-      "translation": "老师请我们用“sting”（刺）造一个句子。",
+      "example": "The bee sting hurt sharply for a minute before cooling down.",
+      "translation": "蜜蜂的蜇刺起初剧痛了一分钟，随后逐渐缓和。",
       "collocations": [],
       "coreMeanings": [
         "刺",
         "刺痛"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "stipulate",
@@ -61238,17 +60717,13 @@
         "想象上，恐怕"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “supposedly” in a sentence.",
-      "translation": "老师请我们用“supposedly”（想象上，恐怕）造一个句子。",
+      "example": "The shortcut is supposedly faster, yet traffic slows it down every evening.",
+      "translation": "这条捷径据称更快，但每天傍晚的堵车反而让它更慢。",
       "collocations": [],
       "coreMeanings": [
         "想象上，恐怕"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "supposition",
@@ -61319,8 +60794,8 @@
         "额外费用，过高的要价"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “fuel surcharge”.",
-      "translation": "课堂上，我们练习了“fuel surcharge”这个表达。",
+      "example": "Airlines sometimes add a fuel surcharge during peak travel seasons.",
+      "translation": "航空公司在旅游旺季有时会加收燃油附加费。",
       "collocations": [
         "fuel surcharge 燃油附加费；燃油费；燃油特别付加运赁",
         "surcharge preloading 超载预压法"
@@ -61328,11 +60803,7 @@
       "coreMeanings": [
         "额外费用，过高的要价"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "surge",
@@ -61548,7 +61019,7 @@
         "疑有,猜想",
         "觉得可疑",
         "嫌疑犯",
-        "可疑的\""
+        "可疑的"
       ],
       "unit": 7,
       "example": "She strongly suspected he was lying to her.",
@@ -61563,7 +61034,7 @@
       ],
       "extendedMeanings": [
         "嫌疑犯",
-        "可疑的\""
+        "可疑的"
       ]
     },
     {
@@ -62555,8 +62026,8 @@
         "破坏安宁"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “shed tears”.",
-      "translation": "课堂上，我们练习了“shed tears”这个表达。",
+      "example": "Be careful not to tear the delicate pages of this century-old book.",
+      "translation": "小心别撕破这本百年古书脆弱的书页。",
       "collocations": [
         "shed tears 流泪",
         "in tears 流着泪；含着泪"
@@ -62567,10 +62038,6 @@
       ],
       "extendedMeanings": [
         "破坏安宁"
-      ],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
       ]
     },
     {
@@ -62661,19 +62128,15 @@
         "大量出现，涌现"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “teem with”.",
-      "translation": "课堂上，我们练习了“teem with”这个表达。",
+      "example": "Clear mountain streams teem with native trout in early spring.",
+      "translation": "早春时节，清澈的山涧里充满了当地的鳟鱼。",
       "collocations": [
         "teem with 富于；充满"
       ],
       "coreMeanings": [
         "大量出现，涌现"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "telecommunication",
@@ -62705,8 +62168,8 @@
         "直通专用电传"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “telex release”.",
-      "translation": "课堂上，我们练习了“telex release”这个表达。",
+      "example": "Before email existed, overseas firms exchanged urgent orders by telex.",
+      "translation": "在电子邮件出现之前，海外公司通过用户电报发送紧急订单。",
       "collocations": [
         "telex release 电放；电放费；电报放货",
         "tested telex 加押电传"
@@ -62715,11 +62178,7 @@
         "用户电报",
         "直通专用电传"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "telling",
@@ -63511,17 +62970,13 @@
         "词典，同类词汇编"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “thesaurus” in a sentence.",
-      "translation": "老师请我们用“thesaurus”（词典，同类词汇编）造一个句子。",
+      "example": "A good thesaurus helps writers replace repetitive words with precise terms.",
+      "translation": "一本好的同义词词典能帮助写作者用精准的词替换重复表达。",
       "collocations": [],
       "coreMeanings": [
         "词典，同类词汇编"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "thesis",
@@ -64137,17 +63592,13 @@
         "(如小孩)蹒跚学步"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “toddle” in a sentence.",
-      "translation": "老师请我们用“toddle”（(如小孩)蹒跚学步）造一个句子。",
+      "example": "The baby laughed as he began to toddle across the soft living room rug.",
+      "translation": "宝宝开始蹒跚学步，走过柔软的客厅地毯时咯咯笑了起来。",
       "collocations": [],
       "coreMeanings": [
         "(如小孩)蹒跚学步"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "toil",
@@ -64793,17 +64244,13 @@
         "安静，平静"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “tranquility” in a sentence.",
-      "translation": "老师请我们用“tranquility”（安静，平静）造一个句子。",
+      "example": "Dawn brings a rare sense of tranquility to the otherwise busy harbor.",
+      "translation": "黎明为原本繁忙的港口带来了难得的宁静。",
       "collocations": [],
       "coreMeanings": [
         "安静，平静"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "transaction",
@@ -64853,8 +64300,8 @@
         "抄本，副本"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “academic transcript”.",
-      "translation": "课堂上，我们练习了“academic transcript”这个表达。",
+      "example": "Applicants must submit an official academic transcript with their form.",
+      "translation": "申请人必须在表格中一并提交正式的学业成绩单。",
       "collocations": [
         "academic transcript 成绩单",
         "official transcript 官方的学生成绩单；官方成绩单"
@@ -64862,11 +64309,7 @@
       "coreMeanings": [
         "抄本，副本"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "transfer",
@@ -65365,8 +64808,8 @@
         "侵夺，侵占"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “trespass on”.",
-      "translation": "课堂上，我们练习了“trespass on”这个表达。",
+      "example": "Clear warning signs forbid hikers to trespass onto private farmland.",
+      "translation": "醒目的警示牌禁止徒步者非法闯入私人农田。",
       "collocations": [
         "trespass on 侵犯；非法侵入；妨碍；打扰"
       ],
@@ -65374,11 +64817,7 @@
         "非法侵入",
         "侵夺，侵占"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "trial",
@@ -65621,8 +65060,8 @@
         "回归线"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “tropic of cancer”.",
-      "translation": "课堂上，我们练习了“tropic of cancer”这个表达。",
+      "example": "Hurricanes generally form over warm ocean waters inside the tropics.",
+      "translation": "飓风通常在热带地区温暖的海面上形成。",
       "collocations": [
         "tropic of cancer 北回归线",
         "tropic of capricorn （天）南回归线"
@@ -65630,11 +65069,7 @@
       "coreMeanings": [
         "回归线"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "troupe",
@@ -65781,8 +65216,8 @@
         "打褶裥"
       ],
       "unit": 7,
-      "example": "In class, we practiced the expression “tuck in”.",
-      "translation": "课堂上，我们练习了“tuck in”这个表达。",
+      "example": "Remember to tuck the loose strap inside your backpack before boarding.",
+      "translation": "登机前别忘了把松散的背带塞进背包里。",
       "collocations": [
         "tuck in 紧缩；塞入；尽情地吃",
         "friar tuck 塔克修士（罗宾汉传说中的人物，是罗宾汉的牧师兼管家）"
@@ -65791,11 +65226,7 @@
         "缝",
         "打褶裥"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "tug",
@@ -66069,7 +65500,7 @@
       "ipa": "/twɪg/",
       "pos": "n.",
       "meanings": [
-        "嫩枝, 细枝 \""
+        "嫩枝, 细枝"
       ],
       "unit": 7,
       "example": "There is the bird, sitting on a twig halfway up the tree.",
@@ -66078,7 +65509,7 @@
         "cassia twig 桂枝"
       ],
       "coreMeanings": [
-        "嫩枝, 细枝 \""
+        "嫩枝, 细枝"
       ],
       "extendedMeanings": []
     },
@@ -66114,18 +65545,14 @@
         "闪闪发光"
       ],
       "unit": 7,
-      "example": "Our teacher asked us to use “twinkle” in a sentence.",
-      "translation": "老师请我们用“twinkle”（闪烁，闪耀）造一个句子。",
+      "example": "Thousands of tiny stars began to twinkle above the desert campsite.",
+      "translation": "沙漠营地上方，成千上万颗小星星开始闪烁。",
       "collocations": [],
       "coreMeanings": [
         "闪烁，闪耀",
         "闪闪发光"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "twist",
@@ -66366,24 +65793,18 @@
       "id": "undercharge",
       "word": "undercharge",
       "ipa": "/ʌndəˈtʃɑːdʒ/",
-      "pos": "n.",
+      "pos": "v.",
       "meanings": [
-        "潜流",
-        "(思想，情绪)暗流"
+        "少收（费用），低估要价"
       ],
       "unit": 8,
-      "example": "Our teacher asked us to use “undercharge” in a sentence.",
-      "translation": "老师请我们用“undercharge”（潜流）造一个句子。",
+      "example": "The clerk realized she had accidentally undercharged the customer by ten dollars.",
+      "translation": "店员意识到自己不小心少收了顾客十美元。",
       "collocations": [],
       "coreMeanings": [
-        "潜流",
-        "(思想，情绪)暗流"
+        "少收（费用），低估要价"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "underestimate",
@@ -66713,17 +66134,13 @@
         "使联合，统一，使相同，一致"
       ],
       "unit": 8,
-      "example": "Our teacher asked us to use “unify” in a sentence.",
-      "translation": "老师请我们用“unify”（使联合，统一，使相同，一致）造一个句子。",
+      "example": "The shared language helped unify regions that had once been isolated.",
+      "translation": "共同的语言帮助曾经彼此孤立的地区联合起来。",
       "collocations": [],
       "coreMeanings": [
         "使联合，统一，使相同，一致"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "unilateral",
@@ -66968,17 +66385,13 @@
         "叛乱"
       ],
       "unit": 8,
-      "example": "Our teacher asked us to use “uprising” in a sentence.",
-      "translation": "老师请我们用“uprising”（叛乱）造一个句子。",
+      "example": "Historians still debate the economic causes behind the 1848 uprising.",
+      "translation": "历史学家仍在争论 1848 年起义背后的经济原因。",
       "collocations": [],
       "coreMeanings": [
         "叛乱"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "upset",
@@ -67678,7 +67091,7 @@
       "pos": "n.",
       "meanings": [
         "(陪审团)裁决, 定论",
-        "意见 \""
+        "意见"
       ],
       "unit": 8,
       "example": "The verdict was ‘not guilty’.",
@@ -67686,7 +67099,7 @@
       "collocations": [],
       "coreMeanings": [
         "(陪审团)裁决, 定论",
-        "意见 \""
+        "意见"
       ],
       "extendedMeanings": []
     },
@@ -67915,18 +67328,14 @@
         "振动"
       ],
       "unit": 8,
-      "example": "Our teacher asked us to use “vibrate” in a sentence.",
-      "translation": "老师请我们用“vibrate”（摆动）造一个句子。",
+      "example": "Heavy trucks caused the old wooden floorboards to vibrate lightly.",
+      "translation": "重型卡车驶过时，老旧的木地板会轻微震动。",
       "collocations": [],
       "coreMeanings": [
         "摆动",
         "振动"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "vice",
@@ -68626,8 +68035,8 @@
         "衰退"
       ],
       "unit": 8,
-      "example": "In class, we practiced the expression “on the wane”.",
-      "translation": "课堂上，我们练习了“on the wane”这个表达。",
+      "example": "As the moon begins to wane, the night sky grows noticeably darker.",
+      "translation": "随着月亮开始亏缺变小，夜空明显变得更暗了。",
       "collocations": [
         "on the wane 逐渐衰落"
       ],
@@ -68635,11 +68044,7 @@
         "月亮变小，月亏",
         "衰退"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "ward",
@@ -68672,19 +68077,15 @@
         "管理员，监护人"
       ],
       "unit": 8,
-      "example": "In class, we practiced the expression “traffic warden n.”.",
-      "translation": "课堂上，我们练习了“traffic warden n.”这个表达。",
+      "example": "The park warden reminded campers to extinguish all fires before sleeping.",
+      "translation": "公园管理员提醒露营者在睡觉前熄灭所有篝火。",
       "collocations": [
         "traffic warden n. 交通管理员"
       ],
       "coreMeanings": [
         "管理员，监护人"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "wardrobe",
@@ -69047,16 +68448,14 @@
       "ipa": "/waɪlst/",
       "pos": "conj.",
       "meanings": [
-        "=while",
-        "时候"
+        "当…的时候，然而（同 while）"
       ],
       "unit": 8,
       "example": "As you lower your pen whilst continuing the motion, you should notice the resulting shape is more regular than it otherwise would have been.",
       "translation": "随着你降低你的笔，同时保持圆周运动，你应该会注意到画出的形状比起不这样做画出的形状要规范的多。",
       "collocations": [],
       "coreMeanings": [
-        "=while",
-        "时候"
+        "当…的时候，然而（同 while）"
       ],
       "extendedMeanings": []
     },
@@ -69235,7 +68634,7 @@
       "ipa": "/ˈwɪldənɪs/",
       "pos": "n.",
       "meanings": [
-        "荒地, 废墟 \""
+        "荒地, 废墟"
       ],
       "unit": 8,
       "example": "...the icy Canadian wilderness.",
@@ -69245,7 +68644,7 @@
         "wilderness area 荒野保护区"
       ],
       "coreMeanings": [
-        "荒地, 废墟 \""
+        "荒地, 废墟"
       ],
       "extendedMeanings": []
     },
@@ -69320,7 +68719,7 @@
       "pos": "v.",
       "meanings": [
         "使枯萎,使凋谢",
-        "使人感觉羞愧或迷惑 \""
+        "使人感觉羞愧或迷惑"
       ],
       "unit": 8,
       "example": "The flowers in Isabel's room had withered.",
@@ -69330,7 +68729,7 @@
       ],
       "coreMeanings": [
         "使枯萎,使凋谢",
-        "使人感觉羞愧或迷惑 \""
+        "使人感觉羞愧或迷惑"
       ],
       "extendedMeanings": []
     },
@@ -69600,8 +68999,8 @@
         "锤炼的"
       ],
       "unit": 8,
-      "example": "In class, we practiced the expression “wrought iron”.",
-      "translation": "课堂上，我们练习了“wrought iron”这个表达。",
+      "example": "The garden gate was crafted from heavy wrought iron over a century ago.",
+      "translation": "这座花园大门是一个多世纪前用厚重锻铁打造的。",
       "collocations": [
         "wrought iron 锻铁，熟铁",
         "wrought aluminium 熟铝；锻铝"
@@ -69609,11 +69008,7 @@
       "coreMeanings": [
         "锤炼的"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "yacht",
@@ -69625,8 +69020,8 @@
         "帆船"
       ],
       "unit": 8,
-      "example": "In class, we practiced the expression “yacht club”.",
-      "translation": "课堂上，我们练习了“yacht club”这个表达。",
+      "example": "A sleek white yacht glided smoothly across the calm afternoon bay.",
+      "translation": "一艘流畅洁白的帆船在午后平静的海湾上平稳滑行。",
       "collocations": [
         "yacht club 游艇俱乐部"
       ],
@@ -69634,11 +69029,7 @@
         "小帆船，快艇",
         "帆船"
       ],
-      "extendedMeanings": [],
-      "contentFlags": [
-        "fallback-example",
-        "template-example-pending"
-      ]
+      "extendedMeanings": []
     },
     {
       "id": "yard",

@@ -3545,20 +3545,20 @@
       "id": "ample",
       "word": "ample",
       "ipa": "/ˈæmp(ə)l/",
-      "pos": "adj. / n.",
+      "pos": "adj.",
       "meanings": [
-        "丰富的",
-        "足够的"
+        "充足的，充裕的",
+        "宽敞的"
       ],
       "unit": 1,
-      "example": "an ample bosom",
-      "translation": "丰满的胸部",
+      "example": "We have ample time to review all key concepts before the exam.",
+      "translation": "我们在考试前有充足的时间复习所有核心概念。",
       "collocations": [
         "ample evidence 充分证据"
       ],
       "coreMeanings": [
-        "丰富的",
-        "足够的"
+        "充足的，充裕的",
+        "宽敞的"
       ],
       "extendedMeanings": []
     },
@@ -8038,8 +8038,8 @@
       "ipa": "/biː/",
       "pos": "v.",
       "meanings": [
-        "是",
-        "有，存在"
+        "是，存在",
+        "成为，处于（某种状态）"
       ],
       "unit": 1,
       "example": "They’ve been asking a lot of questions.",
@@ -8049,8 +8049,8 @@
         "let be 听任；不干涉，不打扰"
       ],
       "coreMeanings": [
-        "是",
-        "有，存在"
+        "是，存在",
+        "成为，处于（某种状态）"
       ],
       "extendedMeanings": []
     },
@@ -33999,12 +33999,11 @@
       "id": "go",
       "word": "go",
       "ipa": "/gəʊ/",
-      "pos": "v. / n.",
+      "pos": "v.",
       "meanings": [
-        "走",
-        "达到",
-        "去",
-        "进行"
+        "去，走",
+        "进行，运转",
+        "变成"
       ],
       "unit": 3,
       "example": "Let us go through the grammar notes once more before the quiz.",
@@ -34014,12 +34013,11 @@
         "go home 回家"
       ],
       "coreMeanings": [
-        "走",
-        "达到"
+        "去，走",
+        "进行，运转"
       ],
       "extendedMeanings": [
-        "去",
-        "进行"
+        "变成"
       ],
       "contentFlags": []
     },
@@ -38957,10 +38955,9 @@
       "ipa": "/ɪn/",
       "pos": "prep. / adv.",
       "meanings": [
-        "按照",
-        "从事于",
-        "进入",
-        "当选"
+        "在…里面",
+        "在…期间",
+        "穿着，用（某种方式）"
       ],
       "unit": 4,
       "example": "There’s some sugar in the cupboard.",
@@ -38970,12 +38967,11 @@
         "in between 在中间"
       ],
       "coreMeanings": [
-        "按照",
-        "从事于"
+        "在…里面",
+        "在…期间"
       ],
       "extendedMeanings": [
-        "进入",
-        "当选"
+        "穿着，用（某种方式）"
       ]
     },
     {
@@ -51831,12 +51827,11 @@
       "id": "out",
       "word": "out",
       "ipa": "/aʊt/",
-      "pos": "adv. / adj.",
+      "pos": "adv. / prep.",
       "meanings": [
-        "出现",
-        "在外",
-        "外面的",
-        "出局的"
+        "在外面，向外",
+        "熄灭，结束",
+        "出版，公开"
       ],
       "unit": 5,
       "example": "Many of the homeless have been sleeping out for years.",
@@ -51846,12 +51841,11 @@
         "out for 寻求；（口）力图要；决心要获得"
       ],
       "coreMeanings": [
-        "出现",
-        "在外"
+        "在外面，向外",
+        "熄灭，结束"
       ],
       "extendedMeanings": [
-        "外面的",
-        "出局的"
+        "出版，公开"
       ]
     },
     {
