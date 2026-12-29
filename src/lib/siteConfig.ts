@@ -1,6 +1,6 @@
 import { isIosNativeApp } from './nativeBridge';
 
-export const SITE_DOMAIN = (import.meta.env.VITE_SITE_DOMAIN || 'shici.com').trim();
+export const SITE_DOMAIN = (import.meta.env.VITE_SITE_DOMAIN || 'shici-7ma.pages.dev').trim();
 export const SITE_ORIGIN = (import.meta.env.VITE_SITE_ORIGIN || `https://${SITE_DOMAIN}`)
   .trim()
   .replace(/\/+$/, '');

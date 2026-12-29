@@ -29,14 +29,14 @@ describe('Auth helpers (auto-create on login + redirect isolation)', () => {
       getAuthRedirectUrl({ protocol: 'http:', hostname: 'tauri.localhost', origin: 'http://tauri.localhost' }, '/')
     ).toBe(DEFAULT_PUBLIC_REDIRECT_URL);
 
-    expect(DEFAULT_PUBLIC_REDIRECT_URL).toBe('https://shici.com/');
+    expect(DEFAULT_PUBLIC_REDIRECT_URL).toBe('https://shici-7ma.pages.dev/');
 
     expect(
       getAuthRedirectUrl(
-        { protocol: 'https:', hostname: 'shici.com', origin: 'https://shici.com' },
+        { protocol: 'https:', hostname: 'shici-7ma.pages.dev', origin: 'https://shici-7ma.pages.dev' },
         '/'
       )
-    ).toBe('https://shici.com/');
+    ).toBe('https://shici-7ma.pages.dev/');
 
     expect(
       getAuthRedirectUrl(

@@ -7,17 +7,18 @@
 | 字段 | 值 |
 | --- | --- |
 | 应用名称 | `拾词` |
-| 官网域名 | `shici.com`（需确认拥有该域名控制权后再绑定 DNS） |
+| 官网地址（Cloudflare Pages 免费） | `https://shici-7ma.pages.dev/` |
+| 网页版直达 | `https://shici-7ma.pages.dev/#app` |
 | Bundle ID | `com.shici.ios` |
 | 版本号 | `2.0.0` |
 | 最低系统 | `iOS 16.0` |
-| 隐私政策 URL | `https://shici.com/legal/privacy.html` |
-| 使用条款 / EULA URL | `https://shici.com/legal/terms.html` |
-| 技术支持 URL | `https://shici.com/legal/support.html` |
+| 隐私政策 URL | `https://shici-7ma.pages.dev/legal/privacy.html` |
+| 使用条款 / EULA URL | `https://shici-7ma.pages.dev/legal/terms.html` |
+| 技术支持 URL | `https://shici-7ma.pages.dev/legal/support.html` |
 | 出口合规 | 已在 `Info.plist` 设置 `ITSAppUsesNonExemptEncryption = false` |
 | 隐私清单 | 已内置 `ios/App/App/PrivacyInfo.xcprivacy`（`NSPrivacyTracking = false`） |
 
-> 绑定正式域名前，现有预览地址 `https://weijialiang2023.github.io/shici/` 与其 `/legal/*.html` 页面仍保持可访问。
+> 现有 GitHub Pages 备份地址 `https://weijialiang2023.github.io/shici/` 仍保持可访问。
 
 ## 2. App Store Connect 自动续费订阅商品（需创建）
 
@@ -31,22 +32,24 @@
 
 > **Apple 3.1.1 合规已内置**：iOS 原生端自动隐藏网页端的外部购买链接与激活码输入框，仅展示 Apple StoreKit 2 订阅、「恢复购买」、「兑换 Apple 优惠码」、「管理订阅」与自动续费说明。
 
-## 3. 绑定自定义域名与根路径部署
+## 3. Cloudflare Pages 发布与未来绑定自定义域名
 
-当前 WHOIS 显示 `shici.com` 已被第三方于 2001-11-03 注册。请在确认拥有目标域名后，再执行以下切换步骤（若改用其他域名，如 `getshici.com`、`shiciwords.com` 或 `shicistudy.com`，只需同步更新 `VITE_SITE_DOMAIN`、Bundle ID 与 3 个 Product ID）：
+当前已免费托管于 Cloudflare Pages 项目 `shici`（`https://shici-7ma.pages.dev/`）：
 
-1. **Cloudflare Pages（推荐）**：
-   - 将仓库接入 Cloudflare Pages，构建命令填 `npm run build:web:root`，输出目录填 `dist`。
-   - 绑定自定义域名并配置环境变量 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`、`VITE_IOS_APP_STORE_URL`（上架后填入）。
-2. **或 GitHub Pages**：
-   - 在仓库 **Settings → Variables → Actions** 添加 `VITE_BASE_PATH` = `/`。
-   - 在 **Settings → Pages → Custom domain** 填入你的域名并完成 DNS `CNAME` / `A` 记录解析与 HTTPS 证书签发（或提交 `public/CNAME`）。
-3. **Supabase**：在 **Authentication → URL Configuration** 将 `Site URL` 与 `Redirect URLs` 加入正式域名（如 `https://shici.com/`），并重新部署 `roleplay-chat`、`roleplay-rtc-session` 与 `verify-apple-iap` Edge Functions。
+```bash
+# 重新打包根路径 Web 版并发布到 Cloudflare Pages
+npm run build:web:root && npx wrangler pages deploy dist --project-name shici --branch main
+```
+
+以后若购买 `.cn` 或 `.com` 独立域名，无需重构代码：
+1. 在 **Cloudflare Pages → `shici` → Custom domains** 直接绑定你的域名。
+2. 在构建环境变量中设置 `VITE_SITE_DOMAIN` 为新域名并重新发布。
+3. 在 **Supabase → Authentication → URL Configuration** 将 `Site URL` 与 `Redirect URLs` 加入正式域名，并重新部署 `roleplay-chat`、`roleplay-rtc-session` 与 `verify-apple-iap` Edge Functions。
 
 ## 4. 常用命令
 
 ```bash
-# 根路径 Web 生产构建（用于自定义域名）
+# 根路径 Web 生产构建（用于 Cloudflare Pages / 自定义域名）
 npm run build:web:root
 
 # 重新打包前端并同步到 Xcode iOS 工程

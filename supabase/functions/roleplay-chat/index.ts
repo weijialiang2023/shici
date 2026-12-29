@@ -14,6 +14,7 @@
  */
 
 const DEFAULT_ALLOWED_ORIGINS = [
+  'https://shici-7ma.pages.dev',
   'https://shici.com',
   'https://www.shici.com',
   'https://weijialiang2023.github.io',

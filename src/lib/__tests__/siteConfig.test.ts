@@ -3,8 +3,8 @@ import { getLegalPageUrl, shouldEnterAppImmediately, SITE_ORIGIN } from '../site
 
 describe('siteConfig helpers', () => {
   it('resolves legal page URLs for web sub-path, web root, and iOS native app', () => {
-    expect(getLegalPageUrl('privacy', { isIos: true, siteOrigin: 'https://shici.com' })).toBe(
-      'https://shici.com/legal/privacy.html'
+    expect(getLegalPageUrl('privacy', { isIos: true, siteOrigin: 'https://shici-7ma.pages.dev' })).toBe(
+      'https://shici-7ma.pages.dev/legal/privacy.html'
     );
     expect(getLegalPageUrl('terms', { isIos: false, baseUrl: '/shici/' })).toBe(
       '/shici/legal/terms.html'
@@ -15,7 +15,7 @@ describe('siteConfig helpers', () => {
     expect(getLegalPageUrl('privacy', { isIos: false, baseUrl: '/shici' })).toBe(
       '/shici/legal/privacy.html'
     );
-    expect(SITE_ORIGIN).toBe('https://shici.com');
+    expect(SITE_ORIGIN).toBe('https://shici-7ma.pages.dev');
   });
 
   it('shows landing page on plain web root and enters app immediately on native/PWA/hash/auth', () => {
