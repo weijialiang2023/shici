@@ -5,7 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(({ command, mode }) => {
   const isTauri = Boolean(process.env.TAURI_ENV_PLATFORM);
-  const base = isTauri
+  const isCapacitor = process.env.CAPACITOR_BUILD === 'true' || mode === 'ios';
+  const base = isTauri || isCapacitor
     ? '/'
     : (process.env.VITE_BASE_PATH || (command === 'build' || mode === 'production' ? '/shici/' : '/'));
 
@@ -14,7 +15,9 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      VitePWA({
+      ...(!isCapacitor
+        ? [
+            VitePWA({
         registerType: 'autoUpdate',
         includeManifestIcons: false,
         manifest: {
@@ -61,6 +64,8 @@ export default defineConfig(({ command, mode }) => {
           ]
         }
       })
+          ]
+        : [])
     ],
     build: {
       rollupOptions: {

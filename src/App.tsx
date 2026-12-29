@@ -866,6 +866,7 @@ export function App() {
           <MembershipModal
             open={proModalOpen}
             membership={membership}
+            userId={userId}
             userEmail={userEmail}
             highlightReason={proHighlightReason}
             onClose={() => setProModalOpen(false)}

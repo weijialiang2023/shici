@@ -33,6 +33,7 @@ import {
 import { loadSecondaryMeaningsMap } from '../lib/secondaryMeanings';
 import { pickTargetSenseIndex } from '../db/database';
 import { isWordWenyanQuizEligible } from '../lib/wenyanReview';
+import { triggerHaptic } from '../lib/nativeBridge';
 import { speakWord, stopSpeaking } from '../lib/tts';
 import { TodayHome } from '../components/study/TodayHome';
 
@@ -407,6 +408,7 @@ export function TodayPage({
           : undefined;
 
       const result = await onRate(currentItem.word.id, grade, seconds, senseTarget);
+      triggerHaptic(grade === 1 ? 'warning' : grade === 4 ? 'success' : 'light');
       const updatedProgress = result?.progress ?? currentItem.progress;
 
       if (result?.undo) {
@@ -500,6 +502,7 @@ export function TodayPage({
             }
           : undefined;
       const result = await onRate(currentItem.word.id, rating, Math.max(1, Math.round(elapsedSec)), senseTarget);
+      triggerHaptic(rating === 1 ? 'warning' : rating >= 3 ? 'success' : 'light');
       const updatedProgress = result?.progress ?? currentItem.progress;
 
       if (result?.undo) {

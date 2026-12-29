@@ -18,11 +18,22 @@ import {
   type MembershipPlanOption,
   type MembershipStatus
 } from '../lib/membership';
+import {
+  fetchAppleIapProducts,
+  getFallbackAppleProducts,
+  openAppleManageSubscriptions,
+  presentAppleOfferCodeRedemption,
+  purchaseAppleSubscription,
+  restoreApplePurchases,
+  type AppleIapProductInfo
+} from '../lib/iap';
+import { isIosNativeApp } from '../lib/nativeBridge';
 import { getSupabase } from '../lib/supabase';
 
 interface MembershipModalProps {
   open: boolean;
   membership: MembershipStatus;
+  userId?: string | null;
   userEmail: string | null;
   highlightReason?: string | null;
   onClose: () => void;
@@ -38,26 +49,46 @@ const SHOP_URL = (() => {
 export function MembershipModal({
   open,
   membership,
+  userId = null,
   userEmail,
   highlightReason,
   onClose,
   onOpenAuth,
   onMembershipChange
 }: MembershipModalProps) {
+  const isIos = isIosNativeApp();
   const [selectedPlan, setSelectedPlan] = useState<MembershipPlanOption['id']>('pro_semester');
   const [code, setCode] = useState('');
   const [redeeming, setRedeeming] = useState(false);
   const [redeemMsg, setRedeemMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [appleProducts, setAppleProducts] = useState<AppleIapProductInfo[]>(() =>
+    getFallbackAppleProducts()
+  );
+  const [iapBusy, setIapBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setRedeemMsg(null);
+    if (isIos) {
+      let cancelled = false;
+      void fetchAppleIapProducts().then((list) => {
+        if (!cancelled) setAppleProducts(list);
+      });
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') onClose();
+      };
+      window.addEventListener('keydown', onKeyDown);
+      return () => {
+        cancelled = true;
+        window.removeEventListener('keydown', onKeyDown);
+      };
+    }
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [isIos, open, onClose]);
 
   if (!open) return null;
 
@@ -66,6 +97,46 @@ export function MembershipModal({
   const chatLimit = userEmail ? membership.dailyChatLimit : guestQuota.limit;
   const chatRemaining = Math.max(0, chatLimit - chatUsed);
   const activePlan = MEMBERSHIP_PLANS.find((p) => p.id === selectedPlan) ?? MEMBERSHIP_PLANS[1];
+  const activeAppleProduct = appleProducts.find((p) => p.planId === selectedPlan);
+  const activeDisplayPrice = activeAppleProduct?.displayPrice || `¥${activePlan.priceYuan}`;
+
+  async function handleApplePurchase() {
+    if (iapBusy) return;
+    if (!userEmail) {
+      onOpenAuth();
+      return;
+    }
+    setIapBusy(true);
+    setRedeemMsg(null);
+    try {
+      const client = await getSupabase();
+      const res = await purchaseAppleSubscription(selectedPlan, userId, client);
+      if (!res.cancelled) {
+        setRedeemMsg({ ok: res.ok, text: res.message });
+      }
+      if (res.ok && res.status) onMembershipChange(res.status);
+    } finally {
+      setIapBusy(false);
+    }
+  }
+
+  async function handleRestorePurchases() {
+    if (iapBusy) return;
+    if (!userEmail) {
+      onOpenAuth();
+      return;
+    }
+    setIapBusy(true);
+    setRedeemMsg(null);
+    try {
+      const client = await getSupabase();
+      const res = await restoreApplePurchases(client);
+      setRedeemMsg({ ok: res.ok, text: res.message });
+      if (res.ok && res.status) onMembershipChange(res.status);
+    } finally {
+      setIapBusy(false);
+    }
+  }
 
   async function handleRedeem(e: React.FormEvent) {
     e.preventDefault();
@@ -199,6 +270,9 @@ export function MembershipModal({
           <div className="grid gap-2.5 sm:grid-cols-3">
             {MEMBERSHIP_PLANS.map((plan) => {
               const selected = selectedPlan === plan.id;
+              const iosPrice = isIos
+                ? appleProducts.find((p) => p.planId === plan.id)?.displayPrice || `¥${plan.priceYuan}`
+                : `¥${plan.priceYuan}`;
               return (
                 <button
                   key={plan.id}
@@ -220,7 +294,7 @@ export function MembershipModal({
                     )}
                   </div>
                   <div className="mt-2 flex items-baseline gap-1 tabular-nums">
-                    <span className="text-2xl font-semibold text-[var(--ink)]">¥{plan.priceYuan}</span>
+                    <span className="text-2xl font-semibold text-[var(--ink)]">{iosPrice}</span>
                     <span className="text-[11px] text-[var(--muted)]">{plan.unitLabel}</span>
                   </div>
                   {plan.badge && (
@@ -239,79 +313,148 @@ export function MembershipModal({
             })}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs">
-            <span className="text-[var(--ink-soft)]">
-              已选 <strong className="text-[var(--ink)]">{activePlan.name}</strong>（¥{activePlan.priceYuan} / {activePlan.durationDays} 天）
-            </span>
-            {SHOP_URL ? (
-              <a
-                href={SHOP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
-              >
-                前往获取激活码
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            ) : (
-              <span className="text-[11px] text-[var(--muted)]">
-                支持面包多 / 爱发电 / 微信购买激活码，在下方输入即可秒开通
-              </span>
-            )}
-          </div>
-        </section>
-
-        {/* Activation Code Redemption */}
-        <section className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)]">
-            <Gift className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-            激活码兑换
-          </div>
-
-          {!userEmail ? (
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-[var(--ink-soft)]">
-                登录后即可兑换激活码，并将 Pro 权益绑定到云端账号（多端同步）。
-              </p>
+          {isIos ? (
+            <div className="mt-3 space-y-2.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <button
                 type="button"
-                onClick={onOpenAuth}
-                className="min-h-[44px] shrink-0 rounded-xl bg-[var(--cta-bg)] px-4 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+                disabled={iapBusy}
+                onClick={() => void handleApplePurchase()}
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 text-sm font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-50"
               >
-                立即登录 / 注册
+                {iapBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {userEmail ? `通过 Apple 订阅 · ${activeDisplayPrice}` : '登录并开通 Apple 订阅'}
               </button>
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs">
+                <button
+                  type="button"
+                  disabled={iapBusy}
+                  onClick={() => void handleRestorePurchases()}
+                  className="min-h-[36px] font-medium text-[var(--accent)] hover:underline"
+                >
+                  恢复购买
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void presentAppleOfferCodeRedemption()}
+                  className="min-h-[36px] text-[var(--ink-soft)] hover:underline"
+                >
+                  兑换 Apple 优惠码
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void openAppleManageSubscriptions()}
+                  className="min-h-[36px] text-[var(--ink-soft)] hover:underline"
+                >
+                  管理订阅
+                </button>
+              </div>
+              {redeemMsg && (
+                <p
+                  role={redeemMsg.ok ? 'status' : 'alert'}
+                  className={`text-center text-xs ${redeemMsg.ok ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}
+                >
+                  {redeemMsg.text}
+                </p>
+              )}
+              <p className="text-[11px] leading-relaxed text-[var(--muted)]">
+                订阅将通过您的 Apple ID 账户扣款；除非在当前订阅期结束前至少 24 小时关闭自动续期，否则订阅将自动续订。您可随时在 iPhone「设置 → Apple ID → 订阅」中管理或取消。
+                {' '}
+                <a
+                  href="https://weijialiang2023.github.io/shici/legal/privacy.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  隐私政策
+                </a>
+                {' · '}
+                <a
+                  href="https://weijialiang2023.github.io/shici/legal/terms.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  使用条款与 EULA
+                </a>
+              </p>
             </div>
           ) : (
-            <form onSubmit={(e) => void handleRedeem(e)} className="mt-2.5 flex flex-col gap-2 sm:flex-row">
-              <input
-                type="text"
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="输入激活码，例如 SHICI-XXXX-XXXX"
-                autoComplete="off"
-                spellCheck={false}
-                className="min-h-[44px] flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 font-mono text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
-              />
-              <button
-                type="submit"
-                disabled={redeeming || !code.trim()}
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-5 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-45"
-              >
-                {redeeming && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                {redeeming ? '兑换中…' : '立即兑换'}
-              </button>
-            </form>
-          )}
-
-          {redeemMsg && (
-            <p
-              role={redeemMsg.ok ? 'status' : 'alert'}
-              className={`mt-2 text-xs ${redeemMsg.ok ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}
-            >
-              {redeemMsg.text}
-            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs">
+              <span className="text-[var(--ink-soft)]">
+                已选 <strong className="text-[var(--ink)]">{activePlan.name}</strong>（¥{activePlan.priceYuan} / {activePlan.durationDays} 天）
+              </span>
+              {SHOP_URL ? (
+                <a
+                  href={SHOP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+                >
+                  前往获取激活码
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="text-[11px] text-[var(--muted)]">
+                  支持面包多 / 爱发电 / 微信购买激活码，在下方输入即可秒开通
+                </span>
+              )}
+            </div>
           )}
         </section>
+
+        {/* Activation Code Redemption (Web / Desktop only — hidden on iOS App Store builds per Guideline 3.1.1) */}
+        {!isIos && (
+          <section className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)]">
+              <Gift className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+              激活码兑换
+            </div>
+
+            {!userEmail ? (
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-[var(--ink-soft)]">
+                  登录后即可兑换激活码，并将 Pro 权益绑定到云端账号（多端同步）。
+                </p>
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  className="min-h-[44px] shrink-0 rounded-xl bg-[var(--cta-bg)] px-4 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+                >
+                  立即登录 / 注册
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={(e) => void handleRedeem(e)} className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  placeholder="输入激活码，例如 SHICI-XXXX-XXXX"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="min-h-[44px] flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] px-3 font-mono text-sm text-[var(--ink)] outline-none focus:border-[var(--accent)]"
+                />
+                <button
+                  type="submit"
+                  disabled={redeeming || !code.trim()}
+                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-5 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-45"
+                >
+                  {redeeming && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                  {redeeming ? '兑换中…' : '立即兑换'}
+                </button>
+              </form>
+            )}
+
+            {redeemMsg && (
+              <p
+                role={redeemMsg.ok ? 'status' : 'alert'}
+                className={`mt-2 text-xs ${redeemMsg.ok ? 'text-[var(--ok)]' : 'text-[var(--warn)]'}`}
+              >
+                {redeemMsg.text}
+              </p>
+            )}
+          </section>
+        )}
 
         {/* Compact Free vs Pro Comparison */}
         <section className="mt-4 overflow-hidden rounded-xl border border-[var(--line)]">

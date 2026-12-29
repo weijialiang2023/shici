@@ -1,0 +1,109 @@
+{
+  "identifier" : "A1B2C3D4-SHICI-STOREKIT-V2",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_applicationInternalID" : "0000000000",
+    "_developerTeamID" : "",
+    "_locale" : "zh_CN",
+    "_storefront" : "CHN"
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "SHICI_PRO_GROUP",
+      "localizations" : [
+        {
+          "description" : "解锁每日 50 轮 AI 情景口语、专属 AI 真人声线朗读及完整版 A4 考前错词诊断卷。",
+          "displayName" : "拾词 Pro 会员",
+          "locale" : "zh_CN"
+        }
+      ],
+      "name" : "拾词 Pro 会员",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "19.00",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "1001",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "每日 50 轮 AI 情景对话与专属 AI 真人声线",
+              "displayName" : "拾词 Pro 月卡",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "io.github.weijialiang2023.shici.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pro Monthly",
+          "subscriptionGroupID" : "SHICI_PRO_GROUP",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "69.00",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "1002",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "涵盖完整一学期冲刺，每日 50 轮 AI 情景口语",
+              "displayName" : "拾词 Pro 学期卡（6个月）",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "io.github.weijialiang2023.shici.pro.semester",
+          "recurringSubscriptionPeriod" : "P6M",
+          "referenceName" : "Pro Semester",
+          "subscriptionGroupID" : "SHICI_PRO_GROUP",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "119.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "1003",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "全年无忧冲刺高考与雅思，享全部 Pro 权益",
+              "displayName" : "拾词 Pro 年卡",
+              "locale" : "zh_CN"
+            }
+          ],
+          "productID" : "io.github.weijialiang2023.shici.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Pro Yearly",
+          "subscriptionGroupID" : "SHICI_PRO_GROUP",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

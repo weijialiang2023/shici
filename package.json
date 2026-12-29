@@ -22,9 +22,15 @@
     "wenyan:export-csv": "node scripts/export-wenyan-review-csv.mjs",
     "wenyan:import-csv": "node scripts/import-wenyan-review-csv.mjs",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "build:ios": "CAPACITOR_BUILD=true tsc -b && CAPACITOR_BUILD=true vite build && npx cap sync ios",
+    "ios:open": "npx cap open ios"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/status-bar": "^9.0.4",
     "@supabase/supabase-js": "^2.49.4",
     "dexie": "^4.0.11",
     "lucide-react": "^0.511.0",
@@ -32,6 +38,8 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.1.7",
     "@tauri-apps/cli": "^2.5.0",

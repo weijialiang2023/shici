@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>隐私政策 · 拾词</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f6f5f1; --card: #fff; --ink: #1c2127; --muted: #5b646e; --line: rgba(28,33,39,.12); --accent: #2c5268; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #121417; --card: #191c20; --ink: #edf1f4; --muted: #9aa6b3; --line: rgba(237,241,244,.12); --accent: #7fb0cc; } }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.75; }
+    main { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    h2 { font-size: 16px; margin: 24px 0 8px; }
+    p, li { font-size: 14px; color: var(--muted); }
+    strong { color: var(--ink); }
+    a { color: var(--accent); }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+    nav { margin-top: 20px; display: flex; gap: 16px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="card">
+      <h1>隐私政策（Privacy Policy）</h1>
+      <div class="meta">应用名称：拾词（Shici） · 更新日期：2026-12-29</div>
+
+      <p>「拾词」是一款面向高中英语、文言实词与多阶段词汇学习的<strong>本地优先（Local-First）</strong>学习工具。我们坚持最小化收集原则，绝不出售您的个人信息，也不接入任何第三方广告追踪 SDK（<strong>NSPrivacyTracking = false</strong>）。</p>
+
+      <h2>1. 我们收集哪些信息</h2>
+      <ul>
+        <li><strong>学习记录（默认仅存本机）：</strong>未登录状态下，您的复习进度、收藏本、错词本、自定义助记图与学习设置全部存储在您设备本地，不会上传至服务器。</li>
+        <li><strong>可选账号信息（仅在您主动注册/登录时）：</strong>电子邮箱地址与加密密码哈希（由 Supabase Auth 托管），仅用于多端进度同步与订阅权益绑定。</li>
+        <li><strong>情景口语语音（仅在您主动授权开启麦克风时）：</strong>音频通过 HTTPS 加密传输至托管 AI 语音服务，仅用于当轮语音理解、回复生成与发音点评，我们不将您的语音用于广告画像或长期公开保存。</li>
+        <li><strong>订阅状态（仅 iOS App Store 订阅用户）：</strong>Apple App Store 返回的订阅商品编号、交易 ID 与有效期，用于解锁您的拾词 Pro 会员权益。</li>
+      </ul>
+
+      <h2>2. 未成年人保护</h2>
+      <p>如您未满 14 周岁，请在父母或监护人知情并同意的前提下使用本应用的账号同步、AI 语音口语或付费订阅功能。应用内「设置 → 合规与隐私」中随时可撤回语音授权。</p>
+
+      <h2>3. 账号注销与数据删除（App Store 5.1.1(v)）</h2>
+      <p>您拥有随时删除全部数据的权利：</p>
+      <ul>
+        <li><strong>本地数据：</strong>打开拾词 → <strong>统计与设置</strong> → <strong>清除本机学习数据</strong>。</li>
+        <li><strong>云端账号彻底注销：</strong>登录状态下，打开拾词 → <strong>统计与设置</strong> → <strong>注销并删除云端账号</strong>，系统将永久删除您的认证账号、学习进度、生词本、学习日志与会员记录。</li>
+      </ul>
+
+      <h2>4. 联系我们</h2>
+      <p>如对隐私政策或数据处理有任何疑问，请通过 <a href="./support.html">技术支持页面</a> 或发送邮件至 <strong>weijialiang2023@163.com</strong> 联系我们。</p>
+
+      <nav>
+        <a href="./terms.html">使用条款与订阅协议</a>
+        <a href="./support.html">技术支持</a>
+        <a href="../">返回拾词</a>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>
