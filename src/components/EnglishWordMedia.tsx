@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, EyeOff, ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
 import { clearCustomWordImage, getWordMedia, upsertWordMedia } from '../db/database';
-import { compressImageToDataUrl, fetchWordImageWithFallback } from '../lib/wordMedia';
+import {
+  compressImageToDataUrl,
+  fetchWordImageWithFallback,
+  isRemoteImageCircuitOpen,
+  resetRemoteImageCircuit
+} from '../lib/wordMedia';
+import { WordMnemonicVisual } from './WordMnemonicVisual';
 import type { WordMediaRecord } from '../types/vocab';
 
 interface EnglishWordMediaProps {
@@ -79,7 +85,7 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
     setWikiEmpty(false);
     setImgLoadFailed(false);
 
-    void fetchWordImageWithFallback(wordText, { timeoutMs: 4000 }).then(async (result) => {
+    void fetchWordImageWithFallback(wordText, { timeoutMs: 2500 }).then(async (result) => {
       if (cancelled) return;
       setFetchingWiki(false);
       if (!result) {
@@ -268,41 +274,10 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
           {!hasCustom && !fetchingWiki && wikiUrl && (
             <div className="mt-3 space-y-2">
               {imgLoadFailed ? (
-                <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] px-4 py-5 text-center">
-                  <svg
-                    width="56"
-                    height="56"
-                    viewBox="0 0 56 56"
-                    aria-hidden="true"
-                    className="text-[var(--accent)]"
-                  >
-                    <rect
-                      x="2"
-                      y="2"
-                      width="52"
-                      height="52"
-                      rx="14"
-                      fill="var(--accent-soft)"
-                      stroke="currentColor"
-                      strokeOpacity="0.25"
-                    />
-                    <text
-                      x="28"
-                      y="35"
-                      textAnchor="middle"
-                      fill="currentColor"
-                      fontSize="24"
-                      fontWeight="600"
-                      fontFamily="Georgia, serif"
-                    >
-                      {(wordText.trim()[0] || '?').toUpperCase()}
-                    </text>
-                  </svg>
-                  <div className="text-xs font-medium text-[var(--ink)]">{wordText}</div>
-                  <p className="max-w-xs text-[11px] leading-relaxed text-[var(--muted)]">
-                    外部配图加载失败或当前网络不可达，可使用下方按钮粘贴或上传自定义助记图。
-                  </p>
-                </div>
+                <WordMnemonicVisual
+                  wordText={wordText}
+                  hint="外部配图加载失败或当前网络不可达，可使用下方按钮粘贴或上传自定义助记图。"
+                />
               ) : (
                 <div className="flex items-center justify-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2">
                   <img
@@ -326,6 +301,7 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
                     <button
                       type="button"
                       onClick={() => {
+                        resetRemoteImageCircuit();
                         setImgLoadFailed(false);
                         setRetryNonce((n) => n + 1);
                       }}
@@ -357,33 +333,52 @@ export function EnglishWordMedia({ wordId, wordText, revealed }: EnglishWordMedi
             </div>
           )}
 
-          {/* 4. Empty or blocked fallback */}
+          {/* 4. Empty or blocked fallback (with offline morpheme breakdown card) */}
           {!hasCustom && !fetchingWiki && !wikiUrl && (
-            <div className="mt-3 flex flex-col items-start justify-between gap-3 rounded-xl border border-dashed border-[var(--line-strong)] bg-[var(--surface)] p-3.5 sm:flex-row sm:items-center">
-              <div className="text-xs leading-relaxed text-[var(--ink-soft)]">
-                {isBlocked
-                  ? '已隐藏该词网络配图，可直接 Cmd+V 粘贴或上传自定义助记图'
-                  : wikiEmpty
-                    ? '暂无合适配图，可直接 Cmd+V 粘贴自定义图片'
-                    : '可直接 Cmd+V 粘贴剪贴板图片或从本地上传'}
-              </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <div className="mt-3 space-y-2.5">
+              <WordMnemonicVisual
+                wordText={wordText}
+                hint={
+                  isBlocked
+                    ? '已隐藏该词网络配图，可直接 Cmd+V 粘贴或上传自定义助记图'
+                    : isRemoteImageCircuitOpen()
+                      ? '当前网络下海外图源暂不可达（已自动熔断免等待），可直接 Cmd+V 粘贴自定义图片'
+                      : wikiEmpty
+                        ? '暂无合适配图，可直接 Cmd+V 粘贴自定义图片'
+                        : '可直接 Cmd+V 粘贴剪贴板图片或从本地上传'
+                }
+              />
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {isBlocked && (
                   <button
                     type="button"
                     onClick={() => void handleUnblockWiki()}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
                   >
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
                     恢复网图
+                  </button>
+                )}
+                {!isBlocked && isRemoteImageCircuitOpen() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetRemoteImageCircuit();
+                      setWikiEmpty(false);
+                      setRetryNonce((n) => n + 1);
+                    }}
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs text-[var(--ink-soft)] hover:bg-[var(--raised)]"
+                  >
+                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                    重试网图
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line-strong)] bg-[var(--raised)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:opacity-90"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--line-strong)] bg-[var(--raised)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:opacity-90"
                 >
-                  <ImagePlus className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <ImagePlus className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                   上传图片
                 </button>
               </div>

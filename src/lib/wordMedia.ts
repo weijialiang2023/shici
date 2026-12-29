@@ -202,6 +202,17 @@ function createDefaultProviders(): WordImageProvider[] {
 }
 
 let activeProviders: WordImageProvider[] = createDefaultProviders();
+const REMOTE_OVERSEAS_IDS = new Set(['wikipedia_en', 'wikimedia_commons']);
+const REMOTE_CIRCUIT_THRESHOLD = 2;
+let consecutiveRemoteFailures = 0;
+
+export function isRemoteImageCircuitOpen(): boolean {
+  return consecutiveRemoteFailures >= REMOTE_CIRCUIT_THRESHOLD;
+}
+
+export function resetRemoteImageCircuit(): void {
+  consecutiveRemoteFailures = 0;
+}
 
 export function getWordImageProviders(): WordImageProvider[] {
   return [...activeProviders];
@@ -217,11 +228,12 @@ export function registerWordImageProvider(
 
 export function resetWordImageProviders(): void {
   activeProviders = createDefaultProviders();
+  consecutiveRemoteFailures = 0;
 }
 
 /**
- * Try each configured image provider in order with per-provider timeout.
- * Gracefully returns null if all providers fail or are unreachable.
+ * Try each configured image provider in order with fast timeout and a session-scoped
+ * circuit breaker for overseas hosts (prevents China no-proxy users from waiting on every card).
  */
 export async function fetchWordImageWithFallback(
   word: string,
@@ -229,15 +241,29 @@ export async function fetchWordImageWithFallback(
 ): Promise<WordImageResult | null> {
   const cleanWord = word.trim();
   if (!cleanWord) return null;
-  const timeoutMs = options?.timeoutMs ?? 4000;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+
+  const timeoutMs = options?.timeoutMs ?? 2500;
   const list = options?.providers ?? activeProviders;
 
   for (const provider of list) {
+    const isOverseas = REMOTE_OVERSEAS_IDS.has(provider.id);
+    if (isOverseas && isRemoteImageCircuitOpen()) {
+      continue;
+    }
     try {
       const hit = await provider.fetchImage(cleanWord, timeoutMs);
-      if (hit?.imageUrl) return hit;
+      if (hit?.imageUrl) {
+        if (isOverseas) consecutiveRemoteFailures = 0;
+        return hit;
+      }
+      if (isOverseas) {
+        consecutiveRemoteFailures += 1;
+      }
     } catch {
-      // Fall through to next provider cleanly
+      if (isOverseas) {
+        consecutiveRemoteFailures += 1;
+      }
     }
   }
   return null;

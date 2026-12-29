@@ -3,7 +3,9 @@ import {
   fetchWikimediaSummary,
   fetchWordImageWithFallback,
   getWordImageProviders,
+  isRemoteImageCircuitOpen,
   registerWordImageProvider,
+  resetRemoteImageCircuit,
   resetWordImageProviders,
   type WordImageProvider
 } from '../wordMedia';
@@ -95,5 +97,30 @@ describe('wordMedia pluggable image providers', () => {
 
     const res = await fetchWikimediaSummary('spring', 1000);
     expect(res).toBeNull();
+  });
+
+  it('trips overseas circuit breaker after 2 consecutive failures and resets cleanly', async () => {
+    const wikiFail: WordImageProvider = {
+      id: 'wikipedia_en',
+      label: 'Wikipedia',
+      fetchImage: vi.fn().mockRejectedValue(new Error('timeout'))
+    };
+    const commonsFail: WordImageProvider = {
+      id: 'wikimedia_commons',
+      label: 'Commons',
+      fetchImage: vi.fn().mockRejectedValue(new Error('timeout'))
+    };
+
+    expect(isRemoteImageCircuitOpen()).toBe(false);
+    await fetchWordImageWithFallback('apple', { providers: [wikiFail, commonsFail], timeoutMs: 200 });
+    expect(isRemoteImageCircuitOpen()).toBe(true);
+
+    // Next call must skip overseas providers instantly without invoking fetchImage again
+    await fetchWordImageWithFallback('orange', { providers: [wikiFail, commonsFail], timeoutMs: 200 });
+    expect(wikiFail.fetchImage).toHaveBeenCalledTimes(1);
+    expect(commonsFail.fetchImage).toHaveBeenCalledTimes(1);
+
+    resetRemoteImageCircuit();
+    expect(isRemoteImageCircuitOpen()).toBe(false);
   });
 });
