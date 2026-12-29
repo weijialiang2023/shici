@@ -141,7 +141,7 @@ export function MembershipModal({
                 onClick={onOpenAuth}
                 className="min-h-[36px] shrink-0 rounded-lg bg-[var(--cta-bg)] px-3 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
               >
-                登录免费升至 15 轮/天
+                登录免费升至 3 轮/天
               </button>
             )}
           </div>
@@ -336,8 +336,8 @@ export function MembershipModal({
               </tr>
               <tr>
                 <td className="px-3 py-2 text-[var(--ink)]">免配密钥 AI 情景口语</td>
-                <td className="px-3 py-2 tabular-nums">15 轮/天（游客 6）</td>
-                <td className="px-3 py-2 font-medium text-[var(--accent)] tabular-nums">150 轮/天</td>
+                <td className="px-3 py-2 tabular-nums">3 轮/天（游客 1 轮）</td>
+                <td className="px-3 py-2 font-medium text-[var(--accent)] tabular-nums">50 轮/天 + AI 真人声线</td>
               </tr>
               <tr>
                 <td className="px-3 py-2 text-[var(--ink)]">A4 可打印考前错词诊断卷</td>

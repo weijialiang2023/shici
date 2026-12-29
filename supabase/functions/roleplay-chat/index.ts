@@ -5,13 +5,12 @@
  * - Keeps the owner's API key (GEMINI_API_KEY or optional DASHSCOPE_API_KEY)
  *   strictly in encrypted Supabase Edge Function Secrets — NEVER exposed to clients.
  * - Enforces atomic daily quotas per tier inside Postgres:
- *     - Guest (not signed in): 6 turns/day
- *     - Free member (signed in): 15 turns/day
- *     - Pro member (active subscription / redeemed code): 150 turns/day
- * - Supports:
- *     - action: 'chat'       (OpenAI-compatible chat completions + JSON formatting)
- *     - action: 'audio_turn' (Gemini native audio understanding -> structured JSON reply)
- *     - action: 'tts'        (Gemini native neural TTS audio with graceful fallback)
+ *     - Guest (not signed in): 1 turn/day
+ *     - Free member (signed in): 3 turns/day
+ *     - Pro member (active subscription / redeemed code): 50 turns/day
+ * - Neural TTS (action: 'tts') is gated to active Pro members to control costs;
+ *   guests and free users receive { fallback: true, proOnly: true } immediately.
+ * - Supports optional non-blocking COST_ALERT_WEBHOOK_URL notifications.
  */
 
 const DEFAULT_ALLOWED_ORIGINS = [
@@ -104,6 +103,60 @@ interface ChatQuotaResult {
   limit: number;
   global_used: number;
   global_limit: number;
+  alert_level?: string | null;
+  alert_message?: string | null;
+}
+
+function getQuotaLimits() {
+  const freeLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_CHAT_FREE') || '3'));
+  const proLimit = Math.max(freeLimit, Number(Deno.env.get('MAX_DAILY_CHAT_PRO') || '50'));
+  const guestLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_CHAT_GUEST') || '1'));
+  const globalLimit = Math.max(10, Number(Deno.env.get('MAX_GLOBAL_DAILY_CHAT') || '3000'));
+  return { freeLimit, proLimit, guestLimit, globalLimit };
+}
+
+async function checkUserIsPro(userId: string | null): Promise<boolean> {
+  if (!userId) return false;
+  const supabaseUrl = (Deno.env.get('SUPABASE_URL') || '').replace(/\/+$/, '');
+  const serviceKey = (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '').trim();
+  if (!supabaseUrl || !serviceKey) return false;
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/rpc/check_user_is_pro`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_user_id: userId })
+    });
+    if (!res.ok) return false;
+    const result = await res.json();
+    return Boolean(result);
+  } catch {
+    return false;
+  }
+}
+
+function notifyCostAlertWebhook(quota: ChatQuotaResult): void {
+  const webhookUrl = (Deno.env.get('COST_ALERT_WEBHOOK_URL') || '').trim();
+  if (!webhookUrl || !/^https:\/\//i.test(webhookUrl) || !quota.alert_level) return;
+  const text = `[拾词成本告警][${quota.alert_level}] ${quota.alert_message || ''}（全站 ${quota.global_used}/${quota.global_limit}）`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  void fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal: controller.signal,
+    body: JSON.stringify({
+      msg_type: 'text',
+      text,
+      content: { text },
+      alert: quota
+    })
+  })
+    .catch(() => {})
+    .finally(() => clearTimeout(timer));
 }
 
 async function consumeChatQuota(
@@ -116,10 +169,7 @@ async function consumeChatQuota(
     return { status: 'unavailable', message: '服务端配额服务暂未就绪，请稍后重试。' };
   }
 
-  const freeLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_CHAT_FREE') || '15'));
-  const proLimit = Math.max(freeLimit, Number(Deno.env.get('MAX_DAILY_CHAT_PRO') || '150'));
-  const guestLimit = Math.max(1, Number(Deno.env.get('MAX_DAILY_CHAT_GUEST') || '6'));
-  const globalLimit = Math.max(10, Number(Deno.env.get('MAX_GLOBAL_DAILY_CHAT') || '3000'));
+  const { freeLimit, proLimit, guestLimit, globalLimit } = getQuotaLimits();
 
   try {
     const res = await fetch(`${supabaseUrl}/rest/v1/rpc/consume_roleplay_chat_quota`, {
@@ -204,13 +254,15 @@ Deno.serve(async (req: Request) => {
     }
     if (check.status === 'denied') {
       const q = check.quota;
+      const { freeLimit, proLimit } = getQuotaLimits();
+      notifyCostAlertWebhook(q);
       const msg =
         q.reason === 'global_limit'
           ? '今日平台口语练习人数已达上限，请明天再来。'
           : q.tier === 'guest'
-            ? `今日免登录试练（${q.limit} 轮）已用完，登录账号免费升至每日 15 轮，或开通 Pro 享每日 150 轮。`
+            ? `今日免登录试练（${q.limit} 轮）已用完，登录账号免费升至每日 ${freeLimit} 轮，或开通 Pro 享每日 ${proLimit} 轮。`
             : q.tier === 'free'
-              ? `今日免费版口语额度（${q.limit} 轮）已用完，开通拾词 Pro 立即解锁每日 150 轮与实时语音。`
+              ? `今日免费版口语额度（${q.limit} 轮）已用完，开通拾词 Pro 立即解锁每日 ${proLimit} 轮与 AI 真人声线。`
               : `今日 Pro 口语额度（${q.limit} 轮）已用完，明天零点自动重置。`;
       return jsonResponse(
         429,
@@ -225,12 +277,17 @@ Deno.serve(async (req: Request) => {
       );
     }
     quotaInfo = check.quota;
+    notifyCostAlertWebhook(quotaInfo);
   }
 
-  // ── 1) Neural TTS (best-effort; returns fallback: true when unavailable) ──
+  // ── 1) Neural TTS (Pro-only to protect API margins; non-Pro falls back gracefully) ──
   if (action === 'tts') {
     const text = String(body.text || '').trim().slice(0, 500);
     if (!text) return jsonResponse(400, { error: '朗读文本为空' }, corsHeaders);
+    const isPro = await checkUserIsPro(userId);
+    if (!isPro) {
+      return jsonResponse(200, { fallback: true, proOnly: true }, corsHeaders);
+    }
     if (!geminiKey) return jsonResponse(200, { fallback: true }, corsHeaders);
 
     const voiceName = String(body.voiceName || 'Puck').trim();

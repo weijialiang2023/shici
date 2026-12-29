@@ -500,7 +500,7 @@ declare
   v_voice_used integer := 0;
   v_chat_used integer := 0;
   v_voice_limit integer := 2;
-  v_chat_limit integer := 15;
+  v_chat_limit integer := 3;
 begin
   if uid is null then
     raise exception 'Not authenticated';
@@ -522,7 +522,7 @@ begin
       v_plan_id := v_sub.plan_id;
       v_status := 'active';
       v_voice_limit := case when v_sub.tier = 'school_class' then 10 else 15 end;
-      v_chat_limit := case when v_sub.tier = 'school_class' then 100 else 150 end;
+      v_chat_limit := 50;
     else
       v_status := case when v_sub.expires_at is not null and v_sub.expires_at <= now() then 'expired' else v_sub.status end;
     end if;
@@ -643,13 +643,49 @@ $$;
 revoke all on function public.redeem_membership_code(text) from public, anon;
 grant execute on function public.redeem_membership_code(text) to authenticated;
 
--- 原子性扣减托管口语对话轮次配额（仅 service_role / Edge Function 调用）
+create table if not exists public.roleplay_usage_alerts (
+  id bigserial primary key,
+  day date not null,
+  alert_level text not null check (alert_level in ('global_50', 'global_80', 'global_100', 'pro_heavy_80', 'pro_cap_100')),
+  scope text not null check (scope in ('user', 'global')),
+  scope_key text not null,
+  tier text not null default 'free',
+  used_turns integer not null check (used_turns >= 0),
+  limit_turns integer not null check (limit_turns >= 0),
+  estimated_cost_cents integer not null default 0 check (estimated_cost_cents >= 0),
+  message text not null,
+  created_at timestamptz not null default now(),
+  unique (day, alert_level, scope_key)
+);
+
+revoke all on public.roleplay_usage_alerts from public, anon, authenticated;
+alter table public.roleplay_usage_alerts enable row level security;
+
+-- 仅服务端调用：校验用户当前是否为有效 Pro / 班级会员（用于神经语音 TTS 等成本控制）
+create or replace function public.check_user_is_pro(p_user_id uuid)
+returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.user_subscriptions
+    where user_id = p_user_id
+      and tier in ('pro', 'school_class')
+      and status = 'active'
+      and (expires_at is null or expires_at > now())
+  );
+$$;
+
+revoke all on function public.check_user_is_pro(uuid) from public, anon, authenticated;
+
+-- 原子性扣减托管口语对话轮次配额与去重成本告警（仅 service_role / Edge Function 调用）
 create or replace function public.consume_roleplay_chat_quota(
   p_user_id uuid default null,
   p_guest_key text default null,
-  p_free_limit integer default 15,
-  p_pro_limit integer default 150,
-  p_guest_limit integer default 6,
+  p_free_limit integer default 3,
+  p_pro_limit integer default 50,
+  p_guest_limit integer default 1,
   p_global_limit integer default 3000
 )
 returns jsonb
@@ -666,6 +702,9 @@ declare
   v_used integer := 0;
   v_global_used integer := 0;
   v_is_pro boolean := false;
+  v_alert_level text := null;
+  v_alert_msg text := null;
+  v_est_cost_cents integer := 0;
 begin
   if p_user_id is not null then
     v_scope_key := 'user:' || p_user_id::text;
@@ -705,18 +744,34 @@ begin
     from public.roleplay_chat_quota_daily where day = v_day and scope_key = v_global_key for update;
 
   if v_used >= v_limit then
+    if v_tier = 'pro' then
+      v_alert_level := 'pro_cap_100';
+      v_alert_msg := '重度 Pro 用户今日口语轮次已触顶（' || v_used || '/' || v_limit || '）';
+      v_est_cost_cents := v_used * 4;
+      insert into public.roleplay_usage_alerts (day, alert_level, scope, scope_key, tier, used_turns, limit_turns, estimated_cost_cents, message)
+        values (v_day, v_alert_level, 'user', v_scope_key, v_tier, v_used, v_limit, v_est_cost_cents, v_alert_msg)
+        on conflict (day, alert_level, scope_key) do nothing;
+    end if;
     return jsonb_build_object(
       'allowed', false, 'reason', 'user_limit',
       'tier', v_tier, 'used', v_used, 'limit', v_limit,
-      'global_used', v_global_used, 'global_limit', p_global_limit
+      'global_used', v_global_used, 'global_limit', p_global_limit,
+      'alert_level', v_alert_level, 'alert_message', v_alert_msg
     );
   end if;
 
   if v_global_used >= p_global_limit then
+    v_alert_level := 'global_100';
+    v_alert_msg := '全站今日托管口语轮次已达硬上限（' || v_global_used || '/' || p_global_limit || '），已自动熔断';
+    v_est_cost_cents := v_global_used * 3;
+    insert into public.roleplay_usage_alerts (day, alert_level, scope, scope_key, tier, used_turns, limit_turns, estimated_cost_cents, message)
+      values (v_day, v_alert_level, 'global', v_global_key, 'global', v_global_used, p_global_limit, v_est_cost_cents, v_alert_msg)
+      on conflict (day, alert_level, scope_key) do nothing;
     return jsonb_build_object(
       'allowed', false, 'reason', 'global_limit',
       'tier', v_tier, 'used', v_used, 'limit', v_limit,
-      'global_used', v_global_used, 'global_limit', p_global_limit
+      'global_used', v_global_used, 'global_limit', p_global_limit,
+      'alert_level', v_alert_level, 'alert_message', v_alert_msg
     );
   end if;
 
@@ -731,10 +786,37 @@ begin
     set turn_count = v_global_used, updated_at = now()
     where day = v_day and scope_key = v_global_key;
 
+  -- 去重成本与重度用户预警
+  if v_tier = 'pro' and v_used * 10 >= v_limit * 8 then
+    v_alert_level := 'pro_heavy_80';
+    v_alert_msg := 'Pro 用户今日用量已达 80%（' || v_used || '/' || v_limit || '），请关注单客成本';
+    v_est_cost_cents := v_used * 4;
+    insert into public.roleplay_usage_alerts (day, alert_level, scope, scope_key, tier, used_turns, limit_turns, estimated_cost_cents, message)
+      values (v_day, v_alert_level, 'user', v_scope_key, v_tier, v_used, v_limit, v_est_cost_cents, v_alert_msg)
+      on conflict (day, alert_level, scope_key) do nothing;
+  end if;
+
+  if v_global_used * 10 >= p_global_limit * 8 then
+    v_alert_level := 'global_80';
+    v_alert_msg := '全站今日托管口语用量已达 80% 预警线（' || v_global_used || '/' || p_global_limit || '）';
+    v_est_cost_cents := v_global_used * 3;
+    insert into public.roleplay_usage_alerts (day, alert_level, scope, scope_key, tier, used_turns, limit_turns, estimated_cost_cents, message)
+      values (v_day, v_alert_level, 'global', v_global_key, 'global', v_global_used, p_global_limit, v_est_cost_cents, v_alert_msg)
+      on conflict (day, alert_level, scope_key) do nothing;
+  elsif v_global_used * 2 >= p_global_limit then
+    v_alert_level := 'global_50';
+    v_alert_msg := '全站今日托管口语用量已达 50%（' || v_global_used || '/' || p_global_limit || '）';
+    v_est_cost_cents := v_global_used * 3;
+    insert into public.roleplay_usage_alerts (day, alert_level, scope, scope_key, tier, used_turns, limit_turns, estimated_cost_cents, message)
+      values (v_day, v_alert_level, 'global', v_global_key, 'global', v_global_used, p_global_limit, v_est_cost_cents, v_alert_msg)
+      on conflict (day, alert_level, scope_key) do nothing;
+  end if;
+
   return jsonb_build_object(
     'allowed', true, 'reason', 'ok',
     'tier', v_tier, 'used', v_used, 'limit', v_limit,
-    'global_used', v_global_used, 'global_limit', p_global_limit
+    'global_used', v_global_used, 'global_limit', p_global_limit,
+    'alert_level', v_alert_level, 'alert_message', v_alert_msg
   );
 end;
 $$;

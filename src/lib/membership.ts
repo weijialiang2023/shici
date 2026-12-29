@@ -20,7 +20,7 @@ export const MEMBERSHIP_PLANS: readonly MembershipPlanOption[] = [
     priceYuan: 19,
     unitLabel: '/ 月',
     durationDays: 30,
-    perks: ['每日 150 轮 AI 情景对话（免配密钥）', '真人声线语音朗读与原声听写评估', 'A4 可打印考前错词诊断报告']
+    perks: ['每日 50 轮 AI 情景对话（约 7 场 5 分钟实战）', '专属 AI 真人声线朗读与原声听写评估', 'A4 可打印考前错词诊断报告']
   },
   {
     id: 'pro_semester',
@@ -29,7 +29,7 @@ export const MEMBERSHIP_PLANS: readonly MembershipPlanOption[] = [
     unitLabel: '/ 180 天',
     durationDays: 180,
     badge: '最划算 · 约 ¥11.5/月',
-    perks: ['涵盖完整一学期考前冲刺', '每日 150 轮 AI 情景对话（免配密钥）', 'A4 可打印考前错词诊断与周报', '优先体验国内低延迟实时语音']
+    perks: ['涵盖完整一学期考前冲刺', '每日 50 轮 AI 情景对话（免配密钥）', '专属 AI 真人声线 + A4 考前错词诊断卷']
   },
   {
     id: 'pro_yearly',
@@ -38,7 +38,7 @@ export const MEMBERSHIP_PLANS: readonly MembershipPlanOption[] = [
     unitLabel: '/ 365 天',
     durationDays: 365,
     badge: '立省 ¥109',
-    perks: ['全年无忧冲刺高考 / 雅思', '每日 150 轮 AI 情景对话（免配密钥）', 'A4 可打印考前错词诊断与周报', '全部后续新场景与新功能抢先用']
+    perks: ['全年无忧冲刺高考 / 雅思', '每日 50 轮 AI 情景对话（免配密钥）', '专属 AI 真人声线 + A4 考前错词诊断卷']
   }
 ];
 
@@ -66,7 +66,7 @@ export const DEFAULT_FREE_MEMBERSHIP: MembershipStatus = {
   dailyVoiceUsed: 0,
   dailyVoiceLimit: 2,
   dailyChatUsed: 0,
-  dailyChatLimit: 15
+  dailyChatLimit: 3
 };
 
 export function getHostedChatProxyUrl(): string {
@@ -104,7 +104,7 @@ export function loadCachedMembership(): MembershipStatus {
       dailyVoiceUsed: Math.max(0, Number(parsed.dailyVoiceUsed) || 0),
       dailyVoiceLimit: isPro ? Math.max(1, Number(parsed.dailyVoiceLimit) || 15) : 2,
       dailyChatUsed: Math.max(0, Number(parsed.dailyChatUsed) || 0),
-      dailyChatLimit: isPro ? Math.max(1, Number(parsed.dailyChatLimit) || 150) : 15
+      dailyChatLimit: isPro ? Math.max(1, Number(parsed.dailyChatLimit) || 50) : 3
     };
   } catch {
     return DEFAULT_FREE_MEMBERSHIP;
@@ -161,7 +161,7 @@ export async function fetchMembershipStatus(
       dailyVoiceUsed: Math.max(0, Number(row.daily_voice_used) || 0),
       dailyVoiceLimit: Math.max(1, Number(row.daily_voice_limit) || (row.is_pro ? 15 : 2)),
       dailyChatUsed: Math.max(0, Number(row.daily_chat_used) || 0),
-      dailyChatLimit: Math.max(1, Number(row.daily_chat_limit) || (row.is_pro ? 150 : 15))
+      dailyChatLimit: Math.max(1, Number(row.daily_chat_limit) || (row.is_pro ? 50 : 3))
     };
     saveCachedMembership(next);
     return next;

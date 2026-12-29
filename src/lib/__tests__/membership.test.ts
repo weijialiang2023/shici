@@ -45,12 +45,12 @@ describe('membership SDK & redemption flow', () => {
       planId: 'pro_monthly',
       isPro: true,
       expiresAt: '2020-01-01T00:00:00Z',
-      dailyChatLimit: 150
+      dailyChatLimit: 50
     });
     const loaded = loadCachedMembership();
     expect(loaded.isPro).toBe(false);
     expect(loaded.tier).toBe('free');
-    expect(loaded.dailyChatLimit).toBe(15);
+    expect(loaded.dailyChatLimit).toBe(3);
 
     saveCachedMembership({
       ...DEFAULT_FREE_MEMBERSHIP,
@@ -58,7 +58,7 @@ describe('membership SDK & redemption flow', () => {
       planId: 'pro_semester',
       isPro: true,
       expiresAt: '2099-01-01T00:00:00Z',
-      dailyChatLimit: 150
+      dailyChatLimit: 50
     });
     expect(loadCachedMembership().isPro).toBe(true);
     clearCachedMembership();
@@ -91,7 +91,7 @@ describe('membership SDK & redemption flow', () => {
             daily_voice_used: 0,
             daily_voice_limit: 15,
             daily_chat_used: 0,
-            daily_chat_limit: 150
+            daily_chat_limit: 50
           },
           error: null
         };

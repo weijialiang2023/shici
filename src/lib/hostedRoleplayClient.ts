@@ -28,7 +28,7 @@ export class QuotaExceededError extends Error {
     this.name = 'QuotaExceededError';
     this.tier = info.tier ?? 'free';
     this.used = Math.max(0, Number(info.used) || 0);
-    this.limit = Math.max(1, Number(info.limit) || (this.tier === 'guest' ? 6 : this.tier === 'pro' ? 150 : 15));
+    this.limit = Math.max(1, Number(info.limit) || (this.tier === 'guest' ? 1 : this.tier === 'pro' ? 50 : 3));
   }
 }
 
@@ -42,7 +42,7 @@ export function isQuotaExceededError(err: unknown): err is QuotaExceededError {
 }
 
 export const GUEST_QUOTA_STORAGE_KEY = 'shici.guest_quota.v1';
-export const DEFAULT_GUEST_DAILY_LIMIT = 6;
+export const DEFAULT_GUEST_DAILY_LIMIT = 1;
 
 function todayDateKey(): string {
   const now = new Date();
@@ -94,7 +94,7 @@ function saveGuestQuotaSnapshot(used: number, limit: number): void {
 export function syncQuotaSnapshotToMembershipCache(quota?: HostedQuotaSnapshot | null): void {
   if (!quota || typeof quota !== 'object') return;
   const used = Math.max(0, Number(quota.used) || 0);
-  const limit = Math.max(1, Number(quota.limit) || (quota.tier === 'guest' ? 6 : quota.tier === 'pro' ? 150 : 15));
+  const limit = Math.max(1, Number(quota.limit) || (quota.tier === 'guest' ? 1 : quota.tier === 'pro' ? 50 : 3));
 
   if (quota.tier === 'guest') {
     saveGuestQuotaSnapshot(used, limit);
@@ -213,12 +213,12 @@ export async function callHostedRoleplayApi<T = Record<string, unknown>>(
       const tier: QuotaTier =
         tierRaw === 'guest' || tierRaw === 'pro' ? tierRaw : 'free';
       const used = Math.max(0, Number(data.used) || 0);
-      const limit = Math.max(1, Number(data.limit) || (tier === 'guest' ? 6 : tier === 'pro' ? 150 : 15));
+      const limit = Math.max(1, Number(data.limit) || (tier === 'guest' ? 1 : tier === 'pro' ? 50 : 3));
       syncQuotaSnapshotToMembershipCache({ tier, used, limit, reason: 'quota_exceeded' });
       const msg =
         typeof data.error === 'string' && data.error.trim()
           ? data.error.trim()
-          : '今日口语额度已用完，开通拾词 Pro 可享每日 150 轮。';
+          : '今日口语额度已用完，开通拾词 Pro 可享每日 50 轮。';
       throw new QuotaExceededError(msg, { tier, used, limit });
     }
 

@@ -568,12 +568,16 @@ async function synthesizeHostedNeuralAudio(
   try {
     const res = await callHostedRoleplayApi<{
       fallback?: boolean;
+      proOnly?: boolean;
       audioBase64?: string;
       mimeType?: string;
     }>(
       { action: 'tts', text, voiceName },
       { timeoutMs: 12_000, signal: outerSignal }
     );
+    if (res.proOnly) {
+      return { blob: null, reason: 'PRO_ONLY_TTS' };
+    }
     if (res.fallback || !res.audioBase64) {
       return { blob: null, reason: '已自动切换浏览器语音朗读' };
     }

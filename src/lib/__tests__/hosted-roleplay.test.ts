@@ -69,7 +69,7 @@ describe('hosted roleplay proxy client', () => {
       status: 200,
       json: async () => ({
         content: JSON.stringify({ reply: 'Welcome!', translation: '欢迎！' }),
-        quota: { tier: 'guest', used: 2, limit: 6, reason: 'ok' }
+        quota: { tier: 'guest', used: 1, limit: 1, reason: 'ok' }
       })
     } as Response);
     globalThis.fetch = fetchMock;
@@ -87,7 +87,7 @@ describe('hosted roleplay proxy client', () => {
     expect(headers.apikey).toBe('anon-test-key');
     expect(headers.Authorization).toBe('Bearer anon-test-key');
 
-    expect(getGuestQuotaSnapshot()).toEqual({ used: 2, limit: 6 });
+    expect(getGuestQuotaSnapshot()).toEqual({ used: 1, limit: 1 });
   });
 
   it('throws typed QuotaExceededError on HTTP 429 and updates membership cache', async () => {
@@ -95,11 +95,11 @@ describe('hosted roleplay proxy client', () => {
       ok: false,
       status: 429,
       json: async () => ({
-        error: '今日免费版口语额度（15 轮）已用完，开通拾词 Pro 立即解锁每日 150 轮。',
+        error: '今日免费版口语额度（3 轮）已用完，开通拾词 Pro 立即解锁每日 50 轮。',
         code: 'QUOTA_EXCEEDED',
         tier: 'free',
-        used: 15,
-        limit: 15
+        used: 3,
+        limit: 3
       })
     } as Response);
 
@@ -112,10 +112,10 @@ describe('hosted roleplay proxy client', () => {
 
     expect(isQuotaExceededError(caught)).toBe(true);
     expect((caught as QuotaExceededError).tier).toBe('free');
-    expect((caught as QuotaExceededError).used).toBe(15);
-    expect((caught as QuotaExceededError).limit).toBe(15);
-    expect(loadCachedMembership().dailyChatUsed).toBe(15);
-    expect(loadCachedMembership().dailyChatLimit).toBe(15);
+    expect((caught as QuotaExceededError).used).toBe(3);
+    expect((caught as QuotaExceededError).limit).toBe(3);
+    expect(loadCachedMembership().dailyChatUsed).toBe(3);
+    expect(loadCachedMembership().dailyChatLimit).toBe(3);
   });
 
   it('routes sendRoleplayTurn through hosted proxy without any client API key', async () => {
@@ -128,7 +128,7 @@ describe('hosted roleplay proxy client', () => {
           translation: '当然，请出示您的护照。',
           goalsAchieved: [0]
         }),
-        quota: { tier: 'pro', used: 12, limit: 150, reason: 'ok' }
+        quota: { tier: 'pro', used: 12, limit: 50, reason: 'ok' }
       })
     } as Response);
     globalThis.fetch = fetchMock;
@@ -149,6 +149,6 @@ describe('hosted roleplay proxy client', () => {
     expect(body.action).toBe('chat');
     expect(loadCachedMembership().isPro).toBe(true);
     expect(loadCachedMembership().dailyChatUsed).toBe(12);
-    expect(loadCachedMembership().dailyChatLimit).toBe(150);
+    expect(loadCachedMembership().dailyChatLimit).toBe(50);
   });
 });

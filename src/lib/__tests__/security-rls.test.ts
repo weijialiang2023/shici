@@ -153,7 +153,8 @@ describe('Stage 4 security: AES-GCM encryption, RLS policy audit & cross-tenant 
       'voice_quota_daily',
       'voice_budget_alerts',
       'redemption_codes',
-      'roleplay_chat_quota_daily'
+      'roleplay_chat_quota_daily',
+      'roleplay_usage_alerts'
     ]) {
       expect(sql).toContain(`alter table public.${tbl} enable row level security`);
       expect(sql).toContain(`revoke all on public.${tbl} from public, anon, authenticated`);
@@ -176,6 +177,9 @@ describe('Stage 4 security: AES-GCM encryption, RLS policy audit & cross-tenant 
     );
     expect(sql).toContain(
       'revoke all on function public.consume_roleplay_chat_quota(uuid, text, integer, integer, integer, integer) from public, anon, authenticated'
+    );
+    expect(sql).toContain(
+      'revoke all on function public.check_user_is_pro(uuid) from public, anon, authenticated'
     );
     expect(sql).toContain('pg_advisory_xact_lock');
   });

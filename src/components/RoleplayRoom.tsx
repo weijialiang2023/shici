@@ -364,7 +364,11 @@ export function RoleplayRoom({
         },
         onFallback: (reason) => {
           if (gen !== callGenerationRef.current) return;
-          setFallbackNotice(`神经语音暂不可用（${reason}），本句已切换为本机语音。`);
+          if (reason === 'PRO_ONLY_TTS') {
+            setFallbackNotice('当前使用本机语音朗读，开通拾词 Pro 可解锁 AI 真人声线。');
+          } else {
+            setFallbackNotice(`神经语音暂不可用（${reason}），本句已切换为本机语音。`);
+          }
         }
       });
 
@@ -1481,7 +1485,7 @@ export function RoleplayRoom({
                 onClick={onOpenAuth}
                 className="min-h-[36px] rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
               >
-                登录领 15 轮/天
+                登录领 3 轮/天
               </button>
             )}
             <button
