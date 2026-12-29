@@ -66,7 +66,7 @@ export const WENYAN_CORE_120_A = {
     senses: [
       { meaning: '生病', example: '君之病在肌肤。', translation: '您的病现在在肌肤里。', sourceTitle: '《扁鹊见蔡桓公》', author: '《韩非子》', originSource: CL, reviewStatus: 'machine_reviewed' },
       { meaning: '困苦，疲惫', example: '向吾不为斯役，则久已病矣。', translation: '从前我要是不做这个差事，就早已困苦不堪了。', sourceTitle: '《捕蛇者说》', author: '柳宗元', originSource: CL, reviewStatus: 'machine_reviewed' },
-      { meaning: '严重的病', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '严重的病', example: '子疾病，子路请祷。', translation: '孔子病得很重，子路请求为他祈祷。', sourceTitle: '《论语·述而》', author: '《论语》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   察: {
@@ -164,7 +164,7 @@ export const WENYAN_CORE_120_A = {
     senses: [
       { meaning: '不是', example: '人非生而知之者，孰能无惑？', translation: '人不是生下来就懂得道理的，谁能没有疑惑呢？', sourceTitle: '《师说》', author: '韩愈', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '错误，不对', example: '实迷途其未远，觉今是而昨非。', translation: '确实误入迷途还不算太远，发觉今天的做法是对的，过去的是错的。', sourceTitle: '《归去来兮辞》', author: '陶渊明', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '责怪，非难', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '责怪，非难', example: '且举世誉之而不加劝，举世非之而不加沮。', translation: '况且全天下的人称赞他，他不会因此更加奋勉；全天下的人非难他，他也不会因此更加沮丧。', sourceTitle: '《逍遥游》', author: '庄子', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   复: {
@@ -178,14 +178,14 @@ export const WENYAN_CORE_120_A = {
     senses: [
       { meaning: '背着，承担', example: '命夸娥氏二子负二山。', translation: '命令夸娥氏的两个儿子背走了这两座大山。', sourceTitle: '《愚公移山》', author: '《列子》', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '辜负，对不起', example: '相如度秦王虽斋，决负约不偿城。', translation: '蔺相如估计秦王虽然斋戒，也一定会违背约定不交出城池。', sourceTitle: '《廉颇蔺相如列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '依仗，凭借', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '依仗，凭借', example: '秦贪，负其强，以空言求璧。', translation: '秦国贪婪，倚仗它的强大，凭空口之言索求和氏璧。', sourceTitle: '《廉颇蔺相如列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   盖: {
     senses: [
-      { meaning: '遮盖', example: '今已亭亭如盖矣。', translation: '现在已经挺拔茂密，像一把张开的大伞盖了。', sourceTitle: '《项脊轩志》', author: '归有光', originSource: HS, reviewStatus: 'machine_reviewed' },
+      { meaning: '遮盖', example: '枝枝相覆盖，叶叶相交通。', translation: '枝条互相覆盖遮蔽，叶片互相交错连接。', sourceTitle: '《孔雀东南飞》', author: '乐府民歌', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '大概，推测', example: '乃悟前狼假寐，盖以诱敌。', translation: '这才明白前面那只狼假装睡觉，大概是用来诱惑敌人的。', sourceTitle: '《狼》', author: '蒲松龄', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '伞盖，遮盖物', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '伞盖，遮盖物', example: '今已亭亭如盖矣。', translation: '现在已经挺拔茂密，像一把张开的大伞盖了。', sourceTitle: '《项脊轩志》', author: '归有光', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   故: {
@@ -247,14 +247,14 @@ export const WENYAN_CORE_120_A = {
     senses: [
       { meaning: '为什么，怎么', example: '胡为乎遑遑欲何之？', translation: '为什么心神不定，想要到哪里去呢？', sourceTitle: '《归去来兮辞》', author: '陶渊明', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '古代北方民族', example: '胡人不敢南下而牧马。', translation: '北方匈奴人不敢向南来放牧马匹。', sourceTitle: '《过秦论》', author: '贾谊', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '胡须', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '胡须', example: '狼跋其胡，载疐其尾。', translation: '老狼前行踩着下巴垂下的皮肉与胡须，后退又绊着自己的尾巴。', sourceTitle: '《诗经·豳风·狼跋》', author: '《诗经》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   患: {
     senses: [
       { meaning: '担忧，忧虑', example: '欲勿予，即患秦兵之来。', translation: '想要不给秦国，就担心秦国派兵攻打过来。', sourceTitle: '《廉颇蔺相如列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '祸患，灾祸', example: '诸侯之所大患，固不在战矣。', translation: '诸侯最大的祸患，本来就不在于战争。', sourceTitle: '《六国论》', author: '苏洵', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '疾病', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '疾病', example: '上患风眩，头重，目不能视。', translation: '皇上患了风眩病，头部沉重，眼睛看不见东西。', sourceTitle: '《资治通鉴·唐纪》', author: '司马光', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   或: {
@@ -317,19 +317,19 @@ export const WENYAN_CORE_120_A = {
     senses: [
       { meaning: '解开，分解', example: '庖丁为文惠君解牛。', translation: '厨师丁替梁惠王宰割分解牛体。', sourceTitle: '《庖丁解牛》', author: '庄子', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '理解，懂得', example: '师者，所以传道受业解惑也。', translation: '老师，是用来传授道理、教授学业、解答疑惑的人。', sourceTitle: '《师说》', author: '韩愈', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '解除，解围', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '解除，解围', example: '批亢捣虚，形格势禁，则自为解耳。', translation: '避开敌人坚实之处，直击空虚之地，造成局势受阻，敌围自然解除。', sourceTitle: '《史记·孙子吴起列传》', author: '司马迁', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   就: {
     senses: [
       { meaning: '接近，靠近', example: '金就砺则利。', translation: '金属刀剑拿到磨刀石上磨过就会锋利。', sourceTitle: '《劝学》', author: '荀子', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '完成，成功', example: '河海不择细流，故能就其深。', translation: '江河大海不舍弃细小的流水，所以能成就它的深邃。', sourceTitle: '《谏逐客书》', author: '李斯', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '就任，赴任', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '就任，赴任', example: '臣具以表闻，辞不就职。', translation: '我已把实情写在奏表中上报，辞谢不赴任就职。', sourceTitle: '《陈情表》', author: '李密', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   举: {
     senses: [
-      { meaning: '举起，抬起', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '举起，抬起', example: '范增数目项王，举所佩玉玦以示之者三。', translation: '范增屡次向项王使眼色，三次举起佩戴的玉玦暗示他。', sourceTitle: '《鸿门宴》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '推举，选拔', example: '后刺史臣荣举臣秀才。', translation: '后来刺史荣举荐我为秀才。', sourceTitle: '《陈情表》', author: '李密', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '全，都', example: '举世混浊而我独清。', translation: '全世间都混浊，唯独我清白。', sourceTitle: '《屈原列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
@@ -356,21 +356,21 @@ export const WENYAN_CORE_120_A = {
   },
   类: {
     senses: [
-      { meaning: '种类', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '种类', example: '物类之起，必有所始。', translation: '万物的各类现象兴起，一定有它的开端。', sourceTitle: '《劝学》', author: '荀子', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '像，类似', example: '佛印绝类弥勒。', translation: '佛印非常像弥勒佛。', sourceTitle: '《核舟记》', author: '魏学洢', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '类推，推及', example: '义不杀少而杀众，不可谓知类。', translation: '讲究道义不杀少数人却去杀害多数人，不能说是懂得类推。', sourceTitle: '《公输》', author: '《墨子》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   怜: {
     senses: [
-      { meaning: '怜悯，同情', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '怜悯，同情', example: '可怜身上衣正单，心忧炭贱愿天寒。', translation: '可怜他身上穿着单薄的衣裳，心里担忧炭价低廉，竟希望天气更冷。', sourceTitle: '《卖炭翁》', author: '白居易', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '爱惜，疼爱', example: '丈夫亦爱怜其少子乎？', translation: '男子汉也疼爱自己的小儿子吗？', sourceTitle: '《触龙说赵太后》', author: '《战国策》', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   弥: {
     senses: [
       { meaning: '更加，越发', example: '仰之弥高，钻之弥坚。', translation: '越仰望越觉得高大，越钻研越觉得坚实。', sourceTitle: '《论语·子罕》', author: '《论语》', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '满，遍', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '满，遍', example: '诞弥厥月，先生如达。', translation: '足月满十月后，头胎顺利诞下如同小羊一般顺遂。', sourceTitle: '《诗经·大雅·生民》', author: '《诗经》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   莫: {
@@ -391,7 +391,7 @@ export const WENYAN_CORE_120_A = {
     senses: [
       { meaning: '里面，内部', example: '内立法度，务耕织。', translation: '对内建立法律制度，致力发展农业和纺织业。', sourceTitle: '《过秦论》', author: '贾谊', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '接纳，同“纳”', example: '距关，毋内诸侯。', translation: '把守住函谷关，不要放诸侯进来。', sourceTitle: '《鸿门宴》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '内心', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '内心', example: '内省不疚，夫何忧何惧？', translation: '自我反省没有愧疚，还有什么可担忧和畏惧的呢？', sourceTitle: '《论语·颜渊》', author: '《论语》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   期: {
@@ -405,7 +405,7 @@ export const WENYAN_CORE_120_A = {
     senses: [
       { meaning: '奇特，罕见', example: '大将军邓骘奇其才。', translation: '大将军邓骘认为他的才华奇特出众。', sourceTitle: '《张衡传》', author: '范晔', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '零数，余数', example: '舟首尾长约八分有奇。', translation: '船从头到尾长约八分又多一点。', sourceTitle: '《核舟记》', author: '魏学洢', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '出人意料', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '出人意料', example: '凡战者，以正合，以奇胜。', translation: '凡是作战，都以正面部队迎敌交战，用出人意料的奇兵取胜。', sourceTitle: '《孙子兵法·兵势》', author: '孙武', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   迁: {
@@ -419,14 +419,14 @@ export const WENYAN_CORE_120_A = {
     senses: [
       { meaning: '请求', example: '曹刿请见。', translation: '曹刿请求拜见鲁庄公。', sourceTitle: '《曹刿论战》', author: '《左传》', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '请允许我', example: '请奉盆缻秦王，以相娱乐。', translation: '请允许我献上瓦缶给秦王，来互相娱乐一下。', sourceTitle: '《廉颇蔺相如列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '拜访，邀请', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '拜访，邀请', example: '公子闻之，往请，欲厚遗之。', translation: '信陵君听说这件事，前往拜访侯嬴，想要赠送他丰厚的礼物。', sourceTitle: '《史记·魏公子列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   穷: {
     senses: [
       { meaning: '穷尽，走到尽头', example: '复前行，欲穷其林。', translation: '又向前走，想要走到这片桃花林的尽头。', sourceTitle: '《桃花源记》', author: '陶渊明', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '处境困窘', example: '穷且益坚，不坠青云之志。', translation: '处境越困窘意志越坚定，决不放弃凌云般的壮志。', sourceTitle: '《滕王阁序》', author: '王勃', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '穷究，追究', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '穷究，追究', example: '穷理尽性，以至于命。', translation: '彻底追究事物的道理，充分发挥天性，从而契合天命规律。', sourceTitle: '《周易·说卦》', author: '《周易》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   }
 };

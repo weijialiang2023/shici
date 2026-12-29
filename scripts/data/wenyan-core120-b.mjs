@@ -14,7 +14,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '离开', example: '去国怀乡，忧谗畏讥。', translation: '离开国都，怀念家乡，担心别人说坏话和讥讽。', sourceTitle: '《岳阳楼记》', author: '范仲淹', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '距离', example: '连峰去天不盈尺。', translation: '连绵的山峰距离天还不到一尺高。', sourceTitle: '《蜀道难》', author: '李白', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '除去，去掉', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '除去，去掉', example: '可以已大风、挛踠、瘘、疠，去死肌，杀三虫。', translation: '可以用来治愈麻风、手脚蜷曲、脖肿和恶疮，除去坏死的肌肉，杀死寄生虫。', sourceTitle: '《捕蛇者说》', author: '柳宗元', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   劝: {
@@ -27,7 +27,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '后退，退却', example: '相如因持璧却立。', translation: '蔺相如于是捧着和氏璧退后几步站定。', sourceTitle: '《廉颇蔺相如列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '使退却，击退', example: '后秦击赵者再，李牧连却之。', translation: '后来秦国两次攻打赵国，李牧接连击退了秦军。', sourceTitle: '《六国论》', author: '苏洵', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '推辞，拒绝', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '推辞，拒绝', example: '却宾客以业诸侯。', translation: '拒绝（驱逐）宾客去成就其他诸侯国的霸业。', sourceTitle: '《谏逐客书》', author: '李斯', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   如: {
@@ -61,7 +61,7 @@ export const WENYAN_CORE_120_B = {
   涉: {
     senses: [
       { meaning: '渡过，趟水', example: '楚人有涉江者。', translation: '楚国有一个渡江的人。', sourceTitle: '《吕氏春秋·刻舟求剑》', author: '《吕氏春秋》', originSource: CL, reviewStatus: 'machine_reviewed' },
-      { meaning: '经历，经过', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '经历，经过', example: '涉浅水者见虾，其颇深者察鱼鳖。', translation: '涉历浅水的人只能看见虾，经历深水的人才能观察到鱼鳖。', sourceTitle: '《论衡·别通》', author: '王充', originSource: CL, reviewStatus: 'machine_reviewed' },
       { meaning: '进入，涉猎', example: '园日涉以成趣。', translation: '天天在园子里漫步，逐渐觉得很有乐趣。', sourceTitle: '《归去来兮辞》', author: '陶渊明', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
@@ -76,7 +76,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '知道，认识', example: '识盈虚之有数。', translation: '明白事物的盈满和虚损都有一定的定数。', sourceTitle: '《滕王阁序》', author: '王勃', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '记住，记住的', example: '汝识之乎？', translation: '你还记得这件事吗？', sourceTitle: '《石钟山记》', author: '苏轼', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '见识，识别', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '见识，识别', example: '但识琴中趣，何劳弦上声！', translation: '只要懂得琴中的真意乐趣，何必拘泥于琴弦上的声音呢！', sourceTitle: '《晋书·陶潜传》', author: '房玄龄等', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   使: {
@@ -97,7 +97,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '到，往', example: '适莽苍者，三餐而反。', translation: '到近郊去的人，带三顿饭就足够返回了。', sourceTitle: '《逍遥游》', author: '庄子', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '适合，适应', example: '少无适俗韵，性本爱丘山。', translation: '年轻时就没有适应世俗的气质，本性原本喜爱山林田园。', sourceTitle: '《归园田居（其一）》', author: '陶渊明', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '恰好，正好', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '恰好，正好', example: '适得府君书，明日来迎汝。', translation: '刚刚接到太守的书信，说他明天就来迎娶你。', sourceTitle: '《孔雀东南飞》', author: '乐府民歌', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   书: {
@@ -122,7 +122,7 @@ export const WENYAN_CORE_120_B = {
   },
   数: {
     senses: [
-      { meaning: '数目，数量', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '数目，数量', example: '跨州连郡者不可胜数。', translation: '跨过州郡的大大小小势力多得数也数不清。', sourceTitle: '《隆中对》', author: '陈寿', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '屡次，多次', example: '范增数目项王。', translation: '范增屡次向项王使眼色。', sourceTitle: '《鸿门宴》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '命运，天数', example: '识盈虚之有数。', translation: '明白事物的盈满和虚损都有一定的定数。', sourceTitle: '《滕王阁序》', author: '王勃', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
@@ -131,7 +131,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '全，都', example: '六国互丧，率赂秦耶？', translation: '六国相继灭亡，全都是因为贿赂秦国吗？', sourceTitle: '《六国论》', author: '苏洵', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '率领，带领', example: '率疲弊之卒，将数百之众。', translation: '率领疲惫不堪的士兵，统领几百名部众。', sourceTitle: '《过秦论》', author: '贾谊', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '标准，规格', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '标准，规格', example: '羿不为拙射变其彀率。', translation: '后羿不会因为拙劣的射手就改变他拉弓的射箭标准。', sourceTitle: '《孟子·尽心上》', author: '《孟子》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   说: {
@@ -145,28 +145,28 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '私下，暗中', example: '乃私见张良，具告以事。', translation: '于是私下会见张良，把情况全部告诉了他。', sourceTitle: '《鸿门宴》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '偏爱，偏私', example: '不宜偏私，使内外异法也。', translation: '不应该偏爱私情，使宫内和朝廷实行不同的法度。', sourceTitle: '《出师表》', author: '诸葛亮', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '私情，私利', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '私情，私利', example: '丹不忍以己之私，而伤长者之意。', translation: '我太子丹不忍心因自己的私利而伤害长者的心意。', sourceTitle: '《荆轲刺秦王》', author: '《战国策》', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   素: {
     senses: [
       { meaning: '一向，向来', example: '素善留侯张良。', translation: '一向同留侯张良交好。', sourceTitle: '《鸿门宴》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '白色，没有染色的', example: '春冬之时，则素湍绿潭。', translation: '到了春天和冬天的时候，雪白的急流，碧绿的深潭。', sourceTitle: '《三峡》', author: '郦道元', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '朴素，不加装饰', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '朴素，不加装饰', example: '可以调素琴，阅金经。', translation: '可以弹奏不加雕饰的古琴，阅读佛经。', sourceTitle: '《陋室铭》', author: '刘禹锡', originSource: MS, reviewStatus: 'machine_reviewed' }
     ]
   },
   汤: {
     senses: [
       { meaning: '热水，沸水', example: '及其日中如探汤。', translation: '等到正午的时候，热得像把手伸进热水里一样。', sourceTitle: '《两小儿辩日》', author: '《列子》', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '汤药', example: '臣侍汤药，未曾废离。', translation: '我侍奉祖母汤药，从未中断离开。', sourceTitle: '《陈情表》', author: '李密', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '商汤', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '商汤', example: '汤、武革命，顺乎天而应乎人。', translation: '商汤和周武王的革命，是顺应天意、合乎人心的。', sourceTitle: '《周易·革卦》', author: '《周易》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   涕: {
     senses: [
       { meaning: '眼泪', example: '临表涕零，不知所言。', translation: '面对这篇奏表流下眼泪，不知道该说什么好。', sourceTitle: '《出师表》', author: '诸葛亮', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '哭泣', example: '儿涕而去。', translation: '儿子哭泣着离开了。', sourceTitle: '《促织》', author: '蒲松龄', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '鼻涕', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '鼻涕', example: '目泪下落，鼻涕长一尺。', translation: '眼泪往下掉，鼻涕流了一尺长（注：先秦两汉“涕”多指眼泪，汉末魏晋后渐兼指鼻涕）。', sourceTitle: '《僮约》', author: '王褒', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   徒: {
@@ -187,7 +187,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '君主，帝王', example: '王曰：何坐？曰：坐盗。', translation: '齐王问：“犯了什么罪？”回答说：“犯了偷盗罪。”', sourceTitle: '《晏子使楚》', author: '《晏子春秋》', originSource: CL, reviewStatus: 'machine_reviewed' },
       { meaning: '称王，统治天下', example: '大楚兴，陈胜王。', translation: '伟大的楚国要兴起了，陈胜将要称王。', sourceTitle: '《陈涉世家》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '封王', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '封王', example: '先破秦入咸阳者王之。', translation: '先攻破秦国进入咸阳的人，就封他为王。', sourceTitle: '《鸿门宴》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   望: {
@@ -220,7 +220,7 @@ export const WENYAN_CORE_120_B = {
   相: {
     senses: [
       { meaning: '互相，彼此', example: '执手相看泪眼，竟无语凝噎。', translation: '拉着双手泪眼相对，竟然哽咽得说不出话来。', sourceTitle: '《雨霖铃》', author: '柳永', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '观察，察看', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '观察，察看', example: '伯乐学相马，顾玩所见，无非马者。', translation: '伯乐学习观察相马时，眼光所到之处没有不是马的。', sourceTitle: '《论衡·订鬼》', author: '王充', originSource: CL, reviewStatus: 'machine_reviewed' },
       { meaning: '辅佐，帮助', example: '至于幽暗昏惑而无物以相之。', translation: '到了幽深昏暗、令人迷惑的地方，却没有外物来辅助他。', sourceTitle: '《游褒禅山记》', author: '王安石', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
@@ -241,7 +241,7 @@ export const WENYAN_CORE_120_B = {
   兴: {
     senses: [
       { meaning: '兴起，兴盛', example: '政通人和，百废具兴。', translation: '政事通达，百姓和睦，各种荒废的事业都兴盛起来了。', sourceTitle: '《岳阳楼记》', author: '范仲淹', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '兴办，发动', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '兴办，发动', example: '兴复汉室，还于旧都。', translation: '复兴汉朝王室，回到旧日的都城。', sourceTitle: '《出师表》', author: '诸葛亮', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '兴致，兴趣', example: '兴尽悲来。', translation: '欢乐的兴致尽了，悲伤随之而来。', sourceTitle: '《滕王阁序》', author: '王勃', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
@@ -256,13 +256,13 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '幸运，幸亏', example: '庶刘侥幸，保卒余年。', translation: '或许祖母刘氏能侥幸保全，安度余生。', sourceTitle: '《陈情表》', author: '李密', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '宠幸，宠爱', example: '财物无所取，妇女无所幸。', translation: '财物丝毫没有取用，妇女没有宠幸一个。', sourceTitle: '《鸿门宴》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '希望，期望', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '希望，期望', example: '大王亦幸赦臣。', translation: '希望大王也宽恕赦免我。', sourceTitle: '《廉颇蔺相如列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   修: {
     senses: [
       { meaning: '修建，修理', example: '乃重修岳阳楼。', translation: '于是重新修建了岳阳楼。', sourceTitle: '《岳阳楼记》', author: '范仲淹', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '修养，学习', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '修养，学习', example: '欲齐其家者，先修其身。', translation: '想要治理好自己家庭的人，先要修养自己的品德。', sourceTitle: '《礼记·大学》', author: '《礼记》', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '长，高', example: '邹忌修八尺有余。', translation: '邹忌身高八尺多。', sourceTitle: '《邹忌讽齐王纳谏》', author: '《战国策》', originSource: MS, reviewStatus: 'machine_reviewed' }
     ]
   },
@@ -283,20 +283,20 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '山的南面、水的北面', example: '以其乃华山之阳名之也。', translation: '因为它位于华山的南面，所以这样命名。', sourceTitle: '《游褒禅山记》', author: '王安石', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '太阳，阳光', example: '斜阳草树，寻常巷陌。', translation: '斜阳映照着草木，寻常的街道里巷。', sourceTitle: '《永遇乐·京口北固亭怀古》', author: '辛弃疾', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '表面上，假装', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '表面上，假装', example: '乃阳尊怀王为义帝，实不用其命。', translation: '便表面上尊奉楚怀王为义帝，实际上不听从他的命令。', sourceTitle: '《史记·项羽本纪》', author: '司马迁', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   要: {
     senses: [
       { meaning: '邀请，约请', example: '便要还家，设酒杀鸡作食。', translation: '于是邀请他回到家里，摆上酒菜、杀鸡做饭招待他。', sourceTitle: '《桃花源记》', author: '陶渊明', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '重要，关键', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
-      { meaning: '要挟，强迫', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '重要，关键', example: '事在四方，要在中央。', translation: '事务分布在四面八方，关键枢纽在中央。', sourceTitle: '《韩非子·扬权》', author: '韩非', originSource: CL, reviewStatus: 'machine_reviewed' },
+      { meaning: '要挟，强迫', example: '虽曰不要君，吾不信也。', translation: '虽然他说自己不是要挟国君，我是不相信的。', sourceTitle: '《论语·宪问》', author: '《论语》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   宜: {
     senses: [
       { meaning: '应当，应该', example: '诚宜开张圣听。', translation: '实在应该广泛地听取别人的意见。', sourceTitle: '《出师表》', author: '诸葛亮', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '合适，适宜', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '合适，适宜', example: '欲把西湖比西子，淡妆浓抹总相宜。', translation: '如果把西湖比作西施，淡妆和浓抹总是非常适宜。', sourceTitle: '《饮湖上初晴后雨》', author: '苏轼', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '当然，无怪', example: '宜乎百姓之谓我爱也。', translation: '难怪百姓说我吝惜啊。', sourceTitle: '《齐桓晋文之事》', author: '《孟子》', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
@@ -317,7 +317,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '交换', example: '愿以十五城请易璧。', translation: '愿意用十五座城池请求交换和氏璧。', sourceTitle: '《廉颇蔺相如列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '容易，不难', example: '由是观之，天下之事为之则难者亦易矣。', translation: '由此看来，天下的事情去做它，难的也会变得容易。', sourceTitle: '《为学》', author: '彭端淑', originSource: CL, reviewStatus: 'machine_reviewed' },
-      { meaning: '改变，更改', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '改变，更改', example: '移风易俗，莫善于乐。', translation: '改变风气、变换习俗，没有什么比音乐更合适的了。', sourceTitle: '《孝经·广要道》', author: '《孝经》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   阴: {
@@ -331,27 +331,27 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '右边', example: '左牵黄，右擎苍。', translation: '左手牵着黄犬，右手托着苍鹰。', sourceTitle: '《江城子·密州出猎》', author: '苏轼', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '上，崇尚', example: '位在廉颇之右。', translation: '官位排在廉颇之上。', sourceTitle: '《廉颇蔺相如列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '帮助，辅助', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '帮助，辅助', example: '保右命之，自天申之。', translation: '上天保佑辅助并任命他，又不断赐予恩命（注：“右”通“佑”）。', sourceTitle: '《诗经·大雅·假乐》', author: '《诗经》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   再: {
     senses: [
       { meaning: '两次', example: '后秦击赵者再。', translation: '后来秦国两次攻打赵国。', sourceTitle: '《六国论》', author: '苏洵', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '第二次', example: '一鼓作气，再而衰，三而竭。', translation: '第一次击鼓振作士气，第二次击鼓士气衰退，第三次击鼓士气竭尽。', sourceTitle: '《曹刿论战》', author: '《左传》', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '再一次', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '再一次', example: '盛年不重来，一日难再晨。', translation: '青春盛年不会重新再来，一天之中很难再有第二个清晨。', sourceTitle: '《杂诗（其一）》', author: '陶渊明', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   造: {
     senses: [
       { meaning: '到，前往', example: '径造庐访成。', translation: '直接来到成名住所拜访他。', sourceTitle: '《促织》', author: '蒲松龄', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '制造，建造', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '制造，建造', example: '公输盘为楚造云梯之械。', translation: '公输盘替楚国制造云梯这种攻城器械。', sourceTitle: '《公输》', author: '《墨子》', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '成就，造成', example: '造化钟神秀。', translation: '大自然把神奇秀美聚集在这里。', sourceTitle: '《望岳》', author: '杜甫', originSource: MS, reviewStatus: 'machine_reviewed' }
     ]
   },
   知: {
     senses: [
       { meaning: '知道，懂得', example: '人非生而知之者。', translation: '人不是生下来就懂得道理的。', sourceTitle: '《师说》', author: '韩愈', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '主持，管理', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '主持，管理', example: '以枢密直学士知益州。', translation: '以枢密直学士的身份主持管理益州政务。', sourceTitle: '《宋史·张咏传》', author: '脱脱等', originSource: CL, reviewStatus: 'machine_reviewed' },
       { meaning: '同“智”，智慧', example: '则知明而行无过矣。', translation: '就会智慧明达而且行为没有过错。', sourceTitle: '《劝学》', author: '荀子', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
@@ -359,13 +359,13 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '达到，送达', example: '非利足也，而致千里。', translation: '并不是脚走得快，却能够到达千里之外。', sourceTitle: '《劝学》', author: '荀子', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '招致，引来', example: '不爱珍器重宝肥饶之地，以致天下之士。', translation: '不吝惜珍贵器物、贵重宝物和肥沃富饶的土地，用来招揽天下的贤士。', sourceTitle: '《过秦论》', author: '贾谊', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '情致，意态', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '情致，意态', example: '所以兴怀，其致一也。', translation: '触发人们产生感慨的原因，那种情致是一样的。', sourceTitle: '《兰亭集序》', author: '王羲之', originSource: HS, reviewStatus: 'machine_reviewed' }
     ]
   },
   质: {
     senses: [
       { meaning: '人质，抵押', example: '厚币委质事楚。', translation: '带着丰厚的礼物、献上信物（或以身作质）来侍奉楚国。', sourceTitle: '《屈原列传》', author: '司马迁', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '本质，质地', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' },
+      { meaning: '本质，质地', example: '质胜文则野，文胜质则史。', translation: '质朴超过文采就会显得粗野，文采超过质朴就会显得虚浮。', sourceTitle: '《论语·雍也》', author: '《论语》', originSource: HS, reviewStatus: 'machine_reviewed' },
       { meaning: '质问，责问', example: '援疑质理，俯身倾耳以请。', translation: '提出疑难，询问道理，弯着身子侧着耳朵来请教。', sourceTitle: '《送东阳马生序》', author: '宋濂', originSource: MS, reviewStatus: 'machine_reviewed' }
     ]
   },
@@ -386,7 +386,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '强盗，盗贼', example: '贼二人得我，我幸皆杀之矣。', translation: '两个强盗抓住了我，我侥幸把他们都杀死了。', sourceTitle: '《童区寄传》', author: '柳宗元', originSource: CL, reviewStatus: 'machine_reviewed' },
       { meaning: '敌人，作乱的人', example: '愿陛下托臣以讨贼兴复之效。', translation: '希望陛下把讨伐逆贼、复兴汉室的重任托付给我。', sourceTitle: '《出师表》', author: '诸葛亮', originSource: MS, reviewStatus: 'machine_reviewed' },
-      { meaning: '杀害，伤害', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '杀害，伤害', example: '贼仁者谓之贼，贼义者谓之残。', translation: '毁害仁德的人叫作“贼”，毁害道义的人叫作“残”。', sourceTitle: '《孟子·梁惠王下》', author: '《孟子》', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   族: {
@@ -414,7 +414,7 @@ export const WENYAN_CORE_120_B = {
     senses: [
       { meaning: '左边', example: '左牵黄，右擎苍。', translation: '左手牵着黄犬，右手托着苍鹰。', sourceTitle: '《江城子·密州出猎》', author: '苏轼', originSource: MS, reviewStatus: 'machine_reviewed' },
       { meaning: '降职，贬官', example: '予左迁九江郡司马。', translation: '我被贬职到九江郡做司马。', sourceTitle: '《琵琶行》', author: '白居易', originSource: HS, reviewStatus: 'machine_reviewed' },
-      { meaning: '东面', example: '', translation: '', sourceTitle: '', author: '', originSource: '', reviewStatus: 'unreviewed' }
+      { meaning: '东面', example: '江左自有管夷吾，吾复何忧！', translation: '长江以东（江左，即东面）自有像管仲那样的人才，我还有什么好担忧的呢！', sourceTitle: '《晋书·温峤传》', author: '房玄龄等', originSource: CL, reviewStatus: 'machine_reviewed' }
     ]
   },
   坐: {

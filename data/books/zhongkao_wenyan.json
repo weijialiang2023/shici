@@ -466,9 +466,13 @@
         },
         {
           "meaning": "严重的病",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "子疾病，子路请祷。",
+          "translation": "孔子病得很重，子路请求为他祈祷。",
+          "source": "《论语·述而》",
+          "sourceTitle": "《论语·述而》",
+          "author": "《论语》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -1316,9 +1320,13 @@
         },
         {
           "meaning": "责怪，非难",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "且举世誉之而不加劝，举世非之而不加沮。",
+          "translation": "况且全天下的人称赞他，他不会因此更加奋勉；全天下的人非难他，他也不会因此更加沮丧。",
+          "source": "庄子《逍遥游》",
+          "sourceTitle": "《逍遥游》",
+          "author": "庄子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -1434,9 +1442,13 @@
         },
         {
           "meaning": "依仗，凭借",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "秦贪，负其强，以空言求璧。",
+          "translation": "秦国贪婪，倚仗它的强大，凭空口之言索求和氏璧。",
+          "source": "司马迁《廉颇蔺相如列传》",
+          "sourceTitle": "《廉颇蔺相如列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -1459,10 +1471,10 @@
         "伞盖，遮盖物"
       ],
       "unit": 2,
-      "example": "今已亭亭如盖矣。",
-      "translation": "现在已经挺拔茂密，像一把张开的大伞盖了。",
+      "example": "枝枝相覆盖，叶叶相交通。",
+      "translation": "枝条互相覆盖遮蔽，叶片互相交错连接。",
       "collocations": [
-        "归有光《项脊轩志》"
+        "乐府民歌《孔雀东南飞》"
       ],
       "tip": "“盖”作句首副词时常译为“原来是、大概是”。",
       "level": 3,
@@ -1471,11 +1483,11 @@
       "senseExamples": [
         {
           "meaning": "遮盖",
-          "example": "今已亭亭如盖矣。",
-          "translation": "现在已经挺拔茂密，像一把张开的大伞盖了。",
-          "source": "归有光《项脊轩志》",
-          "sourceTitle": "《项脊轩志》",
-          "author": "归有光",
+          "example": "枝枝相覆盖，叶叶相交通。",
+          "translation": "枝条互相覆盖遮蔽，叶片互相交错连接。",
+          "source": "乐府民歌《孔雀东南飞》",
+          "sourceTitle": "《孔雀东南飞》",
+          "author": "乐府民歌",
           "originSource": "统编高中语文教材",
           "reviewStatus": "machine_reviewed"
         },
@@ -1491,9 +1503,13 @@
         },
         {
           "meaning": "伞盖，遮盖物",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "今已亭亭如盖矣。",
+          "translation": "现在已经挺拔茂密，像一把张开的大伞盖了。",
+          "source": "归有光《项脊轩志》",
+          "sourceTitle": "《项脊轩志》",
+          "author": "归有光",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -2023,9 +2039,13 @@
         },
         {
           "meaning": "胡须",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "狼跋其胡，载疐其尾。",
+          "translation": "老狼前行踩着下巴垂下的皮肉与胡须，后退又绊着自己的尾巴。",
+          "source": "《诗经·豳风·狼跋》",
+          "sourceTitle": "《诗经·豳风·狼跋》",
+          "author": "《诗经》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -2080,9 +2100,13 @@
         },
         {
           "meaning": "疾病",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "上患风眩，头重，目不能视。",
+          "translation": "皇上患了风眩病，头部沉重，眼睛看不见东西。",
+          "source": "司马光《资治通鉴·唐纪》",
+          "sourceTitle": "《资治通鉴·唐纪》",
+          "author": "司马光",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -2625,9 +2649,13 @@
         },
         {
           "meaning": "解除，解围",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "批亢捣虚，形格势禁，则自为解耳。",
+          "translation": "避开敌人坚实之处，直击空虚之地，造成局势受阻，敌围自然解除。",
+          "source": "司马迁《史记·孙子吴起列传》",
+          "sourceTitle": "《史记·孙子吴起列传》",
+          "author": "司马迁",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -2682,9 +2710,13 @@
         },
         {
           "meaning": "就任，赴任",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "臣具以表闻，辞不就职。",
+          "translation": "我已把实情写在奏表中上报，辞谢不赴任就职。",
+          "source": "李密《陈情表》",
+          "sourceTitle": "《陈情表》",
+          "author": "李密",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -2707,10 +2739,10 @@
         "全，都"
       ],
       "unit": 3,
-      "example": "后刺史臣荣举臣秀才。",
-      "translation": "后来刺史荣举荐我为秀才。",
+      "example": "范增数目项王，举所佩玉玦以示之者三。",
+      "translation": "范增屡次向项王使眼色，三次举起佩戴的玉玦暗示他。",
       "collocations": [
-        "李密《陈情表》"
+        "司马迁《鸿门宴》"
       ],
       "tip": "“举”有“举起、推举、全部”等多种常见义。",
       "level": 3,
@@ -2719,9 +2751,13 @@
       "senseExamples": [
         {
           "meaning": "举起，抬起",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "范增数目项王，举所佩玉玦以示之者三。",
+          "translation": "范增屡次向项王使眼色，三次举起佩戴的玉玦暗示他。",
+          "source": "司马迁《鸿门宴》",
+          "sourceTitle": "《鸿门宴》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "推举，选拔",
@@ -2934,10 +2970,10 @@
         "类推，推及"
       ],
       "unit": 3,
-      "example": "佛印绝类弥勒。",
-      "translation": "佛印非常像弥勒佛。",
+      "example": "物类之起，必有所始。",
+      "translation": "万物的各类现象兴起，一定有它的开端。",
       "collocations": [
-        "魏学洢《核舟记》"
+        "荀子《劝学》"
       ],
       "tip": "“类”作动词时常译为“像、类似”。",
       "level": 3,
@@ -2946,9 +2982,13 @@
       "senseExamples": [
         {
           "meaning": "种类",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "物类之起，必有所始。",
+          "translation": "万物的各类现象兴起，一定有它的开端。",
+          "source": "荀子《劝学》",
+          "sourceTitle": "《劝学》",
+          "author": "荀子",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "像，类似",
@@ -2990,10 +3030,10 @@
         "爱惜，疼爱"
       ],
       "unit": 3,
-      "example": "丈夫亦爱怜其少子乎？",
-      "translation": "男子汉也疼爱自己的小儿子吗？",
+      "example": "可怜身上衣正单，心忧炭贱愿天寒。",
+      "translation": "可怜他身上穿着单薄的衣裳，心里担忧炭价低廉，竟希望天气更冷。",
       "collocations": [
-        "《战国策·触龙说赵太后》"
+        "白居易《卖炭翁》"
       ],
       "tip": "“可怜”在文言中常是“可惜、可叹”。",
       "level": 3,
@@ -3002,9 +3042,13 @@
       "senseExamples": [
         {
           "meaning": "怜悯，同情",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "可怜身上衣正单，心忧炭贱愿天寒。",
+          "translation": "可怜他身上穿着单薄的衣裳，心里担忧炭价低廉，竟希望天气更冷。",
+          "source": "白居易《卖炭翁》",
+          "sourceTitle": "《卖炭翁》",
+          "author": "白居易",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "爱惜，疼爱",
@@ -3056,9 +3100,13 @@
         },
         {
           "meaning": "满，遍",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "诞弥厥月，先生如达。",
+          "translation": "足月满十月后，头胎顺利诞下如同小羊一般顺遂。",
+          "source": "《诗经·大雅·生民》",
+          "sourceTitle": "《诗经·大雅·生民》",
+          "author": "《诗经》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -3233,9 +3281,13 @@
         },
         {
           "meaning": "内心",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "内省不疚，夫何忧何惧？",
+          "translation": "自我反省没有愧疚，还有什么可担忧和畏惧的呢？",
+          "source": "《论语·颜渊》",
+          "sourceTitle": "《论语·颜渊》",
+          "author": "《论语》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -3351,9 +3403,13 @@
         },
         {
           "meaning": "出人意料",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "凡战者，以正合，以奇胜。",
+          "translation": "凡是作战，都以正面部队迎敌交战，用出人意料的奇兵取胜。",
+          "source": "孙武《孙子兵法·兵势》",
+          "sourceTitle": "《孙子兵法·兵势》",
+          "author": "孙武",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -3469,9 +3525,13 @@
         },
         {
           "meaning": "拜访，邀请",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "公子闻之，往请，欲厚遗之。",
+          "translation": "信陵君听说这件事，前往拜访侯嬴，想要赠送他丰厚的礼物。",
+          "source": "司马迁《史记·魏公子列传》",
+          "sourceTitle": "《史记·魏公子列传》",
+          "author": "司马迁",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -3526,9 +3586,13 @@
         },
         {
           "meaning": "穷究，追究",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "穷理尽性，以至于命。",
+          "translation": "彻底追究事物的道理，充分发挥天性，从而契合天命规律。",
+          "source": "《周易·说卦》",
+          "sourceTitle": "《周易·说卦》",
+          "author": "《周易》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -3583,9 +3647,13 @@
         },
         {
           "meaning": "除去，去掉",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "可以已大风、挛踠、瘘、疠，去死肌，杀三虫。",
+          "translation": "可以用来治愈麻风、手脚蜷曲、脖肿和恶疮，除去坏死的肌肉，杀死寄生虫。",
+          "source": "柳宗元《捕蛇者说》",
+          "sourceTitle": "《捕蛇者说》",
+          "author": "柳宗元",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -3688,9 +3756,13 @@
         },
         {
           "meaning": "推辞，拒绝",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "却宾客以业诸侯。",
+          "translation": "拒绝（驱逐）宾客去成就其他诸侯国的霸业。",
+          "source": "李斯《谏逐客书》",
+          "sourceTitle": "《谏逐客书》",
+          "author": "李斯",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -3979,9 +4051,13 @@
         },
         {
           "meaning": "经历，经过",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "涉浅水者见虾，其颇深者察鱼鳖。",
+          "translation": "涉历浅水的人只能看见虾，经历深水的人才能观察到鱼鳖。",
+          "source": "王充《论衡·别通》",
+          "sourceTitle": "《论衡·别通》",
+          "author": "王充",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "进入，涉猎",
@@ -4107,9 +4183,13 @@
         },
         {
           "meaning": "见识，识别",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "但识琴中趣，何劳弦上声！",
+          "translation": "只要懂得琴中的真意乐趣，何必拘泥于琴弦上的声音呢！",
+          "source": "房玄龄等《晋书·陶潜传》",
+          "sourceTitle": "《晋书·陶潜传》",
+          "author": "房玄龄等",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -4286,9 +4366,13 @@
         },
         {
           "meaning": "恰好，正好",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "适得府君书，明日来迎汝。",
+          "translation": "刚刚接到太守的书信，说他明天就来迎娶你。",
+          "source": "乐府民歌《孔雀东南飞》",
+          "sourceTitle": "《孔雀东南飞》",
+          "author": "乐府民歌",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -4481,10 +4565,10 @@
         "命运，天数"
       ],
       "unit": 4,
-      "example": "范增数目项王。",
-      "translation": "范增屡次向项王使眼色。",
+      "example": "跨州连郡者不可胜数。",
+      "translation": "跨过州郡的大大小小势力多得数也数不清。",
       "collocations": [
-        "司马迁《鸿门宴》"
+        "陈寿《隆中对》"
       ],
       "tip": "“数”作“屡次”时常读shuò。",
       "level": 3,
@@ -4493,9 +4577,13 @@
       "senseExamples": [
         {
           "meaning": "数目，数量",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "跨州连郡者不可胜数。",
+          "translation": "跨过州郡的大大小小势力多得数也数不清。",
+          "source": "陈寿《隆中对》",
+          "sourceTitle": "《隆中对》",
+          "author": "陈寿",
+          "originSource": "统编初中语文教材",
+          "reviewStatus": "machine_reviewed"
         },
         {
           "meaning": "屡次，多次",
@@ -4570,9 +4658,13 @@
         },
         {
           "meaning": "标准，规格",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "羿不为拙射变其彀率。",
+          "translation": "后羿不会因为拙劣的射手就改变他拉弓的射箭标准。",
+          "source": "《孟子·尽心上》",
+          "sourceTitle": "《孟子·尽心上》",
+          "author": "《孟子》",
+          "originSource": "公版古籍定本",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
@@ -4688,9 +4780,13 @@
         },
         {
           "meaning": "私情，私利",
-          "example": "",
-          "originSource": "待核对-缺定本例句",
-          "reviewStatus": "unreviewed"
+          "example": "丹不忍以己之私，而伤长者之意。",
+          "translation": "我太子丹不忍心因自己的私利而伤害长者的心意。",
+          "source": "《战国策·荆轲刺秦王》",
+          "sourceTitle": "《荆轲刺秦王》",
+          "author": "《战国策》",
+          "originSource": "统编高中语文教材",
+          "reviewStatus": "machine_reviewed"
         }
       ],
       "coreMeanings": [
