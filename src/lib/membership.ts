@@ -1,6 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { SubscriptionTier } from './entitlements';
-import { isSupabaseConfigured } from './supabase';
 
 export type MembershipPlanId = 'free' | 'pro_monthly' | 'pro_semester' | 'pro_yearly' | 'school_class';
 
@@ -143,7 +142,7 @@ export function clearCachedMembership(): void {
 export async function fetchMembershipStatus(
   client: SupabaseClient | null
 ): Promise<MembershipStatus> {
-  if (!isSupabaseConfigured || !client) return DEFAULT_FREE_MEMBERSHIP;
+  if (!client) return DEFAULT_FREE_MEMBERSHIP;
   try {
     const { data, error } = await client.rpc('get_my_membership_status');
     if (error || !data || typeof data !== 'object') {
