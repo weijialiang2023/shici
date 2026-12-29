@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { SITE_ORIGIN } from './siteConfig';
 
-export const DEFAULT_PUBLIC_REDIRECT_URL = 'https://weijialiang2023.github.io/shici/';
+export const DEFAULT_PUBLIC_REDIRECT_URL = `${SITE_ORIGIN}/`;
 
 interface LocationLike {
   protocol: string;

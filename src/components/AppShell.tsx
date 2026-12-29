@@ -24,6 +24,7 @@ interface AppShellProps {
   hideMobileNav: boolean;
   membership?: MembershipStatus;
   onOpenProModal?: () => void;
+  onBackToLanding?: () => void;
   children: ReactNode;
 }
 
@@ -40,6 +41,7 @@ export function AppShell({
   hideMobileNav,
   membership,
   onOpenProModal,
+  onBackToLanding,
   children
 }: AppShellProps) {
   return (
@@ -53,12 +55,25 @@ export function AppShell({
 
       {/* Desktop Left Sidebar */}
       <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:flex md:w-56 md:flex-col md:border-r md:border-[var(--line)] md:bg-[var(--surface)] md:px-4 md:py-6">
-        <div className="flex items-center gap-2.5 px-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ink)] font-serif-display text-base font-semibold text-[var(--bg)]">
-            拾
-          </span>
-          <div className="text-base font-semibold tracking-tight text-[var(--ink)]">拾词</div>
-        </div>
+        {onBackToLanding ? (
+          <button
+            type="button"
+            onClick={onBackToLanding}
+            className="flex items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors hover:bg-[var(--raised)]"
+          >
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ink)] font-serif-display text-base font-semibold text-[var(--bg)]">
+              拾
+            </span>
+            <div className="text-base font-semibold tracking-tight text-[var(--ink)]">拾词</div>
+          </button>
+        ) : (
+          <div className="flex items-center gap-2.5 px-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--ink)] font-serif-display text-base font-semibold text-[var(--bg)]">
+              拾
+            </span>
+            <div className="text-base font-semibold tracking-tight text-[var(--ink)]">拾词</div>
+          </div>
+        )}
 
         <nav className="mt-8 flex-1 space-y-1" aria-label="主导航">
           {APP_NAV_ITEMS.map((item) => {
@@ -108,6 +123,15 @@ export function AppShell({
               {todayDone} / {dailyGoal}
             </span>
           </div>
+          {onBackToLanding && (
+            <button
+              type="button"
+              onClick={onBackToLanding}
+              className="flex w-full items-center rounded-lg px-2 py-1.5 text-left text-xs text-[var(--muted)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+            >
+              官网与 iOS App
+            </button>
+          )}
         </div>
       </aside>
 

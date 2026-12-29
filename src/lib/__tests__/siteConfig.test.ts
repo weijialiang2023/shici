@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { getLegalPageUrl, shouldEnterAppImmediately, SITE_ORIGIN } from '../siteConfig';
+
+describe('siteConfig helpers', () => {
+  it('resolves legal page URLs for web sub-path, web root, and iOS native app', () => {
+    expect(getLegalPageUrl('privacy', { isIos: true, siteOrigin: 'https://shici.com' })).toBe(
+      'https://shici.com/legal/privacy.html'
+    );
+    expect(getLegalPageUrl('terms', { isIos: false, baseUrl: '/shici/' })).toBe(
+      '/shici/legal/terms.html'
+    );
+    expect(getLegalPageUrl('support', { isIos: false, baseUrl: '/' })).toBe(
+      '/legal/support.html'
+    );
+    expect(getLegalPageUrl('privacy', { isIos: false, baseUrl: '/shici' })).toBe(
+      '/shici/legal/privacy.html'
+    );
+    expect(SITE_ORIGIN).toBe('https://shici.com');
+  });
+
+  it('shows landing page on plain web root and enters app immediately on native/PWA/hash/auth', () => {
+    expect(shouldEnterAppImmediately({ hash: '', search: '' }, false, false)).toBe(false);
+    expect(shouldEnterAppImmediately({ hash: '#features', search: '' }, false, false)).toBe(false);
+    expect(shouldEnterAppImmediately({ hash: '#ios', search: '' }, false, false)).toBe(false);
+
+    expect(shouldEnterAppImmediately({ hash: '', search: '' }, true, false)).toBe(true);
+    expect(shouldEnterAppImmediately({ hash: '', search: '' }, false, true)).toBe(true);
+    expect(shouldEnterAppImmediately({ hash: '#app', search: '' }, false, false)).toBe(true);
+    expect(shouldEnterAppImmediately({ hash: '#app/today', search: '' }, false, false)).toBe(true);
+    expect(shouldEnterAppImmediately({ hash: '#app?tab=library', search: '' }, false, false)).toBe(true);
+    expect(shouldEnterAppImmediately({ hash: '', search: '?app=1' }, false, false)).toBe(true);
+    expect(shouldEnterAppImmediately({ hash: '#access_token=abc', search: '' }, false, false)).toBe(true);
+    expect(shouldEnterAppImmediately({ hash: '#error_code=otp_expired', search: '' }, false, false)).toBe(true);
+    expect(shouldEnterAppImmediately({ hash: '#type=recovery', search: '' }, false, false)).toBe(true);
+  });
+});

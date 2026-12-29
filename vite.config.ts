@@ -24,7 +24,7 @@ export default defineConfig(({ command, mode }) => {
           name: '拾词 · 高中英语与文言实词',
           short_name: '拾词',
           description: '聚焦高中英语与文言实词的本地优先间隔重复背词应用',
-          start_url: base,
+          start_url: `${base}#app`,
           scope: base,
           display: 'standalone',
           background_color: '#f5f4f2',

@@ -10,9 +10,9 @@ import { isIosNativeApp, isNativeApp } from '../nativeBridge';
 
 describe('Apple StoreKit 2 IAP & native bridge', () => {
   it('maps all 3 commercial plans to valid bundle-prefixed App Store Product IDs', () => {
-    expect(APPLE_IAP_PRODUCTS.pro_monthly).toBe('io.github.weijialiang2023.shici.pro.monthly');
-    expect(APPLE_IAP_PRODUCTS.pro_semester).toBe('io.github.weijialiang2023.shici.pro.semester');
-    expect(APPLE_IAP_PRODUCTS.pro_yearly).toBe('io.github.weijialiang2023.shici.pro.yearly');
+    expect(APPLE_IAP_PRODUCTS.pro_monthly).toBe('com.shici.ios.pro.monthly');
+    expect(APPLE_IAP_PRODUCTS.pro_semester).toBe('com.shici.ios.pro.semester');
+    expect(APPLE_IAP_PRODUCTS.pro_yearly).toBe('com.shici.ios.pro.yearly');
 
     const fallback = getFallbackAppleProducts();
     expect(fallback).toHaveLength(3);

@@ -28,6 +28,7 @@ import {
   type AppleIapProductInfo
 } from '../lib/iap';
 import { isIosNativeApp } from '../lib/nativeBridge';
+import { getLegalPageUrl } from '../lib/siteConfig';
 import { getSupabase } from '../lib/supabase';
 
 interface MembershipModalProps {
@@ -360,7 +361,7 @@ export function MembershipModal({
                 订阅将通过您的 Apple ID 账户扣款；除非在当前订阅期结束前至少 24 小时关闭自动续期，否则订阅将自动续订。您可随时在 iPhone「设置 → Apple ID → 订阅」中管理或取消。
                 {' '}
                 <a
-                  href="https://weijialiang2023.github.io/shici/legal/privacy.html"
+                  href={getLegalPageUrl('privacy')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline"
@@ -369,7 +370,7 @@ export function MembershipModal({
                 </a>
                 {' · '}
                 <a
-                  href="https://weijialiang2023.github.io/shici/legal/terms.html"
+                  href={getLegalPageUrl('terms')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline"

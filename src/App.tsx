@@ -78,7 +78,11 @@ const StudyReportModal = lazy(() =>
   import('./components/StudyReportModal').then((m) => ({ default: m.StudyReportModal }))
 );
 
-export function App() {
+export interface AppProps {
+  onBackToLanding?: () => void;
+}
+
+export function App({ onBackToLanding }: AppProps = {}) {
   const [tab, setTab] = useState<NavTab>('today');
   const [manifest, setManifest] = useState<VocabManifest | null>(null);
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
@@ -672,6 +676,7 @@ export function App() {
       hideMobileNav={(tab === 'today' && studyingInToday) || (tab === 'roleplay' && inActiveRoleplay)}
       membership={membership}
       onOpenProModal={() => openProModal()}
+      onBackToLanding={onBackToLanding}
     >
       <Suspense
         fallback={

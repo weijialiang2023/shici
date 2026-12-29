@@ -14,9 +14,12 @@
  */
 
 const DEFAULT_ALLOWED_ORIGINS = [
+  'https://shici.com',
+  'https://www.shici.com',
   'https://weijialiang2023.github.io',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
+  'capacitor://localhost',
   'tauri://localhost',
   'http://tauri.localhost'
 ];

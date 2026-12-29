@@ -11,9 +11,9 @@ import { isIosNativeApp } from './nativeBridge';
 export type AppleIapPlanId = MembershipPlanOption['id'];
 
 export const APPLE_IAP_PRODUCTS: Record<AppleIapPlanId, string> = {
-  pro_monthly: 'io.github.weijialiang2023.shici.pro.monthly',
-  pro_semester: 'io.github.weijialiang2023.shici.pro.semester',
-  pro_yearly: 'io.github.weijialiang2023.shici.pro.yearly'
+  pro_monthly: 'com.shici.ios.pro.monthly',
+  pro_semester: 'com.shici.ios.pro.semester',
+  pro_yearly: 'com.shici.ios.pro.yearly'
 };
 
 export interface AppleIapProductInfo {

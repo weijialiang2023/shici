@@ -20,7 +20,7 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     page
   }) => {
     const monitor = await attachTestGuards(context, page);
-    await page.goto('./', { waitUntil: 'networkidle' });
+    await page.goto('./#app', { waitUntil: 'networkidle' });
 
     // Home renders due/new counts and starts cleanly
     const startBtn = page.locator('button:has-text("开始背词"):visible').first();
@@ -122,7 +122,7 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     page
   }) => {
     const monitor = await attachTestGuards(context, page);
-    await page.goto('./', { waitUntil: 'networkidle' });
+    await page.goto('./#app', { waitUntil: 'networkidle' });
 
     await page.locator('button:has-text("开始背词"):visible').first().click();
 
@@ -169,7 +169,7 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
 
   test('3. 收藏与取消收藏：刷新后收藏状态与学习记录均持久保留', async ({ context, page }) => {
     const monitor = await attachTestGuards(context, page);
-    await page.goto('./', { waitUntil: 'networkidle' });
+    await page.goto('./#app', { waitUntil: 'networkidle' });
 
     await page.locator('button:has-text("开始背词"):visible').first().click();
 
@@ -225,7 +225,7 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     page
   }) => {
     const monitor = await attachTestGuards(context, page);
-    await page.goto('./', { waitUntil: 'networkidle' });
+    await page.goto('./#app', { waitUntil: 'networkidle' });
     await expect(page.locator('button:has-text("开始背词"):visible').first()).toBeVisible();
 
     // Wait for PWA Service Worker to activate and take control of the page
@@ -287,7 +287,7 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     page
   }) => {
     const monitor = await attachTestGuards(context, page);
-    await page.goto('./', { waitUntil: 'networkidle' });
+    await page.goto('./#app', { waitUntil: 'networkidle' });
 
     // Verify we are running in pure local mode (zero live Supabase connection)
     await goToMobileTab(page, '统计');
@@ -396,7 +396,7 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
 
   test('6. 情景口语防剧透、免 API 密钥与拾词 Pro 会员弹窗及 A4 报告入口', async ({ context, page }) => {
     const monitor = await attachTestGuards(context, page);
-    await page.goto('./', { waitUntil: 'networkidle' });
+    await page.goto('./#app', { waitUntil: 'networkidle' });
 
     // Open 情景口语 tab: verify ZERO user-facing API key UI exists
     await goToMobileTab(page, '口语');
@@ -448,7 +448,7 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     page
   }) => {
     const monitor = await attachTestGuards(context, page);
-    await page.goto('./', { waitUntil: 'networkidle' });
+    await page.goto('./#app', { waitUntil: 'networkidle' });
 
     // Switch to 多样测练 mode and start session
     await page.locator('button:has-text("多样测练")').click();
@@ -511,6 +511,70 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     await expect(page.getByText(/英译中测验/)).toBeVisible();
     await expect(page.locator('input[placeholder*="输入英文拼写"]')).toBeHidden();
     await expect(page.getByText('例句挖空拼写')).toBeHidden();
+
+    assertCleanRuntime(monitor);
+  });
+
+  test('8. 官网介绍页（桌面 1280px 与手机 375px）：交互词卡、仅 iOS 定位、进入网页版与返回官网', async ({
+    context,
+    page
+  }) => {
+    const monitor = await attachTestGuards(context, page);
+
+    // Desktop 1280x800 verification
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('./', { waitUntil: 'networkidle' });
+
+    const heroHeading = page.getByRole('heading', { level: 1 });
+    await expect(heroHeading).toBeVisible();
+    const h1Box = await heroHeading.boundingBox();
+    expect(h1Box, 'Hero H1 应在首屏 1280x800 内可见').toBeTruthy();
+    expect(h1Box!.y + h1Box!.height).toBeLessThan(800);
+
+    const desktopOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(desktopOverflow, '官网在 1280x800 下不应横向溢出').toBe(false);
+
+    // Strictly iOS + Web positioning (zero Android mentions)
+    const bodyText = await page.locator('body').innerText();
+    expect(bodyText).not.toMatch(/Android|安卓/i);
+
+    // Flip English interactive specimen card
+    await expect(page.locator('article h2', { hasText: 'address' })).toBeVisible();
+    await page.locator('article button:has-text("显示释义")').click();
+    await expect(page.getByText('考场生义')).toBeVisible();
+
+    // Switch to Wenyan interactive specimen card and flip
+    await page.getByRole('tab', { name: '文言实词卡' }).click();
+    await expect(page.locator('article h2', { hasText: '兵' })).toBeVisible();
+    await page.locator('article button:has-text("显示释义")').click();
+    await expect(page.getByText('士兵、军队')).toBeVisible();
+
+    // Enter web app -> lands on #app and persists across reload
+    await page.locator('header button:has-text("打开网页版")').click();
+    await expect(page).toHaveURL(/#app$/);
+    await expect(page.locator('button:has-text("开始背词"):visible').first()).toBeVisible();
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page).toHaveURL(/#app$/);
+    await expect(page.locator('button:has-text("开始背词"):visible').first()).toBeVisible();
+
+    // Return to landing page from desktop sidebar
+    await page.locator('aside button:has-text("官网与 iOS App")').click();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page).not.toHaveURL(/#app$/);
+
+    // Mobile 375x812 verification
+    await page.setViewportSize({ width: 375, height: 812 });
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(mobileOverflow, '官网在 375x812 下不应横向溢出').toBe(false);
+
+    await page.locator('main button:has-text("打开网页版")').first().click();
+    await expect(page).toHaveURL(/#app$/);
+    await expect(page.locator('button:has-text("开始背词"):visible').first()).toBeVisible();
 
     assertCleanRuntime(monitor);
   });

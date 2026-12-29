@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.github.weijialiang2023.shici',
+  appId: 'com.shici.ios',
   appName: '拾词',
   webDir: 'dist',
   ios: {

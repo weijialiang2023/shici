@@ -8,12 +8,12 @@
  * - Uses `service_role` exclusively inside the server function to upsert `user_subscriptions`.
  */
 
-const ALLOWED_BUNDLE_ID = 'io.github.weijialiang2023.shici';
+const ALLOWED_BUNDLE_ID = 'com.shici.ios';
 
 const PRODUCT_PLAN_MAP: Record<string, { planId: string; tier: 'pro'; durationDays: number }> = {
-  'io.github.weijialiang2023.shici.pro.monthly': { planId: 'pro_monthly', tier: 'pro', durationDays: 30 },
-  'io.github.weijialiang2023.shici.pro.semester': { planId: 'pro_semester', tier: 'pro', durationDays: 180 },
-  'io.github.weijialiang2023.shici.pro.yearly': { planId: 'pro_yearly', tier: 'pro', durationDays: 365 }
+  'com.shici.ios.pro.monthly': { planId: 'pro_monthly', tier: 'pro', durationDays: 30 },
+  'com.shici.ios.pro.semester': { planId: 'pro_semester', tier: 'pro', durationDays: 180 },
+  'com.shici.ios.pro.yearly': { planId: 'pro_yearly', tier: 'pro', durationDays: 365 }
 };
 
 const CORS_HEADERS: Record<string, string> = {

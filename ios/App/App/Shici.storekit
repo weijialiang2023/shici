@@ -43,7 +43,7 @@
               "locale" : "zh_CN"
             }
           ],
-          "productID" : "io.github.weijialiang2023.shici.pro.monthly",
+          "productID" : "com.shici.ios.pro.monthly",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Pro Monthly",
           "subscriptionGroupID" : "SHICI_PRO_GROUP",
@@ -68,7 +68,7 @@
               "locale" : "zh_CN"
             }
           ],
-          "productID" : "io.github.weijialiang2023.shici.pro.semester",
+          "productID" : "com.shici.ios.pro.semester",
           "recurringSubscriptionPeriod" : "P6M",
           "referenceName" : "Pro Semester",
           "subscriptionGroupID" : "SHICI_PRO_GROUP",
@@ -93,7 +93,7 @@
               "locale" : "zh_CN"
             }
           ],
-          "productID" : "io.github.weijialiang2023.shici.pro.yearly",
+          "productID" : "com.shici.ios.pro.yearly",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Pro Yearly",
           "subscriptionGroupID" : "SHICI_PRO_GROUP",
