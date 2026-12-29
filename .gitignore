@@ -16,4 +16,5 @@ tsconfig.tsbuildinfo
 src-tauri/target/
 ios/App/App/public/
 ios/DerivedData/
+.wrangler/
 *.tmp
