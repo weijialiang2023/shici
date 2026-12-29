@@ -394,13 +394,17 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     assertCleanRuntime(monitor);
   });
 
-  test('6. 情景口语防剧透、国内百炼预设与切换打字延迟显露开场白', async ({ context, page }) => {
+  test('6. 情景口语防剧透、免 API 密钥与拾词 Pro 会员弹窗及 A4 报告入口', async ({ context, page }) => {
     const monitor = await attachTestGuards(context, page);
     await page.goto('./', { waitUntil: 'networkidle' });
 
-    // Open 情景口语 tab and enter first scenario (机场入境与盘问应对)
+    // Open 情景口语 tab: verify ZERO user-facing API key UI exists
     await goToMobileTab(page, '口语');
     await expect(page.getByRole('heading', { name: '情景口语' })).toBeVisible();
+    await expect(page.getByText('配置 AI API')).toBeHidden();
+    await expect(page.getByRole('button', { name: /^API$/ })).toBeHidden();
+
+    // Enter first scenario (机场入境与盘问应对)
     await page.locator('button:has-text("开始实战")').first().click();
 
     // 1. Before starting call: pre-call card shows, opening line MUST NOT be spoiled, coping buttons disabled
@@ -408,23 +412,33 @@ test.describe('拾词 375px 移动端核心流程与防丢验证', () => {
     await expect(page.getByText('Good afternoon. Passport, please.')).toBeHidden();
     await expect(page.locator('button:has-text("请放慢")')).toBeDisabled();
     await expect(page.locator('button:has-text("卡壳求助")')).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^API$/ })).toBeHidden();
 
-    // 2. Open API modal: verify domestic Bailian preset is default, local persistence is checked by default,
-    //    and switching to OpenAI resets ttsModel cleanly
-    await page.locator('button:has-text("API")').first().click();
-    await expect(page.getByRole('dialog', { name: '配置口语对话 API' })).toBeVisible();
-    await expect(page.getByText('国内低延迟实时语音')).toBeVisible();
-    await expect(page.getByLabel(/持久保存在本设备/)).toBeChecked();
-    await page.locator('button:has-text("OpenAI")').click();
-    await page.locator('button:has-text("高级设置")').click();
-    await expect(page.locator('#rp-tts-model')).toHaveValue('tts-1');
-    await page.locator('button[aria-label="关闭"]').click();
+    // 2. Open 拾词 Pro 会员 modal from RoleplayHeader quota pill; confirm 3 plans & zero horizontal overflow
+    await page.locator('button:has-text("额度")').first().click();
+    const proDialog = page.getByRole('dialog', { name: '拾词 Pro 会员' });
+    await expect(proDialog).toBeVisible();
+    await expect(proDialog.getByText('¥19', { exact: true })).toBeVisible();
+    await expect(proDialog.getByText('¥69', { exact: true })).toBeVisible();
+    await expect(proDialog.getByText('¥119', { exact: true })).toBeVisible();
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1
+    );
+    expect(hasOverflow, '拾词 Pro 弹窗在 375px 下不应横向溢出').toBe(false);
+    await proDialog.locator('button[aria-label="关闭"]').click();
+    await expect(proDialog).toBeHidden();
 
     // 3. Switching to text mode explicitly reveals opening line and unlocks coping actions
     await page.locator('button:has-text("改用打字")').click();
     await expect(page.getByText(/Good afternoon\. Passport, please\./)).toBeVisible();
     await expect(page.locator('button:has-text("请放慢")')).toBeEnabled();
     await expect(page.locator('button:has-text("卡壳求助")')).toBeEnabled();
+
+    // 4. Stats tab renders Pro membership card & A4 report button cleanly
+    await page.locator('button:has-text("← 场景列表")').click();
+    await goToMobileTab(page, '统计');
+    await expect(page.getByText('拾词 Pro 会员与考前诊断')).toBeVisible();
+    await expect(page.locator('button:has-text("生成 A4 考前错词卷")')).toBeVisible();
 
     assertCleanRuntime(monitor);
   });

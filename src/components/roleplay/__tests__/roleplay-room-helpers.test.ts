@@ -67,7 +67,7 @@ describe('roleplayRoomHelpers', () => {
         voiceEngineUsed: null,
         neuralTtsEnabled: true
       })
-    ).toEqual({ label: '真人声线', tone: 'accent' });
+    ).toEqual({ label: 'AI 真人声线', tone: 'accent' });
 
     expect(
       resolveVoiceEngineBadge({

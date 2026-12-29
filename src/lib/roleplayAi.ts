@@ -13,6 +13,8 @@ import type {
   SurvivalPhrase,
   TurnCoaching
 } from '../types/roleplay';
+import { callHostedRoleplayApi, isQuotaExceededError } from './hostedRoleplayClient';
+import { isHostedAiAvailable } from './membership';
 import { buildEndpointUrl, isApiConfigReady } from './roleplayConfig';
 import {
   base64ToUint8Array,
@@ -165,6 +167,10 @@ function createTimeoutLinkedSignal(
   };
 }
 
+function shouldUseHostedProxy(config: RoleplayApiConfig): boolean {
+  return isHostedAiAvailable() && !config.apiKey.trim();
+}
+
 async function callChatCompletions(
   config: RoleplayApiConfig,
   messages: ChatMessagePayload[],
@@ -176,8 +182,23 @@ async function callChatCompletions(
     signal?: AbortSignal;
   } = {}
 ): Promise<string> {
+  if (shouldUseHostedProxy(config)) {
+    const res = await callHostedRoleplayApi<{ content?: string }>(
+      {
+        action: 'chat',
+        messages,
+        temperature: options.temperature ?? 0.7,
+        max_tokens: options.maxTokens ?? 480,
+        expectJson: Boolean(options.expectJson)
+      },
+      { timeoutMs: options.timeoutMs ?? 20_000, signal: options.signal }
+    );
+    if (!res.content) throw new Error('模型返回内容为空。');
+    return res.content;
+  }
+
   if (!isApiConfigReady(config)) {
-    throw new Error('请先配置有效的 API Key 与接口信息。');
+    throw new Error('当前为本地演示环境，线上版已内置免密钥 AI 口语服务。');
   }
 
   const url = buildEndpointUrl(config.baseUrl, '/chat/completions');
@@ -581,12 +602,49 @@ export async function sendRoleplayAudioTurn(params: {
     signal
   } = params;
 
-  if (!isApiConfigReady(config)) {
-    throw new Error('请先配置有效的 API Key 与接口信息。');
-  }
-
   const turnNumber = history.filter((m) => m.role === 'user').length + 1;
   const pacing = getScenarioPacing(scenario);
+
+  if (shouldUseHostedProxy(config)) {
+    const systemText = buildRoleplaySystemPrompt(scenario, {
+      difficulty,
+      enableTwist,
+      turnNumber,
+      targetTurns: pacing.targetTurns,
+      elapsedSec,
+      targetDurationSec: pacing.targetDurationSec,
+      completedGoalsCount,
+      twistAlreadyTriggered,
+      challengeWords,
+      directAudioInput: true
+    });
+    const historyBlock = history
+      .slice(-10)
+      .map((m) => `${m.role === 'assistant' ? scenario.aiRole : 'Learner'}: ${m.content}`)
+      .join('\n');
+    const userInstruction = [
+      historyBlock ? `Conversation so far:\n${historyBlock}\n` : '',
+      'Listen directly to my spoken voice above and respond strictly in the required JSON format.'
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const res = await callHostedRoleplayApi<{ content?: string }>(
+      {
+        action: 'audio_turn',
+        audioBase64: utterance.base64,
+        mimeType: utterance.mimeType || 'audio/wav',
+        systemPrompt: systemText,
+        userInstruction
+      },
+      { timeoutMs: 22_000, signal }
+    );
+    return parseAiTurnPayload(res.content || '', Math.max(1, scenario.goals.length));
+  }
+
+  if (!isApiConfigReady(config)) {
+    throw new Error('当前为本地演示环境，线上版已内置免密钥 AI 口语服务。');
+  }
 
   // Path 1: Gemini Native Multimodal Direct Audio Input (best quality + pronunciation coaching!)
   if (isGeminiApiConfig(config)) {
@@ -865,7 +923,7 @@ export async function evaluateTurnCoachingAsync(params: {
   signal?: AbortSignal;
 }): Promise<SidecarCoachingResult | null> {
   const { config, scenario, history, userText, assistantReply, signal } = params;
-  // Requires a direct text-capable key (in hosted-only mode without user text key, gracefully skip sidecar)
+  // In hosted mode, keep real-time speech turn crisp; skip redundant extra sidecar call
   if (!config.apiKey.trim() || !config.baseUrl.trim() || !config.model.trim()) {
     return null;
   }
@@ -1169,6 +1227,24 @@ async function callEvaluationModel(
   userPrompt: string,
   signal?: AbortSignal
 ): Promise<string> {
+  if (shouldUseHostedProxy(config)) {
+    const res = await callHostedRoleplayApi<{ content?: string }>(
+      {
+        action: 'evaluate',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: 0.35,
+        max_tokens: 2000,
+        expectJson: true
+      },
+      { timeoutMs: 20_000, signal }
+    );
+    if (!res.content) throw new Error('模型未返回有效复盘内容。');
+    return res.content;
+  }
+
   // Prefer Gemini native generateContent with responseMimeType JSON & fast failover
   if (isGeminiApiConfig(config)) {
     const nativeBase = resolveGeminiNativeBaseUrl(config.baseUrl);
@@ -1337,7 +1413,35 @@ Optional vocab: ${challengeWords.join(', ') || 'none'}
 Transcript (${pairs.length} exchanges):
 ${numberedTranscript}`;
 
-  const raw = await callEvaluationModel(config, systemPrompt, userPrompt, signal);
+  if (!shouldUseHostedProxy(config) && !isApiConfigReady(config)) {
+    return buildLocalFallbackSummary({
+      scenario,
+      messages,
+      challengeWords,
+      completedGoalIndices,
+      durationSec,
+      endReason,
+      fallbackError: '当前为本地演示环境，已为你生成完整上下文对话对照。'
+    });
+  }
+
+  let raw: string;
+  try {
+    raw = await callEvaluationModel(config, systemPrompt, userPrompt, signal);
+  } catch (err) {
+    if (isQuotaExceededError(err)) {
+      return buildLocalFallbackSummary({
+        scenario,
+        messages,
+        challengeWords,
+        completedGoalIndices,
+        durationSec,
+        endReason,
+        fallbackError: err.message
+      });
+    }
+    throw err;
+  }
   const obj = extractJsonBlock(raw);
 
   if (obj) {

@@ -3,7 +3,9 @@ import {
   Activity,
   Cloud,
   CloudOff,
+  Crown,
   Download,
+  FileText,
   HardDriveDownload,
   Keyboard,
   Loader2,
@@ -26,6 +28,13 @@ import type {
 import { GRADE_OPTIONS } from '../lib/gradeOptions';
 import type { SyncResult } from '../lib/sync';
 import { isSupabaseConfigured } from '../lib/supabase';
+import { getGuestQuotaSnapshot } from '../lib/hostedRoleplayClient';
+import {
+  DEFAULT_FREE_MEMBERSHIP,
+  formatMembershipExpiry,
+  getPlanLabel,
+  type MembershipStatus
+} from '../lib/membership';
 import { exportBackupJson, importBackupJson } from '../lib/backup';
 import { computeRetentionMetrics, toDateKey } from '../lib/srs';
 import { speakWord } from '../lib/tts';
@@ -57,10 +66,13 @@ interface StatsSettingsPageProps {
   progressList: WordProgress[];
   reviewEvents: ReviewEventRecord[];
   userEmail: string | null;
+  membership?: MembershipStatus;
   syncResult: SyncResult | null;
   syncing: boolean;
   onUpdateSettings: (patch: Partial<UserSettings>) => Promise<void>;
   onOpenAuth: () => void;
+  onOpenProModal?: (reason?: string) => void;
+  onOpenReportModal?: () => void;
   onSignOut: () => Promise<void>;
   onManualSync: () => Promise<void>;
   onDataImported: () => Promise<void>;
@@ -75,10 +87,13 @@ export function StatsSettingsPage({
   progressList,
   reviewEvents,
   userEmail,
+  membership = DEFAULT_FREE_MEMBERSHIP,
   syncResult,
   syncing,
   onUpdateSettings,
   onOpenAuth,
+  onOpenProModal,
+  onOpenReportModal,
   onSignOut,
   onManualSync,
   onDataImported,
@@ -204,6 +219,10 @@ export function StatsSettingsPage({
   const totalMastered = progressList.filter((p) => p.state === 'mastered').length;
   const activeDays = logs.filter((l) => l.learnedCount + l.reviewedCount > 0).length;
   const retention = useMemo(() => computeRetentionMetrics(reviewEvents), [reviewEvents]);
+  const guestQuota = getGuestQuotaSnapshot();
+  const oralUsed = userEmail ? membership.dailyChatUsed : guestQuota.used;
+  const oralLimit = userEmail ? membership.dailyChatLimit : guestQuota.limit;
+  const oralRemaining = Math.max(0, oralLimit - oralUsed);
 
   async function handleExport() {
     try {
@@ -483,6 +502,59 @@ export function StatsSettingsPage({
           </div>
         </div>
         {backupMsg && <p className="mt-2 text-xs text-[var(--accent)]">{backupMsg}</p>}
+      </section>
+
+      {/* Pro Membership & Printable A4 Diagnostic Report */}
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Crown className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-semibold text-[var(--ink)]">拾词 Pro 会员与考前诊断</h2>
+                <span
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
+                    membership.isPro
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'bg-[var(--raised)] text-[var(--muted)]'
+                  }`}
+                >
+                  {getPlanLabel(membership.planId)}
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-soft)] tabular-nums">
+                {membership.isPro && membership.expiresAt
+                  ? `有效期至 ${formatMembershipExpiry(membership.expiresAt)} · 今日口语额度剩 ${oralRemaining}/${oralLimit} 轮`
+                  : `今日口语额度剩 ${oralRemaining}/${oralLimit} 轮 · 全套 11 本词书与核心背词永久免费`}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {onOpenReportModal && (
+              <button
+                type="button"
+                onClick={onOpenReportModal}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+              >
+                <FileText className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                生成 A4 考前错词卷
+              </button>
+            )}
+            {onOpenProModal && (
+              <button
+                type="button"
+                onClick={() => onOpenProModal()}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+              >
+                <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                {membership.isPro ? '续费 / 兑换激活码' : '开通 Pro / 兑换激活码'}
+              </button>
+            )}
+          </div>
+        </div>
       </section>
 
       {/* Preferences: Theme, Goal, Speech, Shortcuts */}

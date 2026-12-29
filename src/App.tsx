@@ -24,6 +24,14 @@ import { toDateKey } from './lib/srs';
 import type { QaDistractorEntry } from './lib/qaStudy';
 import { clearAllSavedSessions, clearSavedSession } from './lib/studySession';
 import { getSupabase, hasStoredSupabaseSession, isSupabaseConfigured } from './lib/supabase';
+import {
+  clearCachedMembership,
+  DEFAULT_FREE_MEMBERSHIP,
+  fetchMembershipStatus,
+  loadCachedMembership,
+  MEMBERSHIP_UPDATED_EVENT,
+  type MembershipStatus
+} from './lib/membership';
 import { applyTheme } from './lib/theme';
 import { speakWord } from './lib/tts';
 import { isWordWenyanQuizEligible } from './lib/wenyanReview';
@@ -63,6 +71,12 @@ const AuthModal = lazy(() =>
 const WordDetailModal = lazy(() =>
   import('./components/WordDetailModal').then((m) => ({ default: m.WordDetailModal }))
 );
+const MembershipModal = lazy(() =>
+  import('./components/MembershipModal').then((m) => ({ default: m.MembershipModal }))
+);
+const StudyReportModal = lazy(() =>
+  import('./components/StudyReportModal').then((m) => ({ default: m.StudyReportModal }))
+);
 
 export function App() {
   const [tab, setTab] = useState<NavTab>('today');
@@ -95,8 +109,12 @@ export function App() {
     distractorPool: string[];
   } | null>(null);
 
-  // Supabase Auth & Sync state
+  // Supabase Auth, Sync & Commercial Membership state
   const [authOpen, setAuthOpen] = useState(false);
+  const [proModalOpen, setProModalOpen] = useState(false);
+  const [proHighlightReason, setProHighlightReason] = useState<string | null>(null);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [membership, setMembership] = useState<MembershipStatus>(() => loadCachedMembership());
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -104,6 +122,22 @@ export function App() {
   const syncTimerRef = useRef<number | null>(null);
   const syncingRef = useRef(false);
   const pendingSyncUidRef = useRef<string | null>(null);
+
+  const openProModal = useCallback((reason?: string) => {
+    setProHighlightReason(reason ?? null);
+    setProModalOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const onMembershipUpdated = (ev: Event) => {
+      const detail = (ev as CustomEvent<MembershipStatus>).detail;
+      setMembership(detail ?? loadCachedMembership());
+    };
+    window.addEventListener(MEMBERSHIP_UPDATED_EVENT, onMembershipUpdated);
+    return () => {
+      window.removeEventListener(MEMBERSHIP_UPDATED_EVENT, onMembershipUpdated);
+    };
+  }, []);
 
   const progressMap = useMemo(() => {
     const m = new Map<string, WordProgress>();
@@ -287,8 +321,8 @@ export function App() {
             prepareLocalStoreForUser(user.id).then(async (action) => {
               if (action === 'switched_account') await refreshLocalState();
               await triggerSync(user.id);
-              const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
-              await syncRoleplayApiConfigFromCloud(client, user.id);
+              const nextMembership = await fetchMembershipStatus(client);
+              if (active) setMembership(nextMembership);
             })
           );
         }
@@ -302,8 +336,8 @@ export function App() {
             prepareLocalStoreForUser(user.id).then(async (action) => {
               if (action === 'switched_account') await refreshLocalState();
               await triggerSync(user.id);
-              const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
-              await syncRoleplayApiConfigFromCloud(client, user.id);
+              const nextMembership = await fetchMembershipStatus(client);
+              if (active) setMembership(nextMembership);
             })
           );
         }
@@ -460,12 +494,8 @@ export function App() {
       await refreshLocalState();
     }
     await triggerSync(uid);
-    try {
-      const { syncRoleplayApiConfigFromCloud } = await import('./lib/roleplayConfig');
-      await syncRoleplayApiConfigFromCloud(client, uid);
-    } catch {
-      // ignore
-    }
+    const nextMembership = await fetchMembershipStatus(client);
+    setMembership(nextMembership);
   }
 
   async function handleSignOut() {
@@ -482,12 +512,8 @@ export function App() {
     await client.auth.signOut();
     await clearUserStateTables();
     clearAllSavedSessions();
-    try {
-      const { clearRoleplayApiConfig } = await import('./lib/roleplayConfig');
-      clearRoleplayApiConfig();
-    } catch {
-      // ignore
-    }
+    clearCachedMembership();
+    setMembership(DEFAULT_FREE_MEMBERSHIP);
     setUserId(null);
     setUserEmail(null);
     setSyncResult(null);
@@ -603,6 +629,8 @@ export function App() {
       appNotice={appNotice}
       onDismissNotice={() => setAppNotice(null)}
       hideMobileNav={(tab === 'today' && studyingInToday) || (tab === 'roleplay' && inActiveRoleplay)}
+      membership={membership}
+      onOpenProModal={() => openProModal()}
     >
       <Suspense
         fallback={
@@ -701,6 +729,10 @@ export function App() {
               <RoleplayPage
                 challengeWords={roleplayChallengeWords}
                 preferVocabBonus={roleplayFromStudy}
+                membership={membership}
+                userEmail={userEmail}
+                onOpenProModal={openProModal}
+                onOpenAuth={() => setAuthOpen(true)}
                 onActiveSessionChange={setInActiveRoleplay}
                 onBackToStudy={() => {
                   setRoleplayFromStudy(false);
@@ -731,10 +763,13 @@ export function App() {
                 progressList={progressList}
                 reviewEvents={reviewEvents}
                 userEmail={userEmail}
+                membership={membership}
                 syncResult={syncResult}
                 syncing={syncing}
                 onUpdateSettings={handleUpdateSettings}
                 onOpenAuth={() => setAuthOpen(true)}
+                onOpenProModal={openProModal}
+                onOpenReportModal={() => setReportModalOpen(true)}
                 onSignOut={handleSignOut}
                 onManualSync={() => triggerSync(userId)}
                 onDataImported={async () => {
@@ -759,6 +794,8 @@ export function App() {
                   }
                   await deleteAllLocalUserData();
                   clearAllSavedSessions();
+                  clearCachedMembership();
+                  setMembership(DEFAULT_FREE_MEMBERSHIP);
                   setUserId(null);
                   setUserEmail(null);
                   setSyncResult(null);
@@ -777,6 +814,38 @@ export function App() {
             open={authOpen}
             onClose={() => setAuthOpen(false)}
             onSuccess={() => void handleAuthSuccess()}
+          />
+        )}
+
+        {proModalOpen && (
+          <MembershipModal
+            open={proModalOpen}
+            membership={membership}
+            userEmail={userEmail}
+            highlightReason={proHighlightReason}
+            onClose={() => setProModalOpen(false)}
+            onOpenAuth={() => {
+              setProModalOpen(false);
+              setAuthOpen(true);
+            }}
+            onMembershipChange={(next) => setMembership(next)}
+          />
+        )}
+
+        {reportModalOpen && (
+          <StudyReportModal
+            open={reportModalOpen}
+            isPro={membership.isPro}
+            books={manifest?.books ?? []}
+            activeBookId={activeBook?.id ?? settings.activeBookId}
+            progressList={progressList}
+            reviewEvents={reviewEvents}
+            logs={logs}
+            onClose={() => setReportModalOpen(false)}
+            onOpenPro={(reason) => {
+              setReportModalOpen(false);
+              openProModal(reason);
+            }}
           />
         )}
 

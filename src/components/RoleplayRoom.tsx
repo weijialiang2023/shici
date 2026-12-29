@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BookMarked,
+  Crown,
   Ear,
   Flag,
   LifeBuoy,
@@ -34,9 +35,10 @@ import type {
 } from '../types/roleplay';
 import {
   canUseBailianRealtime,
-  isApiConfigReady,
-  resolveRtcProxyUrl
+  isApiConfigReady
 } from '../lib/roleplayConfig';
+import { getGuestQuotaSnapshot, isQuotaExceededError } from '../lib/hostedRoleplayClient';
+import { isHostedAiAvailable, type MembershipStatus } from '../lib/membership';
 import { UNIVERSAL_REPAIR_PHRASES } from '../lib/roleplayScenarios';
 import {
   buildLocalFallbackSummary,
@@ -85,9 +87,12 @@ interface RoleplayRoomProps {
   config: RoleplayApiConfig;
   training: RoleplayTrainingSettings;
   challengeWords: string[];
+  membership: MembershipStatus;
+  userEmail: string | null;
   hasSupabaseSession?: boolean;
   onUpdateTraining: (patch: Partial<RoleplayTrainingSettings>) => void;
-  onOpenApiModal: () => void;
+  onOpenProModal: (reason?: string) => void;
+  onOpenAuth: () => void;
   onCompleteSession?: (scenarioId: string, score: number, goalsCompleted: number, totalGoals: number) => void;
   onPickRandomScenario?: () => void;
   onExitToScenarios: () => void;
@@ -101,9 +106,12 @@ export function RoleplayRoom({
   config,
   training,
   challengeWords,
+  membership,
+  userEmail,
   hasSupabaseSession = false,
   onUpdateTraining,
-  onOpenApiModal,
+  onOpenProModal,
+  onOpenAuth,
   onCompleteSession,
   onPickRandomScenario,
   onExitToScenarios,
@@ -136,6 +144,7 @@ export function RoleplayRoom({
   const [rescueLoading, setRescueLoading] = useState(false);
   const [rescueHint, setRescueHint] = useState<RescueHint | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [quotaErrorMsg, setQuotaErrorMsg] = useState<string | null>(null);
   const [voiceConsentOpen, setVoiceConsentOpen] = useState(false);
   const [consentAgeGroup, setConsentAgeGroup] = useState<AgeGroup>(() => loadCompliancePrefs().ageGroup);
   const [consentGuardianOk, setConsentGuardianOk] = useState<boolean>(() => loadCompliancePrefs().guardianConsentConfirmed);
@@ -183,7 +192,8 @@ export function RoleplayRoom({
   callActiveRef.current = callActive;
 
   const pacing = useMemo(() => getScenarioPacing(scenario), [scenario]);
-  const apiReady = isApiConfigReady(config, hasSupabaseSession);
+  const hostedMode = isHostedAiAvailable();
+  const apiReady = hostedMode || isApiConfigReady(config, hasSupabaseSession);
   const bailianRealtimeReady =
     isWebRtcRealtimeSupported() && canUseBailianRealtime(config, hasSupabaseSession);
   const neuralTtsEnabled = canUseNeuralTts(config);
@@ -459,8 +469,7 @@ export function RoleplayRoom({
       if (thinkingRef.current || !callActiveRef.current) return;
       if (!apiReady) {
         endVoiceCall();
-        setErrorMsg('请先配置有效的 API Key 后再开启真人语音通话。');
-        onOpenApiModal();
+        setErrorMsg('当前为本地演示环境，线上版已内置免密钥 AI 口语服务。');
         return;
       }
 
@@ -470,6 +479,7 @@ export function RoleplayRoom({
       turnAbortRef.current = controller;
 
       setErrorMsg(null);
+      setQuotaErrorMsg(null);
       setQuietNotice(null);
       setRescueHint(null);
       setThinking(true);
@@ -577,6 +587,11 @@ export function RoleplayRoom({
         if (gen !== callGenerationRef.current || (err as Error)?.name === 'AbortError') return;
         setThinking(false);
         thinkingRef.current = false;
+        if (isQuotaExceededError(err)) {
+          endVoiceCall();
+          setQuotaErrorMsg(err.message);
+          return;
+        }
         setErrorMsg(err instanceof Error ? err.message : '语音处理失败，请重试。');
         if (callActiveRef.current) {
           scheduleAutoListen(900);
@@ -591,7 +606,6 @@ export function RoleplayRoom({
       challengeWords,
       config,
       endVoiceCall,
-      onOpenApiModal,
       pacing.targetDurationSec,
       pacing.targetTurns,
       scenario,
@@ -653,23 +667,17 @@ export function RoleplayRoom({
     if (connectingRef.current || callActiveRef.current) return;
 
     setErrorMsg(null);
+    setQuotaErrorMsg(null);
     setQuietNotice(null);
     setFallbackNotice(null);
 
     if (!apiReady) {
-      setErrorMsg('请先点击右上角「API」配置阿里云百炼（国内推荐）或 Gemini 密钥后再开启实时通话。');
-      onOpenApiModal();
+      setErrorMsg('当前为本地演示环境，线上版已内置免密钥 AI 口语服务；可点击下方「改用打字」预览完整场景。');
       return;
     }
 
     if (!anyVoiceCallSupported) {
-      if (config.providerId === 'bailian' && !resolveRtcProxyUrl(config)) {
-        setErrorMsg(
-          '阿里云百炼 WebRTC 需配置 SDP 握手函数（部署 Supabase Edge Function `roleplay-rtc-session` 或在高级设置填写中转 URL），当前可先改用下方打字模式。'
-        );
-      } else {
-        setErrorMsg('当前配置的接口仅支持文字模式；如需真人语音通话，请切到阿里云百炼（国内推荐）、Gemini 或 OpenAI。');
-      }
+      setErrorMsg('当前浏览器环境暂不支持直接录音，可点击下方「改用打字」继续练习。');
       return;
     }
 
@@ -954,7 +962,6 @@ export function RoleplayRoom({
     endVoiceCall,
     ensureOpeningMessageInserted,
     neuralTtsEnabled,
-    onOpenApiModal,
     pacing.targetDurationSec,
     pacing.targetTurns,
     runSidecarCoaching,
@@ -993,8 +1000,7 @@ export function RoleplayRoom({
         return;
       }
       if (!apiReady) {
-        setErrorMsg('请先点击右上角「API」配置密钥（或让智能体一键配置）后再开始实战对话。');
-        onOpenApiModal();
+        setErrorMsg('当前为本地演示环境，线上版已内置免密钥 AI 口语服务。');
         return;
       }
 
@@ -1024,6 +1030,7 @@ export function RoleplayRoom({
       turnAbortRef.current = controller;
 
       setErrorMsg(null);
+      setQuotaErrorMsg(null);
       setQuietNotice(null);
       setRescueHint(null);
       setDraftInput('');
@@ -1129,6 +1136,10 @@ export function RoleplayRoom({
         if (gen !== callGenerationRef.current || (err as Error)?.name === 'AbortError') return;
         setThinking(false);
         thinkingRef.current = false;
+        if (isQuotaExceededError(err)) {
+          setQuotaErrorMsg(err.message);
+          return;
+        }
         setErrorMsg(err instanceof Error ? err.message : '发送失败，请重试。');
         if (callActiveRef.current) scheduleAutoListen(800);
       } finally {
@@ -1142,7 +1153,6 @@ export function RoleplayRoom({
       clearAutoResumeTimer,
       config,
       ensureOpeningMessageInserted,
-      onOpenApiModal,
       pacing.targetDurationSec,
       pacing.targetTurns,
       scenario,
@@ -1156,12 +1166,13 @@ export function RoleplayRoom({
 
   async function handleRequestRescue() {
     if (rescueLoading || !hasConversationStarted) return;
-    if (!apiReady || !config.apiKey.trim()) {
+    if (!apiReady) {
       setShowPhraseDrawer(true);
       return;
     }
     setRescueLoading(true);
     setErrorMsg(null);
+    setQuotaErrorMsg(null);
     try {
       const remainingGoals = scenario.goals.filter((_, i) => !completedGoals.includes(i));
       const hint = await requestRescueHint({
@@ -1172,6 +1183,10 @@ export function RoleplayRoom({
       });
       setRescueHint(hint);
     } catch (err) {
+      if (isQuotaExceededError(err)) {
+        setQuotaErrorMsg(err.message);
+        return;
+      }
       setErrorMsg(err instanceof Error ? err.message : '暂时无法获取卡壳提示，可打开「急救句」参考。');
     } finally {
       setRescueLoading(false);
@@ -1376,13 +1391,19 @@ export function RoleplayRoom({
     );
   }
 
-  // Honest voice engine badge (never claims "真人声线" after falling back to browser TTS!)
+  // Honest voice engine badge (never claims "AI 真人声线" after falling back to browser TTS!)
   const engineBadge = resolveVoiceEngineBadge({
     realtimeActive: voiceEngineUsed === 'realtime',
     bailianRealtimeReady,
     voiceEngineUsed: voiceEngineUsed === 'browser' || voiceEngineUsed === 'neural' ? voiceEngineUsed : null,
     neuralTtsEnabled
   });
+
+  const guestQuota = getGuestQuotaSnapshot();
+  const chatLimit = userEmail ? membership.dailyChatLimit : guestQuota.limit;
+  const chatUsed = userEmail ? membership.dailyChatUsed : guestQuota.used;
+  const chatRem = Math.max(0, chatLimit - chatUsed);
+  const proLabel = membership.isPro ? `Pro ${chatRem}` : `额度 ${chatRem}/${chatLimit}`;
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-3 pb-4">
@@ -1391,6 +1412,8 @@ export function RoleplayRoom({
         canPickRandom={Boolean(onPickRandomScenario)}
         training={training}
         showTranslations={showTranslations}
+        proLabel={proLabel}
+        isPro={membership.isPro}
         onExit={() => {
           endVoiceCall();
           onExitToScenarios();
@@ -1406,7 +1429,7 @@ export function RoleplayRoom({
           setReportDoneMsg(null);
           setReportOpen(true);
         }}
-        onOpenApiModal={onOpenApiModal}
+        onOpenProModal={() => onOpenProModal()}
       />
 
       <RoleplayMissionCard
@@ -1445,6 +1468,34 @@ export function RoleplayRoom({
         </div>
       )}
 
+      {quotaErrorMsg && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--amber)]/40 bg-[var(--amber)]/10 px-3.5 py-3 text-xs text-[var(--amber)]"
+        >
+          <span className="flex-1 leading-relaxed">{quotaErrorMsg}</span>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            {!userEmail && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="min-h-[36px] rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
+              >
+                登录领 15 轮/天
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenProModal(quotaErrorMsg)}
+              className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-[var(--cta-bg)] px-3 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
+            >
+              <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+              开通拾词 Pro
+            </button>
+          </div>
+        </div>
+      )}
+
       {fallbackNotice && (
         <div
           role="status"
@@ -1453,13 +1504,6 @@ export function RoleplayRoom({
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div className="flex-1">
             <span>{fallbackNotice}</span>
-            <button
-              type="button"
-              onClick={onOpenApiModal}
-              className="ml-2 font-medium underline hover:opacity-80"
-            >
-              切换国内实时语音
-            </button>
           </div>
           <button
             type="button"
@@ -1738,7 +1782,6 @@ export function RoleplayRoom({
 
       {voiceConsentOpen && (
         <RoleplayConsentModal
-          config={config}
           consentAgeGroup={consentAgeGroup}
           consentGuardianOk={consentGuardianOk}
           consentMicOk={consentMicOk}
@@ -1754,7 +1797,7 @@ export function RoleplayRoom({
               guardianConsentAt: consentAgeGroup === 'under14' && consentGuardianOk ? nowIso : null,
               voiceUploadConsent: true,
               voiceUploadConsentAt: nowIso,
-              voiceConsentProvider: config.providerId
+              voiceConsentProvider: 'hosted'
             });
             setVoiceConsentOpen(false);
             void startVoiceCall(true);

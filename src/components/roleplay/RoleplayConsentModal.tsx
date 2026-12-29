@@ -1,9 +1,6 @@
 import { X } from 'lucide-react';
 import type { AgeGroup } from '../../lib/compliance';
-import type { RoleplayApiConfig } from '../../types/roleplay';
-
 interface RoleplayConsentModalProps {
-  config: RoleplayApiConfig;
   consentAgeGroup: AgeGroup;
   consentGuardianOk: boolean;
   consentMicOk: boolean;
@@ -15,7 +12,6 @@ interface RoleplayConsentModalProps {
 }
 
 export function RoleplayConsentModal({
-  config,
   consentAgeGroup,
   consentGuardianOk,
   consentMicOk,
@@ -45,10 +41,7 @@ export function RoleplayConsentModal({
           </button>
         </div>
         <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
-          本次对话为 <strong>AI 模拟对话（非真人）</strong>。开启语音后，麦克风采集的音频或转写文本将发送至你选择的第三方服务商：
-          <code className="ml-1 rounded bg-[var(--raised)] px-1 py-0.5 font-mono text-[11px]">
-            {config.providerId} ({config.baseUrl || '默认接口'})
-          </code>
+          本次对话为 <strong>AI 模拟对话（非真人）</strong>。开启语音后，麦克风采集的音频将通过加密通道发送至拾词托管 AI 语音服务，仅用于本次口语理解与发音点评。
         </p>
         <div className="space-y-2">
           <div className="text-xs font-medium text-[var(--ink)]">请选择使用者年龄段</div>
@@ -92,7 +85,7 @@ export function RoleplayConsentModal({
               onChange={(e) => onMicChange(e.target.checked)}
               className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
             />
-            <span>我同意开启麦克风，并将本次语音/转写发送至上述第三方 AI 接口用于口语练习。</span>
+            <span>我同意开启麦克风，并通过加密通道使用拾词托管 AI 语音服务完成本次口语练习。</span>
           </label>
         </div>
         <div className="flex justify-end gap-2">

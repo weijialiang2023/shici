@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { BarChart3, BookOpen, Layers, Mic, WifiOff } from 'lucide-react';
+import { BarChart3, BookOpen, Crown, Layers, Mic, WifiOff } from 'lucide-react';
+import { formatMembershipExpiry, type MembershipStatus } from '../lib/membership';
 
 export type NavTab = 'today' | 'roleplay' | 'library' | 'stats';
 
@@ -21,6 +22,8 @@ interface AppShellProps {
   appNotice: string | null;
   onDismissNotice: () => void;
   hideMobileNav: boolean;
+  membership?: MembershipStatus;
+  onOpenProModal?: () => void;
   children: ReactNode;
 }
 
@@ -35,6 +38,8 @@ export function AppShell({
   appNotice,
   onDismissNotice,
   hideMobileNav,
+  membership,
+  onOpenProModal,
   children
 }: AppShellProps) {
   return (
@@ -78,7 +83,25 @@ export function AppShell({
           })}
         </nav>
 
-        <div className="border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
+        <div className="space-y-3 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
+          {onOpenProModal && (
+            <button
+              type="button"
+              onClick={onOpenProModal}
+              className={`flex w-full items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
+                membership?.isPro
+                  ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink-soft)] hover:bg-[var(--raised)] hover:text-[var(--ink)]'
+              }`}
+            >
+              <Crown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {membership?.isPro
+                  ? `Pro · ${formatMembershipExpiry(membership.expiresAt)}`
+                  : '升级拾词 Pro'}
+              </span>
+            </button>
+          )}
           <div className="flex items-center justify-between px-2">
             <span>今日进度</span>
             <span className="font-medium text-[var(--ink)] tabular-nums">

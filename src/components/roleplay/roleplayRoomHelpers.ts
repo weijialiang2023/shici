@@ -48,7 +48,7 @@ export function resolveVoiceEngineBadge(params: {
     return { label: '本机语音（降级）', tone: 'warn' };
   }
   if (voiceEngineUsed === 'neural' || (!voiceEngineUsed && neuralTtsEnabled)) {
-    return { label: '真人声线', tone: 'accent' };
+    return { label: 'AI 真人声线', tone: 'accent' };
   }
   return null;
 }

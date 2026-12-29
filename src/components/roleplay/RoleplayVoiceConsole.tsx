@@ -122,7 +122,7 @@ export function RoleplayVoiceConsole({
                 ? 'WebRTC 端到端直连阿里云北京节点 · 真人声线 + 硬件消回声 + 随时打断'
                 : directAudioSupported
                   ? '对方说完自动开麦 · 开场白已预加载，支持原声识别与自然停顿提交'
-                  : '当前配置为打字模式；如需真人语音通话请在右上角 API 切换阿里云百炼或 Gemini'}
+                  : '当前为本地演示模式，可点击右侧「改用打字」体验完整场景流程'}
             </span>
             <button
               type="button"

@@ -1,4 +1,4 @@
-import { Ear, Flag, Gauge, KeyRound, Languages, Shuffle } from 'lucide-react';
+import { Crown, Ear, Flag, Gauge, Languages, Shuffle } from 'lucide-react';
 import type { RoleplayTrainingSettings } from '../../types/roleplay';
 
 interface RoleplayHeaderProps {
@@ -6,13 +6,15 @@ interface RoleplayHeaderProps {
   canPickRandom: boolean;
   training: RoleplayTrainingSettings;
   showTranslations: boolean;
+  proLabel: string;
+  isPro: boolean;
   onExit: () => void;
   onPickRandom: () => void;
   onToggleBlind: () => void;
   onToggleTranslations: () => void;
   onCycleRate: () => void;
   onOpenReport: () => void;
-  onOpenApiModal: () => void;
+  onOpenProModal: () => void;
 }
 
 export function RoleplayHeader({
@@ -20,13 +22,15 @@ export function RoleplayHeader({
   canPickRandom,
   training,
   showTranslations,
+  proLabel,
+  isPro,
   onExit,
   onPickRandom,
   onToggleBlind,
   onToggleTranslations,
   onCycleRate,
   onOpenReport,
-  onOpenApiModal
+  onOpenProModal
 }: RoleplayHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -101,11 +105,15 @@ export function RoleplayHeader({
 
         <button
           type="button"
-          onClick={onOpenApiModal}
-          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs text-[var(--ink-soft)]"
+          onClick={onOpenProModal}
+          className={`inline-flex min-h-[40px] items-center gap-1 rounded-xl border px-2.5 text-xs font-medium tabular-nums ${
+            isPro
+              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:bg-[var(--raised)]'
+          }`}
         >
-          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-          API
+          <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+          {proLabel}
         </button>
       </div>
     </div>

@@ -1,4 +1,6 @@
 import type { RoleplayApiConfig } from '../types/roleplay';
+import { callHostedRoleplayApi } from './hostedRoleplayClient';
+import { isHostedAiAvailable } from './membership';
 import { buildEndpointUrl, normalizeBaseUrl } from './roleplayConfig';
 import { speakUtterance, stopSpeaking } from './tts';
 
@@ -238,12 +240,14 @@ export function resolveGeminiNativeBaseUrl(baseUrl?: string): string {
 }
 
 export function canUseNeuralTts(config?: RoleplayApiConfig): boolean {
-  if (!config || config.useApiTts === false || !config.apiKey.trim()) return false;
+  if (!config || config.useApiTts === false) return false;
+  if (!config.apiKey.trim()) return isHostedAiAvailable();
   return isGeminiApiConfig(config) || config.providerId === 'openai';
 }
 
 export function canUseDirectAudioInput(config?: RoleplayApiConfig): boolean {
-  if (!config || !config.apiKey.trim()) return false;
+  if (!config) return false;
+  if (!config.apiKey.trim()) return isHostedAiAvailable();
   return isGeminiApiConfig(config) || config.providerId === 'openai';
 }
 
@@ -556,7 +560,41 @@ async function synthesizeOpenAiNeuralAudio(
   }
 }
 
+async function synthesizeHostedNeuralAudio(
+  text: string,
+  voiceName: string,
+  outerSignal?: AbortSignal
+): Promise<SynthAttemptResult> {
+  try {
+    const res = await callHostedRoleplayApi<{
+      fallback?: boolean;
+      audioBase64?: string;
+      mimeType?: string;
+    }>(
+      { action: 'tts', text, voiceName },
+      { timeoutMs: 12_000, signal: outerSignal }
+    );
+    if (res.fallback || !res.audioBase64) {
+      return { blob: null, reason: '已自动切换浏览器语音朗读' };
+    }
+    const rawBytes = base64ToUint8Array(res.audioBase64);
+    const mime = (res.mimeType || 'audio/wav').toLowerCase();
+    if (mime.includes('l16') || mime.includes('pcm')) {
+      const sr = parsePcmSampleRate(mime);
+      const wavBytes = encodePcm16ToWav(rawBytes, sr, 1);
+      return { blob: new Blob([wavBytes.buffer as ArrayBuffer], { type: 'audio/wav' }) };
+    }
+    return { blob: new Blob([rawBytes.buffer as ArrayBuffer], { type: res.mimeType || 'audio/wav' }) };
+  } catch {
+    if (outerSignal?.aborted) return { blob: null };
+    return { blob: null, reason: '已自动切换浏览器语音朗读' };
+  }
+}
+
 function buildCacheKey(config: RoleplayApiConfig, voiceName: string, lang: AccentLang, text: string): string {
+  if (!config.apiKey.trim() && isHostedAiAvailable()) {
+    return `hosted:${voiceName}:${lang}:${text}`;
+  }
   const baseTag = normalizeBaseUrl(config.baseUrl || '');
   return `${config.providerId}:${baseTag}:${voiceName}:${lang}:${text}`;
 }
@@ -575,10 +613,13 @@ function fetchOrReuseNeuralAudio(
   const existing = inFlightSyntheses.get(cacheKey);
   if (existing) return existing;
 
+  const useHosted = !config.apiKey.trim() && isHostedAiAvailable();
   const task = (
-    isGeminiApiConfig(config)
-      ? synthesizeGeminiNeuralAudio(text, config, voiceName, lang, signal)
-      : synthesizeOpenAiNeuralAudio(text, config, signal)
+    useHosted
+      ? synthesizeHostedNeuralAudio(text, voiceName, signal)
+      : isGeminiApiConfig(config)
+        ? synthesizeGeminiNeuralAudio(text, config, voiceName, lang, signal)
+        : synthesizeOpenAiNeuralAudio(text, config, signal)
   )
     .then((result) => {
       if (result.blob) cacheAudioBlob(cacheKey, result.blob);

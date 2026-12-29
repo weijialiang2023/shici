@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
-  Bot,
   CheckCircle2,
   Clock,
+  Crown,
   Ear,
   Gauge,
-  KeyRound,
   Mic,
   Plus,
   Shuffle,
@@ -36,28 +34,31 @@ import {
   saveCustomScenario,
   saveTrainingSettings
 } from '../lib/roleplayScenarios';
-import {
-  clearRoleplayApiConfig,
-  deleteRoleplayApiConfigFromCloud,
-  getProviderPreset,
-  isApiConfigReady,
-  loadRoleplayApiConfig,
-  ROLEPLAY_CONFIG_UPDATED_EVENT,
-  saveRoleplayApiConfig,
-  syncRoleplayApiConfigFromCloud,
-  type ApiKeyStorageScope
-} from '../lib/roleplayConfig';
-import { getSupabase, hasStoredSupabaseSession } from '../lib/supabase';
-import { RoleplayApiModal, type ApiModalTab } from '../components/RoleplayApiModal';
+import { DEFAULT_ROLEPLAY_API_CONFIG } from '../lib/roleplayConfig';
+import { getGuestQuotaSnapshot } from '../lib/hostedRoleplayClient';
+import type { MembershipStatus } from '../lib/membership';
+import { hasStoredSupabaseSession } from '../lib/supabase';
 import { CustomScenarioModal } from '../components/CustomScenarioModal';
 import { RoleplayRoom } from '../components/RoleplayRoom';
 
 interface RoleplayPageProps {
   challengeWords: string[];
   preferVocabBonus?: boolean;
+  membership: MembershipStatus;
+  userEmail: string | null;
+  onOpenProModal: (reason?: string) => void;
+  onOpenAuth: () => void;
   onActiveSessionChange?: (active: boolean) => void;
   onBackToStudy?: () => void;
 }
+
+const HOSTED_ROLEPLAY_CONFIG: RoleplayApiConfig = {
+  ...DEFAULT_ROLEPLAY_API_CONFIG,
+  apiKey: '',
+  useApiTts: true,
+  autoSpeak: true,
+  handsFree: true
+};
 
 const DIFFICULTIES: RoleplayDifficulty[] = ['A2', 'B1', 'B2'];
 const SPEECH_RATES: { value: RoleplaySpeechRate; label: string }[] = [
@@ -69,10 +70,13 @@ const SPEECH_RATES: { value: RoleplaySpeechRate; label: string }[] = [
 export function RoleplayPage({
   challengeWords,
   preferVocabBonus = false,
+  membership,
+  userEmail,
+  onOpenProModal,
+  onOpenAuth,
   onActiveSessionChange,
   onBackToStudy
 }: RoleplayPageProps) {
-  const [apiConfig, setApiConfig] = useState<RoleplayApiConfig>(() => loadRoleplayApiConfig());
   const [training, setTraining] = useState<RoleplayTrainingSettings>(() => {
     const saved = loadTrainingSettings();
     return preferVocabBonus ? { ...saved, includeVocabBonus: true } : saved;
@@ -81,47 +85,11 @@ export function RoleplayPage({
   const [history, setHistory] = useState<Record<string, RoleplayHistoryEntry>>(() => loadRoleplayHistory());
   const [category, setCategory] = useState<'all' | RoleplayCategory | 'custom'>('all');
   const [activeScenario, setActiveScenario] = useState<RoleplayScenario | null>(null);
-  const [apiModalOpen, setApiModalOpen] = useState(false);
-  const [apiModalTab, setApiModalTab] = useState<ApiModalTab>('manual');
-  const [cloudKeyNotice, setCloudKeyNotice] = useState<string | null>(null);
   const [customModalOpen, setCustomModalOpen] = useState(false);
 
   useEffect(() => {
     return () => onActiveSessionChange?.(false);
   }, [onActiveSessionChange]);
-
-  // Keep RoleplayPage in sync when cloud login restores API config or another component updates it
-  useEffect(() => {
-    const onUpdated = (ev: Event) => {
-      const detail = (ev as CustomEvent<RoleplayApiConfig>).detail;
-      if (detail) setApiConfig(detail);
-      else setApiConfig(loadRoleplayApiConfig());
-    };
-    window.addEventListener(ROLEPLAY_CONFIG_UPDATED_EVENT, onUpdated);
-
-    if (hasStoredSupabaseSession()) {
-      void getSupabase().then(async (client) => {
-        if (!client) return;
-        const { data } = await client.auth.getSession();
-        const uid = data.session?.user?.id;
-        if (uid) {
-          const synced = await syncRoleplayApiConfigFromCloud(client, uid);
-          if (synced.status === 'decrypted' && synced.config) {
-            setApiConfig(synced.config);
-            setCloudKeyNotice(null);
-          } else if (synced.status === 'needs_passphrase') {
-            setCloudKeyNotice('云端已保存加密口语密钥，点击「API」输入口令即可恢复到本机。');
-          } else if (synced.status === 'legacy_plaintext') {
-            setCloudKeyNotice('检测到旧版云端明文口语密钥，建议在「API」中改为客户端加密上传或一键清除云端副本。');
-          }
-        }
-      });
-    }
-
-    return () => {
-      window.removeEventListener(ROLEPLAY_CONFIG_UPDATED_EVENT, onUpdated);
-    };
-  }, []);
 
   function openScenario(scenario: RoleplayScenario) {
     onActiveSessionChange?.(true);
@@ -150,33 +118,11 @@ export function RoleplayPage({
   );
 
   const hasSupabaseSession = hasStoredSupabaseSession();
-  const apiReady = isApiConfigReady(apiConfig, hasSupabaseSession);
-  const providerLabel = getProviderPreset(apiConfig.providerId).label;
   const activeChallengeWords = training.includeVocabBonus ? challengeWords : [];
-
-  function openApiModal(tab: ApiModalTab = 'manual') {
-    setApiModalTab(tab);
-    setApiModalOpen(true);
-  }
-
-  function handleSaveConfig(next: RoleplayApiConfig, scope: ApiKeyStorageScope = 'local') {
-    const saved = saveRoleplayApiConfig(next, scope);
-    setApiConfig(saved);
-    // API keys remain local-only by default; cloud sync is strictly opt-in with client-side AES-GCM encryption inside RoleplayApiModal.
-  }
-
-  function handleClearConfig() {
-    setApiConfig(clearRoleplayApiConfig());
-    setCloudKeyNotice(null);
-    if (hasStoredSupabaseSession()) {
-      void getSupabase().then(async (client) => {
-        if (!client) return;
-        const { data } = await client.auth.getSession();
-        const uid = data.session?.user?.id;
-        if (uid) await deleteRoleplayApiConfigFromCloud(client, uid);
-      });
-    }
-  }
+  const guestQuota = getGuestQuotaSnapshot();
+  const chatLimit = userEmail ? membership.dailyChatLimit : guestQuota.limit;
+  const chatUsed = userEmail ? membership.dailyChatUsed : guestQuota.used;
+  const chatRemaining = Math.max(0, chatLimit - chatUsed);
 
   function updateTraining(patch: Partial<RoleplayTrainingSettings>) {
     setTraining((prev) => {
@@ -216,31 +162,23 @@ export function RoleplayPage({
 
   if (activeScenario) {
     return (
-      <>
-        <RoleplayRoom
-          key={activeScenario.id}
-          scenario={activeScenario}
-          config={apiConfig}
-          training={training}
-          challengeWords={activeChallengeWords}
-          hasSupabaseSession={hasSupabaseSession}
-          onUpdateTraining={updateTraining}
-          onOpenApiModal={() => openApiModal('manual')}
-          onCompleteSession={handleSessionComplete}
-          onPickRandomScenario={() => handleStartRandom(activeScenario.id)}
-          onExitToScenarios={closeScenario}
-          onExitToStudy={onBackToStudy}
-        />
-        <RoleplayApiModal
-          open={apiModalOpen}
-          initialTab={apiModalTab}
-          config={apiConfig}
-          hasSupabaseSession={hasSupabaseSession}
-          onClose={() => setApiModalOpen(false)}
-          onSave={handleSaveConfig}
-          onClear={handleClearConfig}
-        />
-      </>
+      <RoleplayRoom
+        key={activeScenario.id}
+        scenario={activeScenario}
+        config={HOSTED_ROLEPLAY_CONFIG}
+        training={training}
+        challengeWords={activeChallengeWords}
+        membership={membership}
+        userEmail={userEmail}
+        hasSupabaseSession={hasSupabaseSession}
+        onUpdateTraining={updateTraining}
+        onOpenProModal={onOpenProModal}
+        onOpenAuth={onOpenAuth}
+        onCompleteSession={handleSessionComplete}
+        onPickRandomScenario={() => handleStartRandom(activeScenario.id)}
+        onExitToScenarios={closeScenario}
+        onExitToStudy={onBackToStudy}
+      />
     );
   }
 
@@ -257,7 +195,7 @@ export function RoleplayPage({
               情景口语
             </h1>
             <span className="rounded-md border border-[var(--line)] bg-[var(--raised)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-soft)]">
-              AI 模拟对话 · 非真人
+              开箱即练 · AI 模拟
             </span>
           </div>
           <p className="mt-0.5 text-xs text-[var(--muted)]">
@@ -267,65 +205,21 @@ export function RoleplayPage({
 
         <button
           type="button"
-          onClick={() => openApiModal('manual')}
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
-            apiReady
-              ? 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--raised)]'
-              : 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+          onClick={() => onOpenProModal()}
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium tabular-nums transition-colors ${
+            membership.isPro
+              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--raised)]'
           }`}
         >
-          <span
-            className={`h-2 w-2 rounded-full ${apiReady ? 'bg-[var(--ok)]' : 'bg-[var(--amber)]'}`}
-            aria-hidden="true"
-          />
-          <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-          {apiReady ? `${providerLabel} · 已连接` : '配置 AI API'}
+          <Crown className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+          {membership.isPro
+            ? `拾词 Pro · 剩 ${chatRemaining}/${chatLimit} 轮`
+            : userEmail
+              ? `免费版 · 剩 ${chatRemaining}/${chatLimit} 轮 · 升级`
+              : `体验剩 ${chatRemaining}/${chatLimit} 轮 · 升级 Pro`}
         </button>
       </div>
-
-      {cloudKeyNotice && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--amber)]/35 bg-[var(--amber)]/10 px-3.5 py-2 text-xs text-[var(--amber)]"
-        >
-          <span>{cloudKeyNotice}</span>
-          <button
-            type="button"
-            onClick={() => setCloudKeyNotice(null)}
-            className="shrink-0 font-medium underline"
-          >
-            知道了
-          </button>
-        </div>
-      )}
-
-      {/* API Setup Banner when unconfigured */}
-      {!apiReady && (
-        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[var(--shadow-card)]">
-          <p className="text-xs leading-relaxed text-[var(--ink-soft)]">
-            <strong className="font-medium text-[var(--ink)]">只需 1 步即可开聊：</strong>
-            国内推荐默认 <code className="font-mono text-[var(--ink)]">阿里云百炼</code>（WebRTC 端到端低延迟真人实时语音），也支持 Gemini、OpenAI、DeepSeek 等接口；贴入 API Key 并保存（或让智能体代配）即可开始实时语音通话。
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => openApiModal('manual')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 py-2 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
-            >
-              立即配置 API
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => openApiModal('agent')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--line-strong)] bg-[var(--bg)] px-4 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--raised)]"
-            >
-              <Bot className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-              让你的智能体配置
-            </button>
-          </div>
-        </section>
-      )}
 
       {/* Foreign-Environment Training Controls */}
       <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
@@ -561,16 +455,6 @@ export function RoleplayPage({
           })}
         </div>
       )}
-
-      <RoleplayApiModal
-        open={apiModalOpen}
-        initialTab={apiModalTab}
-        config={apiConfig}
-        hasSupabaseSession={hasSupabaseSession}
-        onClose={() => setApiModalOpen(false)}
-        onSave={handleSaveConfig}
-        onClear={handleClearConfig}
-      />
 
       <CustomScenarioModal
         open={customModalOpen}

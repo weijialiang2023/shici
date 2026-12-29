@@ -123,3 +123,41 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .shici-print-dialog,
+  .shici-print-sheet,
+  .shici-print-sheet * {
+    visibility: visible !important;
+  }
+  .shici-print-dialog {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  .shici-print-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .shici-no-print {
+    display: none !important;
+  }
+}
