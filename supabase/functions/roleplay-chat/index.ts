@@ -442,48 +442,75 @@ Deno.serve(async (req: Request) => {
       return jsonResponse(503, { error: '当前服务端未开启原声直听，请切换打字模式。' }, corsHeaders);
     }
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 22_000);
-    try {
-      const res = await fetch(
-        `${GEMINI_API_BASE}/models/${encodeURIComponent(GEMINI_CHAT_MODEL)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            systemInstruction: systemPrompt ? { parts: [{ text: systemPrompt }] } : undefined,
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  { text: userInstruction || 'Listen to the user speaking English and respond in JSON.' },
-                  { inlineData: { mimeType, data: audioBase64 } }
-                ]
+    const audioModels = Array.from(
+      new Set([GEMINI_CHAT_MODEL, GEMINI_FALLBACK_MODEL, 'gemini-2.5-flash'])
+    );
+    let lastStatus = 0;
+    let lastTimedOut = false;
+
+    for (let i = 0; i < audioModels.length; i += 1) {
+      const model = audioModels[i];
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 16_000);
+      try {
+        const res = await fetch(
+          `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              systemInstruction: systemPrompt ? { parts: [{ text: systemPrompt }] } : undefined,
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    { text: userInstruction || 'Listen to the user speaking English and respond in JSON.' },
+                    { inlineData: { mimeType, data: audioBase64 } }
+                  ]
+                }
+              ],
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 900,
+                responseMimeType: 'application/json'
               }
-            ],
-            generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 900,
-              responseMimeType: 'application/json'
-            }
-          })
+            })
+          }
+        );
+        if (!res.ok) {
+          lastStatus = res.status;
+          lastTimedOut = false;
+          if (i + 1 < audioModels.length && (res.status === 404 || res.status === 429 || res.status >= 500)) {
+            continue;
+          }
+          return jsonResponse(502, { error: `语音理解服务暂不可用（HTTP ${res.status}）` }, corsHeaders);
         }
-      );
-      if (!res.ok) {
-        return jsonResponse(502, { error: `语音理解服务暂不可用（HTTP ${res.status}）` }, corsHeaders);
+        const data = (await res.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        };
+        const content = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!content) {
+          if (i + 1 < audioModels.length) continue;
+          return jsonResponse(502, { error: '模型返回内容为空，请重试。' }, corsHeaders);
+        }
+        return jsonResponse(200, { content, quota: quotaInfo }, corsHeaders);
+      } catch {
+        lastTimedOut = true;
+        if (i + 1 < audioModels.length) continue;
+      } finally {
+        clearTimeout(timer);
       }
-      const data = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      };
-      const content = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (!content) return jsonResponse(502, { error: '模型返回内容为空，请重试。' }, corsHeaders);
-      return jsonResponse(200, { content, quota: quotaInfo }, corsHeaders);
-    } catch {
-      return jsonResponse(504, { error: '语音识别响应超时，请稍后重试。' }, corsHeaders);
-    } finally {
-      clearTimeout(timer);
     }
+    return jsonResponse(
+      lastTimedOut ? 504 : 502,
+      {
+        error: lastTimedOut
+          ? '语音识别响应超时，请稍后重试。'
+          : `语音理解服务暂不可用（HTTP ${lastStatus || 502}）`
+      },
+      corsHeaders
+    );
   }
 
   // ── 3) Chat / Evaluation (OpenAI-compatible upstream) ──
@@ -503,7 +530,7 @@ Deno.serve(async (req: Request) => {
   const upstreamKey = useBailian ? dashscopeKey : geminiKey;
   const modelsToTry = useBailian
     ? [String(Deno.env.get('HOSTED_BAILIAN_MODEL') || 'qwen-flash')]
-    : [GEMINI_CHAT_MODEL, GEMINI_FALLBACK_MODEL];
+    : Array.from(new Set([GEMINI_CHAT_MODEL, GEMINI_FALLBACK_MODEL, 'gemini-2.5-flash']));
 
   for (let i = 0; i < modelsToTry.length; i += 1) {
     const model = modelsToTry[i];
