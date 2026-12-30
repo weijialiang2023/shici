@@ -30,7 +30,9 @@
 | Pro 学期卡 | `com.shici.ios.pro.semester` | 6 个月 | `¥69` |
 | Pro 年卡 | `com.shici.ios.pro.yearly` | 1 年 | `¥119` |
 
-> **Apple 3.1.1 合规已内置**：iOS 原生端自动隐藏网页端的外部购买链接与激活码输入框，仅展示 Apple StoreKit 2 订阅、「恢复购买」、「兑换 Apple 优惠码」、「管理订阅」与自动续费说明。
+> **Apple 3.1.1 合规与后端密码学验签已上线**：
+> - iOS 原生端自动隐藏网页端的外部购买链接与激活码输入框，仅展示 Apple StoreKit 2 订阅、「恢复购买」、「兑换 Apple 优惠码」、「管理订阅」与自动续费说明。
+> - 线上 `verify-apple-iap` Edge Function 已内置 **Apple Root CA - G3 根证书 SHA-256 指纹固定 + X.509 证书链逐级验签（P-256/P-384）+ Leaf `ES256` JWS 验签 + 撤销/过期/账号绑定校验**（默认拒绝 `Xcode` 本地测试环境，仅在配置 `ALLOW_XCODE_STOREKIT_TEST=true` 时放行）。
 
 ## 3. Cloudflare Pages 发布与未来绑定自定义域名
 
