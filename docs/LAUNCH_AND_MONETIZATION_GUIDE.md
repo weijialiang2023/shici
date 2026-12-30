@@ -19,9 +19,9 @@
      - 生产与沙盒 URL 都填：
        `https://mgzkwdukfvrzzkwjypil.supabase.co/functions/v1/apple-iap-webhook`
    - **填合规网址**：
-     - 隐私政策：`https://shici-7ma.pages.dev/legal/privacy.html`
-     - 技术支持：`https://shici-7ma.pages.dev/legal/support.html`
-     - 使用条款 / EULA：`https://shici-7ma.pages.dev/legal/terms.html`
+     - 隐私政策：`https://shici-7ma.pages.dev/legal/privacy`
+     - 技术支持：`https://shici-7ma.pages.dev/legal/support`
+     - 使用条款 / EULA：`https://shici-7ma.pages.dev/legal/terms`
 4. 回到 Xcode，顶部设备选 **Any iOS Device (arm64)** → 菜单 **Product → Archive** → 完成后点 **Distribute App → App Store Connect → Upload**。
 5. 回到 App Store Connect 选中刚上传的构建版本，粘贴下面的审核备注并提交审核：
 
