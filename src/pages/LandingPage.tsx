@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Monitor, Moon, Smartphone, Sun } from 'lucide-react';
 import { getLegalPageUrl, IOS_APP_STORE_URL, SITE_DOMAIN } from '../lib/siteConfig';
+import { trackProductEvent } from '../lib/telemetry';
 import { applyTheme } from '../lib/theme';
 
 interface LandingPageProps {
@@ -52,6 +53,10 @@ export function LandingPage({ onEnterApp }: LandingPageProps) {
   const [specimen, setSpecimen] = useState<'english' | 'wenyan'>('english');
   const [revealed, setRevealed] = useState(false);
   const [showIosNote, setShowIosNote] = useState(false);
+
+  useEffect(() => {
+    trackProductEvent('landing_visit');
+  }, []);
 
   function handleToggleTheme() {
     const next = isDark ? 'light' : 'dark';

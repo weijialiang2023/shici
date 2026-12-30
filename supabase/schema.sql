@@ -822,3 +822,73 @@ end;
 $$;
 
 revoke all on function public.consume_roleplay_chat_quota(uuid, text, integer, integer, integer, integer) from public, anon, authenticated;
+
+-- 11. 隐私优先第一方漏斗统计与单词纠错闭环（无第三方追踪，符合 NSPrivacyTracking = false）
+create table if not exists public.product_events (
+  id bigserial primary key,
+  day date not null default (now() at time zone 'utc')::date,
+  session_id text not null check (char_length(session_id) between 4 and 64),
+  event_name text not null check (
+    event_name in (
+      'landing_visit',
+      'app_enter',
+      'study_round_complete',
+      'pro_modal_open',
+      'pro_checkout_click',
+      'report_modal_open',
+      'report_print',
+      'word_report_submit'
+    )
+  ),
+  platform text not null default 'web' check (platform in ('web', 'ios', 'desktop')),
+  meta jsonb not null default '{}'::jsonb,
+  user_id uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_product_events_day_name on public.product_events (day, event_name);
+create index if not exists idx_product_events_session_day on public.product_events (session_id, day);
+
+revoke all on public.product_events from public, anon, authenticated;
+grant insert on public.product_events to anon, authenticated;
+alter table public.product_events enable row level security;
+
+drop policy if exists "product_events_insert_anon_or_own" on public.product_events;
+create policy "product_events_insert_anon_or_own" on public.product_events
+  for insert to anon, authenticated
+  with check (user_id is null or user_id = (select auth.uid()));
+
+create table if not exists public.word_feedback (
+  id bigserial primary key,
+  word_id text not null check (char_length(word_id) between 1 and 120),
+  word_text text not null check (char_length(word_text) between 1 and 120),
+  book_id text not null default '' check (char_length(book_id) <= 80),
+  subject text not null check (subject in ('english', 'wenyan')),
+  category text not null check (category in ('meaning', 'example', 'phonetic', 'other')),
+  note text not null default '' check (char_length(note) <= 500),
+  contact text not null default '' check (char_length(contact) <= 120),
+  user_id uuid references auth.users(id) on delete set null,
+  status text not null default 'open' check (status in ('open', 'fixed', 'dismissed')),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_word_feedback_status_created on public.word_feedback (status, created_at desc);
+create index if not exists idx_word_feedback_word_id on public.word_feedback (word_id);
+
+revoke all on public.word_feedback from public, anon, authenticated;
+grant insert on public.word_feedback to anon, authenticated;
+grant select on public.word_feedback to authenticated;
+alter table public.word_feedback enable row level security;
+
+drop policy if exists "word_feedback_insert_open" on public.word_feedback;
+create policy "word_feedback_insert_open" on public.word_feedback
+  for insert to anon, authenticated
+  with check (
+    status = 'open'
+    and (user_id is null or user_id = (select auth.uid()))
+  );
+
+drop policy if exists "word_feedback_select_own" on public.word_feedback;
+create policy "word_feedback_select_own" on public.word_feedback
+  for select to authenticated
+  using ((select auth.uid()) = user_id);

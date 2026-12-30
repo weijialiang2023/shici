@@ -30,6 +30,7 @@ import {
 import { isIosNativeApp } from '../lib/nativeBridge';
 import { getLegalPageUrl } from '../lib/siteConfig';
 import { getSupabase } from '../lib/supabase';
+import { trackProductEvent } from '../lib/telemetry';
 
 interface MembershipModalProps {
   open: boolean;
@@ -319,7 +320,10 @@ export function MembershipModal({
               <button
                 type="button"
                 disabled={iapBusy}
-                onClick={() => void handleApplePurchase()}
+                onClick={() => {
+                  trackProductEvent('pro_checkout_click', { channel: 'apple_iap', planId: selectedPlan });
+                  void handleApplePurchase();
+                }}
                 className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--cta-bg)] px-5 text-sm font-medium text-[var(--cta-ink)] hover:opacity-90 disabled:opacity-50"
               >
                 {iapBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
@@ -389,6 +393,9 @@ export function MembershipModal({
                   href={SHOP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackProductEvent('pro_checkout_click', { channel: 'web_shop', planId: selectedPlan })
+                  }
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--cta-bg)] px-4 text-xs font-medium text-[var(--cta-ink)] hover:opacity-90"
                 >
                   前往获取激活码

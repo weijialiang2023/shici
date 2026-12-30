@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { BookMarked, ChevronDown, ChevronUp, Eye, EyeOff, Star, Volume2 } from 'lucide-react';
+import { BookMarked, ChevronDown, ChevronUp, Eye, EyeOff, Flag, Star, Volume2 } from 'lucide-react';
 import type { VocabWord, WenyanEtymologyEntry } from '../types/vocab';
 import { highlightWordInText } from '../lib/highlight';
 import { getWenyanEtymology } from '../lib/etymology';
 import { getSenseReviewStatus, getWordReviewStatus } from '../lib/wenyanReview';
 import { WenyanEtymologyGraph } from './WenyanEtymologyGraph';
+import { WordFeedbackModal } from './WordFeedbackModal';
 
 interface WenyanCardProps {
   word: VocabWord;
@@ -39,6 +40,7 @@ export function WenyanCard({
   const [showModernMeanings, setShowModernMeanings] = useState(false);
   const [etymology, setEtymology] = useState<WenyanEtymologyEntry | null>(null);
   const [showEtymology, setShowEtymology] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const grammarTags = word.grammarTags && word.grammarTags.length > 0 ? word.grammarTags : [];
   const isExpression = word.category === 'expression';
   const wordStatus = isExpression ? 'machine_reviewed' : getWordReviewStatus(word);
@@ -309,8 +311,28 @@ export function WenyanCard({
               )}
             </div>
           )}
+
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={() => setFeedbackOpen(true)}
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 text-xs text-[var(--muted)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+            >
+              <Flag className="h-3 w-3" aria-hidden="true" />
+              <span>纠错</span>
+            </button>
+          </div>
         </div>
       )}
+
+      <WordFeedbackModal
+        open={feedbackOpen}
+        wordId={word.id}
+        wordText={word.word}
+        bookId={bookLabel || ''}
+        subject="wenyan"
+        onClose={() => setFeedbackOpen(false)}
+      />
     </article>
   );
 }

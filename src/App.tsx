@@ -33,6 +33,7 @@ import {
   type MembershipStatus
 } from './lib/membership';
 import { applyTheme } from './lib/theme';
+import { trackProductEvent } from './lib/telemetry';
 import { speakWord } from './lib/tts';
 import { isWordWenyanQuizEligible } from './lib/wenyanReview';
 import type { SyncResult } from './lib/sync';
@@ -130,6 +131,7 @@ export function App({ onBackToLanding }: AppProps = {}) {
   const pendingSyncUidRef = useRef<string | null>(null);
 
   const openProModal = useCallback((reason?: string) => {
+    trackProductEvent('pro_modal_open', { hasReason: Boolean(reason) });
     setProHighlightReason(reason ?? null);
     setProModalOpen(true);
   }, []);

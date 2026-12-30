@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Eye, EyeOff, Star, Volume2 } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff, Flag, Star, Volume2 } from 'lucide-react';
 import type { SecondaryMeaningEntry, VocabWord } from '../types/vocab';
 import { highlightWordInText } from '../lib/highlight';
 import { getSecondaryMeaning } from '../lib/secondaryMeanings';
 import { EnglishWordMedia } from './EnglishWordMedia';
+import { WordFeedbackModal } from './WordFeedbackModal';
 
 interface EnglishCardProps {
   word: VocabWord;
@@ -40,6 +41,7 @@ export function EnglishCard({
   const [showExtended, setShowExtended] = useState(false);
   const [showObscure, setShowObscure] = useState(false);
   const [showCollocations, setShowCollocations] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [secondaryEntry, setSecondaryEntry] = useState<SecondaryMeaningEntry | null>(null);
   const isExpression = word.category === 'expression';
   const obscureMeanings = word.obscureMeanings ?? [];
@@ -319,9 +321,29 @@ export function EnglishCard({
             {!isExpression && (
               <EnglishWordMedia wordId={word.id} wordText={word.word} revealed={revealed} />
             )}
+
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={() => setFeedbackOpen(true)}
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 text-xs text-[var(--muted)] transition-colors hover:bg-[var(--raised)] hover:text-[var(--ink)]"
+              >
+                <Flag className="h-3 w-3" aria-hidden="true" />
+                <span>纠错</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
+
+      <WordFeedbackModal
+        open={feedbackOpen}
+        wordId={word.id}
+        wordText={word.word}
+        bookId={bookLabel || ''}
+        subject="english"
+        onClose={() => setFeedbackOpen(false)}
+      />
     </article>
   );
 }

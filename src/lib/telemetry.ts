@@ -234,3 +234,139 @@ export function computeRetentionSummary(
     day28Status: evalWindowStatus(daysSinceFirstActive, offsets, 27, 30)
   };
 }
+
+export type ProductEventName =
+  | 'landing_visit'
+  | 'app_enter'
+  | 'study_round_complete'
+  | 'pro_modal_open'
+  | 'pro_checkout_click'
+  | 'report_modal_open'
+  | 'report_print'
+  | 'word_report_submit';
+
+const SESSION_ID_KEY = 'shici.anon_session.v1';
+const FEEDBACK_QUEUE_KEY = 'shici.word_feedback_queue.v1';
+
+function getAnonSessionId(): string {
+  try {
+    const existing = localStorage.getItem(SESSION_ID_KEY);
+    if (existing && existing.length >= 8 && existing.length <= 64) return existing;
+    const created = `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(SESSION_ID_KEY, created);
+    return created;
+  } catch {
+    return `s_ephemeral_${Math.random().toString(36).slice(2, 8)}`;
+  }
+}
+
+function getTelemetryEndpoint(): { url: string; anonKey: string } | null {
+  const url = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  if (!url || !anonKey || !/^https:\/\//i.test(url)) return null;
+  if (typeof window !== 'undefined') {
+    const host = (window.location?.hostname || '').toLowerCase();
+    // Strictly skip external telemetry requests on localhost / Playwright E2E
+    if (host === 'localhost' || host === '127.0.0.1') return null;
+  }
+  return { url, anonKey };
+}
+
+function detectPlatform(): 'web' | 'ios' | 'desktop' {
+  if (typeof window === 'undefined') return 'web';
+  const protocol = (window.location?.protocol || '').toLowerCase();
+  if (protocol === 'capacitor:') return 'ios';
+  if (protocol === 'tauri:' || window.location?.hostname === 'tauri.localhost') return 'desktop';
+  return 'web';
+}
+
+/**
+ * Privacy-first anonymous first-party funnel event (zero third-party tracking SDKs).
+ * Strictly no-op when unconfigured, offline, or running on localhost / E2E.
+ */
+export function trackProductEvent(
+  eventName: ProductEventName,
+  meta: Record<string, unknown> = {}
+): void {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const ep = getTelemetryEndpoint();
+    if (!ep) return;
+    const payload = {
+      session_id: getAnonSessionId(),
+      event_name: eventName,
+      platform: detectPlatform(),
+      meta
+    };
+    void fetch(`${ep.url}/rest/v1/product_events`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: ep.anonKey,
+        Authorization: `Bearer ${ep.anonKey}`,
+        Prefer: 'return=minimal'
+      },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(() => {});
+  } catch {
+    // Telemetry must never affect user flow
+  }
+}
+
+export type WordFeedbackCategory = 'meaning' | 'example' | 'phonetic' | 'other';
+
+export interface WordFeedbackInput {
+  wordId: string;
+  wordText: string;
+  bookId: string;
+  subject: 'english' | 'wenyan';
+  category: WordFeedbackCategory;
+  note: string;
+  contact?: string;
+}
+
+export async function submitWordFeedback(
+  input: WordFeedbackInput
+): Promise<{ ok: true; mode: 'cloud' | 'local' }> {
+  const cleanPayload = {
+    word_id: input.wordId.trim().slice(0, 120),
+    word_text: input.wordText.trim().slice(0, 120),
+    book_id: (input.bookId || '').trim().slice(0, 80),
+    subject: input.subject,
+    category: input.category,
+    note: sanitizeTelemetryText(input.note || '').slice(0, 500),
+    contact: (input.contact || '').trim().slice(0, 120),
+    status: 'open' as const
+  };
+
+  trackProductEvent('word_report_submit', { subject: input.subject, category: input.category });
+
+  const ep = getTelemetryEndpoint();
+  const online = typeof navigator === 'undefined' ? true : navigator.onLine;
+  if (ep && online) {
+    try {
+      const res = await fetch(`${ep.url}/rest/v1/word_feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: ep.anonKey,
+          Authorization: `Bearer ${ep.anonKey}`,
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(cleanPayload)
+      });
+      if (res.ok) return { ok: true, mode: 'cloud' };
+    } catch {
+      // Fall back to local queue cleanly
+    }
+  }
+
+  const queue = safeReadJson<Array<typeof cleanPayload & { savedAt: string }>>(
+    FEEDBACK_QUEUE_KEY,
+    []
+  );
+  queue.unshift({ ...cleanPayload, savedAt: new Date().toISOString() });
+  safeWriteJson(FEEDBACK_QUEUE_KEY, queue.slice(0, 50));
+  return { ok: true, mode: 'local' };
+}

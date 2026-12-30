@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { isNativeApp } from './lib/nativeBridge';
 import { shouldEnterAppImmediately } from './lib/siteConfig';
+import { trackProductEvent } from './lib/telemetry';
 import { LandingPage } from './pages/LandingPage';
 
 const LazyApp = lazy(() => import('./App').then((m) => ({ default: m.App })));
@@ -44,6 +45,7 @@ export function Root() {
   }, []);
 
   const enterApp = useCallback(() => {
+    trackProductEvent('app_enter');
     if (typeof window !== 'undefined' && window.location.hash !== '#app') {
       window.location.hash = '#app';
     }
